@@ -8,6 +8,7 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage[margin=1in]{geometry}
+\emergencystretch=1.5em
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{hyperref}
@@ -320,7 +321,7 @@ Within $\Gstar$, the \textbf{photon ($\gamma$)} is the simplest excitation: its 
     In $\Gamma_\gamma(\hat{n}_r) = \{1, r, r^2, r^3\}$, the inverse element $r^{-1} = r^3 = z_1 r = +i\,\hat{n}_r\cdot\vec{\sigma} \in 30_a$ represents a null photon step along the opposite spatial direction $-\hat{n}_r$ ($\vec{h}(r^{-1}) = -\hat{n}_r$, $v = 1$, $ds^2 = 0$). Because $r$ and $r^{-1}$ belong to the \textbf{same conjugacy class $30_a \subset 2I$} and carry zero internal charges ($F = P = u_f = v_f = q = 1$, $J^{\ab}(w_\gamma) = (0, 0, 0, 0)$), the inverse word $w_\gamma^{-1}$ is conjugate to $w_\gamma$ in $\Gstar$: \textbf{the photon is its own antiparticle}. Meanwhile, the square $r^2 = z_1 = -I_2 \in 1_b$ represents two collinear opposite-step null links ($+\hat{n}_r$ followed by $-\hat{n}_r$) summing to a pure proper-time rest displacement $\Delta X^\mu(r) + \Delta X^\mu(r^{-1}) = (2\ell_\Lambda, \vec{0})$ with the $2\pi$ spinor phase $-I_2$.
 
     \item \textbf{Isotropic $30$-Direction Photon Shell on the Celestial Sphere $S^2$:}
-    Conjugating the single null letter $r$ by words $w(r, t) \in G_1 = \langle r, t \mid r^2 = (r t^{-1})^3 = t^5\rangle$ generates the full $30$-element conjugacy class $30_a$ ($15$ antipodal ray pairs $\{\pm\hat{n}_k\}_{k=1}^{15}$ at the midpoints of the $30$ icosahedral edges on the unit light sphere $\|\vec{h}\|_2 = 1$). As proved in Paper~III (Theorem~2.4)~\cite{PaperIII}, $30_a \subset S^2$ is an \textbf{exact spherical $5$-design on $S^2$}, ensuring isotropic light propagation across all polynomial moments of degree $1 \le d \le 5$ without continuum sprinkling.
+    Conjugating the single null letter $r$ by words $w(r, t) \in G_1 = \langle r, t \mid r^2 = (r t^{-1})^3 = t^5\rangle$ generates the full $30$-element conjugacy class $30_a$ ($15$ antipodal ray pairs $\{\pm\hat{n}_k\}_{k=1}^{15}$ at the midpoints of the $30$ icosahedral edges on the unit light sphere $\|\vec{h}\|_2 = 1$). As proved in Paper~III (Theorem~3.4)~\cite{PaperIII}, $30_a \subset S^2$ is an \textbf{exact spherical $5$-design on $S^2$}, ensuring isotropic light propagation across all polynomial moments of degree $1 \le d \le 5$ without continuum sprinkling.
 
     \item \textbf{Injecting and Propagating a Photon in the Poset Arena ($\pi_G(z)$ vs.\ $h_e$):}
     Because particles live on covering links $e = (z_1 \prec_Z z_2) \in E(Z)$ via $h_e = \pi_G(z_1)^{-1}\pi_G(z_2) \iff \pi_G(z_2) = \pi_G(z_1)\cdot h_e$, placing a photon into the poset arena of Paper~II~\cite{PaperII} and Paper~III~\cite{PaperIII} takes three distinct forms:
@@ -441,7 +442,7 @@ By starting directly from Axioms~\ref{ax:poset_projection}--\ref{ax:product_cons
 \end{itemize}
 
 \paragraph{Code Availability and Reproducibility.}
-All soldering velocity shells, cyclic word orders, Kirchhoff current conservation checks, and interaction vertex identities in this paper (Proposition~\ref{prop:classical_structure} and Tables~\ref{tab:seven_generators}--\ref{tab:interaction_vertices}) are verified by the zero-dependency Python~3 verification suite \texttt{run\_paper4\_verification.py} available at \url{https://github.com/hjoest/discrete_fundamental_physics}.
+All soldering velocity shells, cyclic word orders, Kirchhoff current conservation checks, and interaction vertex identities in this paper (Proposition~\ref{prop:classical_structure} and Tables~\ref{tab:seven_generators}--\ref{tab:interaction_vertices}) are verified by the zero-dependency Python~3 verification script (\texttt{run\_paper4\_verification.py}) at \url{https://github.com/hjoest/discrete_fundamental_physics}.
 
 \begin{thebibliography}{99}\raggedright
 \bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24514485}{doi:10.5281/zenodo.24514485}.
