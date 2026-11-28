@@ -154,7 +154,14 @@ Let $G = G_1 \times \cdots \times G_k$ be a direct product of finite groups. Eve
 For $g = (g_1, \dots, g_k) \in G$, $\chi(g^2) = \prod_{j=1}^k \chi_j(g_j^2)$, so averaging over $G = \prod_{j=1}^k G_j$ in Eq.~\eqref{eq:fs_indicator} factorizes directly into $\iota(\chi) = \prod_{j=1}^k \bigl(\frac{1}{|G_j|}\sum_{g_j \in G_j} \chi_j(g_j^2)\bigr) = \prod_{j=1}^k \iota(\chi_j)$.
 \end{proof}
 
-Combined with Proposition~\ref{prop:frobenius_schur}, Eq.~\eqref{eq:fs_multiplicative} implies two structural phenomena in $\R[G]$: (i)~\emph{real collapse}, where tensoring two quaternionic representations ($\iota = -1$) collapses their division algebra to $\R$ ($\iota = (-1)(-1) = +1$, $\quat \otimes_{\R} \quat \cong M_4(\R)$); and (ii)~\emph{conjugate-pair fusion}, where whenever $\iota(\chi) = 0$ ($\chi \neq \bar{\chi}$), the conjugate pair $(\chi, \bar{\chi})$ fuses in $\R[G]$ into a single simple complex Wedderburn component $M_{d_\chi}(\C)$ on which every real algebra element $x = \sum_{g \in G} c_g\,g \in \R[G]$ ($c_g \in \R$) satisfies $\rho_{\bar{\chi}}(x) = \sum_{g \in G} c_g\,\rho_\chi(g)^* = \rho_\chi(x)^*$ (so that tensoring a real or quaternionic representation $\rho_0$ with a conjugate pair of $1$-dimensional characters $\lambda, \bar{\lambda}$ fuses $\rho_0 \otimes \lambda$ and $\rho_0 \otimes \bar{\lambda}$ into a single complex component with $\iota = (\pm 1)\cdot 0 = 0$).
+\begin{definition}[Real Collapse and Conjugate-Pair Fusion in {$\R[G]$}]
+\label{def:collapse_fusion}
+In the Wedderburn decomposition of $\R[G]$ (Propositions~\ref{prop:frobenius_schur}--\ref{prop:fs_tensor_reality}):
+\begin{enumerate}
+    \item \emph{Real collapse} is the collapse of the outer tensor product $\chi_1 \boxtimes \chi_2$ of two quaternionic representations ($\iota(\chi_1) = \iota(\chi_2) = -1$) from $\quat$ to the real division algebra $\R$ ($\iota(\chi_1 \boxtimes \chi_2) = (-1)(-1) = +1$, $\quat \otimes_{\R} \quat \cong M_4(\R)$);
+    \item \emph{Conjugate-pair fusion} is the fusion of any complex-conjugate character pair $(\chi, \bar{\chi})$ with $\iota(\chi) = 0$ ($\chi \neq \bar{\chi}$) in $\R[G]$ into a single simple complex Wedderburn component $M_{d_\chi}(\C)$ on which every real group-algebra element $x = \sum_{g \in G} c_g\,g \in \R[G]$ ($c_g \in \R$) satisfies $\rho_{\bar{\chi}}(x) = \sum_{g \in G} c_g\,\rho_\chi(g)^* = \rho_\chi(x)^*$ (so that tensoring a real or quaternionic representation $\rho_0$ with a conjugate pair of $1$-dimensional characters $\lambda, \bar{\lambda}$ fuses $\rho_0 \otimes \lambda$ and $\rho_0 \otimes \bar{\lambda}$ into a single complex component with $\iota = (\pm 1)\cdot 0 = 0$).
+\end{enumerate}
+\end{definition}
 
 \begin{proposition}[Unitary and Special Unitary Embedding of Finite Group Representations]
 \label{prop:unitary_embedding}
@@ -212,7 +219,7 @@ For a unitary $1$-design $H \subset \SU(d_\chi)$ ($d_\chi \ge 2$) with non-trivi
 
 \begin{axiom}[Optimal Unitary Design Approximation]
 \label{ax:unitary_design}
-The finite fiber group $G$ of Axiom~\ref{ax:group} has minimal order and minimal exponent such that its real group algebra $\R[G]$ simultaneously and faithfully realizes, without real collapse or conjugate-pair fusion, the maximal-degree perfect unitary $t$-design and every level of the minimal solvable complex ($\iota = 0$) normal design series.
+The finite fiber group $G$ of Axiom~\ref{ax:group} has minimal order and minimal exponent such that its real group algebra $\R[G]$ simultaneously and faithfully realizes, without real collapse or conjugate-pair fusion (Definition~\ref{def:collapse_fusion}), the maximal-degree perfect unitary $t$-design and every level of the minimal solvable complex ($\iota = 0$) normal design series.
 \end{axiom}
 
 \noindent We now prove through five propositions and seven representation-theoretic theorems in $\R[G]$ that Axioms~\ref{ax:poset}--\ref{ax:conservation} and Axiom~\ref{ax:unitary_design} uniquely select the minimal four-factor group
@@ -220,7 +227,7 @@ The finite fiber group $G$ of Axiom~\ref{ax:group} has minimal order and minimal
 \label{eq:gstar_def}
 \Gstar \;=\; \underbrace{2I \times \Sigma(216 \times 3) \times \Delta(27)}_{\Gthree\;\text{(order }120 \times 648 \times 27 \,=\, 2{,}099{,}520\text{)}} \times \Z_3 \qquad (\text{order } 6{,}298{,}560),
 \end{equation}
-first deriving from Axiom~\ref{ax:unitary_design} the unique maximal-degree perfect unitary $5$-design $2I \subset \SU(2)$ ($1$ design level) and the unique minimal solvable complex normal design series $1 \triangleleft Z(H) \triangleleft H \triangleleft N_{\SU(3)}(H)$ ($3$ non-trivial design levels: $\Z_3 \triangleleft \Delta(27) \triangleleft \Sigma(216 \times 3)$) (Section~2.1, Propositions~\ref{prop:minimal_degrees}--\ref{prop:chiral_noncrystallographic} and Theorems~\ref{thm:t7_m27} and~\ref{thm:2I_minimal}), and then proving from Axiom~\ref{ax:unitary_design} and Proposition~\ref{prop:fs_tensor_reality} through four no-go theorems that simultaneous faithful realization without real collapse or conjugate-pair fusion in $\R[G]$ forces all $1 + 3 = 4$ design levels to unfold into the four-factor direct product $\Gstar = 2I \times N_{\SU(3)}(H) \times H \times Z(H)$ (Section~2.2, Theorems~\ref{thm:nogo_sigma}--\ref{thm:design} and Proposition~\ref{prop:anomaly_cancellation}).
+first deriving from Axiom~\ref{ax:unitary_design} the unique maximal-degree perfect unitary $5$-design $2I \subset \SU(2)$ ($1$ design level) and the unique minimal solvable complex normal design series $1 \triangleleft Z(H) \triangleleft H \triangleleft N_{\SU(3)}(H)$ ($3$ non-trivial design levels: $\Z_3 \triangleleft \Delta(27) \triangleleft \Sigma(216 \times 3)$) (Section~2.1, Propositions~\ref{prop:minimal_degrees}--\ref{prop:chiral_noncrystallographic} and Theorems~\ref{thm:t7_m27} and~\ref{thm:2I_minimal}), and then proving from Axiom~\ref{ax:unitary_design} and Definition~\ref{def:collapse_fusion} through four no-go theorems that simultaneous faithful realization without real collapse or conjugate-pair fusion in $\R[G]$ forces all $1 + 3 = 4$ design levels to unfold into the four-factor direct product $\Gstar = 2I \times N_{\SU(3)}(H) \times H \times Z(H)$ (Section~2.2, Theorems~\ref{thm:nogo_sigma}--\ref{thm:design} and Proposition~\ref{prop:anomaly_cancellation}).
 
 \subsection{No-Go Theorems for the Individual Faithful Subgroups}
 
