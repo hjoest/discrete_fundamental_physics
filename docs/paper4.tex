@@ -106,23 +106,11 @@ Let $P_{\mathrm{int}} \subseteq P$ denote the set of interior vertices of $P$ (v
 \end{equation}
 \end{axiom}
 
-\begin{proposition}[Abelianized Kirchhoff Current Law and Central Invariance]
-\label{prop:kirchhoff_law}
-Let $(P, G, Z, \prec_Z)$ satisfy Axioms~\ref{ax:poset_projection}--\ref{ax:product_conservation}, let $[G, G] = \langle x y x^{-1} y^{-1} \mid x, y \in G\rangle$ be the commutator subgroup of $G$, and let $\ab : G \to G^{\ab} = G/[G, G]$ be the canonical abelianization homomorphism, written additively. Then at every interior vertex $p \in P_{\mathrm{int}}$, the identity~\eqref{eq:product_conservation} is independent of the permutations $\sigma \in S_{d_{\mathrm{in}}(p)}$ and $\tau \in S_{d_{\mathrm{out}}(p)}$ under $\ab$ and implies the additive conservation law
+Applying the canonical abelianization homomorphism $\ab : G \to G^{\ab} = G/[G, G]$ (written additively) to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau)$ and yields the additive Kirchhoff current conservation law
 \begin{equation}
 \label{eq:kirchhoff_current}
 \sum_{i=1}^{d_{\mathrm{in}}(p)} \ab\bigl(h_{e_{\mathrm{in},i}}\bigr) \;=\; \sum_{j=1}^{d_{\mathrm{out}}(p)} \ab\bigl(h_{e_{\mathrm{out},j}}\bigr) \qquad \text{in } G^{\ab}.
 \end{equation}
-Furthermore, whenever the ordered incoming product $z_p \equiv \prod_{i=1}^{d_{\mathrm{in}}(p)} h_{e_{\mathrm{in},\sigma(i)}}$ lies in the center $Z(G)$, the outgoing product lies in $Z(G)$ and equals $z_p$ for every cyclic shift of the outgoing factors.
-\end{proposition}
-
-\begin{proof}
-Because $G^{\ab} = G/[G, G]$ is an abelian group and $\ab : G \to G^{\ab}$ is a group homomorphism, applying $\ab$ to both sides of~\eqref{eq:product_conservation} yields
-\begin{equation*}
-\sum_{i=1}^{d_{\mathrm{in}}(p)} \ab\bigl(h_{e_{\mathrm{in},\sigma(i)}}\bigr) \;=\; \sum_{j=1}^{d_{\mathrm{out}}(p)} \ab\bigl(h_{e_{\mathrm{out},\tau(j)}}\bigr) \qquad \text{in } G^{\ab}.
-\end{equation*}
-By commutativity of addition in $G^{\ab}$, reindexing the finite sums via $\sigma^{-1}$ on the left and $\tau^{-1}$ on the right gives~\eqref{eq:kirchhoff_current}. Finally, if $z_p = h_1 h_2 \cdots h_k \in Z(G)$, then for any cyclic shift $(h_2 \cdots h_k) h_1 = h_1^{-1} z_p h_1 = z_p$ because $z_p$ commutes with $h_1$.
-\end{proof}
 
 \subsection{The Seven-Generator Presentation of \texorpdfstring{$\Gstar$}{G*}}
 
@@ -274,7 +262,7 @@ Combining Proposition~\ref{prop:classical_structure} with the discrete Cartan so
 
 \begin{table}[!htbp]
 \centering
-\caption{Complete Standard Model particle dictionary in the seven-generator basis $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$ of $\Gstar$. Here $u_c = [F^2, P]$ and $v_c = F u_c F^{-1}$ generate the normal color Heisenberg subgroup $\Delta(27)_c \triangleleft \Sigma(216 \times 3)$, $C = F^2$ is the charge-conjugation involution, and $J^{\ab} = (\bar{P},\, \bar{u}_f, \bar{v}_f,\, \bar{q}) \in \Z_3^4$ is the conserved additive Kirchhoff current of Proposition~\ref{prop:kirchhoff_law}.}
+\caption{Complete Standard Model particle dictionary in the seven-generator basis $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$ of $\Gstar$. Here $u_c = [F^2, P]$ and $v_c = F u_c F^{-1}$ generate the normal color Heisenberg subgroup $\Delta(27)_c \triangleleft \Sigma(216 \times 3)$, $C = F^2$ is the charge-conjugation involution, and $J^{\ab} = (\bar{P},\, \bar{u}_f, \bar{v}_f,\, \bar{q}) \in \Z_3^4$ is the conserved additive Kirchhoff current~\eqref{eq:kirchhoff_current}.}
 \label{tab:sm_particle_dictionary}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}cc@{}}
@@ -373,7 +361,7 @@ Each of the four letters in $h_{e^-}$ and $h_{e^+}$ performs a distinct physical
 The two color letters $\{F, P\}$ of $G_2 = \Sigma(216 \times 3) \subset \SU(3)$ cleanly separate quarks, antiquarks, and gluons from leptons and electroweak bosons:
 \begin{enumerate}
     \item \textbf{Quark Triality Confinement ($(P u_c^c)^3 = P^3 = z_2 = \omega^2 I_3 \neq I_3$):}
-    A quark link word $w_q(c, g) = (t,\, P u_c^c,\, u_f v_f^{g-1},\, q)$ transforms in the fundamental triplet $\rho_{\mathbf{3}}$ of $G_2$, on which the central cube $(P u_c^c)^3 = P^3 = z_2 = [u_c, v_c]$ acts as $\omega^2 I_3 \neq I_3$ for all three color eigenstates $c \in \Fbb_3$ (color $N$-ality $+1 \bmod 3$), whereas an antiquark word $w_{\bar{q}}(c, g) = C w_q(c, g)^{-1} C^{-1}$ transforms in the conjugate triplet $\overline{\rho_{\mathbf{3}}}$ with opposite central cube $P^{-3} = \omega I_3$ (color $N$-ality $-1 \equiv +2 \bmod 3$). By Proposition~\ref{prop:kirchhoff_law}, any isolated composite state built from $n_q$ quarks and $n_{\bar{q}}$ antiquarks is invariant under the color center $Z(G_2) = \langle P^3\rangle \cong \Z_3$ if and only if
+    A quark link word $w_q(c, g) = (t,\, P u_c^c,\, u_f v_f^{g-1},\, q)$ transforms in the fundamental triplet $\rho_{\mathbf{3}}$ of $G_2$, on which the central cube $(P u_c^c)^3 = P^3 = z_2 = [u_c, v_c]$ acts as $\omega^2 I_3 \neq I_3$ for all three color eigenstates $c \in \Fbb_3$ (color $N$-ality $+1 \bmod 3$), whereas an antiquark word $w_{\bar{q}}(c, g) = C w_q(c, g)^{-1} C^{-1}$ transforms in the conjugate triplet $\overline{\rho_{\mathbf{3}}}$ with opposite central cube $P^{-3} = \omega I_3$ (color $N$-ality $-1 \equiv +2 \bmod 3$). Consequently, any isolated composite state built from $n_q$ quarks and $n_{\bar{q}}$ antiquarks is invariant under the color center $Z(G_2) = \langle P^3\rangle \cong \Z_3$ if and only if
     \begin{equation}
     \label{eq:color_triality_confinement}
     (P^3)^{n_q - n_{\bar{q}}} \;=\; \omega^{2(n_q - n_{\bar{q}})} I_3 \;=\; I_3 \qquad\Longleftrightarrow\qquad n_q - n_{\bar{q}} \;\equiv\; 0 \pmod 3,
@@ -453,7 +441,7 @@ By starting directly from Axioms~\ref{ax:poset_projection}--\ref{ax:product_cons
 \end{itemize}
 
 \paragraph{Code Availability and Reproducibility.}
-All soldering velocity shells, cyclic word orders, Kirchhoff current conservation checks, and interaction vertex identities in this paper (Propositions~\ref{prop:kirchhoff_law} and~\ref{prop:classical_structure} and Tables~\ref{tab:seven_generators}--\ref{tab:interaction_vertices}) are verified by the zero-dependency Python~3 verification suite \texttt{run\_paper4\_verification.py} available at \url{https://github.com/hjoest/discrete_fundamental_physics}.
+All soldering velocity shells, cyclic word orders, Kirchhoff current conservation checks, and interaction vertex identities in this paper (Proposition~\ref{prop:classical_structure} and Tables~\ref{tab:seven_generators}--\ref{tab:interaction_vertices}) are verified by the zero-dependency Python~3 verification suite \texttt{run\_paper4\_verification.py} available at \url{https://github.com/hjoest/discrete_fundamental_physics}.
 
 \begin{thebibliography}{99}\raggedright
 \bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24514485}{doi:10.5281/zenodo.24514485}.
