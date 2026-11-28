@@ -75,15 +75,20 @@ In a preceding paper~\cite{PaperI}, we formulated a discrete synthesis of Causal
 (5)~Evaluating $1$-loop causal-diamond radiative corrections and coupled third-generation Yukawa renormalization-group flow shifts $\alpha_s(M_Z)$ from $0.1170$ to $0.1179$ via top-quark threshold decoupling and drives the unquenched down-quark-to-charged-lepton mass determinant ratio $52\%$ of the way toward experiment via the Pendleton--Ross infrared attractor, reducing the mean error of the $12$-observable mass cascade anchored to $M_Z$ from $10.0\%$ to $7.39\%$ ($5.16\%$ quenched; look-elsewhere-corrected joint significance $p = 1.03 \times 10^{-5}$, $4.26\sigma$).
 \end{abstract}
 
-\newpage
-\setcounter{tocdepth}{1}
-\tableofcontents
-
 %=============================================================================
-\section{Introduction: From Algebraic Kinematics to a Numerical Poset Collider}
+\section{Introduction and Related Work}
+\label{sec:intro}
 %=============================================================================
 
-A preceding paper~\cite{PaperI} (hereafter Paper~I) demonstrated that on a discrete causal poset $(P, \le_P)$ decorated by a finite group $G$ under Axioms~1.1--1.3 and Axiom~2.1 (\emph{Optimal Unitary Design Approximation} on $\R[G]$), exact representation-theoretic no-go theorems rule out smaller or alternative subgroup candidates ($T_7$, $M_{27}$, $G_1 = \Sigma(216 \times 3)$, $G_2 = 2I \times \Sigma(216 \times 3)$, and ungraded $\Gthree = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f$) and uniquely select the minimal four-factor finite group
+Constructing a discrete, computationally tractable synthesis of spacetime causality and non-abelian gauge dynamics requires resolving four long-standing challenges across mathematical physics and lattice field theory:
+\begin{enumerate}
+    \item \emph{Spherical $t$-designs, $4\text{D}$ icosahedral quasicrystals, and causal set anisotropy:} In Causal Set Theory~\cite{Bombelli1987,Henson2009,Surya2019}, spacetime is modeled by a locally finite partially ordered set $(P, \le_P)$ whose ordering fraction~\cite{Myrheim1978,Meyer1988}, chain lengths~\cite{BrightwellGregory1991}, and spectral random-walk diffusion~\cite{EichhornMizera2014} encode continuum dimension and metric intervals. However, by the theorem of Bombelli, Henson, and Sorkin~\cite{BombelliHensonSorkin2009}, a random Poisson sprinkling into Minkowski spacetime $\R^{1,3}$ has infinite expected Hasse covering degree ($d = \infty$) under continuum Lorentz boosts, whereas any periodic finite-valence lattice breaks rotational isotropy at degree $4$ in derivatives. In algebraic combinatorics on spheres~\cite{Sobolev1962,DelsarteGoethalsSeidel1977,BannaiDamerell1979,BoyvalenkovDanevBumova1996,BannaiBannai2009}, a finite subset $X \subset S^{d-1}$ is a \emph{spherical $t$-design} if its discrete average equals the continuous $\SO(d)$-invariant Haar integral for all polynomials of degree up to $t$. In four dimensions ($S^3 \cong \SU(2)$), the $120$ unit-quaternion vertices of the binary icosahedral group $2I \subset \SU(2)$ (the regular $4\text{D}$ $600$-cell~\cite{Coxeter1974}) generate the $4\text{D}$ icosahedral quasicrystal projected from the $E_8$ root lattice~\cite{ElserSloane1987,MoodyPatera1993,BaakeGrimm2013}, providing an aperiodic finite-valence candidate for suppressing directional light-cone anisotropy.
+    \item \emph{The Kleitman--Rothschild entropic catastrophe and causal set Markov chains:} By the asymptotic enumeration theorem of Kleitman and Rothschild~\cite{KleitmanRothschild1975} (and the phase-transition analyses of Dhar~\cite{Dhar1978} and Pr\"omel and Steger~\cite{PromelSteger2002}), unconstrained finite partial orders on $N$ elements are entropically dominated as $N \to \infty$ by non-manifold three-layer ``pancake'' posets of cardinality $2^{N^2/4 + o(N^2)}$ and mean vertex degree $O(N)$. While classical sequential growth~\cite{RideoutSorkin1999} and Markov-chain Monte Carlo (MCMC) simulations of the non-local Benincasa--Dowker action~\cite{BenincasaDowker2010,DowkerGlaser2013,LoomisCarlip2018} have demonstrated phase transitions between layered and continuum-like orders in dimensionally restricted $2\text{D}$ and $3\text{D}$ ensembles~\cite{BrightwellHensonSurya2008,Surya2012,GlaserOConnorSurya2018,CunninghamSurya2020}, whether a purely local vertex-and-holonomy action on a finite group fiber can dynamically melt a three-layer Kleitman--Rothschild pancake into a four-dimensional ($d \approx 4$) causal network without pre-existing $\R^4$ coordinates has remained an open numerical question.
+    \item \emph{Lattice gauge theory on finite subgroups and Kadanoff block renormalization:} Since Wilson's formulation of lattice gauge theory~\cite{Wilson1974}, numerous Monte Carlo studies have investigated replacing continuous gauge groups $\SU(2)$ and $\SU(3)$ by finite non-abelian subgroups, including the binary polyhedral groups $2T, 2O, 2I \subset \SU(2)$~\cite{PetcherWeingarten1980,BhanotCreutz1980,HasenfratzHasenfratz1980} and the Valentiner/Hessian subgroups of $\SU(3)$~\cite{BhanotRebbi1981}, with renewed interest for quantum-computing implementations of gauge theories~\cite{Alexandru2019,JiLammZhu2020}. At the microscopic scale, a discrete group delta-function plaquette weight $\delta_G(U_\square)$ exhibits a finite spectral gap $\Delta E_{\min} > 0$ that triggers a first-order freezing transition at large inverse coupling $\beta$. Understanding how Kadanoff--Migdal block-plaquette coarse-graining~\cite{Kadanoff1966,Migdal1975} suppresses higher-spin character components under convolution on $\R[2I]$ and approaches the continuum Wilson action $\beta_{\mathrm{eff}}(2 - \operatorname{Re}\chi_{\mathbf{2}}(U_\square))$ is essential for connecting discrete group holonomies to continuum Yang--Mills dynamics.
+    \item \emph{Coupled Yukawa renormalization-group flows and infrared fixed points:} In the Spectral Action of Noncommutative Geometry~\cite{Connes1996,ChamseddineConnes1997} and grand unified flavor models~\cite{GeorgiJarlskog1979,Koide1983}, boundary conditions at a high unification scale $\Lambda$ must be evolved down to the electroweak scale $M_Z$ via coupled gauge and Yukawa renormalization-group equations (RGEs)~\cite{MachacekVaughn1983,MachacekVaughn1984}. As shown by Pendleton and Ross~\cite{PendletonRoss1981} and Hill~\cite{Hill1981}, large third-generation Yukawa couplings are governed by quasi-infrared fixed-point attractors that strongly damp the pure-gauge running of quark-to-lepton mass ratios.
+\end{enumerate}
+
+In a companion paper~\cite{PaperI} (hereafter Paper~I), we showed that on a discrete causal poset $(P, \le_P)$ decorated by a finite group $G$ under Axioms~1.1--1.3 and Axiom~2.1 (\emph{Optimal Unitary Design Approximation} on $\R[G]$), exact representation-theoretic no-go theorems rule out smaller or alternative subgroup candidates ($T_7$, $M_{27}$, $G_1 = \Sigma(216 \times 3)$, $G_2 = 2I \times \Sigma(216 \times 3)$, and ungraded $\Gthree = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f$) and uniquely select the minimal four-factor finite group
 \begin{equation}
 \label{eq:gstar_def}
 \Gstar \;=\; 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}, \qquad |\Gstar| = 120 \times 648 \times 27 \times 3 = 6{,}298{,}560,
@@ -469,19 +474,52 @@ All numerical simulations, renormalization-group integrations, and look-elsewher
 \clearpage
 
 \begin{thebibliography}{99}\raggedright
-\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24514485}{doi:10.5281/zenodo.24514485}.
-\bibitem{Bombelli1987} L.~Bombelli, J.~Lee, D.~Meyer, and R.~D.~Sorkin, ``Space-time as a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{59}, 521 (1987).
-\bibitem{ChamseddineConnes1997} A.~H.~Chamseddine and A.~Connes, ``The Spectral Action Principle,'' \emph{Commun.\ Math.\ Phys.} \textbf{186}, 731--750 (1997).
-\bibitem{Coxeter1974} H.~S.~M.~Coxeter, \emph{Regular Complex Polytopes} (Cambridge University Press, Cambridge, 1974).
-\bibitem{MoodyPatera1993} R.~V.~Moody and J.~Patera, ``Quasicrystals and icosians,'' \emph{J.\ Phys.\ A: Math.\ Gen.} \textbf{26}, 2829--2853 (1993).
-\bibitem{Myrheim1978} J.~Myrheim, ``Statistical geometry,'' CERN Preprint TH-2538 (1978); D.~A.~Meyer, \emph{The Dimension of Causal Sets}, Ph.D.\ thesis, Massachusetts Institute of Technology (1988).
-\bibitem{KleitmanRothschild1975} D.~J.~Kleitman and B.~L.~Rothschild, ``Asymptotic enumeration of partial orders on a finite set,'' \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{205}, 205--220 (1975).
-\bibitem{Surya2012} S.~Surya, ``Evidence for the continuum limit in 2D causal set quantum gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{29}, 132001 (2012).
+\bibitem{Bombelli1987} L.~Bombelli, J.~Lee, D.~Meyer, and R.~D.~Sorkin, ``Space-time as a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{59}, 521--524 (1987).
+\bibitem{Henson2009} J.~Henson, ``The causal set approach to quantum gravity,'' in \emph{Approaches to Quantum Gravity}, edited by D.~Oriti (Cambridge University Press, Cambridge, 2009), pp.~393--413.
+\bibitem{Surya2019} S.~Surya, ``The causal set approach to quantum gravity,'' \emph{Living Rev.\ Relativ.} \textbf{22}, 5 (2019).
+\bibitem{Myrheim1978} J.~Myrheim, ``Statistical geometry,'' CERN Preprint TH-2538 (1978).
+\bibitem{Meyer1988} D.~A.~Meyer, \emph{The Dimension of Causal Sets}, Ph.D.\ thesis, Massachusetts Institute of Technology (1988).
+\bibitem{BrightwellGregory1991} G.~Brightwell and R.~Gregory, ``Structure of random discrete spacetime,'' \emph{Phys.\ Rev.\ Lett.} \textbf{66}, 260--263 (1991).
+\bibitem{EichhornMizera2014} A.~Eichhorn and S.~Mizera, ``Spectral dimension in causal set quantum gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{31}, 125007 (2014).
 \bibitem{BombelliHensonSorkin2009} L.~Bombelli, J.~Henson, and R.~D.~Sorkin, ``Discreteness without symmetry breaking: a theorem,'' \emph{Mod.\ Phys.\ Lett.\ A} \textbf{24}, 2579--2587 (2009).
-\bibitem{PetcherWeingarten1980} D.~Petcher and D.~H.~Weingarten, ``Monte Carlo calculations and a model of the phase structure for gauge theories on discrete subgroups of $\SU(2)$,'' \emph{Phys.\ Rev.\ D} \textbf{22}, 2465 (1980).
-\bibitem{PendletonRoss1981} B.~Pendleton and G.~G.~Ross, ``Mass and mixing angle predictions from infra-red fixed points,'' \emph{Phys.\ Lett.\ B} \textbf{98}, 291--294 (1981).
+\bibitem{Sobolev1962} S.~L.~Sobolev, ``Cubature formulas on the sphere invariant under finite groups of rotations,'' \emph{Dokl.\ Akad.\ Nauk SSSR} \textbf{146}, 310--313 (1962).
+\bibitem{DelsarteGoethalsSeidel1977} P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel, ``Spherical codes and designs,'' \emph{Geom.\ Dedicata} \textbf{6}, 363--388 (1977).
+\bibitem{BannaiDamerell1979} E.~Bannai and R.~M.~Damerell, ``Tight spherical designs, I,'' \emph{J.\ Math.\ Soc.\ Japan} \textbf{31}, 199--207 (1979).
+\bibitem{BoyvalenkovDanevBumova1996} P.~Boyvalenkov, D.~Danev, and S.~Bumova, ``Upper bounds on the minimum distance of spherical codes,'' \emph{IEEE Trans.\ Inf.\ Theory} \textbf{42}, 1576--1581 (1996).
+\bibitem{BannaiBannai2009} E.~Bannai and E.~Bannai, ``A survey on spherical designs and algebraic combinatorics on spheres,'' \emph{Eur.\ J.\ Combin.} \textbf{30}, 1392--1425 (2009).
+\bibitem{Coxeter1974} H.~S.~M.~Coxeter, \emph{Regular Complex Polytopes} (Cambridge University Press, Cambridge, 1974).
+\bibitem{ElserSloane1987} V.~Elser and N.~J.~A.~Sloane, ``A highly symmetric four-dimensional quasicrystal,'' \emph{J.\ Phys.\ A: Math.\ Gen.} \textbf{20}, 6161--6168 (1987).
+\bibitem{MoodyPatera1993} R.~V.~Moody and J.~Patera, ``Quasicrystals and icosians,'' \emph{J.\ Phys.\ A: Math.\ Gen.} \textbf{26}, 2829--2853 (1993).
+\bibitem{BaakeGrimm2013} M.~Baake and U.~Grimm, \emph{Aperiodic Order, Vol.~1: A Mathematical Invitation} (Cambridge University Press, Cambridge, 2013).
+\bibitem{KleitmanRothschild1975} D.~J.~Kleitman and B.~L.~Rothschild, ``Asymptotic enumeration of partial orders on a finite set,'' \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{205}, 205--220 (1975).
+\bibitem{Dhar1978} D.~Dhar, ``Entropy and phase transitions in partially ordered sets,'' \emph{J.\ Math.\ Phys.} \textbf{19}, 1711--1713 (1978).
+\bibitem{PromelSteger2002} H.~J.~Pr\"omel and A.~Steger, \emph{The Steiner Tree Problem} (Vieweg, Braunschweig, 2002).
+\bibitem{RideoutSorkin1999} D.~P.~Rideout and R.~D.~Sorkin, ``A classical sequential growth dynamics for causal sets,'' \emph{Phys.\ Rev.\ D} \textbf{61}, 024002 (1999).
+\bibitem{BenincasaDowker2010} D.~M.~T.~Benincasa and F.~Dowker, ``Scalar curvature of a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{104}, 181301 (2010).
+\bibitem{DowkerGlaser2013} F.~Dowker and L.~Glaser, ``Causal set d'Alembertians for various dimensions,'' \emph{Class.\ Quant.\ Grav.} \textbf{30}, 195016 (2013).
+\bibitem{LoomisCarlip2018} S.~P.~Loomis and S.~Carlip, ``Suppression of non-manifold-like sets in the causal set path integral,'' \emph{Class.\ Quant.\ Grav.} \textbf{35}, 024002 (2018).
+\bibitem{BrightwellHensonSurya2008} G.~Brightwell, J.~Henson, and S.~Surya, ``A 2D model of causal set quantum gravity: the emergence of the continuum,'' \emph{Class.\ Quant.\ Grav.} \textbf{25}, 105025 (2008).
+\bibitem{Surya2012} S.~Surya, ``Evidence for the continuum limit in 2D causal set quantum gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{29}, 132001 (2012).
+\bibitem{GlaserOConnorSurya2018} L.~Glaser, D.~O'Connor, and S.~Surya, ``Finite size scaling in 2d causal set quantum gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{35}, 045006 (2018).
+\bibitem{CunninghamSurya2020} W.~J.~Cunningham and S.~Surya, ``Dimensionally restricted causal set quantum gravity: examples in 2 and 3 dimensions,'' \emph{Class.\ Quant.\ Grav.} \textbf{37}, 054002 (2020).
+\bibitem{Wilson1974} K.~G.~Wilson, ``Confinement of quarks,'' \emph{Phys.\ Rev.\ D} \textbf{10}, 2445--2459 (1974).
+\bibitem{PetcherWeingarten1980} D.~Petcher and D.~H.~Weingarten, ``Monte Carlo calculations and a model of the phase structure for gauge theories on discrete subgroups of $\SU(2)$,'' \emph{Phys.\ Rev.\ D} \textbf{22}, 2465--2477 (1980).
+\bibitem{BhanotCreutz1980} G.~Bhanot and M.~Creutz, ``Phase diagram of $Z(N)$ and $U(1)$ lattice gauge theories in three dimensions,'' \emph{Phys.\ Rev.\ D} \textbf{21}, 2892--2902 (1980).
+\bibitem{HasenfratzHasenfratz1980} A.~Hasenfratz and P.~Hasenfratz, ``The connection between the $\Lambda$ parameters of continuum and lattice QCD,'' \emph{Phys.\ Lett.\ B} \textbf{93}, 165--169 (1980).
+\bibitem{BhanotRebbi1981} G.~Bhanot and C.~Rebbi, ``Monte Carlo simulations of lattice models with finite subgroups of $\SU(3)$ as gauge groups,'' \emph{Phys.\ Rev.\ D} \textbf{24}, 3319--3322 (1981).
+\bibitem{Alexandru2019} A.~Alexandru, P.~F.~Bedaque, S.~Harmalkar, H.~Lamm, S.~Lawrence, and N.~C.~Warrington, ``Gluon field digitization for quantum computers,'' \emph{Phys.\ Rev.\ D} \textbf{100}, 114501 (2019).
+\bibitem{JiLammZhu2020} Y.~Ji, H.~Lamm, and S.~Zhu, ``Gluon field digitization via group space decimation for quantum computers,'' \emph{Phys.\ Rev.\ D} \textbf{102}, 114513 (2020).
+\bibitem{Kadanoff1966} L.~P.~Kadanoff, ``Scaling laws for Ising models near $T_c$,'' \emph{Physics} \textbf{2}, 263--272 (1966).
+\bibitem{Migdal1975} A.~A.~Migdal, ``Recursion equations in gauge field theories,'' \emph{Zh.\ Eksp.\ Teor.\ Fiz.} \textbf{69}, 810--822 (1975) [\emph{Sov.\ Phys.\ JETP} \textbf{42}, 413--418 (1975)].
+\bibitem{Connes1996} A.~Connes, ``Gravity coupled with matter and the foundation of non-commutative geometry,'' \emph{Commun.\ Math.\ Phys.} \textbf{182}, 155--176 (1996).
+\bibitem{ChamseddineConnes1997} A.~H.~Chamseddine and A.~Connes, ``The Spectral Action Principle,'' \emph{Commun.\ Math.\ Phys.} \textbf{186}, 731--750 (1997).
+\bibitem{GeorgiJarlskog1979} H.~Georgi and C.~Jarlskog, ``A new lepton-quark mass relation in a unified theory,'' \emph{Phys.\ Lett.\ B} \textbf{86}, 297--300 (1979).
 \bibitem{Koide1983} Y.~Koide, ``New view of quark and lepton mass hierarchy,'' \emph{Phys.\ Rev.\ D} \textbf{28}, 252 (1983).
+\bibitem{MachacekVaughn1983} M.~E.~Machacek and M.~T.~Vaughn, ``Two-loop renormalization group equations in a general quantum field theory: (I). Wave function renormalization,'' \emph{Nucl.\ Phys.\ B} \textbf{222}, 83--103 (1983); ``(II). Yukawa couplings,'' \emph{Nucl.\ Phys.\ B} \textbf{236}, 221--232 (1984).
+\bibitem{PendletonRoss1981} B.~Pendleton and G.~G.~Ross, ``Mass and mixing angle predictions from infra-red fixed points,'' \emph{Phys.\ Lett.\ B} \textbf{98}, 291--294 (1981).
+\bibitem{Hill1981} C.~T.~Hill, ``Quark and lepton masses from renormalization-group fixed points,'' \emph{Phys.\ Rev.\ D} \textbf{24}, 691--703 (1981).
 \bibitem{PDG2024} S.~Navas \emph{et al.} (Particle Data Group), ``Review of Particle Physics,'' \emph{Phys.\ Rev.\ D} \textbf{110}, 030001 (2024).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24514485}{doi:10.5281/zenodo.24514485}.
 \end{thebibliography}
 
 \end{document}
