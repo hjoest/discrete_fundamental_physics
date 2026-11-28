@@ -88,10 +88,10 @@ A preceding paper~\cite{PaperI} (hereafter Paper~I) demonstrated that on a discr
 \label{eq:gstar_def}
 \Gstar \;=\; 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}, \qquad |\Gstar| = 120 \times 648 \times 27 \times 3 = 6{,}298{,}560,
 \end{equation}
-governed at every interior poset event $z \in Z \subseteq P \times \Gstar$ (with group projection $\pi_{\Gstar} : Z \to \Gstar$, $m$ immediate predecessors $u_1, \dots, u_m \prec_Z z$, and $n$ immediate successors $z \prec_Z v_1, \dots, v_n$) by the ordered product conservation law
+governed at every interior poset event $z \in Z \subseteq P \times \Gstar$ (with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ carrying link holonomies $h : E(Z) \to \Gstar$) by the ordered product conservation law
 \begin{equation}
 \label{eq:axiom3}
-\prod_{i=1}^m \pi_{\Gstar}\!\bigl(u_{\sigma(i)}\bigr) \;=\; \prod_{j=1}^n \pi_{\Gstar}\!\bigl(v_{\tau(j)}\bigr), \qquad (\sigma, \tau) \in S_m \times S_n.
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}), \qquad (\sigma, \tau) \in S_m \times S_n.
 \end{equation}
 
 At the same time, Paper~I identified four foundational and perturbative open problems that could not be resolved by static character-table analysis alone:

@@ -110,14 +110,14 @@ Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite 
 Denoting the set of Hasse covering links of $(Z, <_Z)$ by
 \begin{equation}
 \label{eq:covering_links}
-E(Z) \;=\; \bigl\{\, e = (u, v) \in Z \times Z \;\big|\; u <_Z v \text{ and there exists no } w \in Z \text{ with } u <_Z w <_Z v \,\bigr\}
+E(Z) \;=\; \bigl\{\, e = (x, y) \in Z \times Z \;\big|\; x <_Z y \text{ and there exists no } w \in Z \text{ with } x <_Z w <_Z y \,\bigr\}
 \end{equation}
-(written $u \prec_Z v$ for $(u, v) \in E(Z)$), propagation on $(Z, <_Z)$ is governed at every non-boundary vertex $z \in Z$ with $m \ge 1$ immediate predecessors $U(z) = \{u_1, \dots, u_m\}$ ($u_i \prec_Z z$) and $n \ge 1$ immediate successors $V(z) = \{v_1, \dots, v_n\}$ ($z \prec_Z v_j$) by the \emph{local ordered product conservation law} (Axiom~1.3 of Paper~I~\cite{PaperI}):
+(written $x \prec_Z y$ for $(x, y) \in E(Z)$), let $h : E(Z) \to G$ be a link holonomy map on the covering links of $(Z, <_Z)$ (reducing on locally flat integrable patches to $h(e) = \pi_G(x)^{-1}\pi_G(y)$). Propagation on $(Z, <_Z)$ is governed at every non-boundary vertex $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$) by the \emph{local ordered product conservation law} (Axiom~1.3 of Paper~I~\cite{PaperI}):
 \begin{equation}
 \label{eq:product_conservation}
-\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m \pi_G\bigl(u_{\sigma(i)}\bigr) \;=\; \prod_{j=1}^n \pi_G\bigl(v_{\tau(j)}\bigr) \quad \text{in } G.
+\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
 \end{equation}
-Applying the abelianization homomorphism $\phi : G \to G^{\mathrm{ab}} = G/[G, G]$ to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau) \in S_m \times S_n$ and yields an exact additive Kirchhoff conservation law $\sum_{i=1}^m \phi(\pi_G(u_i)) = \sum_{j=1}^n \phi(\pi_G(v_j))$ in $(G^{\mathrm{ab}}, +)$, which bounds the uniform $d$-tuple matching probability at vertex coordination degree $m = n = d$ by $1/|G^{\mathrm{ab}}|$ on solvable factors ($K^{\mathrm{ab}} \neq \{1\}$), whereas any perfect factor $P_0 \le G$ ($[P_0, P_0] = P_0$, $P_0^{\mathrm{ab}} = \{1\}$) lies in $\ker\phi$ and is constrained at each vertex solely by the non-commutative product~\eqref{eq:product_conservation} across its $d!$ permutation channels.
+Applying the abelianization homomorphism $\phi : G \to G^{\mathrm{ab}} = G/[G, G]$ to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau) \in S_m \times S_n$ and yields an exact additive Kirchhoff conservation law $\sum_{i=1}^m \phi(h(u_i)) = \sum_{j=1}^n \phi(h(v_j))$ in $(G^{\mathrm{ab}}, +)$, which bounds the uniform $d$-tuple matching probability at vertex coordination degree $m = n = d$ by $1/|G^{\mathrm{ab}}|$ on solvable factors ($K^{\mathrm{ab}} \neq \{1\}$), whereas any perfect factor $P_0 \le G$ ($[P_0, P_0] = P_0$, $P_0^{\mathrm{ab}} = \{1\}$) lies in $\ker\phi$ and is constrained at each vertex solely by the non-commutative product~\eqref{eq:product_conservation} across its $d!$ permutation channels.
 
 Under this kinematic structure and the representation-theoretic optimality postulate of Paper~I (Axiom~2.1, \emph{Optimal Unitary Design Approximation} on $\R[G]$), the Four-Factor Design Theorem~\cite{PaperI,PaperII} uniquely selects the four-factor finite group
 \begin{equation}

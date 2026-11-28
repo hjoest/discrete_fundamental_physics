@@ -83,10 +83,10 @@ z_1 <_Z z_2 \quad\Longleftrightarrow\quad \pi_P(z_1) <_P \pi_P(z_2) \qquad (z_1,
 \end{equation}
 \end{axiom}
 
-An ordered pair $e = (z_1, z_2) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $z_1 \prec_Z z_2$ and $e \in E(Z)$, if $z_1 <_Z z_2$ and there exists no $z_3 \in Z$ such that $z_1 <_Z z_3 <_Z z_2$. Every covering link $e = (z_1 \prec_Z z_2) \in E(Z)$ carries the relative group step (or \emph{link holonomy})
+An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $x \prec_Z y$ and $e \in E(Z)$, if $x <_Z y$ and there exists no $w \in Z$ such that $x <_Z w <_Z y$. Every covering link $e = (x \prec_Z y) \in E(Z)$ carries a \emph{link holonomy} $h(e) \in G$ (also written $h_e$), which on flat integrable patches and single-particle chains relates the endpoint group projections by
 \begin{equation}
 \label{eq:link_holonomy}
-h_e \;\equiv\; \pi_G(z_1)^{-1}\,\pi_G(z_2) \;\in\; G \qquad\Longleftrightarrow\qquad \pi_G(z_2) \;=\; \pi_G(z_1)\cdot h_e.
+h(e) \;=\; \pi_G(x)^{-1}\,\pi_G(y) \;\in\; G \qquad\Longleftrightarrow\qquad \pi_G(y) \;=\; \pi_G(x)\cdot h(e).
 \end{equation}
 
 \begin{axiom}[Faithful Regular Action on the Real Group Algebra]
@@ -96,17 +96,17 @@ Let $\R[G] = \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \R\bigr\}$ be the re
 
 \begin{axiom}[Local Ordered Product Conservation]
 \label{ax:product_conservation}
-Let $P_{\mathrm{int}} \subseteq P$ denote the set of interior vertices of $P$ (vertices $p \in P$ possessing at least one incoming covering link and at least one outgoing covering link in $E(Z)$). At every interior vertex $p \in P_{\mathrm{int}}$ with incoming covering links $e_{\mathrm{in},1}, \dots, e_{\mathrm{in},d_{\mathrm{in}}(p)} \in E(Z)$ and outgoing covering links $e_{\mathrm{out},1}, \dots, e_{\mathrm{out},d_{\mathrm{out}}(p)} \in E(Z)$, there exist permutations $\sigma \in S_{d_{\mathrm{in}}(p)}$ and $\tau \in S_{d_{\mathrm{out}}(p)}$ such that
+At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
 \begin{equation}
 \label{eq:product_conservation}
-\prod_{i=1}^{d_{\mathrm{in}}(p)} h_{e_{\mathrm{in},\sigma(i)}} \;=\; \prod_{j=1}^{d_{\mathrm{out}}(p)} h_{e_{\mathrm{out},\tau(j)}} \qquad \text{in } G.
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \qquad \text{in } G.
 \end{equation}
 \end{axiom}
 
 Applying the canonical abelianization homomorphism $\ab : G \to G^{\ab} = G/[G, G]$ (written additively) to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau)$ and yields the additive Kirchhoff current conservation law
 \begin{equation}
 \label{eq:kirchhoff_current}
-\sum_{i=1}^{d_{\mathrm{in}}(p)} \ab\bigl(h_{e_{\mathrm{in},i}}\bigr) \;=\; \sum_{j=1}^{d_{\mathrm{out}}(p)} \ab\bigl(h_{e_{\mathrm{out},j}}\bigr) \qquad \text{in } G^{\ab}.
+\sum_{i=1}^m \ab\bigl(h(u_i)\bigr) \;=\; \sum_{j=1}^n \ab\bigl(h(v_j)\bigr) \qquad \text{in } G^{\ab}.
 \end{equation}
 
 \subsection{The Seven-Generator Presentation of \texorpdfstring{$\Gstar$}{G*}}
@@ -380,7 +380,7 @@ The two color letters $\{F, P\}$ of $G_2 = \Sigma(216 \times 3) \subset \SU(3)$ 
 \label{sec:interaction_vertices}
 %=============================================================================
 
-A direct consequence of the seven-generator presentation of $\Gstar$ is that under the local ordered product conservation law (Axiom~\ref{ax:product_conservation}, $\prod h_{e_{\mathrm{in}}} = \prod h_{e_{\mathrm{out}}}$ at every interior vertex $p \in P_{\mathrm{int}}$), the elementary interaction vertices of the Standard Model are not postulated separately from the group structure: they are the defining relations of $\Gstar$ themselves.
+A direct consequence of the seven-generator presentation of $\Gstar$ is that under the local ordered product conservation law (Axiom~\ref{ax:product_conservation}, $\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$ at every non-boundary event $z \in Z$), the elementary interaction vertices of the Standard Model are not postulated separately from the group structure: they are the defining relations of $\Gstar$ themselves.
 
 Table~\ref{tab:interaction_vertices} lists the five fundamental interaction vertex classes of the Standard Model and the exact defining relation of $\Gstar$ that governs each vertex.
 
@@ -391,7 +391,7 @@ Table~\ref{tab:interaction_vertices} lists the five fundamental interaction vert
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
 \toprule
-\textbf{Physical Interaction Vertex} & \textbf{Defining Relation in $\Gstar$} & \textbf{Explicit Link-Word Identity ($\prod h_{e_{\mathrm{in}}} = \prod h_{e_{\mathrm{out}}}$)} & \textbf{Conserved Vertex Invariants} \\
+\textbf{Physical Interaction Vertex} & \textbf{Defining Relation in $\Gstar$} & \textbf{Explicit Link-Word Identity ($\prod h(u_{\sigma(i)}) = \prod h(v_{\tau(j)})$)} & \textbf{Conserved Vertex Invariants} \\
 \midrule
 1. QED / EW Bremsstrahlung ($e^- \to e^-_{\mathrm{boosted}} + \gamma$) & $r\,s\,t = z_1 \iff t^{-1} = r\cdot(z_1 s)$ in $G_1 = 2I$ & $(t^{-1}, \bar{P}, u_f, q) = (r, 1, 1, 1)\cdot (z_1 s, \bar{P}, u_f, q)$ & $J^{\ab} = (+1,+1,0,+1) \bmod 3$; Shell $1 \to \text{Shell } 4 + \text{Shell } 2$ \\
 \addlinespace
