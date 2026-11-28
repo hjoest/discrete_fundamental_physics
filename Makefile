@@ -37,7 +37,7 @@ docs/paper2_anonymous.pdf: docs/paper2.tex
 	docker run --rm --user "$(UID_GID)" -e HOME=/tmp --entrypoint sh \
 		-v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE) \
 		-c "sed -e 's/pdfauthor={Holger Joest}/pdfauthor={}/g' \
-		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}}|g' \
+		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}\\\\thanks{Developed in collaboration with Gemini 4 Argon (Google DeepMind) and independently audited with Claude Opus 5.5 (Anthropic). Dialogue transcript and zero-dependency verification suite provided as supplementary material (repository URL anonymized for double-anonymous peer review).}}|g' \
 		        -e 's|available at \\\\url{https://github.com/hjoest/discrete_fundamental_physics}\\.|provided as supplementary material (repository URL anonymized for double-anonymous peer review).|g' \
 		        -e 's|H.~Joest, \`\`Discrete|[Author(s) anonymized], \`\`Discrete|g' \
 		        -e 's|, \\\\href{https://doi.org/10.5281/zenodo.[0-9]*}{doi:10.5281/zenodo.[0-9]*}| [DOI anonymized for double-anonymous review]|g' \
@@ -52,7 +52,7 @@ docs/paper3_anonymous.pdf: docs/paper3.tex
 	docker run --rm --user "$(UID_GID)" -e HOME=/tmp --entrypoint sh \
 		-v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE) \
 		-c "sed -e 's/pdfauthor={Holger Joest}/pdfauthor={}/g' \
-		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}}|g' \
+		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}\\\\thanks{Developed in collaboration with Gemini 4 Argon (Google DeepMind) and independently audited with Claude Opus 5.5 (Anthropic). Dialogue transcript and zero-dependency verification suite provided as supplementary material (repository URL anonymized for double-anonymous peer review).}}|g' \
 		        -e 's|available at \\\\url{https://github.com/hjoest/discrete_fundamental_physics}\\.|provided as supplementary material (repository URL anonymized for double-anonymous peer review).|g' \
 		        -e 's|H.~Joest, \`\`Discrete|[Author(s) anonymized], \`\`Discrete|g' \
 		        -e 's|H.~Joest, \`\`Numerical|[Author(s) anonymized], \`\`Numerical|g' \
