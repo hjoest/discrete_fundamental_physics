@@ -143,7 +143,7 @@ By the Frobenius--Schur theorem (1906), $\iota(\chi)$ takes values in $\{+1, 0, 
 
 \begin{definition}[Conjugate-Pair Fusion in {$\R[G]$}]
 \label{def:conjugate_fusion}
-In the Wedderburn decomposition of $\R[G]$ (Proposition~\ref{prop:frobenius_schur}(ii)), \emph{conjugate-pair fusion} is the fusion of a complex-conjugate character pair $(\chi, \bar{\chi})$ with $\iota(\chi) = 0$ ($\chi \neq \bar{\chi}$) into a single simple complex Wedderburn component $M_{d_\chi}(\C)$ on which every real group-algebra element $x = \sum_{g \in G} c_g\,g \in \R[G]$ ($c_g \in \R$) satisfies $\rho_{\bar{\chi}}(x) = \sum_{g \in G} c_g\,\rho_\chi(g)^* = \rho_\chi(x)^*$.
+In the Wedderburn decomposition of $\R[G]$ (Proposition~\ref{prop:frobenius_schur}(ii)), \emph{conjugate-pair fusion} is the identification $\rho_{\bar{\chi}}(x) = \sum_{g \in G} c_g\,\rho_\chi(g)^* = \rho_\chi(x)^*$ for all $x = \sum_{g \in G} c_g\,g \in \R[G]$ ($c_g \in \R$) whenever $\iota(\chi) = 0$ ($\chi \neq \bar{\chi}$), which maps a pair of distinct complex-conjugate irreducible representations $(\rho_\chi, \rho_{\bar{\chi}})$ onto a single shared simple Wedderburn component $M_{d_\chi}(\C) \subset \R[G]$ rather than two independent matrix summands.
 \end{definition}
 
 \begin{proposition}[Frobenius--Schur Multiplicativity in Direct Products]
@@ -161,10 +161,10 @@ For $g = (g_1, \dots, g_k) \in G$, $\chi(g^2) = \prod_{j=1}^k \chi_j(g_j^2)$, so
 
 \begin{definition}[Real Collapse in {$\R[G]$}]
 \label{def:real_collapse}
-In a direct product of finite groups (Proposition~\ref{prop:fs_tensor_reality}), \emph{real collapse} is the collapse of the outer tensor product $\chi_1 \boxtimes \chi_2$ of two quaternionic representations ($\iota(\chi_1) = \iota(\chi_2) = -1$) from $\quat$ to the real division algebra $\R$ ($\iota(\chi_1 \boxtimes \chi_2) = (-1)(-1) = +1$, $\quat \otimes_{\R} \quat \cong M_4(\R)$).
+In a direct product of finite groups (Proposition~\ref{prop:fs_tensor_reality}), \emph{real collapse} is the conversion of the division algebra from $\quat$ to $\R$ under the outer tensor product $\chi_1 \boxtimes \chi_2$ of two quaternionic representations ($\iota(\chi_1) = \iota(\chi_2) = -1$), where $\iota(\chi_1 \boxtimes \chi_2) = (-1)(-1) = +1$ ($\quat \otimes_{\R} \quat \cong M_4(\R)$).
 \end{definition}
 
-Similarly, by Eq.~\eqref{eq:fs_multiplicative}, tensoring a real or quaternionic representation $\rho_0$ ($\iota(\rho_0) = \pm 1$) with a complex-conjugate pair of $1$-dimensional characters $\lambda, \bar{\lambda}$ ($\iota(\lambda) = 0$) yields $\iota(\rho_0 \boxtimes \lambda) = (\pm 1)\cdot 0 = 0$, triggering conjugate-pair fusion (Definition~\ref{def:conjugate_fusion}) of $\rho_0 \boxtimes \lambda$ and $\rho_0 \boxtimes \bar{\lambda}$ into a single complex Wedderburn component.
+Similarly, by Eq.~\eqref{eq:fs_multiplicative}, tensoring a real or quaternionic representation $\rho_0$ ($\iota(\rho_0) = \pm 1$) with a complex-conjugate pair of $1$-dimensional characters $\lambda, \bar{\lambda}$ ($\iota(\lambda) = 0$) yields $\iota(\rho_0 \boxtimes \lambda) = (\pm 1)\cdot 0 = 0$, subjecting $\rho_0 \boxtimes \lambda$ and $\rho_0 \boxtimes \bar{\lambda}$ to conjugate-pair fusion (Definition~\ref{def:conjugate_fusion}) into a single shared complex Wedderburn component.
 
 \begin{proposition}[Unitary and Special Unitary Embedding of Finite Group Representations]
 \label{prop:unitary_embedding}
