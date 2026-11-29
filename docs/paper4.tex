@@ -301,10 +301,36 @@ Quarks ($\mathbf{3}_c$) ($u,c,t$ and $d,s,b$, color $c \in \Fbb_3$) & $w_q(c,g) 
 Antiquarks ($\bar{\mathbf{3}}_c$) ($\bar{u},\bar{c},\bar{t}$ and $\bar{d},\bar{s},\bar{b}$) & $w_{\bar{q}}(c,g) = t^{-1}(C P^{-1} C^{-1} u_c^c)$ $(u_f v_f^{g-1})^{-1}q^{-1}$ & Timelike Shell 1; conjugated by $F^2 = C$ to $\bar{\mathbf{3}}_c$ with opposite triality $P^{-3} = \omega I_3$ & Conjugate irrep $\bar{\mathbf{3}}_f$ ($w_f \mapsto \omega^{-1}$); opposite chiral PQ charge $q^{-1}$ & $90$ ($\Z_{90}$) & $(-1,\, -1, -(g-1),\, -1)$ \\
 \addlinespace
 Higgs Doublet \& PQ Scalar ($H, a_{\mathrm{PQ}}$) & $w_H(a,b) = z_1\,u_f^a v_f^b\,q = (z_1,\, 1,\, u_f^a v_f^b,\, q)$ & Rest-frame Shell 0 ($z_1 = r^2 = t^5 = -I_2$, $v=0, ds^2 = \ell_\Lambda^2$); color singlet $\mathbf{1}_c$ & Abelianized Yukawa characters of $\Delta(27)_f^{\ab}$ ($w_f = [u_f, v_f] \mapsto 1$) & $6$ ($\Z_6$) & $(0,\, a, b,\, +1)$ \\
+\addlinespace
+WIMP Dark Matter Scalar ($\Phi_{\mathrm{DM}}$) & $w_{\mathrm{DM}} = z_1\,\bar{F} = (z_1,\, \bar{F},\, 1,\, 1)$ in $\Sigma[6](\mathbf{3}_{+1}) \in M_3(\R)$ & Rest-frame Shell 0 ($v=0$); real weak triplet of $2T_W/\langle F^2\rangle \cong A_4$; color singlet & Flavor \& PQ singlet ($\Delta[0], \mathrm{PQ}[0]$, $q_f = 0 \neq +1 \implies$ stable) & $4$ ($2$ in $\Sigma[6]$) & $(0,\, 0, 0,\, 0)$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
+
+\subsection{Completeness and Exhaustion of the Particle Dictionary}
+\label{sec:dictionary_exhaustion}
+
+Because conjugation $g \mapsto w g w^{-1}$ in $2I$ rotates spatial propagation directions $\vec{h}(g) \in S^2$ and conjugation in $\Sigma(216 \times 3)$ rotates internal color and weak polarizations without creating distinct particle species, we can verify factor by factor across $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ that Table~\ref{tab:sm_particle_dictionary} exhausts all propagating elementary excitations below the cutoff $\Lambda$:
+\begin{enumerate}
+    \item \emph{Exhaustion of the spacetime factor $2I \subset \Spin(4)$ ($5$ velocity shells and $9$ irreps):}
+    Across Table~\ref{tab:velocity_shells_presentation}, Shell~4 ($r \in 30_a$, $v = 1, ds^2 = 0$) carries all massless null bosons; Shells~1 and~2 ($t \in 12_{a,c}$ and $s = r t^{-1} \in 20_{a,b}$, where Shell~2 is a Shell-1 fermion radiatively dressed by $r$ via $s = r t^{-1}$ and $-t = z_1 t$ is the $2\pi$ spinor phase flip) carry all massive spin-$1/2$ fermions; and Shell~0 ($z_1 = -I_2 \in 1_b$ and $1 \in 1_a$, $v = 0$) carries rest-frame scalars. The remaining velocity shell---Shell~3 ($t^3 = \sigma(t) \in 12_{b,d}$)---consists of Galois-conjugate perpendicular-window ($H_4'$) phasons whose window action penalty scales as $\Delta E_\perp(t^3)/\Delta E_\parallel(t) = \phi^4 \approx 6.854$, confining Shell-3 phasons at the cutoff $\Lambda$ (Paper~III, Theorem~4.2)~\cite{PaperIII}. Likewise, among the four fermionic irreps of $2I$ ($z_{\mathrm{spin}} = -1$), the spin-$3/2$ ($2I[6], d = 4$) and spin-$5/2$ ($2I[8], d = 6$) Rarita--Schwinger representations have rational integer characters ($\sigma(\chi) = \chi$), making them parity vector-like so they acquire cutoff masses $M \sim \Lambda$ and decouple by Georgi's Chiral Survival Theorem~\cite{PaperI}.
+
+    \item \emph{Exhaustion of the null bosons on Shell~4 ($r \in 30_a$ with $\Sigma(216 \times 3)$):}
+    For a free massless boson on Shell~4 ($r \in 30_a$), flavor universality and PQ neutrality fix $u_f = v_f = q = 1$, and color triality confinement~\eqref{eq:color_triality_confinement} requires zero central color triality ($P^3 = z_2 \mapsto 1$). Its second factor must therefore lie in the centerless quotient $\Sigma(216 \times 3)/Z(\Sigma)$ along the normal series $1 \triangleleft \Delta(27)_c/Z(\Sigma) \triangleleft \Sigma(216 \times 3)/Z(\Sigma)$:
+    \begin{itemize}
+        \item the identity $g_\Sigma = 1$ yields the unique massless spin-$2$ graviton $w_G = r = (r, 1, 1, 1)$ in $2I[7](\mathbf{5}_{+1}) \in M_5(\R)$;
+        \item the $3^2 - 1 = 8$ non-identity cosets $u_c^a v_c^b \in \Delta(27)_c/Z(\Sigma) \cong \Fbb_3^2 \setminus \{(0,0)\}$ yield the $8$ massless gluons $w_g(a,b) = r\,u_c^a v_c^b$;
+        \item in the color-singlet electroweak quotient $2T_W = \Sigma(216 \times 3)/\Delta(27)_c \cong \SL(2,\Fbb_3) = Q_8 \rtimes \Z_3$, the unique non-trivial central element $C = F^2 \in Z(2T_W)$ (commuting with the Higgs VEV and carrying $\bar{C} = 1 \in \Sigma^{\ab}$) yields the unique massless photon $w_\gamma = r\,F^2$, while all non-central elements ($\bar{F} \in Q_8 \setminus \{\pm 1\}$ and $\bar{P}^{\pm 1}$) scatter off the electroweak Higgs doublet VEV $\Sigma[3,4,5]$ via $r = s\,t$ to form the $3$ massive weak bosons $W^+, W^-, Z^0$.
+    \end{itemize}
+    No other subgroup or coset exists in $\Sigma(216 \times 3)/Z(\Sigma)$, ruling out any additional gauge bosons.
+
+    \item \emph{Exhaustion of the timelike fermions on Shell~1 ($t, t^{-1} \in 12_a$):}
+    In the flavor factor $\Delta(27)_f$, the $9$ abelian characters $\Delta[0..8]$ have trivial central commutator $w_f = [u_f, v_f] \mapsto 1$ ($q_f = 0$), making them vector-like under $Z(\Delta(27)_f) \cong \Z_3$ so they decouple at $\Lambda$; only the faithful triplet $\mathbf{3}_f = \Delta[9]$ ($w_f \mapsto \omega$, particles) and antitriplet $\bar{\mathbf{3}}_f = \Delta[10]$ ($w_f \mapsto \omega^{-1}$, antiparticles) survive, each spanned by the $3$ $u_f$-eigenstates $u_f v_f^{g-1}$ ($g \in \{1, 2, 3\}$), forbidding a fourth generation or flavor-singlet chiral fermion. In $\Sigma(216 \times 3)$, central color triality $z_2 = P^3 \in \{1, \omega^2, \omega\}$ partitions surviving fermions into color singlets ($P^3 \mapsto 1$, factoring through $2T_W$ with $2T_W^{\ab} = \langle \bar{P}\rangle \cong \Z_3$: either $\bar{P} \mapsto 1$ giving the $3$ neutrinos $t\,u_f v_f^{g-1}\,q$, or $\bar{P} \mapsto \omega^{\pm 1}$ giving the $3$ charged leptons $t\,\bar{P}\,u_f v_f^{g-1}\,q$ and $3$ charged antileptons) and color triplets/antitriplets ($P^3 \mapsto \omega^{\pm 1}$, giving the $3$-color quarks $t\,P u_c^c\,u_f v_f^{g-1}\,q$ and $F^2$-conjugate antiquarks, while the $9\text{D}$ irreps $\Sigma[22,23]$ have trivial $\Z_3^{\ab}$ hypercharge orbits $Y = 0$ and decouple at $\Lambda$).
+
+    \item \emph{Exhaustion of the rest-frame scalars on Shell~0 ($z_1 = r^2 = t^5 = -I_2$):}
+    For a color-singlet ($u_c = v_c = P^3 = 1$, preserving unbroken $\SU(3)_c$) scalar on the rest clock $z_1 \in 1_b$, states charged under $\Delta(27)_f^{\ab} \times \Z_3^{\mathrm{PQ}}$ ($q \neq 1$) form the flavon-Higgs doublets and PQ scalars $w_H(a,b) = z_1\,u_f^a v_f^b\,q$, while in the flavor- and PQ-neutral sector ($u_f = v_f = q = 1$) the unique non-trivial strictly real ($\iota = +1$) Wedderburn block is $(2I[0](\mathbf{1}_{+1}), \Sigma[6](\mathbf{3}_{+1}) \in M_3(\R), \Delta[0], \mathrm{PQ}[0])$---the real weak-triplet WIMP dark matter scalar $\Phi_{\mathrm{DM}}$ ($w_{\mathrm{DM}} = z_1\,\bar{F}$ in $2T_W/\langle F^2\rangle \cong A_4$), whose central flavor triality $q_f = 0 \neq +1$ forbids linear decays into Standard Model fermions to all orders~\cite{PaperI}.
+\end{enumerate}
 
 %=============================================================================
 \section{Case Studies of Fundamental Gauge and Matter Excitations}
