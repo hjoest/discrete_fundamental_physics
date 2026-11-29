@@ -321,7 +321,8 @@ def verify_particle_words_and_vertices() -> None:
                 return k
         return -1
 
-    ord_photon = word_order(q_r, I3, I3, 0)
+    ord_graviton = word_order(q_r, I3, I3, 0)
+    ord_photon = word_order(q_r, C_mat, I3, 0)
     ord_gluon = word_order(q_r, uc_mat, I3, 0)
     # In G_* / [G_2, G_2], P_bar has order 3 (represented by diag(1, w, w^2)); in G_* itself P has order 9
     Pbar_mat = uf_mat
@@ -331,25 +332,28 @@ def verify_particle_words_and_vertices() -> None:
     ord_quark = word_order(q_t, mat3_mul(P_mat, uc_mat), uf_mat, 1)
     ord_higgs = word_order(q_z1, I3, vf_mat, 1)
 
-    print(f"  Photon w_gamma = (r, 1, 1, 1)                 : cyclic order = {ord_photon:2d} (Z_4)")
+    print(f"  Graviton w_G   = (r, 1, 1, 1)                 : cyclic order = {ord_graviton:2d} (Z_4 in G_*, Z_2 in rho_7)")
+    print(f"  Photon w_gamma = (r, F^2, 1, 1)               : cyclic order = {ord_photon:2d} (Z_4)")
     print(f"  Gluon w_g(1,0) = (r, u_c, 1, 1)               : cyclic order = {ord_gluon:2d} (Z_12)")
     print(f"  Electron h_e-  = (t, P_bar, u_f, q)           : cyclic order = {ord_electron_quot:2d} in G_*/[G_2,G_2] ({ord_electron_full} in G_*)")
     print(f"  Positron h_e+  = (t^-1, P_bar^-1, u_f^-1, q^-1): cyclic order = {ord_positron_quot:2d} in G_*/[G_2,G_2]")
     print(f"  Quark w_q(1,1) = (t, P u_c, u_f, q)           : cyclic order = {ord_quark:2d} (Z_90)")
     print(f"  Higgs w_H(0,1) = (z_1, 1, v_f, q)             : cyclic order = {ord_higgs:2d} (Z_6)")
-    assert (ord_photon, ord_gluon, ord_electron_quot, ord_electron_full, ord_positron_quot, ord_quark, ord_higgs) == (
-        4, 12, 30, 90, 30, 90, 6
+    assert (ord_graviton, ord_photon, ord_gluon, ord_electron_quot, ord_electron_full, ord_positron_quot, ord_quark, ord_higgs) == (
+        4, 4, 12, 30, 90, 30, 90, 6
     )
 
-    # Verify Vertex Identity 1: QED Bremsstrahlung (z_1 t^-1, P^-1, u_f^-1, q^-1) * (s^-1, P, u_f, q) = (r, 1, 1, 1)
+    # Verify Vertex Identity 1: QED Bremsstrahlung (t^-1, P_bar, u_f, q) = (r, F^2, 1, 1) * (z_1 s, F^2 P_bar, u_f, q)
     lhs_brems_1 = q_mul(q_mul(q_z1, q_inv(q_t)), q_inv(q_s))
     assert q_key(lhs_brems_1) == q_key(q_r)
-    print("  Verified Vertex 1 (QED Bremsstrahlung)        : (z_1 t^-1, P^-1, u_f^-1, q^-1)*(s^-1, P, u_f, q) == (r, 1, 1, 1)")
+    assert mat3_key(mat3_pow(C_mat, 2)) == mat3_key(I3)
+    print("  Verified Vertex 1 (QED Bremsstrahlung)        : (t^-1, P_bar, u_f, q) == (r, F^2, 1, 1)*(z_1 s, F^2 P_bar, u_f, q)")
 
-    # Verify Vertex Identity 2: e^- e^+ -> 2 gamma Annihilation (t, P, u_f, q)*(z_1 t^-1, P^-1, u_f^-1, q^-1) = (r^2, 1, 1, 1)
+    # Verify Vertex Identity 2: e^- e^+ -> 2 gamma Annihilation (t, P_bar, u_f, q)*(z_1 t^-1, P_bar^-1, u_f^-1, q^-1) = (r, F^2, 1, 1)^2
     lhs_ann_1 = q_mul(q_t, q_mul(q_z1, q_inv(q_t)))
     assert q_key(lhs_ann_1) == q_key(q_pow(q_r, 2)) == q_key(q_z1)
-    print("  Verified Vertex 2 (e^- e^+ -> 2 gamma)        : h_e- * (z_1 h_e+) == (z_1, 1, 1, 1) == w_gamma * w_gamma")
+    assert mat3_key(mat3_mul(C_mat, C_mat)) == mat3_key(I3)
+    print("  Verified Vertex 2 (e^- e^+ -> 2 gamma)        : h_e- * (z_1 h_e+) == (z_1, 1, 1, 1) == (r, F^2, 1, 1)^2")
 
     # Verify Vertex Identity 3: QCD Quark-Gluon Color Shift
     rhs_qcd_1 = q_mul(q_r, q_mul(q_z1, q_s))
