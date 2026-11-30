@@ -1201,9 +1201,8 @@
       }),
       higgs_00: makeParticleSpecies({
         id: "higgs_00", name: "Light SM Higgs h⁰ (125.7 GeV)", symbol: "h⁰", symbolTex: "h^0",
-        word: "z₁", wordTex: "z_1", tupleStr: "(z₁, 1, 1, 1)",
-        c1: id_z1, c2: 0, c3: 0, c4: 0,
-        orbitG1: [id_z1, 0], // Spin-0 scalar kernel Z(2I) = {z_1, 1} of 2I[0](1_+1)
+        word: "1", wordTex: "1", tupleStr: "(1, 1, 1, 1)",
+        c1: 0, c2: 0, c3: 0, c4: 0,
         gens: ["r", "t"], color: "#34d399"
       }),
       higgs_01: makeParticleSpecies({
@@ -2625,7 +2624,9 @@
                   if (G2.mul[A.c2][B.c2] !== rt2 || G3.mul[A.c3][B.c3] !== rt3 || G4.mul[A.c4][B.c4] !== rt4) continue;
                   const candRays = [];
                   for (const a1 of A.orbitG1) {
-                    const b1 = G1.mul[G1.inv[a1]][rt1];
+                    // For a resting Shell-0 scalar resonance (v = 0, rt1 in Z(2I) = {0, z_1}),
+                    // 3-momentum conservation h_vec(a1) + h_vec(b1) = 0 requires the antipodal inverse b1 = a1^-1
+                    const b1 = G1.inv[a1];
                     if (B.orbitSet.has(b1)) {
                       if (A.id === B.id && a1 > b1) continue;
                       candRays.push([
@@ -2635,7 +2636,8 @@
                     }
                   }
                   if (candRays.length > 0) {
-                    const rIdx = selectedBranch ? (selectedBranch.rayIdx % candRays.length) : 0;
+                    const baseRayIdx = selectedBranch ? selectedBranch.rayIdx : 0;
+                    const rIdx = (baseRayIdx + ((oc.trackId || 1) - 1)) % candRays.length;
                     decayRay = candRays[rIdx];
                     break;
                   }
