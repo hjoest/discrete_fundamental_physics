@@ -1626,6 +1626,7 @@
     };
 
     const state = {
+      activePreset: "annihilation",
       arenaTime: 0.00,
       playing: true,
       speed: 1.0,
@@ -1651,6 +1652,186 @@
     };
 
     let currentSimulation = null;
+    let isApplyingUrlState = false;
+
+    function syncStateToUrl() {
+      if (isApplyingUrlState || typeof window === "undefined" || !window.history || !window.history.replaceState) {
+        return;
+      }
+      const params = new URLSearchParams();
+      if (state.activePreset) params.set("preset", state.activePreset);
+      params.set("count", String(state.particleCount));
+      for (let i = 0; i < 3; i++) {
+        const sl = state.slots[i];
+        params.set(`s${i + 1}`, sl.species);
+        params.set(`o${i + 1}`, String(sl.orbitIdx));
+        params.set(`e${i + 1}`, String(sl.energySlider));
+      }
+      if (state.selectedBranch) {
+        params.set("branch", String(state.selectedBranch.factIdx));
+        params.set("ray", String(state.selectedBranch.rayIdx));
+      } else {
+        params.set("branch", "all");
+      }
+      params.set("L", String(ARENA_L));
+      params.set("tmaxRatio", String(TIME_HORIZON_FACTOR));
+      params.set("tDecay", String(state.posetDecayTime));
+      params.set("t", state.arenaTime.toFixed(2));
+      params.set("play", state.playing ? "1" : "0");
+      params.set("speed", String(state.speed));
+      params.set("diamonds", state.showDiamonds ? "1" : "0");
+      params.set("trails", state.showTrails ? "1" : "0");
+      params.set("shells", state.showShells ? "1" : "0");
+      params.set("labels", state.showLabels ? "1" : "0");
+      params.set("yaw", state.yaw.toFixed(2));
+      params.set("pitch", state.pitch.toFixed(2));
+      params.set("zoom", state.zoom.toFixed(2));
+      const newUrl = `${window.location.pathname}?${params.toString()}${window.location.hash || ""}`;
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    function loadStateFromUrl() {
+      if (typeof window === "undefined" || !window.location) return false;
+      const params = new URLSearchParams(window.location.search);
+      if ([...params.keys()].length === 0) return false;
+
+      isApplyingUrlState = true;
+      try {
+        // 1. Apply base preset if valid
+        const presetParam = params.get("preset");
+        if (presetParam && PRESETS[presetParam]) {
+          state.activePreset = presetParam;
+          const preset = PRESETS[presetParam];
+          state.particleCount = preset.count;
+          state.selectedBranch = null;
+          for (let i = 0; i < 3; i++) {
+            state.slots[i].species = preset.slots[i].species;
+            state.slots[i].orbitIdx = preset.slots[i].orbitIdx;
+            state.slots[i].energySlider = preset.slots[i].energySlider !== undefined ? preset.slots[i].energySlider : 34;
+          }
+          const presetSel = document.getElementById("preset-select");
+          if (presetSel) presetSel.value = presetParam;
+        }
+
+        // 2. Override particle count & per-slot settings (s1..s3, o1..o3, e1..e3)
+        if (params.has("count")) {
+          const c = parseInt(params.get("count"), 10);
+          if (c >= 1 && c <= 3) state.particleCount = c;
+        }
+        for (let i = 0; i < 3; i++) {
+          const spKey = params.get(`s${i + 1}`);
+          if (spKey && PARTICLE_DICTIONARY[spKey]) {
+            state.slots[i].species = spKey;
+          }
+          populateOrbitDropdown(i);
+          if (params.has(`o${i + 1}`)) {
+            const oIdx = parseInt(params.get(`o${i + 1}`), 10);
+            const sp = PARTICLE_DICTIONARY[state.slots[i].species];
+            if (!Number.isNaN(oIdx) && oIdx >= 0 && oIdx < sp.orbitG1.length) {
+              state.slots[i].orbitIdx = oIdx;
+            }
+          }
+          if (params.has(`e${i + 1}`)) {
+            const eVal = parseFloat(params.get(`e${i + 1}`));
+            if (!Number.isNaN(eVal)) {
+              state.slots[i].energySlider = Math.max(0, Math.min(100, eVal));
+            }
+          }
+          const eSlider = document.getElementById(`slot-energy-${i}`);
+          if (eSlider) eSlider.value = String(state.slots[i].energySlider);
+          populateOrbitDropdown(i);
+        }
+
+        // 3. Arena geometry L, tmaxRatio, and posetDecayTime
+        if (params.has("L")) {
+          const lVal = parseFloat(params.get("L"));
+          if (!Number.isNaN(lVal)) ARENA_L = Math.max(6.0, Math.min(24.0, lVal));
+        }
+        if (params.has("tmaxRatio")) {
+          const rVal = parseFloat(params.get("tmaxRatio"));
+          if (!Number.isNaN(rVal)) TIME_HORIZON_FACTOR = Math.max(1.0, Math.min(10.0, rVal));
+        }
+        ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
+        N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
+        if (arenaLSlider) arenaLSlider.value = String(ARENA_L);
+        if (arenaTMaxRatioSlider) arenaTMaxRatioSlider.value = String(TIME_HORIZON_FACTOR);
+
+        if (params.has("tDecay")) {
+          const tdVal = parseFloat(params.get("tDecay"));
+          if (!Number.isNaN(tdVal)) state.posetDecayTime = Math.max(1.0, Math.min(ARENA_T_MAX * 0.85, tdVal));
+          const decSlider = document.getElementById("poset-decay-slider");
+          if (decSlider) decSlider.value = String(state.posetDecayTime);
+        }
+
+        // 4. Selected branch & ray
+        if (params.has("branch")) {
+          const bStr = params.get("branch");
+          if (bStr === "all" || bStr === "") {
+            state.selectedBranch = null;
+          } else {
+            const fIdx = parseInt(bStr, 10);
+            const rIdx = params.has("ray") ? (parseInt(params.get("ray"), 10) || 0) : 0;
+            if (!Number.isNaN(fIdx) && fIdx >= 0) {
+              state.selectedBranch = { factIdx: fIdx, rayIdx: Math.max(0, rIdx) };
+            }
+          }
+        }
+
+        // 5. Playback state (t, play, speed)
+        if (params.has("speed")) {
+          const spVal = parseFloat(params.get("speed"));
+          if ([0.5, 1, 2].includes(spVal)) {
+            state.speed = spVal;
+            const spSel = document.getElementById("speed-select");
+            if (spSel) spSel.value = String(spVal);
+          }
+        }
+        if (params.has("play")) {
+          state.playing = params.get("play") !== "0" && params.get("play") !== "false";
+        }
+        document.getElementById("btn-play-pause").textContent = state.playing ? "⏸ Pause" : "▶ Play";
+
+        // 6. 3D view toggles & camera orientation
+        const parseBool = (val, fallback) => (val === null ? fallback : (val !== "0" && val !== "false"));
+        state.showDiamonds = parseBool(params.get("diamonds"), state.showDiamonds);
+        state.showTrails = parseBool(params.get("trails"), state.showTrails);
+        state.showShells = parseBool(params.get("shells"), state.showShells);
+        state.showLabels = parseBool(params.get("labels"), state.showLabels);
+        document.getElementById("btn-toggle-diamonds").classList.toggle("active", state.showDiamonds);
+        document.getElementById("btn-toggle-trails").classList.toggle("active", state.showTrails);
+        document.getElementById("btn-toggle-shells").classList.toggle("active", state.showShells);
+        document.getElementById("btn-toggle-labels").classList.toggle("active", state.showLabels);
+
+        if (params.has("yaw")) {
+          const yVal = parseFloat(params.get("yaw"));
+          if (!Number.isNaN(yVal)) state.yaw = yVal;
+        }
+        if (params.has("pitch")) {
+          const pVal = parseFloat(params.get("pitch"));
+          if (!Number.isNaN(pVal)) state.pitch = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, pVal));
+        }
+        if (params.has("zoom")) {
+          const zVal = parseFloat(params.get("zoom"));
+          if (!Number.isNaN(zVal)) state.zoom = Math.max(0.45, Math.min(2.8, zVal));
+        }
+
+        updateCayleySimulationAndUI();
+        if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
+          const numFacts = currentSimulation.solved.factorizations.length;
+          if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
+            state.selectedBranch = null;
+            updateCayleySimulationAndUI();
+          }
+        }
+
+        const tInit = params.has("t") ? parseFloat(params.get("t")) : 0.00;
+        setArenaTime(Number.isNaN(tInit) ? 0.00 : tInit);
+      } finally {
+        isApplyingUrlState = false;
+      }
+      syncStateToUrl();
+      return true;
+    }
 
     function populateOrbitDropdown(slotIdx) {
       const sp = PARTICLE_DICTIONARY[state.slots[slotIdx].species];
@@ -1713,6 +1894,9 @@
     function applyPreset(presetKey) {
       const preset = PRESETS[presetKey];
       if (!preset) return;
+      state.activePreset = presetKey;
+      const presetSel = document.getElementById("preset-select");
+      if (presetSel) presetSel.value = presetKey;
       state.particleCount = preset.count;
       state.selectedBranch = null;
       for (let i = 0; i < 3; i++) {
@@ -1937,6 +2121,7 @@
       tbody.appendChild(trTot);
 
       updateTimeLabels();
+      syncStateToUrl();
     }
 
     // ============================================================================
@@ -3017,24 +3202,28 @@
     canvas.addEventListener("pointerup", e => {
       state.dragging = false;
       canvas.releasePointerCapture(e.pointerId);
+      syncStateToUrl();
     });
 
     canvas.addEventListener("dblclick", () => {
       state.yaw = -0.64;
       state.pitch = 0.40;
       state.zoom = 1.06;
+      syncStateToUrl();
     });
 
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
       const factor = Math.exp(-e.deltaY * 0.0012);
       state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * factor));
+      syncStateToUrl();
     }, { passive: false });
 
     timeSlider.addEventListener("input", () => {
       state.playing = false;
       document.getElementById("btn-play-pause").textContent = "▶ Play";
       setArenaTime(parseFloat(timeSlider.value));
+      syncStateToUrl();
     });
 
     if (arenaLSlider) {
@@ -3045,6 +3234,7 @@
         N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
         updateCayleySimulationAndUI();
         setArenaTime(Math.min(ARENA_T_MAX, state.arenaTime * (ARENA_T_MAX / oldTMax)));
+        syncStateToUrl();
       });
     }
 
@@ -3055,6 +3245,7 @@
         N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
         updateCayleySimulationAndUI();
         setArenaTime(Math.min(ARENA_T_MAX, state.arenaTime));
+        syncStateToUrl();
       });
     }
 
@@ -3082,18 +3273,21 @@
         setArenaTime(0);
       }
       document.getElementById("btn-play-pause").textContent = state.playing ? "⏸ Pause" : "▶ Play";
+      syncStateToUrl();
     });
 
     document.getElementById("btn-step-back").addEventListener("click", () => {
       state.playing = false;
       document.getElementById("btn-play-pause").textContent = "▶ Play";
       setArenaTime(state.arenaTime - 0.25);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-step-fwd").addEventListener("click", () => {
       state.playing = false;
       document.getElementById("btn-play-pause").textContent = "▶ Play";
       setArenaTime(state.arenaTime + 0.25);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-step-ToCollision").addEventListener("click", () => {
@@ -3108,10 +3302,12 @@
         }
       }
       setArenaTime(bestStep * STEP_DT);
+      syncStateToUrl();
     });
 
     document.getElementById("speed-select").addEventListener("change", e => {
       state.speed = parseFloat(e.target.value);
+      syncStateToUrl();
     });
 
     document.getElementById("preset-select").addEventListener("change", e => {
@@ -3152,27 +3348,32 @@
     document.getElementById("btn-toggle-diamonds").addEventListener("click", e => {
       state.showDiamonds = !state.showDiamonds;
       e.currentTarget.classList.toggle("active", state.showDiamonds);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-toggle-trails").addEventListener("click", e => {
       state.showTrails = !state.showTrails;
       e.currentTarget.classList.toggle("active", state.showTrails);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-toggle-shells").addEventListener("click", e => {
       state.showShells = !state.showShells;
       e.currentTarget.classList.toggle("active", state.showShells);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-toggle-labels").addEventListener("click", e => {
       state.showLabels = !state.showLabels;
       e.currentTarget.classList.toggle("active", state.showLabels);
+      syncStateToUrl();
     });
 
     document.getElementById("btn-reset-camera").addEventListener("click", () => {
       state.yaw = -0.64;
       state.pitch = 0.40;
       state.zoom = 1.06;
+      syncStateToUrl();
     });
 
     let lastFrameTime = performance.now();
@@ -3261,8 +3462,12 @@
     initDropdowns();
     resizeCanvas();
     renderStaticMath();
-    applyPreset("annihilation");
-    setArenaTime(0.00);
+    window.addEventListener("popstate", () => { loadStateFromUrl(); });
+    if (!loadStateFromUrl()) {
+      applyPreset("annihilation");
+      setArenaTime(0.00);
+      syncStateToUrl();
+    }
     requestAnimationFrame(animate);
   </script>
 </body>
