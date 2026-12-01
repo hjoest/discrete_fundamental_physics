@@ -6,7 +6,7 @@ This document records the primary theoretical and computational outcome of our i
 
 ## 1. Executive Summary
 
-When tested strictly over the **real group algebra $\mathbb{R}[G]$** (using Frobenius–Schur indicators $\iota(\chi) \in \{+1, 0, -1\}$) and evaluated under the **ordered product conservation law** ($\prod \pi_G(u_{\sigma(i)}) = \prod \pi_G(v_{\tau(j)})$):
+When tested strictly over the **real group algebra $\mathbb{R}[G]$** (using Frobenius–Schur indicators $\iota(\chi) \in \{+1, 0, -1\}$) and evaluated under the **ordered product conservation law** ($\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$ on link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y)$):
 
 1. Several candidates that appeared promising over $\mathbb{C}$ in the initial exploratory dialogue—specifically **$2I$ alone**, **$\Sigma(216)$**, and **$2I \times \mathrm{PSL}(2, \mathbb{F}_7)$**—fail critical structural tests (missing complex $M_3(\mathbb{C})$ color blocks, producing only $N_g = 1$ generation, or suffering complete abelianization triviality $G^{\text{ab}} = \{1\}$ and high-degree causal washout).
 2. **One group of order 648—the faithful Hessian group $\Sigma(216 \times 3) \subset \mathrm{SU}(3)$—emerges as the standout candidate**, simultaneously producing Connes' full Standard Model gauge algebra $\mathbb{C} \oplus \mathbb{H} \oplus M_3(\mathbb{C})$, **3 fermion generations ($N_g = 3$)**, **3 generations of $(2,3)$ quark multiplets ($M_6(\mathbb{C})^3$)**, an **8D gluon octet ($M_8$)**, and an **exact conserved $\mathbb{Z}_3$ Kirchhoff charge** within a single group.
@@ -57,7 +57,7 @@ Five structural properties make this single group of order 648 look remarkably l
    Its 8-dimensional irreps ($8_{+1}$ and $8_0^2$) match the dimension of the $\mathrm{SU}(3)_c$ gluon octet ($\mathbf{3} \otimes \bar{\mathbf{3}} = \mathbf{8} \oplus \mathbf{1}$).
 5. **Non-Trivial Abelianization & Causal Selectivity:**
    Unlike $2I$ and $\mathrm{PSL}(2, \mathbb{F}_7)$, $\Sigma(216 \times 3)$ is **not** perfect: its commutator subgroup has order 216, leaving an abelianization $\Sigma(216 \times 3)^{\text{ab}} \cong \mathbb{Z}_3$ and center $Z(G) \cong \mathbb{Z}_3$.
-   - Under the ordered product law $\prod \pi_G(u_{\sigma(i)}) = \prod \pi_G(v_{\tau(j)})$, this enforces an **exact conserved $\mathbb{Z}_3$ charge** (analogous to triality / $B - L \bmod 3$) at every vertex of the poset.
+   - Under the ordered product law $\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$, this enforces an **exact conserved $\mathbb{Z}_3$ charge** (analogous to triality / $B - L \bmod 3$) at every vertex of the poset.
    - In the manifold-like degree window $d \in \{2, 3, 4\}$, it achieves the strongest causal selectivity of all tested groups: **$7.42\text{ bits}$** at $d=2$, **$4.50\text{ bits}$** at $d=3$, and **$1.97\text{ bits}$** at $d=4$ ([`computational_results.md`](computational_results.md#L136)).
 
 ---

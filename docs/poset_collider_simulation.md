@@ -24,9 +24,9 @@ Because the 120 vertices of the regular 4D 600-cell are the elements of the **bi
 
 ## 2. Experiment 1: Vacuum Initialization & Emergent 4D Geometry Across Strategies
 
-All links $e = (u \prec_P v)$ are initialized in the vacuum identity state $g_e = 1 \in G_\star$, where Axiom 3 ($\prod_{i=1}^m 1 = \prod_{j=1}^n 1 = 1$) holds identically at every interior vertex.
+All links $e = (u \prec_P v)$ are initialized in the vacuum identity state $g_e = 1 \in G_\star$, where Axiom 1.3 ($\prod_{i=1}^m 1 = \prod_{j=1}^n 1 = 1$) holds identically at every interior vertex.
 
-| Arena Strategy | Events $N = L^4$ | Covering Links | Out-Degree $\langle d_{\text{out}}\rangle$ | In-Degree $\langle d_{\text{in}}\rangle$ | Vacuum Axiom 3 Pass | Myrheim–Meyer Dim $D_{\text{MM}}$ | Spectral Dim $D_{\text{spec}}$ | Light-Cone Speed $c_{\text{eff}}$ | Directional Anisotropy $\Delta c / c$ |
+| Arena Strategy | Events $N = L^4$ | Covering Links | Out-Degree $\langle d_{\text{out}}\rangle$ | In-Degree $\langle d_{\text{in}}\rangle$ | Vacuum Axiom 1.3 Pass | Myrheim–Meyer Dim $D_{\text{MM}}$ | Spectral Dim $D_{\text{spec}}$ | Light-Cone Speed $c_{\text{eff}}$ | Directional Anisotropy $\Delta c / c$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`cubic`** | 10,000 | 36,000 | `4.00 +/- 0.00` | `4.00 +/- 0.00` | `100.0%` | **`3.34`** | **`3.22`** | `1.088` | **`0.4071`** |
 | **`poisson`** | 10,000 | 36,413 | `4.00 +/- 0.00` | `3.89 +/- 0.66` | `100.0%` | **`4.14`** | **`3.87`** | `0.606` | **`0.0163`** |
@@ -81,9 +81,9 @@ A 2-component discrete Weyl spinor wavepacket $|\Psi(t_0)\rangle$ carrying inter
 
 ---
 
-## 4. Experiment 3: "Miniature LHC" Head-On $2 \to 2$ Collision & Axiom 3 Vertex Scattering
+## 4. Experiment 3: "Miniature LHC" Head-On $2 \to 2$ Collision & Axiom 1.3 Vertex Scattering
 
-Two counter-propagating quantum wavepackets $A$ ($\vec{k}_A = (+k_0, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-k_0, 0, 0)$, starting at $x_B = 0.75 L$) are fired head-on into the vacuum arena. Where their wavefunctions overlap at shared spacetime vertices $v \in P$, Axiom 3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\sigma, \tau) \in S_4 \times S_4$:
+Two counter-propagating quantum wavepackets $A$ ($\vec{k}_A = (+k_0, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-k_0, 0, 0)$, starting at $x_B = 0.75 L$) are fired head-on into the vacuum arena. Where their wavefunctions overlap at shared spacetime vertices $v \in P$, Axiom 1.3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\sigma, \tau) \in S_4 \times S_4$:
 
 | Arena Strategy | Active Collision Vertices | Integrated Luminosity $\mathcal{L}_{AB}$ | Collision Center $(t_{\text{CM}}, x_{\text{CM}})$ | $S_4 \times S_4$ Channels | Arena Link $[g_A, g_B] \neq 1$ ($2I$ / $\Sigma(648)$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{1}_{\text{lepton}}$ (Exact $1/9$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{8}_{\text{gluon}}$ (Exact $8/9$) | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -213,7 +213,7 @@ Using Experiment 7's unquenched coupled 1-loop 9-channel ratio $R_{d/e}^{\text{9
 
 ## 10. Summary of Top-Down Insights from the 4D Poset Collider
 
-1. **Vacuum Stability:** Initializing all covering links to the identity element $1 \in G_\star$ satisfies Axiom 3 at $100\%$ of interior vertices across all three 4D spacetime arena strategies (`cubic`, `poisson`, `aperiodic`).
+1. **Vacuum Stability:** Initializing all covering links to the identity element $1 \in G_\star$ satisfies Axiom 1.3 at $100\%$ of interior vertices across all three 4D spacetime arena strategies (`cubic`, `poisson`, `aperiodic`).
 2. **Why the 4D Aperiodic Tiling Wins (Open Problem 1 — Kinematic Isotropy):**
    - The `cubic` lattice has zero degree variance ($d = 4.00 \pm 0.00$), but suffers from the largest directional light-cone anisotropy ($\Delta c / c = 0.4071$) and $100\%$ degree-4 $\mathrm{SO}(4)$ tensor anisotropy.
    - The `poisson` sprinkling reduces directional anisotropy statistically, but introduces higher local degree variance ($\mathrm{std}(d_{\text{in}}) = 0.66$) and lower 1-loop causal diamond closure.
@@ -228,4 +228,4 @@ Using Experiment 7's unquenched coupled 1-loop 9-channel ratio $R_{d/e}^{\text{9
    - Using $R_{d/e}^{\text{9ch}}(M_Z) = 1.9097$, all 12 dimensionful masses and scales ($v_{\text{ew}}, m_t, m_b, m_\tau, m_\mu, m_e, m_s, m_d, m_c, m_u, m_{\nu_3}, E_\Lambda$) are predicted from **$M_Z = 91.1876\text{ GeV}$ alone** with an unquenched mean absolute error of **`7.39%`** (down from $10.00\%$ unquenched pure-gauge, or $5.16\%$ with the quenched $4/11$ baseline). Enumerating all `2,268` group-invariant monomials across the 6 measured scale hierarchies yields a look-elsewhere-corrected joint probability of **`1.032e-05`** (**`4.26 sigma`** one-sided).
 7. **Quantum Wavepackets & Miniature LHC Collisions:**
    - Firing discrete $2I[1]$ Weyl spinor wavepackets uses exact unitary $\mathrm{SU}(2)$ single-link transport gates while exhibiting relativistic group-velocity drift and quantum dispersion across slice-normalized causal slices.
-   - In head-on $2 \to 2$ collisions at shared $d=4$ vertices, summing over the $(4!)^2 = 576$ Axiom 3 permutations reproduces the non-abelian commutator cross-sections on the arena links and the exact $1/9 = N_c^{-2}$ color-singlet lepton branching ratio.
+   - In head-on $2 \to 2$ collisions at shared $d=4$ vertices, summing over the $(4!)^2 = 576$ Axiom 1.3 permutations reproduces the non-abelian commutator cross-sections on the arena links and the exact $1/9 = N_c^{-2}$ color-singlet lepton branching ratio.

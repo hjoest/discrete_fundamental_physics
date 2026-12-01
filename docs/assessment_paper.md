@@ -29,7 +29,7 @@ The framework $(P, G, Z, \prec_Z)$ achieves something qualitatively different:
    - the **Planck hierarchy** $M_{\text{Pl}}/m_p = \sqrt{2}\,\lvert G_{\text{core}} \rvert^3 = 1.309 \times 10^{19}$ ($0.58\%$ error) and $\alpha_G(m_p) = \frac{1}{2}\lvert G_{\text{core}} \rvert^{-6} = 5.838 \times 10^{-39}$ ($1.15\%$ error),
    - the **poset unification scale** $\Lambda/M_Z = \lvert G_{\text{core}} \rvert^2 / 8 = 5.510 \times 10^{11}$ ($0.95\%$ error),
    - the **flavon-Higgs threshold** $M_{\text{fl}}/M_Z = \lvert G_{\text{core}} \rvert \lvert G_{\text{core}}^{\text{ab}} \rvert = 5.669 \times 10^7$ ($3.77\%$ error, where 2-loop criticality $\lambda(M_{\text{fl}}) = 0$ predicts $m_H = 125.10\text{ GeV}$ to $0.12\%$),
-   - the **WIMP dark matter triplet mass** $M_{\text{DM}} = M_Z \lvert G_{\text{core}}^{\text{ab}} \rvert = 2.462\text{ TeV}$ ($\Omega_{\text{DM}} h^2 = 0.1208$ to $0.67\%$),
+   - the **WIMP dark matter triplet mass** $M_{\text{DM}} = M_Z \lvert G_{\text{core}}^{\text{ab}} \rvert = 2.462\text{ TeV}$ ($\Omega_{\text{DM}}^{\text{Somm}} h^2 = 0.1190$ to $0.82\%$ with Sommerfeld enhancement; $0.1208$ tree-level),
    - the **atmospheric Dirac neutrino mass** $m_{\nu_3} = v_{\text{ew}}^2 / (M_Z \lvert G_{\text{core}} \rvert \lvert G_{\text{Option D}} \rvert) = 50.27\text{ meV}$ ($0.33\%$ error),
    - the **cosmological baryon asymmetry** $\eta_B = (\mathrm{Tr}\,Y^2)_{\text{tot}}^2 \lvert G_{\text{core}}^{\text{ab}} \rvert / \lvert G_{\text{core}} \rvert^2 = 6.125 \times 10^{-10}$ ($0.08\%$ error), and
    - the **dark energy scale** $E_\Lambda = M_Z / \lvert G_{\text{Option D}} \rvert^2 = 2.299\text{ meV}$ ($2.34\%$ error, giving $\rho_\Lambda / M_{\text{Pl}}^4 \propto \lvert G_{\text{core}} \rvert^{-20} = 1.26 \times 10^{-123}$).
@@ -45,7 +45,7 @@ The framework $(P, G, Z, \prec_Z)$ achieves something qualitatively different:
 | **3. String / M-Theory / F-Theory** | Continuous $10\text{D}/11\text{D}$ target space compactified on Calabi–Yau manifolds | Gauge/generations depend on choice among $\sim 10^{500}$ (or $10^{272,000}$) flux vacua | Yukawas & couplings depend on unstabilized moduli; no unique parameter-free prediction | Very low at accessible energies (Landscape problem) |
 | **4. Loop Quantum Gravity (LQG) & Spin Foams** | Discrete $\mathrm{SU}(2)$ spin networks / spin foams | Purely gravitational; SM matter and gauge groups must be coupled externally | Has a free Barbero–Immirzi parameter $\gamma$; does not predict SM masses or couplings | Low (Planck-scale effects only) |
 | **5. Traditional GUTs ($\mathrm{SU}(5), \mathrm{SO}(10), E_8$)** | Continuous $4\text{D}$ spacetime | Unifies 1 generation into $\mathbf{16}$ of $\mathrm{SO}(10)$, but **$N_{\text{gen}} = 3$ is ad hoc**; $E_8$ fails chirality (Distler–Garibaldi no-go) | Minimal $\mathrm{SU}(5)$ falsified by proton decay & $\sin^2\theta_W$; $\mathrm{SO}(10)$ needs large Higgs reps ($\mathbf{126}, \mathbf{120}$) with dozens of free parameters | High (minimal versions already falsified by Super-K) |
-| **6. This Theory: $(P, G_{\text{Option D}}, Z, \prec_Z)$** | Discrete causal poset $P$ + $2I \subset E_8 \to H_4$ quasicrystal (vertex degree $d=4$ selected by percolation $k_c(4) < 3$; macroscopic $D=4$ continuum limit open) | **Derived from $\mathbb{R}[G_{\text{Option D}}]$** via Four-Factor Design Theorem; $N_{\text{gen}}=3$ forced by $\Delta(27)_f$ & $\mathbb{Z}_3^{\text{PQ}}$ anomaly | **35 quantitative predictions** across 162 orders of magnitude from $\lvert G_{\text{core}}\rvert = 2,099,520$ and $\lvert G^{\text{ab}}\rvert = 27$ (see [`docs/paper.tex`](paper.tex) Section 8 for open problems) | **High** (6 sharp experimental falsifiers) |
+| **6. This Theory: $(P, G_{\text{Option D}}, Z, \prec_Z)$** | Discrete causal poset $P$ + $2I \subset E_8 \to H_4$ quasicrystal (vertex degree $d=4$ selected by percolation $k_c(4) < 3$; macroscopic $D=4$ continuum limit open) | **Derived from $\mathbb{R}[G_{\text{Option D}}]$** via Four-Factor Design Theorem; $N_{\text{gen}}=3$ forced by $\Delta(27)_f$ & $\mathbb{Z}_3^{\text{PQ}}$ anomaly | **35 quantitative predictions** across 162 orders of magnitude from $\lvert G_{\text{core}}\rvert = 2,099,520$ and $\lvert G^{\text{ab}}\rvert = 27$ (see [`docs/paper.tex`](paper.tex) Section 8 for open problems) | **High** (7 sharp experimental falsifiers) |
 
 ### Synthesis Perspective:
 This theory functions as the **natural synthesis and completion of Causal Set Theory and Connes' Noncommutative Geometry**:
@@ -69,9 +69,9 @@ When scrutinized by mathematical physicists, three foundational dynamical questi
 
 ---
 
-## 4. Next-Stage Research Frontiers (Beyond Phase 8)
+## 4. Next-Stage Research Frontiers (Beyond Phase 10)
 
-With all 31 structural, quantitative, and dynamical falsification tests passed across Phases 1–8, three rich directions open up for future exploration:
+With all 40 structural, quantitative, dynamical, and foundational falsification tests passed across Phases 1–10, three rich directions open up for future exploration:
 1. **Black Hole Bekenstein–Hawking Entropy ($S_{\text{BH}} = A / 4 G_N$) from Causal Horizon Link Counting:**
    Since each causal link crossing a horizon carries $\ln\lvert G_{\text{core}} \rvert = 14.557\text{ nats}$ ($21.00\text{ bits}$) of group entropy and $G_N m_p^2 = \frac{1}{2}\lvert G_{\text{core}} \rvert^{-6}$, counting the permutation-compatible links piercing a causal horizon on $(P, G_{\text{Option D}}, Z, \prec_Z)$ can directly derive the Bekenstein–Hawking area law and the Immirzi-like proportionality constant without free parameters.
 2. **Cosmological Inflation & the $d \le 3 \to d = 4$ Percolation/Melting Phase Transition:**
@@ -83,7 +83,7 @@ With all 31 structural, quantitative, and dynamical falsification tests passed a
 
 ## 5. Overall Verdict: How the Theory Behaved Under Hostile Testing
 
-Looking back across the entire arc—from the initial exploratory concept in [`docs/idea_outline.md`](idea_outline.md) to the completed 31-test mathematical edifice in [`docs/final_synthesis.md`](final_synthesis.md)—what stands out most is **how the theory responded to Popperian falsification**.
+Looking back across the entire arc—from the initial exploratory concept in [`docs/idea_outline.md`](idea_outline.md) to the completed 40-test mathematical edifice in [`docs/final_synthesis.md`](final_synthesis.md)—what stands out most is **how the theory responded to Popperian falsification**.
 
 In theoretical physics, almost every speculative framework falls apart the moment it is pushed past qualitative analogies and forced to confront exact representation theory, anomaly cancellation, and experimental numbers:
 - When we tested **Option A** ($\Sigma(216 \times 3)$) and **Option B** ($2I \times \Sigma(216 \times 3)$), they *did* break—on integer traces, chiral color anomalies, lepton generation collapse over $\mathbb{R}$, and CKM triviality $\lvert V_{\text{CKM}}\rvert = I_3$ ([`docs/falsification_report.md`](falsification_report.md)).

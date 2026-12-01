@@ -33,14 +33,14 @@ To unify spacetime causality with internal gauge structure in the spirit of Kalu
 
 ## 3. Microscopic Dynamics: The Ordered Product Conservation Law
 
-For each event $z \in Z$, let its immediate predecessors (incoming covering links) and immediate successors (outgoing covering links) be:
-$$\mathrm{Pred}(z) = \{u \in Z \mid u \prec_Z z\} = \{u_1, \dots, u_m\}, \qquad \mathrm{Succ}(z) = \{v \in Z \mid z \prec_Z v\} = \{v_1, \dots, v_n\}.$$
+Every Hasse covering link $e = (x \prec_Z y) \in E(Z)$ carries the **link holonomy** $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$. For each non-boundary event $z \in Z$, let its incoming covering links and outgoing covering links be:
+$$U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}, \qquad V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}.$$
 
-**Axiom (Local Algebraic Balance):** At every interior event $z \in Z$, there exist orderings (permutations $\sigma \in S_m$ and $\tau \in S_n$) such that the ordered product of incoming group labels equals the ordered product of outgoing group labels in $G$:
-$$\prod_{i=1}^m \pi_G(u_{\sigma(i)}) = \prod_{j=1}^n \pi_G(v_{\tau(j)}).$$
+**Axiom (Local Algebraic Balance):** At every non-boundary event $z \in Z$, there exist orderings (permutations $\sigma \in S_m$ and $\tau \in S_n$) such that the ordered product of incoming link holonomies equals the ordered product of outgoing link holonomies in $G$:
+$$\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)}).$$
 
 ### Consequences of the Conservation Law
-1. **Abelian Sector (Exact Noether / Kirchhoff Law):** Projecting to the abelianization $G^{\text{ab}} = G/[G,G]$ eliminates ordering dependence, yielding an exact discrete continuity equation $\sum_{u \prec z} [\pi_G(u)] = \sum_{z \prec v} [\pi_G(v)]$ for conserved abelian charges.
+1. **Abelian Sector (Exact Noether / Kirchhoff Law):** Projecting to the abelianization $G^{\text{ab}} = G/[G,G]$ eliminates ordering dependence, yielding an exact discrete continuity equation $\sum_{u \in U(z)} [h(u)] = \sum_{v \in V(z)} [h(v)]$ for conserved abelian charges.
 2. **Non-Abelian Sector (Discrete Yang–Mills / Intertwiner Constraint):** When $G$ is non-abelian, the sensitivity to factor ordering is governed by commutators $[g_i, g_j] \in [G,G]$, generating non-linear self-interactions analogous to non-abelian Gauss laws and spin-foam vertex intertwiners.
 3. **Permutation Gauge Freedom:** The existence of *some* ordering $(\sigma, \tau) \in S_m \times S_n$ rather than a rigid planar embedding treats incident-edge permutations as a local discrete gauge symmetry at each vertex.
 4. **Dynamic Poset Filter (Suppressing Kleitman–Rothschild Pathologies):** Requiring valid non-trivial group valuations acts as a combinatorial constraint on admissible posets $P$, filtering out pathological causal sets and favoring regular, high-connectivity aperiodic/quasicrystalline graphs.
@@ -68,4 +68,4 @@ Because finite groups possess no continuous free parameters, candidate groups $G
 1. **Real Wedderburn Decomposition of $\mathbb{R}[G]$:** Checking whether $\mathbb{R}[G]$ contains $\mathbb{C} \oplus \mathbb{H} \oplus M_3(\mathbb{C})$ (using Frobenius–Schur indicators $\iota \in \{+1, 0, -1\}$) and counting the multiplicity of fundamental irreps (number of fermion generations $N_g = 3$).
 2. **Weinberg Angle $\sin^2\theta_W(\Lambda)$ & Coupling Ratios:** Evaluating generator trace normalizations $\mathrm{Tr}(T_{3L}^2)/\mathrm{Tr}(Q^2)$ across the fiber Hilbert space.
 3. **Bare Higgs Quartic Ratio from Cayley Spectra:** Computing the eigenvalue spectrum of the discrete Dirac / Laplacian operator $D_G$ on the Cayley graph of $(G, S)$ to evaluate $\kappa_G = \mathrm{Tr}(D_G^4) / (\mathrm{Tr}(D_G^2))^2$ and the resulting bare Higgs mass prediction.
-4. **Combinatorial Branching & Mass Hierarchies:** Analyzing the solution space of $\prod \pi_G(u_{\sigma(i)}) = \prod \pi_G(v_{\tau(j)})$ across conjugacy classes and word-length shells of $G$.
+4. **Combinatorial Branching & Mass Hierarchies:** Analyzing the solution space of $\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$ across conjugacy classes and word-length shells of $G$.

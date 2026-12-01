@@ -21,7 +21,7 @@ Then every fiber $F_p = \{p\} \times G$ is an antichain (spacelike), so $(Z, \le
 $$(p_1, g_1) \prec_Z (p_2, g_2) \iff p_1 \prec_P p_2 \quad \forall\, g_1, g_2 \in G.$$
 Consequently, for any event $z = (p, g) \in Z$, its immediate predecessors are $\mathrm{Pred}_Z(p, g) = \mathrm{Pred}_P(p) \times G$. An ordered product over $\mathrm{Pred}_Z(p, g)$ is therefore an ordered product of $\lvert\mathrm{Pred}_P(p)\rvert$ complete copies of the entire group $G$.
 
-By a theorem of finite group theory (Rhemtulla; Dénes–Hermann), for any perfect group $G = [G, G]$ (such as $2I \cong \mathrm{SL}(2, \mathbb{F}_5)$ or $\mathrm{PSL}(2, \mathbb{F}_7)$), *every* element of $G$ can be expressed as an ordered product of all elements of $G$. Hence the conservation law $\prod_{u \prec_Z z} \pi_G(u_{\sigma(i)}) = \prod_{z \prec_Z v} \pi_G(v_{\tau(j)})$ would hold trivially at every interior vertex of every poset $P$, carrying zero dynamical information.
+By a theorem of finite group theory (Rhemtulla; Dénes–Hermann), for any perfect group $G = [G, G]$ (such as $2I \cong \mathrm{SL}(2, \mathbb{F}_5)$ or $\mathrm{PSL}(2, \mathbb{F}_7)$), *every* element of $G$ can be expressed as an ordered product of all elements of $G$. Hence the conservation law $\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$ on link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y)$ would hold trivially at every interior vertex of every poset $P$, carrying zero dynamical information.
 
 ---
 
@@ -29,36 +29,34 @@ By a theorem of finite group theory (Rhemtulla; Dénes–Hermann), for any perfe
 
 Both traps are simultaneously resolved by requiring $\pi_P: Z \to P$ to be a **strictly order-preserving projection** while allowing the causal links $\prec_Z$ (or occupied subset $Z \subseteq P \times G$) to be non-complete across fibers.
 
-### Axiom 1 (Base Causal Set)
+### Axiom 1.1 (Base Causal Set)
 $(P, <_P)$ is a countable, locally finite strict partially ordered set:
 - **Irreflexive & Asymmetric:** $p \not<_P p$, and $p_1 <_P p_2 \implies p_2 \not<_P p_1$.
 - **Transitive:** $p_1 <_P p_2 \text{ and } p_2 <_P p_3 \implies p_1 <_P p_3$.
 - **Locally Finite:** For all $p_1, p_2 \in P$, the causal interval $[p_1, p_2]_P := \{q \in P \mid p_1 \le_P q \le_P p_2\}$ is finite.
 The covering relation (link relation) is $p_1 \prec_P p_2 \iff p_1 <_P p_2 \text{ and } [p_1, p_2]_P = \{p_1, p_2\}$.
 
-### Axiom 2 (Internal Finite Group)
-$G$ is a finite group of order $\lvert G \rvert < \infty$ with identity $e$.
+### Axiom 1.2 (Internal Finite Group and Real Group Algebra)
+$G$ is a finite group of order $\lvert G \rvert < \infty$ with identity $e$, and all physical states and causal transition operators belong to its real group algebra $\mathbb{R}[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \mathbb{R}\bigr\}$.
 
-### Axiom 3 (Causal Bundle Poset $Z \subseteq P \times G$)
-The event space is a subset $Z \subseteq P \times G$ equipped with a locally finite strict partial order $<_Z$ (with covering relation $\prec_Z$) satisfying:
+### Axiom 1.3 (Total Event Poset $Z \subseteq P \times G$ and Local Ordered Product Conservation Law)
+The event space is a subset $Z \subseteq P \times G$ equipped with projections $\pi_P : Z \to P$ and $\pi_G : Z \to G$, a locally finite strict partial order $<_Z$ (with covering relation $\prec_Z$ and set of covering links $E(Z)$), and link holonomy $h : E(Z) \to G$, $h(e) = \pi_G(x)^{-1}\pi_G(y)$ on every covering link $e = (x \prec_Z y) \in E(Z)$, satisfying:
 1. **Strict Base Projection (Spacelike Fibers):**
-   $$z_1 <_Z z_2 \implies \pi_P(z_1) <_P \pi_P(z_2).$$
+   $$z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2), \qquad z_1 \prec_Z z_2 \iff \pi_P(z_1) \prec_P \pi_P(z_2).$$
    *Immediate consequence:* Every fiber $F_p := Z \cap (\{p\} \times G)$ is an **antichain** in $Z$ (distinct internal states at the same spacetime point $p$ are mutually incomparable / spacelike), and $<_Z$ is automatically antisymmetric and acyclic.
-2. **Finite Degree:** For every $z \in Z$, the immediate predecessor set and immediate successor set,
-   $$\mathrm{Pred}_Z(z) := \{u \in Z \mid u \prec_Z z\}, \qquad \mathrm{Succ}_Z(z) := \{v \in Z \mid z \prec_Z v\},$$
+2. **Finite Degree:** For every $z \in Z$, the incoming and outgoing covering link sets,
+   $$U(z) := \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}, \qquad V(z) := \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\},$$
    are finite.
+3. **Local Ordered Product Conservation Law:** For any $m$-tuple $\mathbf{g} = (g_1, \dots, g_m) \in G^m$, define its **permutation product set**
+   $$\Pi(\mathbf{g}) := \left\{ \prod_{i=1}^m g_{\sigma(i)} \;\middle|\; \sigma \in S_m \right\} \subseteq G.$$
+   At every non-boundary event $z \in Z$ ($m \ge 1$, $n \ge 1$), the incoming link-holonomy tuple $\mathbf{h}_{\text{in}}(z) = (h(u_1), \dots, h(u_m))$ and outgoing link-holonomy tuple $\mathbf{h}_{\text{out}}(z) = (h(v_1), \dots, h(v_n))$ satisfy
+   $$\Pi\big(\mathbf{h}_{\text{in}}(z)\big) \cap \Pi\big(\mathbf{h}_{\text{out}}(z)\big) \neq \emptyset,$$
+   i.e., there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+   $$\prod_{i=1}^m h\big(u_{\sigma(i)}\big) = \prod_{j=1}^n h\big(v_{\tau(j)}\big) \quad \text{in } G.$$
 
 This axiom encompasses two natural physical realizations:
 - **Realization A (Populated Sub-Poset):** $Z \subset P \times G$ is a sparse subset of occupied fiber states with $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$ restricted to $Z$. When $\lvert F_p \rvert = 1$ for all $p$, $Z$ is the graph of a field section $\phi: P \to G$; when $1 \le \lvert F_p \rvert \le k$, multiple internal multiplet states are co-occupied at $p$.
-- **Realization B (Discrete Connection on $P \times G$):** $Z = P \times G$, and covering links $(p_1, g_1) \prec_Z (p_2, g_2)$ exist only when $p_1 \prec_P p_2$ and $g_1^{-1} g_2 \in S_{p_1 p_2} \subset G$, where $S_{p_1 p_2}$ is a local connection / generator step set.
-
-### Axiom 4 (Local Ordered Product Conservation Law)
-For any $m$-tuple $\mathbf{g} = (g_1, \dots, g_m) \in G^m$, define its **permutation product set**:
-$$\Pi(\mathbf{g}) := \left\{ \prod_{i=1}^m g_{\sigma(i)} \;\middle|\; \sigma \in S_m \right\} \subseteq G.$$
-At every interior event $z \in Z$ (where $\mathrm{Pred}_Z(z) = \{u_1, \dots, u_m\} \neq \emptyset$ and $\mathrm{Succ}_Z(z) = \{v_1, \dots, v_n\} \neq \emptyset$), the incoming tuple $\mathbf{g}_{\text{in}}(z) = (\pi_G(u_1), \dots, \pi_G(u_m))$ and outgoing tuple $\mathbf{g}_{\text{out}}(z) = (\pi_G(v_1), \dots, \pi_G(v_n))$ satisfy:
-$$\Pi\big(\mathbf{g}_{\text{in}}(z)\big) \cap \Pi\big(\mathbf{g}_{\text{out}}(z)\big) \neq \emptyset,$$
-i.e., there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
-$$\prod_{i=1}^m \pi_G\big(u_{\sigma(i)}\big) = \prod_{j=1}^n \pi_G\big(v_{\tau(j)}\big).$$
+- **Realization B (Discrete Connection on $P \times G$):** $Z = P \times G$, and covering links $(p_1, g_1) \prec_Z (p_2, g_2)$ exist only when $p_1 \prec_P p_2$ and $h(e) = g_1^{-1} g_2 \in S_{p_1 p_2} \subset G$, where $S_{p_1 p_2}$ is a local connection / generator step set.
 
 ---
 
@@ -67,8 +65,8 @@ $$\prod_{i=1}^m \pi_G\big(u_{\sigma(i)}\big) = \prod_{j=1}^n \pi_G\big(v_{\tau(j
 ### Proposition 1 (Abelianization & Exact Kirchhoff Current Conservation)
 Let $[G, G]$ be the commutator subgroup of $G$, and let $\alpha: G \to G^{\text{ab}} := G/[G, G]$ be the canonical abelianization homomorphism. For any $\mathbf{g} = (g_1, \dots, g_m) \in G^m$:
 $$\Pi(\mathbf{g}) \subseteq g_1 g_2 \cdots g_m [G, G].$$
-Consequently, $\alpha(\Pi(\mathbf{g}))$ is a singleton, and Axiom 4 implies the ordering-independent abelian conservation law at every interior event $z \in Z$:
-$$\sum_{u \prec_Z z} \alpha\big(\pi_G(u)\big) = \sum_{z \prec_Z v} \alpha\big(\pi_G(v)\big) \quad \text{in } G^{\text{ab}}.$$
+Consequently, $\alpha(\Pi(\mathbf{g}))$ is a singleton, and Axiom 1.3 implies the ordering-independent abelian conservation law at every non-boundary event $z \in Z$:
+$$\sum_{i=1}^m \alpha\big(h(u_i)\big) = \sum_{j=1}^n \alpha\big(h(v_j)\big) \quad \text{in } G^{\text{ab}}.$$
 
 *Proof:* In $G/[G, G]$ the group operation is commutative, so $\alpha(g_{\sigma(1)} \cdots g_{\sigma(m)}) = \sum_{i=1}^m \alpha(g_i)$ for every $\sigma \in S_m$. $\square$
 
@@ -76,14 +74,14 @@ $$\sum_{u \prec_Z z} \alpha\big(\pi_G(u)\big) = \sum_{z \prec_Z v} \alpha\big(\p
 For any tuple $\mathbf{g} = (g_1, \dots, g_m) \in G^m$:
 1. **Automorphism / Global Gauge Covariance:** For every $\psi \in \mathrm{Aut}(G)$ (and in particular every inner automorphism $\psi_h(g) = h g h^{-1}$),
    $$\Pi\big(\psi(g_1), \dots, \psi(g_m)\big) = \psi\big(\Pi(g_1, \dots, g_m)\big).$$
-   Thus $\mathrm{Aut}(G)$ acts as a global symmetry group on the space of valid configurations $\pi_G: Z \to G$.
+   Thus $\mathrm{Aut}(G)$ acts as a global symmetry group on the space of valid link-holonomy configurations $h: E(Z) \to G$ (and left-translation $\pi_G(z) \mapsto k\,\pi_G(z)$ leaves every link holonomy $h(e) = \pi_G(x)^{-1}\pi_G(y)$ identically invariant).
 2. **Inversion / Order-Reversal Duality:**
    $$\Pi\big(g_1^{-1}, \dots, g_m^{-1}\big) = \big(\Pi(g_1, \dots, g_m)\big)^{-1}.$$
-   Reversing the causal order of $Z$ ($<_Z \mapsto >_Z$) while inverting group elements ($g \mapsto g^{-1}$) preserves all solutions of Axiom 4 (discrete $CPT$ / time-reversal invariance).
+   Reversing the causal order of $Z$ ($<_Z \mapsto >_Z$) inverts every link holonomy ($h(e^{\text{rev}}) = h(e)^{-1}$) and preserves all solutions of Axiom 1.3 (discrete $CPT$ / time-reversal invariance).
 
 ### Proposition 3 (Closed-Form $(1 \to 2)$ Branching Probability and Commuting Probability)
 Let $k(G)$ denote the number of conjugacy classes of $G$, and let $\mathrm{cp}(G) := \lvert\{(g_1, g_2) \in G^2 \mid g_1 g_2 = g_2 g_1\}\rvert / \lvert G \rvert^2 = k(G) / \lvert G \rvert$ be the commuting probability of $G$.
-Under uniform random sampling of group labels in $G$, the exact fraction of $(1 \to n)$ transitions ($g_1 \to (h_1, \dots, h_n)$) satisfying Axiom 4 is:
+Under uniform random sampling of link holonomies in $G$, the exact fraction of $(1 \to n)$ transitions ($g_1 \to (h_1, \dots, h_n)$) satisfying Axiom 1.3 is:
 $$p_{1, n}(G) = \frac{\mathbb{E}_{\mathbf{h} \in G^n}\big[\lvert\Pi(\mathbf{h})\rvert\big]}{\lvert G \rvert}.$$
 In particular, for elementary binary branching $(1 \to 2)$ or binary merging $(2 \to 1)$,
 $$\mathbb{E}_{(h_1, h_2) \in G^2}\big[\lvert\Pi(h_1, h_2)\rvert\big] = 2 - \mathrm{cp}(G) = 2 - \frac{k(G)}{\lvert G \rvert},$$

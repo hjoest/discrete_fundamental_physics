@@ -13,8 +13,9 @@
 - [`docs/dynamical_foundations_phase8.md`](dynamical_foundations_phase8.md) — Phase 8 Continuous Symmetry Restoration, Quantum Phase $e^{-iHt/\hbar}$, & Plancherel Scaling (Tests 29–31)
 - [`docs/precision_phenomenology_phase9.md`](precision_phenomenology_phase9.md) — Phase 9 Rare $B$-Decays, WIMP Direct Detection, Complete PMNS Angles, LIV Bounds, & BBN $\Delta N_{\text{eff}}$ (Tests 32–36)
 - [`docs/foundational_critiques_phase10.md`](foundational_critiques_phase10.md) — Phase 10 Foundational Mathematical-Physical Critiques & Resolutions: Plancherel $t$-Design Bridge, Chirality Grading $\sigma : \sqrt{5} \mapsto -\sqrt{5}$ and Continuum Weyl Embedding into $\mathfrak{sl}(2,\mathbb{C})$, Chiral Survival Theorem on $\mathbb{R}[G_\star]$, Factored Supertraces, Pre-BBN Domain Wall Collapse, & Testing Reduction to $M_Z$ (Tests 37–40)
-- [`docs/assessment.md`](assessment.md) — Critical Assessment & Comparison with Foundational Physics Programs
-- [`docs/paper.tex`](paper.tex) & [`docs/paper.pdf`](paper.pdf) — Full LaTeX paper (including Section 8 Open Problems and Section 9 Critiques 1–9)
+- [`docs/assessment_paper.md`](assessment_paper.md) & [`docs/assessment_paper2.md`](assessment_paper2.md) — Critical Assessments of Paper I and Paper II & Comparison with Foundational Physics Programs
+- [`docs/paper.tex`](paper.tex) & [`docs/paper.pdf`](paper.pdf) — Paper I (including Section 8 Open Problems)
+- [`docs/paper2.tex`](paper2.tex), [`docs/paper3.tex`](paper3.tex), & [`docs/paper4.tex`](paper4.tex) — Companion Papers II–IV (4D Poset Collider & RG, Causal Set Inverse Problem & Cartan Soldering, and 7-Letter Word Calculus)
 
 ---
 
@@ -27,16 +28,16 @@ The theory explores how spacetime geometry, quantum matter, gauge interactions, 
 2. **Finite Internal-Lorentz-Flavor Group $G$:**
    A finite group $G$ whose real group algebra $\mathbb{R}[G] \cong \bigoplus_\alpha M_{n_\alpha}(\mathbb{D}_\alpha)$ ($\mathbb{D}_\alpha \in \{\mathbb{R}, \mathbb{C}, \mathbb{H}\}$) classifies all spinor, gauge, Higgs, and flavor multiplets via its irreducible representations and Frobenius–Schur indicators $\iota(\chi) \in \{+1, 0, -1\}$.
 3. **Total Event Poset $Z \subseteq P \times G$ and Ordered Product Conservation Law:**
-   The covering relation $u \prec_Z v$ on $Z \subseteq P \times G$ is induced by $\prec_P$ (requiring $\pi_P(u) \prec_P \pi_P(v)$ so as to avoid the intracell triviality trap proved in [`docs/formalization.md`](formalization.md)). At every non-boundary event $z \in Z$ with $m$ immediate predecessors $U(z) = \{u_1, \dots, u_m\}$ and $n$ immediate successors $V(z) = \{v_1, \dots, v_n\}$, causal propagation obeys the **local ordered product conservation law**:
-   $$\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m \pi_G(u_{\sigma(i)}) = \prod_{j=1}^n \pi_G(v_{\tau(j)}) \quad \text{in } G.$$
+   The covering relation $x \prec_Z y$ on $Z \subseteq P \times G$ is induced by $\prec_P$ (requiring $\pi_P(x) \prec_P \pi_P(y)$ so as to avoid the intracell triviality trap proved in [`docs/formalization.md`](formalization.md)), and every covering link $e = (x \prec_Z y) \in E(Z)$ carries the link holonomy $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$. At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), causal propagation obeys the **local ordered product conservation law**:
+   $$\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.$$
    Projecting this equation onto the abelianization $G^{\text{ab}} = G / [G,G]$ yields an **exact permutation-independent Kirchhoff conservation law** at every event vertex:
-   $$\sum_{i=1}^m \phi(u_i) = \sum_{j=1}^n \phi(v_j) \quad \text{in } G^{\text{ab}}.$$
+   $$\sum_{i=1}^m \phi\big(h(u_i)\big) = \sum_{j=1}^n \phi\big(h(v_j)\big) \quad \text{in } G^{\text{ab}}.$$
 
 ---
 
-## 2. The 5-Point Design Theorem and the Minimal Viable Group $G$
+## 2. The Four-Factor Design Theorem and the Minimal Viable Group $G_\star$
 
-Through 28 Popperian falsification tests across Phases 1–7, we proved that earlier candidate groups—**Option A** ($\Sigma(216 \times 3)$, order $648$), **Option B** ($2I \times \Sigma(216 \times 3)$, order $77,760$), and **bare Option C** ($2I \times \Sigma(216 \times 3) \times \Delta(27)_f$, order $2,099,520$)—are ruled out by exact representation-theoretic no-go theorems that establish **five structural conditions** ([`docs/design_theorem.md`](design_theorem.md)):
+Through 40 Popperian falsification tests across Phases 1–10 (formalized in Paper I as the **Four-Factor Design Theorem**), we proved that earlier candidate groups—**Option A** ($\Sigma(216 \times 3)$, order $648$), **Option B** ($2I \times \Sigma(216 \times 3)$, order $77,760$), and **bare Option C** ($2I \times \Sigma(216 \times 3) \times \Delta(27)_f$, order $2,099,520$)—are ruled out by exact representation-theoretic no-go theorems that establish **five structural conditions** ([`docs/design_theorem.md`](design_theorem.md)):
 
 | Design Condition | Physical Requirement | Representation-Theoretic Mandate | Minimal Finite Group Factor |
 | :--- | :--- | :--- | :--- |
@@ -132,9 +133,9 @@ Every quantitative prediction below is computed reproducibly by [`run_falsificat
 
 ---
 
-## 5. Six Sharp Experimental Falsifiers
+## 5. Seven Sharp Experimental Falsifiers
 
-From its discrete selection rules and threshold scales, $G_{\text{Option D}} = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\text{PQ}}$ yields six sharp predictions that upcoming experiments can directly falsify:
+From its discrete selection rules, threshold scales, and complete generator-word exhaustion (Paper I Section 7.2 & Paper IV Section 3.3), $G_{\text{Option D}} = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\text{PQ}}$ yields seven sharp predictions that upcoming experiments can directly falsify:
 
 1. **Zero Neutrinoless Double-Beta Decay ($0\nu\beta\beta = 0$):**
    Unbroken $Z(\Delta(27)_f) \cong \mathbb{Z}_3$ forbids $\Delta L = 2$ Majorana neutrino masses to all orders. Any confirmed observation of $0\nu\beta\beta$ at **LEGEND-1000**, **nEXO**, or **CUPID** immediately falsifies unbroken $Z(\Delta(27)_f)$.
@@ -148,6 +149,8 @@ From its discrete selection rules and threshold scales, $G_{\text{Option D}} = 2
    The dark matter of the universe is predicted to be the flavor-singlet real weak-isospin triplet causal-link holonomy scalar $\Phi_{\text{DM}} \in M_3(\mathbb{R})$ ($\iota = (+1)(+1)(+1) = +1$, $q_f = 0 \neq \pm 1$) at $M_{\text{DM}} = 27\,M_Z = 2.4621\text{ TeV}$ ($\Omega_{\text{DM}}^{\text{Somm}} h^2 = 0.1190$ with Sommerfeld enhancement; $0.1208$ tree-level), testable via monochromatic $\gamma$-ray annihilation lines ($\Phi^0 \Phi^0 \to \gamma\gamma, \gamma Z$ at $E_\gamma = 2.46\text{ TeV}$) at the **Cherenkov Telescope Array (CTA)**.
 6. **A Heavy Type-II 2HDM Quartet ($A^0, H^\pm, H^0$) at $2.4621\text{--}2.4638\text{ TeV}$ with $\tan\beta(M_Z) = 60$:**
    Co-located at the 1-vertex Kirchhoff threshold $M_{A^0} = 27\,M_Z = 2.4621\text{ TeV}$ ($M_{H^\pm} = 2.4634\text{ TeV}$, $M_{H^0} = 2.4638\text{ TeV}$, $m_{12} = 317.85\text{ GeV}$), this heavy Higgs quartet sits just above the current $2.0\text{--}2.1\text{ TeV}$ LHC Run-2/Run-3 exclusion boundary at $\tan\beta = 60$, making it directly testable via $\tan\beta$-enhanced $b\bar{b} \to H^0/A^0 \to \tau^+\tau^-, b\bar{b}$ and $gb \to tH^\pm \to tb, t\tau\nu$ production at the **High-Luminosity LHC (HL-LHC)** and **FCC-hh**.
+7. **Complete Exhaustion of the Elementary Particle Spectrum Below $M_{\text{fl}} = 5.169 \times 10^9\text{ GeV}$ (Paper IV, Section 3.3):**
+   Every surviving Wedderburn block and conjugacy class of $\mathbb{R}[G_\star]$ below $M_{\text{fl}}$ is exhausted by the Standard Model spectrum (including the spin-$2$ graviton $w_G = r$ and three right-handed Dirac neutrinos $\nu_{R,1..3}$), the $2.4621\text{ TeV}$ real weak-triplet WIMP $\Phi_{\text{DM}} = (\Phi^+, \Phi^0, \Phi^-)$, and the $2.4621\text{--}2.4638\text{ TeV}$ heavy Type-II 2HDM quartet $(A^0, H^0, H^\pm)$. The confirmed discovery of any additional elementary particle—such as a fourth fermion generation, a sterile neutrino, a supersymmetric partner, a leptoquark, an extra gauge boson ($Z', W'$), or a dark photon—immediately falsifies the theory.
 
 ---
 
