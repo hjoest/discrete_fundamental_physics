@@ -2857,8 +2857,8 @@
 
       const x1 = cx * cosY - cz * sinY;
       const z1 = cx * sinY + cz * cosY;
-      const y2 = cy * cosP - z1 * sinP;
-      const z2 = cy * sinP + z1 * cosP;
+      const y2 = cy * cosP + z1 * sinP;
+      const z2 = -cy * sinP + z1 * cosP;
 
       const camDist = 2.35 * ARENA_L;
       const fov = Math.min(width, height) * 0.92 * state.zoom;
@@ -2910,12 +2910,19 @@
         [4, 5], [5, 6], [6, 7], [7, 4],
         [0, 4], [1, 5], [2, 6], [3, 7]
       ];
-      ctx.lineWidth = 1.3;
-      ctx.strokeStyle = "rgba(123, 144, 181, 0.42)";
-      for (const [i, j] of edges) {
+      const maxHalfDiag = L * 0.866;
+      const edgeRenderList = edges.map(([i, j]) => {
         const p1 = project3D(corners[i], W, H);
         const p2 = project3D(corners[j], W, H);
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const avgDepth = 0.5 * (p1.depth + p2.depth);
+        // frontFrac = 1 at front-most edge (avgDepth < 0), 0 at back-most edge (avgDepth > 0)
+        const frontFrac = Math.max(0, Math.min(1, 0.5 - avgDepth / (2 * maxHalfDiag)));
+        return { p1, p2, avgDepth, frontFrac };
+      }).sort((a, b) => b.avgDepth - a.avgDepth);
+      for (const e of edgeRenderList) {
+        ctx.lineWidth = 0.9 + 1.1 * e.frontFrac;
+        ctx.strokeStyle = `rgba(148, 178, 224, ${(0.18 + 0.44 * e.frontFrac).toFixed(2)})`;
+        ctx.beginPath(); ctx.moveTo(e.p1.x, e.p1.y); ctx.lineTo(e.p2.x, e.p2.y); ctx.stroke();
       }
 
       ctx.font = "600 11px ui-monospace, monospace";
