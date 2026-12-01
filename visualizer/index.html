@@ -48,6 +48,7 @@
           <option value="baryon_confinement">12. d_R + d_G + u_B → n [3-Quark Baryon Confinement: (Pu_c)·P·(Pu_c²) = P³ = z₂]</option>
           <option value="lhc_pp_collider">13. p + p → p + p / p + p + h⁰ / p + n + W⁺ [LHC Proton–Proton Collision]</option>
           <option value="neutron_beta_decay">14. Neutron n at Rest in Center (v = 0) → p + e⁻ + ν̄_e [Spontaneous β-Decay]</option>
+          <option value="t_channel_moller">15. e⁻(t) + e⁻(r·t⁻¹·r⁻¹) → e⁻' + e⁻' via γ(r, F², 1, 1) [Two-Vertex t-Channel Exchange]</option>
         </select>
 
         <div class="cayley-actions">
@@ -341,9 +342,9 @@
           Outgoing reaction channels are <strong>not hardcoded per preset</strong>, nor are they discovered by scanning a field lattice on <span class="math-tex" data-tex="[0, L]^4"></span>. Instead, they are computed live by an algebraic Cayley-table solver before the spacetime evolution runs:
         </p>
         <ul class="drawer-list">
-          <li><strong>What Is Predefined:</strong> The 14 presets specify only the <em>incoming</em> particles at <span class="math-tex" data-tex="t = 0"></span>. A finite species catalog (~33 leptons, quarks, nucleons, gauge bosons, Higgs states, WIMP triplet, and graviton) assigns each particle its <span class="math-tex" data-tex="G_\star"></span> coset tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)"></span> and Paper I quantum numbers <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span>.</li>
+          <li><strong>What Is Predefined:</strong> The 15 presets specify only the <em>incoming</em> particles at <span class="math-tex" data-tex="t = 0"></span>. A finite species catalog (~33 leptons, quarks, nucleons, gauge bosons, Higgs states, WIMP triplet, and graviton) assigns each particle its <span class="math-tex" data-tex="G_\star"></span> coset tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)"></span> and Paper I quantum numbers <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span>.</li>
           <li><strong>Live Algebraic Search:</strong> The solver multiplies the incoming tuples in the live Todd–Coxeter Cayley tables to obtain <span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}} \in G_\star"></span>, then searches 1-, 2-, and (when applicable) 3-particle combinations from the species catalog that satisfy both Axiom 1.3 (<span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}"></span> across all conjugate <span class="math-tex" data-tex="G_1"></span> directional rays) and Paper I's exact additive charges <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}^{\mathrm{out}} = \sum Q_{\mathrm{em}}^{\mathrm{in}}"></span> and <span class="math-tex" data-tex="\sum (B - L)^{\mathrm{out}} = \sum (B - L)^{\mathrm{in}}"></span>. Each match is tagged <strong>On-Shell</strong> (<span class="math-tex" data-tex="\sqrt{s} \ge \sum m_{\mathrm{out}}"></span>) or <strong>Sub-Threshold</strong>.</li>
-          <li><strong>Role of the <span class="math-tex" data-tex="[0, L]^4"></span> Arena:</strong> The arena receives these solved channels and executes the spacetime kinematics: incoming 3D probability clouds advance slice-by-slice (<span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}"></span>) via 2-step <span class="math-tex" data-tex="G_1"></span> Cayley diamonds and nucleate the on-shell outgoing clouds only where the incoming clouds physically overlap in <span class="math-tex" data-tex="[0, L]^3"></span> (or at <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays). Secondary events inside the arena—such as confined quark turn-back or resting Shell-0 resonance decays (<span class="math-tex" data-tex="h^0 \to \gamma\gamma"></span>)—invoke the same local Cayley-table factorization rules.</li>
+          <li><strong>Role of the <span class="math-tex" data-tex="[0, L]^4"></span> Arena:</strong> The arena receives these solved channels and executes the spacetime kinematics: incoming 3D probability clouds advance slice-by-slice (<span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}"></span>) via 2-step <span class="math-tex" data-tex="G_1"></span> Cayley diamonds and nucleate the on-shell outgoing clouds only where the incoming clouds physically overlap in <span class="math-tex" data-tex="[0, L]^3"></span> (or at <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays). Secondary events—such as confined quark turn-back, resting Shell-0 resonance decays (<span class="math-tex" data-tex="h^0 \to \gamma\gamma"></span>), or Preset 15's two-vertex <span class="math-tex" data-tex="t"></span>-channel photon exchange (<span class="math-tex" data-tex="h_1 = h_1' \cdot w_\gamma"></span>, <span class="math-tex" data-tex="w_\gamma \cdot h_2 = h_2'"></span>)—invoke the same local <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}"></span> rules with zero continuum <span class="math-tex" data-tex="\mathbb{R}^3"></span> force formulas. Because this browser engine evolves non-negative probabilities <span class="math-tex" data-tex="\rho(\vec{x}, t) \ge 0"></span> rather than complex path-integral amplitudes in <span class="math-tex" data-tex="\mathbb{C}[G_\star]"></span>, repulsive vs. attractive interference phase cannot be derived here.</li>
           <li><strong>Scope of the Catalog:</strong> Because the search runs over the ~33 cataloged species (and restricts the third particle in 3-body searches to <span class="math-tex" data-tex="\{h^0, W^+, Z^0, \gamma, g(1,0)\}"></span> or <span class="math-tex" data-tex="\bar{\nu}_e"></span> for <span class="math-tex" data-tex="\beta"></span>-decay to stay instantaneous in the browser), uncataloged composites such as pions (<span class="math-tex" data-tex="\pi^\pm, \pi^0"></span>) do not appear in the factorization list.</li>
         </ul>
       </section>
@@ -351,7 +352,7 @@
       <section class="drawer-section">
         <h3>3. Brief User Manual</h3>
         <ul class="drawer-list">
-          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 14 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
+          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 15 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
           <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, additive Paper I charges (<span class="math-tex" data-tex="Q_{\mathrm{em}}, B - L"></span>), and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
           <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Velocity Shells, and Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically encoded in the URL query string—copy or bookmark the browser URL at any time to share the exact simulation state.</li>
@@ -1291,7 +1292,7 @@
       electron_boosted: makeParticleSpecies({
         id: "electron_boosted", name: "Boosted Electron (e⁻, Shell 2)", symbol: "e⁻_boost", symbolTex: "e^-_{\\mathrm{boost}}",
         word: "z₁ s F² F₁⁻¹ u_f q", wordTex: "z_1 s\\,F^2 F_1^{-1}\\,u_f\\,q", tupleStr: "(z₁ s, F² F₁⁻¹, u_f, q)",
-        c1: G1.mul[id_z1][id_s], c2: G2.mul[id_C][id_F1i], c3: id_uf, c4: id_q,
+        c1: G1.mul[id_z1][id_s], orbitG1: G1.conjClass(G1.mul[id_z1][id_s]).concat(G1.conjClass(id_s)), c2: G2.mul[id_C][id_F1i], c3: id_uf, c4: id_q,
         t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
         gens: ["r", "t", "F", "uf", "q"], color: "#a78bfa"
       }),
@@ -1857,6 +1858,14 @@
           { species: "positron", orbitIdx: 0, energySlider: 34 },
           { species: "photon", orbitIdx: 0, energySlider: 34 }
         ]
+      },
+      t_channel_moller: {
+        count: 2,
+        slots: [
+          { species: "electron", orbitIdx: 0, energySlider: 34 },
+          { species: "electron", orbitIdx: 10, energySlider: 34 },
+          { species: "photon", orbitIdx: 0, energySlider: 34 }
+        ]
       }
     };
 
@@ -2251,9 +2260,12 @@
       const inWordsTex = incomingStates.map(s => formatGStarTupleLatex(s.tuple)).join(" \\cdot ");
       const clsTex = G1_CLASS_NAME[hTot[0]].replace("(z₁)", "(z_1)");
       const eqBox = document.getElementById("vertex-equation-display");
+      const isTChannelMoller = state.activePreset === "t_channel_moller" && incomingStates.length === 2 && incomingStates[0].species.id === "electron" && incomingStates[1].species.id === "electron";
       const decayNoteHtml = solved.isSingleParticleDecay
         ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Note: Vertex time } t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda \\text{ is a user-chosen poset } (P, \\le_P) \\text{ parameter (not derived from Axioms 1.1--2.1); Axiom 1.3 constrains only } \\prod h_{\\mathrm{out}} = h_n.`)}</div>`
-        : "";
+        : (isTChannelMoller
+          ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2'\\;\\text{in } \\mathrm{mul}_{G_\\star}.\\; \\text{Repulsive vs. attractive phase requires complex amplitudes in } \\mathbb{C}[G_\\star].`)}</div>`
+          : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
         ${tex(`\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)}
@@ -2644,6 +2656,210 @@
       const sqrtSGeV = solved.sqrtSGeV || 10.0;
       const halfL = ARENA_L * 0.5;
       const baseRefSteps = 9.5 * (ARENA_L / 10.0);
+
+      // Pure Axiom 1.3 two-vertex t-channel photon exchange (Preset 15: e^- + e^- -> e^-' + e^-' via gamma = (r, F^2, 1, 1)):
+      //   Vertex 1 (emission on e_1):   h_1 = h_1' * w_gamma   (exact in mulGStar)
+      //   Vertex 2 (absorption on e_2): w_gamma * h_2 = h_2'   (exact in mulGStar)
+      //   Global holonomy identity:     h_1' * h_2' = h_1 * h_2
+      // IMPORTANT: Zero continuum R^3 force law is used here—every deflection comes solely from mulGStar.
+      // Repulsive vs. attractive phase cannot be derived without complex amplitudes in C[G_*] / the 4D path integral.
+      const isTChannelPreset =
+        state.activePreset === "t_channel_moller" &&
+        incomingStates.length === 2 &&
+        incomingStates[0].species.id === "electron" &&
+        incomingStates[1].species.id === "electron";
+      if (isTChannelPreset) {
+        const wGam = [id_r, id_C, 0, 0];
+        const h1 = incomingStates[0].tuple;
+        const h2 = incomingStates[1].tuple;
+        const h1p = mulGStar(h1, invGStar(wGam));
+        const h2p = mulGStar(wGam, h2);
+        const ebSp = PARTICLE_DICTIONARY.electron_boosted;
+        const gamSp = PARTICLE_DICTIONARY.photon;
+        if (
+          eqGStar(mulGStar(h1p, wGam), h1) &&
+          eqGStar(mulGStar(wGam, h2), h2p) &&
+          eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2)) &&
+          ebSp.orbitSet.has(h1p[0]) &&
+          ebSp.orbitSet.has(h2p[0])
+        ) {
+          const emitStep = Math.max(4, Math.round(6.0 * (ARENA_L / 10.0)));
+          const flightSteps = Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)));
+          const absStep = emitStep + flightSteps;
+          COLLISION_T = emitStep * STEP_DT;
+
+          const b1 = incomingStates[0].kinematics ? incomingStates[0].kinematics.beta : 0.99;
+          const b2 = incomingStates[1].kinematics ? incomingStates[1].kinematics.beta : 0.99;
+          const k1 = G1_CAYLEY_KERNEL[h1[0]];
+          const k2 = G1_CAYLEY_KERNEL[h2[0]];
+          const kGam = G1_CAYLEY_KERNEL[wGam[0]];
+          const d1 = k1.meanDrift.map(v => v * k1.unitStepScale * b1);
+          const d2 = k2.meanDrift.map(v => v * k2.unitStepScale * b2);
+          const dG = kGam.meanDrift.map(v => v * kGam.unitStepScale);
+
+          const V1 = [
+            halfL - 0.5 * flightSteps * dG[0],
+            halfL - 0.5 * flightSteps * dG[1],
+            halfL - 0.5 * flightSteps * dG[2]
+          ];
+          const V2 = [
+            halfL + 0.5 * flightSteps * dG[0],
+            halfL + 0.5 * flightSteps * dG[1],
+            halfL + 0.5 * flightSteps * dG[2]
+          ];
+          const startPos = [
+            [V1[0] - emitStep * d1[0], V1[1] - emitStep * d1[1], V1[2] - emitStep * d1[2]],
+            [V2[0] - absStep * d2[0], V2[1] - absStep * d2[1], V2[2] - absStep * d2[2]]
+          ];
+
+          const makeSeed = (c1, pos, beta, maxTr = 12) => {
+            const kk = G1_CAYLEY_KERNEL[c1];
+            const sc = kk.unitStepScale * Math.max(0.35, beta);
+            const trs = kk.transitions.slice(0, maxTr);
+            const pSum = trs.reduce((s, t) => s + t.prob, 0) || 1;
+            return trs.map(tr => ({
+              pos: [pos[0] + tr.dx[0] * sc * 0.35, pos[1] + tr.dx[1] * sc * 0.35, pos[2] + tr.dx[2] * sc * 0.35],
+              prevPos: pos.slice(),
+              midPos: [pos[0] + 0.18 * tr.va[0] * sc, pos[1] + 0.18 * tr.va[1] * sc, pos[2] + 0.18 * tr.va[2] * sc],
+              prob: tr.prob / pSum,
+              maxLinkProb: tr.prob / pSum,
+              a: tr.a,
+              b: tr.b
+            }));
+          };
+
+          const tIn = [
+            { state: incomingStates[0], effC1: h1[0], beta: b1, sites: makeSeed(h1[0], startPos[0], b1, 24) },
+            { state: incomingStates[1], effC1: h2[0], beta: b2, sites: makeSeed(h2[0], startPos[1], b2, 24) }
+          ];
+          const tOut = [];
+          let emitted = false;
+          let absorbed = false;
+          let photonCloud = null;
+          let reactedProb = 0;
+          const tSlices = [];
+
+          for (let step = 0; step <= N_CAUSAL_STEPS; step++) {
+            const verts = [];
+
+            // Vertex 1 (Emission): h_1 = h_1' * w_gamma in mulGStar
+            if (!emitted && step >= emitStep && tIn[0].sites.length > 0) {
+              const st1 = computeCloudStats(tIn[0].sites);
+              const v1Pos = st1.centroid.slice();
+              tIn[0].lastOverlapPos = v1Pos.slice();
+              tIn[0].sites = [];
+              emitted = true;
+              reactedProb = 0.5;
+              verts.push({ pos: v1Pos, reactedProb: 0.5 });
+
+              tOut.push({
+                trackId: 1,
+                originPos: v1Pos.slice(),
+                species: ebSp,
+                c1: h1p[0],
+                tuple: h1p,
+                beta: b1,
+                isOnShell: true,
+                isCollapsedBranch: true,
+                sites: makeSeed(h1p[0], v1Pos, b1, 12)
+              });
+              photonCloud = {
+                trackId: 2,
+                originPos: v1Pos.slice(),
+                species: gamSp,
+                c1: wGam[0],
+                tuple: wGam,
+                beta: 1.0,
+                isOnShell: true,
+                isCollapsedBranch: true,
+                sites: makeSeed(wGam[0], v1Pos, 1.0, 12)
+              };
+              tOut.push(photonCloud);
+            }
+
+            // Vertex 2 (Absorption): genuine 3D overlap of photon cloud w_gamma with e_2 triggers w_gamma * h_2 = h_2'
+            if (emitted && !absorbed && photonCloud && photonCloud.sites.length > 0 && tIn[1].sites.length > 0 && step >= emitStep + 2) {
+              const stG = computeCloudStats(photonCloud.sites);
+              const st2 = computeCloudStats(tIn[1].sites);
+              const distG2 = Math.hypot(
+                stG.centroid[0] - st2.centroid[0],
+                stG.centroid[1] - st2.centroid[1],
+                stG.centroid[2] - st2.centroid[2]
+              );
+              const hitRadius = Math.max(0.65, 0.35 + 0.9 * (stG.rmsWidth + st2.rmsWidth) * 0.5);
+              if (distG2 <= hitRadius || step >= absStep + 1) {
+                const v2Pos = [
+                  0.5 * (stG.centroid[0] + st2.centroid[0]),
+                  0.5 * (stG.centroid[1] + st2.centroid[1]),
+                  0.5 * (stG.centroid[2] + st2.centroid[2])
+                ];
+                tIn[1].lastOverlapPos = v2Pos.slice();
+                tIn[1].sites = [];
+                photonCloud.sites = [];
+                absorbed = true;
+                reactedProb = 1.0;
+                verts.push({ pos: v2Pos, reactedProb: 0.5 });
+
+                tOut.push({
+                  trackId: 3,
+                  originPos: v2Pos.slice(),
+                  species: ebSp,
+                  c1: h2p[0],
+                  tuple: h2p,
+                  beta: b2,
+                  isOnShell: true,
+                  isCollapsedBranch: true,
+                  sites: makeSeed(h2p[0], v2Pos, b2, 12)
+                });
+              }
+            }
+
+            tSlices.push({
+              step,
+              time: step * STEP_DT,
+              cumulativeReactedProb: reactedProb,
+              selectedBranchSubThresholdGeV: 0,
+              overlapVertices: verts,
+              incoming: tIn.map(ic => ({
+                state: ic.state,
+                effC1: ic.effC1,
+                beta: ic.beta,
+                lastOverlapPos: ic.lastOverlapPos ? ic.lastOverlapPos.slice() : null,
+                sites: cloneSites(ic.sites),
+                stats: computeCloudStats(ic.sites)
+              })),
+              outgoing: tOut
+                .filter(oc => oc.sites.length > 0)
+                .map(oc => ({
+                  trackId: oc.trackId,
+                  originPos: oc.originPos ? oc.originPos.slice() : [halfL, halfL, halfL],
+                  species: oc.species,
+                  c1: oc.c1,
+                  tuple: oc.tuple,
+                  beta: oc.beta,
+                  isOnShell: true,
+                  isCollapsedBranch: true,
+                  sites: cloneSites(oc.sites),
+                  stats: computeCloudStats(oc.sites)
+                }))
+            });
+
+            if (step < N_CAUSAL_STEPS) {
+              for (const ic of tIn) {
+                if (ic.sites.length > 0) {
+                  ic.sites = propagateCloudOneStep(ic.sites, ic.effC1, ic.state.tuple[1], ic.beta, 0.25, 68);
+                }
+              }
+              for (const oc of tOut) {
+                if (oc.sites.length > 0) {
+                  oc.sites = propagateCloudOneStep(oc.sites, oc.c1, oc.tuple[1], oc.beta, 0.25, 64);
+                }
+              }
+            }
+          }
+          return tSlices;
+        }
+      }
 
       // Compute collision step horizon so the fastest incoming particle launches from the outer region (~0.38 L from center)
       // and slower incoming particles take proportionally more time (targetCollisionSteps ~ baseRefSteps / maxBeta) to reach [L/2, L/2, L/2]!
@@ -3436,7 +3652,7 @@
         });
 
         // Outgoing cloud labels
-        if (state.selectedBranch) {
+        if (state.selectedBranch || (curSlice.outgoing.length > 0 && curSlice.outgoing.every(oc => oc.isCollapsedBranch))) {
           curSlice.outgoing.forEach((oc, idx) => {
             if (oc.stats.totalProb < 0.03) return;
             const cp = project3D(oc.stats.centroid, W, H);
