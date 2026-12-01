@@ -50,6 +50,7 @@
           <option value="neutron_beta_decay">14. Neutron n at Rest in Center (v = 0) → p + e⁻ + ν̄_e [Spontaneous β-Decay]</option>
           <option value="t_channel_moller">15. e⁻(t) + e⁻(t⁻¹) → e⁻' + e⁻' via γ(r, F², 1, 1) [Two-Vertex CM t-Channel Exchange]</option>
           <option value="comoving_pp_exchange">16. Slow Co-Moving p + p (1 GeV) via γ*(t_a, 1, 1, 1) [2-Step Virtual-Photon Exchange]</option>
+          <option value="kaon_cp_factory">17. e⁻ + e⁺ → K⁰ + K̄⁰ (φ-Factory, 1.33 GeV) [Neutral Kaon Pair: K⁰(w_f⁻¹v_f⁻¹) &amp; K̄⁰(w_f v_f)]</option>
         </select>
 
         <div class="cayley-actions">
@@ -343,7 +344,7 @@
           Outgoing reaction channels are <strong>not hardcoded per preset</strong>, nor are they discovered by scanning a field lattice on <span class="math-tex" data-tex="[0, L]^4"></span>. Instead, they are computed live by an algebraic Cayley-table solver before the spacetime evolution runs:
         </p>
         <ul class="drawer-list">
-          <li><strong>What Is Predefined:</strong> The 16 presets specify only the <em>incoming</em> particles at <span class="math-tex" data-tex="t = 0"></span>. A finite species catalog (all 17 Standard Model elementary particles—including all 6 quarks <span class="math-tex" data-tex="u, d, c, s, t, b"></span>, all 6 leptons, and all 5 bosons—plus antiparticles, nucleons, 2HDM Higgs states, the WIMP triplet, and the graviton) assigns each particle its <span class="math-tex" data-tex="G_\star"></span> coset tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)"></span> and Paper I quantum numbers <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span>.</li>
+          <li><strong>What Is Predefined:</strong> The 17 presets specify only the <em>incoming</em> particles at <span class="math-tex" data-tex="t = 0"></span>. A finite species catalog (all 17 Standard Model elementary particles—including all 6 quarks <span class="math-tex" data-tex="u, d, c, s, t, b"></span>, all 6 leptons, and all 5 bosons—plus antiparticles, nucleons, light mesons <span class="math-tex" data-tex="\pi^\pm, \pi^0, K^0, \bar{K}^0"></span>, 2HDM Higgs states, the WIMP triplet, and the graviton) assigns each particle its <span class="math-tex" data-tex="G_\star"></span> coset tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)"></span> and Paper I quantum numbers <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span>.</li>
           <li><strong>Live Algebraic Search:</strong> The solver multiplies the incoming tuples in the live Todd–Coxeter Cayley tables to obtain <span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}} \in G_\star"></span>, then searches 1-, 2-, and (when applicable) 3-particle combinations from the species catalog that satisfy both Axiom 1.3 (<span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}"></span> across all conjugate <span class="math-tex" data-tex="G_1"></span> directional rays) and Paper I's exact additive charges <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}^{\mathrm{out}} = \sum Q_{\mathrm{em}}^{\mathrm{in}}"></span> and <span class="math-tex" data-tex="\sum (B - L)^{\mathrm{out}} = \sum (B - L)^{\mathrm{in}}"></span>. Each match is tagged <strong>On-Shell</strong> (<span class="math-tex" data-tex="\sqrt{s} \ge \sum m_{\mathrm{out}}"></span>) or <strong>Sub-Threshold</strong>.</li>
           <li><strong>Role of the <span class="math-tex" data-tex="[0, L]^4"></span> Arena:</strong> The arena receives these solved channels and executes the spacetime kinematics: incoming 3D probability clouds advance slice-by-slice (<span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}"></span>) via 2-step <span class="math-tex" data-tex="G_1"></span> Cayley diamonds and nucleate the on-shell outgoing clouds only where the incoming clouds physically overlap in <span class="math-tex" data-tex="[0, L]^3"></span> (or at <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays). Secondary events—such as confined quark turn-back, resting Shell-0 resonance decays (<span class="math-tex" data-tex="h^0 \to \gamma\gamma"></span>), Preset 15's two-vertex <span class="math-tex" data-tex="t"></span>-channel photon exchange (<span class="math-tex" data-tex="h_1 = h_1' \cdot w_\gamma"></span>, <span class="math-tex" data-tex="w_\gamma \cdot h_2 = h_2'"></span>), or low-energy (<span class="math-tex" data-tex="\gamma < 10"></span>) co-moving charged pairs exchanging an exact 2-step virtual photon <span class="math-tex" data-tex="w_{\gamma^*} = (r_a r_b, 1, 1, 1)"></span>—invoke the same local <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}"></span> rules with zero continuum <span class="math-tex" data-tex="\mathbb{R}^3"></span> force formulas. Because this browser engine evolves non-negative probabilities <span class="math-tex" data-tex="\rho(\vec{x}, t) \ge 0"></span> rather than complex path-integral amplitudes in <span class="math-tex" data-tex="\mathbb{C}[G_\star]"></span>, repulsive vs. attractive interference phase cannot be derived here.</li>
           <li><strong>Scope of the Catalog:</strong> Because the search runs over the cataloged species (and restricts the third particle in 3-body searches to <span class="math-tex" data-tex="\{h^0, W^+, Z^0, \gamma, g(1,0)\}"></span> or <span class="math-tex" data-tex="\bar{\nu}_e"></span> for <span class="math-tex" data-tex="\beta"></span>-decay to stay instantaneous in the browser), uncataloged composite hadrons such as pions (<span class="math-tex" data-tex="\pi^\pm, \pi^0"></span>) do not appear in the factorization list.</li>
@@ -353,7 +354,7 @@
       <section class="drawer-section">
         <h3>3. Brief User Manual</h3>
         <ul class="drawer-list">
-          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 16 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
+          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 17 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
           <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, additive Paper I charges (<span class="math-tex" data-tex="Q_{\mathrm{em}}, B - L"></span>), and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
           <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Velocity Shells, and Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically encoded in the URL query string—copy or bookmark the browser URL at any time to share the exact simulation state.</li>
@@ -1063,6 +1064,9 @@
       const Lambda_QCD = m_c * Math.exp(-(twoPi / ordG3ab) * a3_inv_mc);
       const m_proton = b3_abs * Lambda_QCD + (2.0 * m_u + m_d);
       const m_neutron = b3_abs * Lambda_QCD + (m_u + 2.0 * m_d);
+      // Color-singlet pseudoscalar meson scales from Lambda_QCD and the GMOR chiral relation m_K / m_pi = sqrt((m_s + m_d) / (m_u + m_d))
+      const m_pion = Lambda_QCD + (m_u + m_d);
+      const m_kaon = m_pion * Math.sqrt((m_s + m_d) / (m_u + m_d));
 
       return {
         M_Z: M_Z_ANCHOR_GEV,
@@ -1073,6 +1077,8 @@
         Lambda_QCD,
         m_proton,
         m_neutron,
+        m_pion,
+        m_kaon,
         leptonGenMassGeV: [m_e, m_mu, m_tau],
         upQuarkGenMassGeV: [m_u, m_c, m_t],
         downQuarkGenMassGeV: [m_d, m_s, m_b],
@@ -1104,7 +1110,13 @@
         return GSTAR_DERIVED_SCALES.m_proton;
       }
 
-      // 2. Flavor & PQ singlet weak triplet scalar WIMP Phi_DM (c3 = 0, c4 = 0, c2 != 0): M_DM = 27 * M_Z
+      // 2b. Color-singlet quark-antiquark pseudoscalar mesons on Shell 2 (c4 = q*q^-1 = 1, non-baryon):
+      //     Flavor-singlet (c3 = 1) -> pions (pi^+, pi^-, pi^0); strange Delta(27)_f commutator (c3 != 1) -> neutral kaons (K^0, Kbar^0)
+      if (sh1 === 2 && c4 === 0) {
+        return c3 === 0 ? GSTAR_DERIVED_SCALES.m_pion : GSTAR_DERIVED_SCALES.m_kaon;
+      }
+
+      // 2c. Flavor & PQ singlet weak triplet scalar WIMP Phi_DM (c3 = 0, c4 = 0, c2 != 0): M_DM = 27 * M_Z
       if (c3 === 0 && c4 === 0 && c2 !== 0) {
         return GSTAR_DERIVED_SCALES.M_DM;
       }
@@ -1502,6 +1514,41 @@
         c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_z2i, c3: 0, c4: 0,
         t3L: 0.5, yCharge: -0.5, baryon: -1, lepton: 0,
         gens: ["r", "t", "P"], color: "#cbd5e1"
+      }),
+      pion_plus: makeParticleSpecies({
+        id: "pion_plus", name: "Charged Pion π⁺ (ud̄ Meson, Q = +1)", symbol: "π⁺", symbolTex: "\\pi^+",
+        word: "z₁ s F₁", wordTex: "z_1 s\\,F_1", tupleStr: "(z₁s, F₁, 1, 1)",
+        c1: G1.mul[id_z1][id_s], c2: id_F1, c3: 0, c4: 0,
+        t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t", "F"], color: "#fb7185"
+      }),
+      pion_minus: makeParticleSpecies({
+        id: "pion_minus", name: "Charged Pion π⁻ (dū Meson, Q = −1)", symbol: "π⁻", symbolTex: "\\pi^-",
+        word: "(z₁s)⁻¹ F₁⁻¹", wordTex: "(z_1 s)^{-1}\\,F_1^{-1}", tupleStr: "((z₁s)⁻¹, F₁⁻¹, 1, 1)",
+        c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_F1i, c3: 0, c4: 0,
+        t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t", "F"], color: "#38bdf8"
+      }),
+      pion_0: makeParticleSpecies({
+        id: "pion_0", name: "Neutral Pion π⁰ (uū/dd̄ Meson, Q = 0)", symbol: "π⁰", symbolTex: "\\pi^0",
+        word: "z₁ s", wordTex: "z_1 s", tupleStr: "(z₁s, 1, 1, 1)",
+        c1: G1.mul[id_z1][id_s], c2: 0, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t"], color: "#e2e8f0"
+      }),
+      kaon_0: makeParticleSpecies({
+        id: "kaon_0", name: "Neutral Kaon K⁰ (ds̄ Meson, Q = 0)", symbol: "K⁰", symbolTex: "K^0",
+        word: "z₁ s u_f v_f⁻¹ u_f⁻¹", wordTex: "z_1 s\\,u_f v_f^{-1} u_f^{-1}", tupleStr: "(z₁s, 1, w_f⁻¹v_f⁻¹, 1)",
+        c1: G1.mul[id_z1][id_s], c2: 0, c3: G3.mul[id_uf][G3.inv[G3.mul[id_uf][id_vf]]], c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t", "uf", "vf"], color: "#2dd4bf"
+      }),
+      antikaon_0: makeParticleSpecies({
+        id: "antikaon_0", name: "Neutral Antikaon K̄⁰ (sd̄ Meson, Q = 0)", symbol: "K̄⁰", symbolTex: "\\bar{K}^0",
+        word: "(z₁s)⁻¹ u_f v_f u_f⁻¹", wordTex: "(z_1 s)^{-1}\\,u_f v_f u_f^{-1}", tupleStr: "((z₁s)⁻¹, 1, w_f v_f, 1)",
+        c1: G1.inv[G1.mul[id_z1][id_s]], c2: 0, c3: G3.mul[G3.mul[id_uf][id_vf]][G3.inv[id_uf]], c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t", "uf", "vf"], color: "#c084fc"
       }),
       higgs_00: makeParticleSpecies({
         id: "higgs_00", name: "Light SM Higgs h⁰ (125.7 GeV)", symbol: "h⁰", symbolTex: "h^0",
@@ -1962,6 +2009,14 @@
           { species: "proton", orbitIdx: 18, energySlider: 1 },
           { species: "photon", orbitIdx: 0, energySlider: 34 }
         ]
+      },
+      kaon_cp_factory: {
+        count: 2,
+        slots: [
+          { species: "electron", orbitIdx: 0, energySlider: 45 },
+          { species: "positron", orbitIdx: 0, energySlider: 45 },
+          { species: "photon", orbitIdx: 0, energySlider: 34 }
+        ]
       }
     };
 
@@ -2372,10 +2427,30 @@
             : `\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_{\\gamma^*},\\; h_2 \\cdot w_{\\gamma^*} = h_2'\\;(\\vec{h}_1' + \\vec{h}_2' \\parallel \\vec{h}_1 + \\vec{h}_2).\\; \\text{Phase requires } \\mathbb{C}[G_\\star].`
           )}</div>`
           : "");
+      const g3CommId = incomingStates.length === 2
+        ? G3.mul[G3.mul[incomingStates[0].tuple[2]][incomingStates[1].tuple[2]]][G3.inv[G3.mul[incomingStates[1].tuple[2]][incomingStates[0].tuple[2]]]]
+        : 0;
+      const hasKaonPairOnShell = solved.factorizations.some(f => {
+        const sample = f.rays && f.rays[0];
+        if (!sample || sample.length !== 2) return false;
+        const ids = sample.map(r => r.species.id);
+        const mSum = sample.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
+        return ids.includes("kaon_0") && ids.includes("antikaon_0") && sqrtSGeV + 1e-4 >= mSum;
+      });
+      const cpCommNoteHtml = g3CommId !== 0
+        ? `<div style="color:#c4b5fd;margin-top:3px;font-size:0.67rem">${tex(
+          `\\Delta(27)_f \\text{ CP Commutator: } [g_{3,1}, g_{3,2}] = ${g3CommId === id_wf ? "w_f \\mapsto e^{+2\\pi i/3}" : "w_f^{-1} \\mapsto e^{-2\\pi i/3}"} \\in Z(G_3)\\;\\text{(flips under CP)}.\\; \\text{Decay-rate } \\Delta\\Gamma \\text{ requires } \\mathbb{C}[G_\\star].`
+        )}</div>`
+        : (hasKaonPairOnShell
+          ? `<div style="color:#c4b5fd;margin-top:3px;font-size:0.67rem">${tex(
+            `K^0 = d\\bar{s}\\;(w_f^{-1}v_f^{-1}) \\text{ and } \\bar{K}^0 = s\\bar{d}\\;(w_f v_f) \\text{ carry conjugate } \\Delta(27)_f \\text{ CP phases } e^{\\mp 2\\pi i/3}.\\; K_L^0 \\to \\pi^+\\pi^- \\text{ requires broken } \\Delta(27)_f \\text{ (CKM) and } \\mathbb{C}[G_\\star].`
+          )}</div>`
+          : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
         ${tex(`\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)}
         ${decayNoteHtml}
+        ${cpCommNoteHtml}
       `;
 
       // Display all exact Cayley-table factorizations found by solveCayleyVertexFactorizations
@@ -2434,7 +2509,7 @@
         const plainTitle = st.species.name
           .replace(/\s*\([^)]*\)/g, "")
           .replace(/\s*\[[^\]]*\]/g, "")
-          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|u_B|ū_B|d̄_R|c_R|c̄_R|s_R|s̄_R|t_R|t̄_R|b_R|b̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
+          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|u_B|ū_B|d̄_R|c_R|c̄_R|s_R|s̄_R|t_R|t̄_R|b_R|b̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|π⁺|π⁻|π⁰|K⁰|K̄⁰|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
           .trim();
         const div = document.createElement("div");
         div.className = "inspect-item";
