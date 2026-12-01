@@ -48,7 +48,7 @@
           <option value="baryon_confinement">12. d_R + d_G + u_B → n [3-Quark Baryon Confinement: (Pu_c)·P·(Pu_c²) = P³ = z₂]</option>
           <option value="lhc_pp_collider">13. p + p → p + p / p + p + h⁰ / p + n + W⁺ [LHC Proton–Proton Collision]</option>
           <option value="neutron_beta_decay">14. Neutron n at Rest in Center (v = 0) → p + e⁻ + ν̄_e [Spontaneous β-Decay]</option>
-          <option value="t_channel_moller">15. e⁻(t) + e⁻(r·t⁻¹·r⁻¹) → e⁻' + e⁻' via γ(r, F², 1, 1) [Two-Vertex t-Channel Exchange]</option>
+          <option value="t_channel_moller">15. e⁻(t) + e⁻(t⁻¹) → e⁻' + e⁻' via γ(r, F², 1, 1) [Two-Vertex CM t-Channel Exchange]</option>
           <option value="comoving_pp_exchange">16. Slow Co-Moving p + p (1 GeV) via γ*(t_a, 1, 1, 1) [2-Step Virtual-Photon Exchange]</option>
         </select>
 
@@ -1864,7 +1864,7 @@
         count: 2,
         slots: [
           { species: "electron", orbitIdx: 0, energySlider: 34 },
-          { species: "electron", orbitIdx: 10, energySlider: 34 },
+          { species: "electron", orbitIdx: 11, energySlider: 34 },
           { species: "photon", orbitIdx: 0, energySlider: 34 }
         ]
       },
@@ -2280,7 +2280,10 @@
       const decayNoteHtml = solved.isSingleParticleDecay
         ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Note: Vertex time } t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda \\text{ is a user-chosen poset } (P, \\le_P) \\text{ parameter (not derived from Axioms 1.1--2.1); Axiom 1.3 constrains only } \\prod h_{\\mathrm{out}} = h_n.`)}</div>`
         : ((isTChannelMoller || isCoMovingChargedExchange)
-          ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2'\\;\\text{in } \\mathrm{mul}_{G_\\star}.\\; \\text{Repulsive vs. attractive phase requires complex amplitudes in } \\mathbb{C}[G_\\star].`)}</div>`
+          ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(isTChannelMoller
+            ? `\\text{Two-Vertex CM } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2'\\;(\\vec{p}_{\\mathrm{tot}} = \\vec{0}).\\; \\text{Phase requires } \\mathbb{C}[G_\\star].`
+            : `\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_{\\gamma^*},\\; h_2 \\cdot w_{\\gamma^*} = h_2'\\;(\\vec{h}_1' + \\vec{h}_2' \\parallel \\vec{h}_1 + \\vec{h}_2).\\; \\text{Phase requires } \\mathbb{C}[G_\\star].`
+          )}</div>`
           : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
@@ -2719,6 +2722,9 @@
           g1 < 10.0 && g2 < 10.0
         ) {
           // General co-moving charged pair: find exact 2-step virtual photon w_gamma* = (t_a, 1, 1, 1) in 12_a
+          // Use consistent right-action at both vertices: h_1 = h_1' * w_V and h_2 * w_V = h_2'
+          // so the non-abelian cross-product terms -h(h) x h(w_V) and +h(h) x h(w_V) CANCEL identically,
+          // guaranteeing exact 3-momentum conservation h(h_1') + h(h_2') || h(h_1) + h(h_2)!
           const vp = G1_VEC[h1[0]];
           const np = Math.hypot(vp[0], vp[1], vp[2]) || 1;
           const up = [vp[0] / np, vp[1] / np, vp[2] / np];
@@ -2727,10 +2733,10 @@
           for (const ta of G1.conjClass(id_t)) {
             const wV = [ta, 0, 0, 0];
             const h1p = mulGStar(h1, invGStar(wV));
-            const h2p = mulGStar(wV, h2);
+            const h2p = mulGStar(h2, wV);
             const sh1 = G1_SHELL[h1p[0]], sh2 = G1_SHELL[h2p[0]];
             if (sh1 === 0 || sh1 === 4 || sh2 === 0 || sh2 === 4) continue;
-            if (!eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))) continue;
+            if (!eqGStar(mulGStar(h1p, wV), h1) || !eqGStar(mulGStar(h2, wV), h2p)) continue;
             const v1p = G1_VEC[h1p[0]], v2p = G1_VEC[h2p[0]];
             const n1p = Math.hypot(v1p[0], v1p[1], v1p[2]) || 1;
             const n2p = Math.hypot(v2p[0], v2p[1], v2p[2]) || 1;
@@ -2739,22 +2745,24 @@
             const fwd1 = u1p[0] * up[0] + u1p[1] * up[1] + u1p[2] * up[2];
             const fwd2 = u2p[0] * up[0] + u2p[1] * up[1] + u2p[2] * up[2];
             if (fwd1 < 0.4 || fwd2 < 0.4) continue;
+            const sumOut = [u1p[0] + u2p[0], u1p[1] + u2p[1], u1p[2] + u2p[2]];
+            const sumOutN = Math.hypot(sumOut[0], sumOut[1], sumOut[2]) || 1;
+            const momAlign = (sumOut[0] * up[0] + sumOut[1] * up[1] + sumOut[2] * up[2]) / sumOutN;
+            if (momAlign < 0.99) continue;
+            const diff = [u2p[0] - u1p[0], u2p[1] - u1p[1], u2p[2] - u1p[2]];
+            const diffN = Math.hypot(diff[0], diff[1], diff[2]);
+            if (diffN < 0.3) continue;
             const vt = G1_VEC[ta];
             const nt = Math.hypot(vt[0], vt[1], vt[2]) || 1;
             const ut = [vt[0] / nt, vt[1] / nt, vt[2] / nt];
-            const tPar = ut[0] * up[0] + ut[1] * up[1] + ut[2] * up[2];
-            const tp = [ut[0] - tPar * up[0], ut[1] - tPar * up[1], ut[2] - tPar * up[2]];
-            const tpn = Math.hypot(tp[0], tp[1], tp[2]);
-            if (tpn < 0.5) continue;
-            const tHat = [tp[0] / tpn, tp[1] / tpn, tp[2] / tpn];
-            const relRec = (u2p[0] - u1p[0]) * tHat[0] + (u2p[1] - u1p[1]) * tHat[1] + (u2p[2] - u1p[2]) * tHat[2];
-            if (Math.abs(relRec) < 0.25) continue;
-            const score = Math.abs(relRec) + 0.5 * (fwd1 + fwd2);
+            const alignGam = (ut[0] * diff[0] + ut[1] * diff[1] + ut[2] * diff[2]) / diffN;
+            if (Math.abs(alignGam) < 0.25) continue;
+            const score = diffN + 0.5 * (fwd1 + fwd2);
             if (score > bestScore) {
               bestScore = score;
-              // Orient the exchanged virtual photon direction so that for like charges (wantRepel),
-              // V1 -> V2 aligns with the diverging recoil; for opposite charges, with converging recoil.
-              const flipFlight = wantRepel ? (relRec < 0) : (relRec > 0);
+              // Orient virtual photon flight V1 -> V2 along the diverging recoil axis (u2p - u1p) for like charges
+              // (or converging axis for opposite charges); repulsive vs. attractive phase requires complex amplitudes in C[G_*].
+              const flipFlight = wantRepel ? (alignGam < 0) : (alignGam > 0);
               const gamFlightC1 = flipFlight ? G1.inv[ta] : ta;
               bestSol = { h1, h2, h1p, h2p, wGam: [gamFlightC1, id_C, 0, 0], gamFlightC1 };
             }
