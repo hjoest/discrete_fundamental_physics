@@ -2187,19 +2187,32 @@
         }
       }
 
-      // Compute invariant center-of-mass energy sqrt(s) = sqrt((sum E_i)^2 - ||sum p_i||^2)
-      let sumE = 0, sumPx = 0, sumPy = 0, sumPz = 0;
-      for (const st of incomingStates) {
-        sumE += st.kinematics.energyGeV;
+      // Compute cancellation-free invariant center-of-mass energy sqrt(s) = sqrt(sum m_i^2 + 2 sum_{i<j} (E_i E_j - p_i . p_j))
+      let sInvariant = 0;
+      const inDirs = incomingStates.map(st => {
         const v = G1_VEC[st.c1];
-        const vNorm = Math.hypot(v[0], v[1], v[2]) || 1;
-        const pMag = st.kinematics.momentumGeV;
-        sumPx += pMag * (v[0] / vNorm);
-        sumPy += pMag * (v[1] / vNorm);
-        sumPz += pMag * (v[2] / vNorm);
+        const vNorm = Math.hypot(v[0], v[1], v[2]);
+        return vNorm > 1e-6 ? [v[0] / vNorm, v[1] / vNorm, v[2] / vNorm] : [0, 0, 0];
+      });
+      for (let i = 0; i < incomingStates.length; i++) {
+        const mi = incomingStates[i].species.restMassGeV || 0;
+        const Ei = incomingStates[i].kinematics.energyGeV;
+        const pi = incomingStates[i].kinematics.momentumGeV;
+        sInvariant += mi * mi;
+        for (let j = i + 1; j < incomingStates.length; j++) {
+          const mj = incomingStates[j].species.restMassGeV || 0;
+          const Ej = incomingStates[j].kinematics.energyGeV;
+          const pj = incomingStates[j].kinematics.momentumGeV;
+          const dotDir = inDirs[i][0] * inDirs[j][0] + inDirs[i][1] * inDirs[j][1] + inDirs[i][2] * inDirs[j][2];
+          const denom = Ei * Ej + pi * pj;
+          const eeMinusPp = denom > 1e-18
+            ? Math.max(0, (mi * mi * Ej * Ej + mj * mj * Ei * Ei - mi * mi * mj * mj) / denom)
+            : 0;
+          const pairTerm = eeMinusPp + pi * pj * Math.max(0, 1.0 - dotDir);
+          sInvariant += 2.0 * pairTerm;
+        }
       }
-      const sInvariant = Math.max(0, sumE * sumE - (sumPx * sumPx + sumPy * sumPy + sumPz * sumPz));
-      const sqrtSGeV = incomingStates.length === 1 ? incomingStates[0].kinematics.energyGeV : Math.sqrt(sInvariant);
+      const sqrtSGeV = incomingStates.length === 1 ? incomingStates[0].kinematics.energyGeV : Math.sqrt(Math.max(0, sInvariant));
 
       const solved = solveCayleyVertexFactorizations(incomingStates);
       solved.sqrtSGeV = sqrtSGeV;
@@ -2648,17 +2661,7 @@
 
       // 1. Seed initial localized 1-step G_1 probability clouds on Sigma_0 (t = 0)
       const activeIn = incomingStates.map((st, idx) => {
-        let effC1 = st.c1;
-        if (idx === 1 && effC1 === incomingStates[0].c1 && G1_CAYLEY_KERNEL[effC1].rawSpeed > 1e-4) {
-          const v0 = G1_VEC[effC1];
-          let bestG = effC1, bestDot = 1e9;
-          for (const g of st.species.orbitG1) {
-            const vg = G1_VEC[g];
-            const d = vg[0] * v0[0] + vg[1] * v0[1] + vg[2] * v0[2];
-            if (d < bestDot) { bestDot = d; bestG = g; }
-          }
-          effC1 = bestG;
-        }
+        const effC1 = st.c1;
         const k = G1_CAYLEY_KERNEL[effC1];
         const beta = st.kinematics ? st.kinematics.beta : 1.0;
         const isSlowIn = k.rawSpeed > 1e-4 && beta < 0.15;
@@ -2675,6 +2678,26 @@
           halfL - k.meanDrift[1] * launchSpan,
           halfL - k.meanDrift[2] * launchSpan
         ];
+        // If multiple incoming particles are genuinely co-moving (same G_1 direction & nearly equal speed),
+        // offset them slightly side-by-side perpendicular to their shared velocity so both parallel tracks are visible!
+        if (k.rawSpeed > 1e-4) {
+          const sameDirPeers = incomingStates.filter(o => o.c1 === effC1 && Math.abs((o.kinematics?.beta ?? 1) - beta) < 0.02);
+          if (sameDirPeers.length > 1) {
+            const peerRank = sameDirPeers.indexOf(st) - 0.5 * (sameDirPeers.length - 1);
+            const d = k.meanDrift;
+            const ref = Math.abs(d[1]) < 0.85 * k.rawSpeed ? [0, 1, 0] : [1, 0, 0];
+            const perp = [
+              d[1] * ref[2] - d[2] * ref[1],
+              d[2] * ref[0] - d[0] * ref[2],
+              d[0] * ref[1] - d[1] * ref[0]
+            ];
+            const pNorm = Math.hypot(perp[0], perp[1], perp[2]) || 1;
+            const sep = 1.65 * peerRank;
+            sc[0] += (perp[0] / pNorm) * sep;
+            sc[1] += (perp[1] / pNorm) * sep;
+            sc[2] += (perp[2] / pNorm) * sep;
+          }
+        }
         const seedInTrans = isSlowIn ? seedInKernel.transitions.slice(0, 12) : seedInKernel.transitions;
         const seedInProbSum = seedInTrans.reduce((acc, t) => acc + t.prob, 0) || 1;
         const seedSites = seedInTrans.map(tr => ({
