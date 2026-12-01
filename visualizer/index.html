@@ -2453,17 +2453,21 @@
     //  3. The G_2 central triality word-length action l_{Z(G_2)}(c2) = G2.words[c2^3].length!
     function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72) {
       const k = G1_CAYLEY_KERNEL[c1];
+      const kRest = G1_CAYLEY_KERNEL[id_z1];
       const trialityLen = G2_CENTRAL_TRIALITY_LEN[c2] || 0;
       const nextMap = new Map();
       const prevTotalProb = sites.reduce((s, x) => s + x.prob, 0);
       if (prevTotalProb < 1e-8) return [];
 
       const clampedBeta = k.rawSpeed > 1e-4 ? Math.max(0.0, Math.min(1.0, beta)) : 1.0;
-      // Within one coarse causal step STEP_DT, fraction (1 - beta) rests on z_1 in Z(G_1) (h(z_1) = 0)
-      // and fraction beta translates along the 2-step diamond (a, b), so Delta x = beta * dx * unitStepScale:
+      const zitterFrac = k.rawSpeed > 1e-4 ? (1.0 - clampedBeta) : 0.0;
+      // Exact directed drift per step = beta * unitStepScale * meanDrift (speed v = beta * c),
+      // while quantum spread stays finite even at beta -> 0 via isotropic 2-step Zitterbewegung (a * b = z_1 in Z(2I))!
       const linkScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * clampedBeta) : k.unitStepScale;
-      const stepDisp = linkScale * Math.max(0.22, k.rawSpeed);
-      const effGridRes = Math.max(0.015, Math.min(gridRes, stepDisp * 0.44));
+      const spreadScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.42, clampedBeta)) : k.unitStepScale;
+      const zitterScale = kRest.unitStepScale * 1.55;
+      const stepDisp = Math.max(linkScale * Math.max(0.22, k.rawSpeed), zitterFrac * zitterScale * 0.42);
+      const effGridRes = Math.max(0.11, Math.min(gridRes, stepDisp * 0.65));
       const minSiteProb = prevTotalProb * 1e-4;
       const minTransProb = prevTotalProb * 1e-5;
       let totalInsideBoxProb = 0;
@@ -2501,12 +2505,28 @@
         }
       };
 
+      const zitterTrans = kRest.transitions.slice(0, 12);
+      const zitterProbSum = zitterTrans.reduce((acc, t) => acc + t.prob, 0) || 1;
+      const driftX = k.meanDrift[0] * linkScale;
+      const driftY = k.meanDrift[1] * linkScale;
+      const driftZ = k.meanDrift[2] * linkScale;
+
       for (const s of sites) {
         if (s.prob < minSiteProb) continue;
 
-        // 1. Pure rest state (beta = 0): 100% rest-clock tick on z_1 in Z(G_1) with h(z_1) = (0,0,0)
-        if (k.rawSpeed > 1e-4 && clampedBeta <= 1e-5) {
-          addNextSite(s.pos[0], s.pos[1], s.pos[2], s.pos.slice(), s.pos.slice(), s.prob, id_z1, id_z1);
+        // 1. Pure rest state (beta = 0): isotropic 2-step Zitterbewegung a * b = z_1 in Z(2I) (<dx> = 0, finite Delta x > 0)
+        if (k.rawSpeed > 1e-4 && clampedBeta <= 1e-4) {
+          for (const tr of zitterTrans) {
+            const p = s.prob * (tr.prob / zitterProbSum);
+            if (p < minTransProb) continue;
+            const nx = s.pos[0] + tr.dx[0] * zitterScale;
+            const ny = s.pos[1] + tr.dx[1] * zitterScale;
+            const nz = s.pos[2] + tr.dx[2] * zitterScale;
+            const mx = s.pos[0] + 0.5 * tr.va[0] * zitterScale * 0.28;
+            const my = s.pos[1] + 0.5 * tr.va[1] * zitterScale * 0.28;
+            const mz = s.pos[2] + 0.5 * tr.va[2] * zitterScale * 0.28;
+            addNextSite(nx, ny, nz, s.pos.slice(), [mx, my, mz], p, tr.a, tr.b);
+          }
           continue;
         }
 
@@ -2521,21 +2541,42 @@
           ? Math.exp(-2.1 + 1.85 * trialityLen * Math.max(0, rOld - 0.15))
           : 0.0;
         const sheetNorm = wPosSheet + wNegSheet;
+        const dirWeight = k.rawSpeed > 1e-4 ? (1.0 - 0.65 * zitterFrac) : 1.0;
+        const zitWeight = 1.0 - dirWeight;
 
         for (const tr of k.transitions) {
           for (const sheetSign of (wNegSheet > 1e-4 ? [1, -1] : [1])) {
             const sheetProb = (sheetSign === 1 ? wPosSheet : wNegSheet) / sheetNorm;
-            const p = s.prob * tr.prob * sheetProb;
+            const p = s.prob * tr.prob * sheetProb * dirWeight;
             if (p < minTransProb) continue;
-            const nx = s.pos[0] + sheetSign * tr.dx[0] * linkScale;
-            const ny = s.pos[1] + sheetSign * tr.dx[1] * linkScale;
-            const nz = s.pos[2] + sheetSign * tr.dx[2] * linkScale;
-            const mx = s.pos[0] + 0.5 * sheetSign * tr.va[0] * linkScale;
-            const my = s.pos[1] + 0.5 * sheetSign * tr.va[1] * linkScale;
-            const mz = s.pos[2] + 0.5 * sheetSign * tr.va[2] * linkScale;
+            const fx = (tr.dx[0] - k.meanDrift[0]) * spreadScale;
+            const fy = (tr.dx[1] - k.meanDrift[1]) * spreadScale;
+            const fz = (tr.dx[2] - k.meanDrift[2]) * spreadScale;
+            const nx = s.pos[0] + sheetSign * (driftX + fx);
+            const ny = s.pos[1] + sheetSign * (driftY + fy);
+            const nz = s.pos[2] + sheetSign * (driftZ + fz);
+            const mx = s.pos[0] + 0.5 * sheetSign * (driftX + (tr.va[0] - k.meanDrift[0]) * spreadScale);
+            const my = s.pos[1] + 0.5 * sheetSign * (driftY + (tr.va[1] - k.meanDrift[1]) * spreadScale);
+            const mz = s.pos[2] + 0.5 * sheetSign * (driftZ + (tr.va[2] - k.meanDrift[2]) * spreadScale);
             const aEff = sheetSign === 1 ? tr.a : G1.mul[id_z1][tr.a];
             const bEff = sheetSign === 1 ? tr.b : G1.mul[id_z1][tr.b];
             addNextSite(nx, ny, nz, s.pos.slice(), [mx, my, mz], p, aEff, bEff);
+          }
+        }
+
+        // 3. Rest-clock Zitterbewegung component (1 - beta): isotropic 2-step fluctuations around exact drifted position s.pos + drift
+        if (zitWeight > 1e-3) {
+          const zStep = zitterScale * Math.max(0.45, zitterFrac);
+          for (const tr of zitterTrans) {
+            const p = s.prob * (tr.prob / zitterProbSum) * zitWeight;
+            if (p < minTransProb) continue;
+            const nx = s.pos[0] + driftX + tr.dx[0] * zStep;
+            const ny = s.pos[1] + driftY + tr.dx[1] * zStep;
+            const nz = s.pos[2] + driftZ + tr.dx[2] * zStep;
+            const mx = s.pos[0] + 0.5 * driftX + 0.5 * tr.va[0] * zStep * 0.28;
+            const my = s.pos[1] + 0.5 * driftY + 0.5 * tr.va[1] * zStep * 0.28;
+            const mz = s.pos[2] + 0.5 * driftZ + 0.5 * tr.va[2] * zStep * 0.28;
+            addNextSite(nx, ny, nz, s.pos.slice(), [mx, my, mz], p, tr.a, tr.b);
           }
         }
       }
@@ -2620,8 +2661,12 @@
         }
         const k = G1_CAYLEY_KERNEL[effC1];
         const beta = st.kinematics ? st.kinematics.beta : 1.0;
+        const isSlowIn = k.rawSpeed > 1e-4 && beta < 0.15;
+        const seedInKernel = isSlowIn ? G1_CAYLEY_KERNEL[id_z1] : k;
         const effScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * beta) : k.unitStepScale;
-        const seedScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.28, beta)) : k.unitStepScale;
+        const seedScale = isSlowIn
+          ? seedInKernel.unitStepScale * 1.55
+          : (k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.35, beta)) : k.unitStepScale);
         const launchSpan = solved.isFreePropagation
           ? (k.unitStepScale * baseRefSteps * beta)
           : (effScale * targetCollisionSteps);
@@ -2630,20 +2675,22 @@
           halfL - k.meanDrift[1] * launchSpan,
           halfL - k.meanDrift[2] * launchSpan
         ];
-        const seedSites = k.transitions.map(tr => ({
+        const seedInTrans = isSlowIn ? seedInKernel.transitions.slice(0, 12) : seedInKernel.transitions;
+        const seedInProbSum = seedInTrans.reduce((acc, t) => acc + t.prob, 0) || 1;
+        const seedSites = seedInTrans.map(tr => ({
           pos: [
-            sc[0] + tr.dx[0] * seedScale * 0.42,
-            sc[1] + tr.dx[1] * seedScale * 0.42,
-            sc[2] + tr.dx[2] * seedScale * 0.42
+            sc[0] + tr.dx[0] * seedScale * (isSlowIn ? 1.0 : 0.42),
+            sc[1] + tr.dx[1] * seedScale * (isSlowIn ? 1.0 : 0.42),
+            sc[2] + tr.dx[2] * seedScale * (isSlowIn ? 1.0 : 0.42)
           ],
           prevPos: sc.slice(),
           midPos: [
-            sc[0] + 0.21 * tr.va[0] * seedScale,
-            sc[1] + 0.21 * tr.va[1] * seedScale,
-            sc[2] + 0.21 * tr.va[2] * seedScale
+            sc[0] + (isSlowIn ? 0.14 : 0.21) * tr.va[0] * seedScale,
+            sc[1] + (isSlowIn ? 0.14 : 0.21) * tr.va[1] * seedScale,
+            sc[2] + (isSlowIn ? 0.14 : 0.21) * tr.va[2] * seedScale
           ],
-          prob: tr.prob,
-          maxLinkProb: tr.prob,
+          prob: tr.prob / seedInProbSum,
+          maxLinkProb: tr.prob / seedInProbSum,
           a: tr.a,
           b: tr.b
         }));
@@ -2804,18 +2851,23 @@
                     ? react
                     : (react * (oc.kinWeight / (totalKinWeight * 0.5)));
                   const kOut = G1_CAYLEY_KERNEL[oc.c1];
-                  const effOutScale = kOut.rawSpeed > 1e-4 ? (kOut.unitStepScale * Math.max(0.05, oc.beta)) : kOut.unitStepScale;
-                  const seedTrans = kOut.rawSpeed <= 1e-4
-                    ? kOut.transitions
+                  const isSlowOut = kOut.rawSpeed > 1e-4 && oc.beta < 0.25;
+                  const seedKernel = isSlowOut ? G1_CAYLEY_KERNEL[id_z1] : kOut;
+                  const effOutScale = kOut.rawSpeed > 1e-4
+                    ? (isSlowOut ? seedKernel.unitStepScale * 1.65 : kOut.unitStepScale * Math.max(0.38, oc.beta))
+                    : kOut.unitStepScale;
+                  const seedTrans = (kOut.rawSpeed <= 1e-4 || isSlowOut)
+                    ? seedKernel.transitions.slice(0, 12)
                     : kOut.transitions.slice(0, selectedBranch ? 12 : 6);
                   const seedProbSum = seedTrans.reduce((s, t) => s + t.prob, 0) || 1;
+                  const seedPosFactor = isSlowOut ? 1.0 : 0.35;
                   for (const tr of seedTrans) {
                     const pSeed = weightForOc * (tr.prob / seedProbSum);
                     oc.sites.push({
                       pos: [
-                        vPos[0] + tr.dx[0] * effOutScale * 0.35,
-                        vPos[1] + tr.dx[1] * effOutScale * 0.35,
-                        vPos[2] + tr.dx[2] * effOutScale * 0.35
+                        vPos[0] + tr.dx[0] * effOutScale * seedPosFactor,
+                        vPos[1] + tr.dx[1] * effOutScale * seedPosFactor,
+                        vPos[2] + tr.dx[2] * effOutScale * seedPosFactor
                       ],
                       prevPos: vPos.slice(),
                       midPos: [
