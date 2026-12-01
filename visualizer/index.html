@@ -249,9 +249,9 @@
     <footer class="time-bar">
       <div class="transport-controls">
         <button type="button" class="btn-primary" id="btn-play-pause">⏸ Pause</button>
-        <button type="button" id="btn-step-back" title="Step backward Δt = -0.25"></button>
+        <button type="button" id="btn-step-back" title="Step backward 1 causal slice (Δt = -0.50)"></button>
         <button type="button" id="btn-step-ToCollision" title="Jump to collision slice"></button>
-        <button type="button" id="btn-step-fwd" title="Step forward Δt = +0.25"></button>
+        <button type="button" id="btn-step-fwd" title="Step forward 1 causal slice (Δt = +0.50)"></button>
       </div>
 
       <div class="slider-container">
@@ -3491,14 +3491,16 @@
     document.getElementById("btn-step-back").addEventListener("click", () => {
       state.playing = false;
       document.getElementById("btn-play-pause").textContent = "▶ Play";
-      setArenaTime(state.arenaTime - 0.25);
+      const curStep = Math.round(state.arenaTime / STEP_DT);
+      setArenaTime((curStep - 1) * STEP_DT);
       syncStateToUrl();
     });
 
     document.getElementById("btn-step-fwd").addEventListener("click", () => {
       state.playing = false;
       document.getElementById("btn-play-pause").textContent = "▶ Play";
-      setArenaTime(state.arenaTime + 0.25);
+      const curStep = Math.round(state.arenaTime / STEP_DT);
+      setArenaTime((curStep + 1) * STEP_DT);
       syncStateToUrl();
     });
 
