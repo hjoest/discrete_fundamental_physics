@@ -34,19 +34,19 @@
         </div>
         <label class="field-label" for="preset-select">Select Initial <span class="math-tex" data-tex="G_\star"></span> Configuration</label>
         <select id="preset-select">
-          <option value="annihilation">1. e⁻ + e⁺ → (z₁, 1, 1, 1) = (r, F², 1, 1)² [r² = t⁵ = z₁, (F²)² = 1]</option>
+          <option value="annihilation">1. e⁻ + e⁺ → (1, 1, 1, 1) = (r, F², 1, 1)·(r⁻¹, F², 1, 1) [Back-to-Back 2γ Annihilation]</option>
           <option value="free_propagation">2. Free 1-Particle Propagation in [0, L]⁴ [h_out = h_in, 2-step G₁ diamonds]</option>
-          <option value="compton_absorb">3. γ + e⁻_boosted → e⁻(t⁻¹) [r·(z₁s) = t⁻¹ in G₁, F²·(F²P̄) = P̄ in G₂]</option>
-          <option value="qcd_quark_gluon">4. g(0,1) + q_R(z₁s) → q_G(t⁻¹) [v_c = F u_c F⁻¹ in G₂, r·(z₁s) = t⁻¹]</option>
+          <option value="compton_absorb">3. γ + e⁻_boosted → e⁻(t⁻¹) [r·(z₁s) = t⁻¹ in G₁, F²·(F²F₁⁻¹) = F₁⁻¹ in G₂]</option>
+          <option value="qcd_quark_gluon">4. g(0,1) + d_R(z₁s) → d_G(t⁻¹) [v_c = F u_c F⁻¹ in G₂, r·(z₁s) = t⁻¹]</option>
           <option value="qcd_3gluon">5. g(1,0) + g(0,1) → g(1,1) [[u_c, v_c] = P³ = z₂ in G₂]</option>
-          <option value="yukawa_flavor">6. H(0,1) + e⁻_L → μ⁻_R [u_f v_f = w_f v_f u_f in G₃, z₁² = 1, q² = q⁻¹]</option>
-          <option value="wimp_annihilation">7. Φ⁺_DM + Φ⁻_DM → (z₁, 1, 1, 1) [WIMP Triplet (t, F)² = (z₁, F²) in G₁×G₂]</option>
-          <option value="three_particle_qed">8. e⁻ + e⁺ + γ → (z₁r, F², 1, 1) = w_γ³ [3-Particle Product in G★]</option>
-          <option value="three_particle_qcd">9. q_R + q̄_R + g(1,0) → g(1,0)·γ [3-Particle Product in G₁×G₂×G₃×G₄]</option>
+          <option value="yukawa_flavor">6. H_e(0,1) + e⁻_L → μ⁻_R [u_f v_f = w_f v_f u_f in G₃, (P̄F₁)·F₁⁻¹ = P̄ in G₂]</option>
+          <option value="wimp_annihilation">7. Φ⁺_DM + Φ⁻_DM → (1, 1, 1, 1) [WIMP Q₈ Triplet F₁·F₁⁻¹ = 1 in G₂]</option>
+          <option value="three_particle_qed">8. e⁻ + e⁺ + γ → (r, F², 1, 1) [3-Particle Product in G★]</option>
+          <option value="three_particle_qcd">9. d_R + d̄_R + g(1,0) → g(1,0) [3-Particle Product in G₁×G₂×G₃×G₄]</option>
           <option value="graviton_scatter">10. G(r) + ν_e(t⁻¹) → ν_e,boosted(s) [r·t⁻¹ = s in G₁]</option>
-          <option value="electron_capture">11. e⁻ + p → n + ν_e [Electron Capture: P̄·(P̄⁻¹P³) = P³ = z₂ in G₂]</option>
-          <option value="baryon_confinement">12. q_R + q_G + q_B → n [3-Quark Baryon Confinement: (Pu_c)·P·(Pu_c²) = P³ = z₂]</option>
-          <option value="lhc_pp_collider">13. p + p → p + n + W⁺ / W⁺W⁻ / Z⁰Φ_DM [ATLAS / LHC Proton–Proton Collision]</option>
+          <option value="electron_capture">11. e⁻ + p → n + ν_e [Electron Capture: F₁⁻¹·(F₁P³) = P³ = z₂ in G₂]</option>
+          <option value="baryon_confinement">12. d_R + d_G + u_B → n [3-Quark Baryon Confinement: (Pu_c)·P·(Pu_c²) = P³ = z₂]</option>
+          <option value="lhc_pp_collider">13. p + p → p + p / p + p + h⁰ / p + n + W⁺ [LHC Proton–Proton Collision]</option>
           <option value="neutron_beta_decay">14. Neutron n at Rest in Center (v = 0) → p + e⁻ + ν̄_e [Spontaneous β-Decay]</option>
         </select>
 
@@ -225,13 +225,15 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Abelianized Kirchhoff Conservation <span class="math-tex" data-tex="J^{\mathrm{ab}} \in G_\star^{\mathrm{ab}} \cong \mathbb{Z}_3^4"></span></span>
-          <span class="hint">From <span class="math-tex" data-tex="[G_2, G_2]"></span> &amp; <span class="math-tex" data-tex="[G_3, G_3]"></span></span>
+          <span>Paper I Additive Charges &amp; <span class="math-tex" data-tex="J^{\mathrm{ab}} \in \mathbb{Z}_3^4"></span></span>
+          <span class="hint"><span class="math-tex" data-tex="Q_{\mathrm{em}} = T_{3L} + Y"></span> &amp; <span class="math-tex" data-tex="[G_2,G_2]"></span></span>
         </div>
         <table class="kirchhoff-table">
           <thead>
             <tr>
               <th>Link Word</th>
+              <th></th>
+              <th></th>
               <th></th>
               <th></th>
               <th></th>
@@ -793,18 +795,27 @@
     }
 
     // Compute commutator subgroups [G_2, G_2] (order 216) and [G_3, G_3] (order 3) purely from G2.mul and G3.mul
-    // to obtain the exact abelianization homomorphism J^ab : G_* -> G_*^ab = Z_3^4!
+    // to obtain the exact abelianization homomorphism J^ab : G_* -> G_*^ab = Z_3^4 and the Q_8 weak-isospin subgroup!
     const id_F = G2.evalWord([F_g2]);
-    const id_F2 = G2.evalWord([F_g2, F_g2]);
+    const id_C = G2.evalWord([F_g2, F_g2]); // C = F^2: charge-conjugation / photon involution in [G_2, G_2]
     const id_P = G2.evalWord([P_g2]);
     const id_Pi = G2.evalWord([Pi_g2]);
     const id_uc = G2.evalWord(uc_word);
     const id_vc = G2.evalWord([F_g2].concat(uc_word, [Fi_g2]));
-    const id_Pbar = G2.mul[id_P][id_vc]; // Order 3 in G_2 ((P v_c)^3 = 1) with P_bar = +1 mod [G_2, G_2]!
+    const id_Pbar = G2.mul[id_P][id_vc]; // Order 3 right-handed hypercharge grade P_bar = +1 mod [G_2, G_2] (q_Y = +1)
     const id_z2 = G2.mul[G2.mul[id_P][id_P]][id_P]; // Central color-singlet baryon element z_2 = P^3 = [u_c, v_c] in Z(G_2)
     const id_z2i = G2.inv[id_z2]; // Antineutron central element z_2^-1 = P^-3
-    const id_p_c2 = G2.mul[G2.inv[id_Pbar]][id_z2]; // Proton G_2 element P_bar^-1 P^3 (Q = +1, color singlet c_2^3 = 1)
-    const id_pbar_c2 = G2.inv[id_p_c2]; // Antiproton G_2 element (P_bar^-1 P^3)^-1 (Q = -1, color singlet c_2^3 = 1)
+    // Exact SU(2)_{W,L} weak-isospin quaternion subgroup Q_8 = {1, C, F_1^+-1, F_2^+-1, F_3^+-1} subset [G_2, G_2] (Y = q_Y = 0)
+    const id_TW = G2.mul[G2.mul[id_uc][id_uc]][id_P]; // T_W = u_c^2 P with T_W^3 = P^3 = z_2
+    const id_F1 = id_F;                                // F_1 = F in Q_8 subset [G_2, G_2]
+    const id_F1i = G2.inv[id_F1];                      // F_1^-1 = F^3 = C F_1
+    const id_F2 = G2.conj(id_F, id_TW);                // F_2 = T_W F T_W^-1 in Q_8 subset [G_2, G_2]
+    const id_F3 = G2.conj(id_F, G2.inv[id_TW]);        // F_3 = T_W^-1 F T_W in Q_8 subset [G_2, G_2]
+    // Proton/neutron SU(2)_{W,L} isospin doublet on the color-singlet baryon center z_2 = P^3:
+    const id_p_c2 = G2.mul[id_F1][id_z2]; // Proton G_2 element F_1 P^3 (T_3L = +1/2, Y = +1/2, Q_em = +1, q_Y = 0)
+    const id_pbar_c2 = G2.inv[id_p_c2];   // Antiproton G_2 element F_1^-1 P^-3 (Q_em = -1, B = -1)
+    // Chiral flavon-Higgs doublet element converting left-handed doublet e_L^- (F_1^-1, q_Y=0) to right-handed singlet mu_R^- (P_bar, q_Y=+1):
+    const id_He_c2 = G2.mul[id_Pbar][id_F1];
 
     const id_uf = G3.evalWord([uf_g3]);
     const id_vf = G3.evalWord([vf_g3]);
@@ -992,11 +1003,13 @@
 
       // 1. Null Shell 4 (c1 in 30_a, ds^2(c1) = 0, c3 = 0, c4 = 0):
       if (sh1 === 4 && c3 === 0 && c4 === 0) {
-        // Graviton (c2 = 0), Photon (c2 = F^2), and the 8 Gluons (c2 in H_c = <u_c, v_c>)
+        // Graviton (c2 = 0), Photon (c2 = C = F^2), and the 8 Gluons (c2 in H_c = <u_c, v_c>)
         // preserve unbroken gauge symmetries and stay strictly on the null light cone: m = 0!
-        if (c2 === 0 || c2 === id_F2 || G2_IS_IN_HC[c2]) return 0.0;
-        // Broken electroweak generators in 2T_W \ Z(2T_W): neutral Z^0 (G2_AB[c2] === 0) vs charged W^+- (G2_AB[c2] !== 0)
-        return G2_AB[c2] === 0 ? GSTAR_DERIVED_SCALES.M_Z : GSTAR_DERIVED_SCALES.M_W;
+        if (c2 === 0 || c2 === id_C || G2_IS_IN_HC[c2]) return 0.0;
+        // Broken electroweak generators in Q_8 subset [G_2, G_2] (Y = q_Y = 0):
+        // neutral Cartan axis F_3^+-1 -> Z^0 (M_Z), transverse axes F_1^+-1, F_2^+-1 -> W^+- (M_W)
+        if (c2 === id_F3 || c2 === G2.inv[id_F3]) return GSTAR_DERIVED_SCALES.M_Z;
+        return GSTAR_DERIVED_SCALES.M_W;
       }
 
       // 2. Color-singlet 3-quark baryons carrying the central baryon triality element z_2 = P^3 = [u_c, v_c] in Z(G_2):
@@ -1036,13 +1049,35 @@
       return GSTAR_DERIVED_SCALES.leptonGenMassGeV[genIdx];
     }
 
+    function fmtThirdTex(n3) {
+      if (n3 === 0) return "0";
+      const sign = n3 > 0 ? "+" : "-";
+      const abs = Math.abs(n3);
+      if (abs % 3 === 0) return `${sign}${abs / 3}`;
+      return `${sign}\\tfrac{${abs}}{3}`;
+    }
+
     function makeParticleSpecies(spec) {
       const baseTuple = [spec.c1, spec.c2, spec.c3, spec.c4];
       const orbitG1 = spec.orbitG1 || G1.conjClass(spec.c1);
       const ord = orderGStar(baseTuple);
       const restMassGeV = deriveMassGeVFromGStarTuple(baseTuple);
+      const t3L = spec.t3L ?? 0;
+      const yCharge = spec.yCharge ?? 0;
+      const baryon = spec.baryon ?? 0;
+      const lepton = spec.lepton ?? 0;
+      const qEm = t3L + yCharge;
+      const qEm3 = Math.round(qEm * 3);
+      const bl3 = Math.round((baryon - lepton) * 3);
       return {
         ...spec,
+        t3L,
+        yCharge,
+        qEm,
+        qEm3,
+        baryon,
+        lepton,
+        bl3,
         restMassGeV,
         baseTuple,
         orbitG1,
@@ -1112,205 +1147,239 @@
       photon: makeParticleSpecies({
         id: "photon", name: "Photon (γ)", symbol: "γ", symbolTex: "\\gamma",
         word: "r F²", wordTex: "r\\,F^2", tupleStr: "(r, F², 1, 1)",
-        c1: id_r, c2: id_F2, c3: 0, c4: 0,
+        c1: id_r, c2: id_C, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "F"], color: "#facc15"
       }),
       gluon_10: makeParticleSpecies({
         id: "gluon_10", name: "Gluon g(1,0) [u_c]", symbol: "g(1,0)", symbolTex: "g(1,0)",
         word: "r u_c", wordTex: "r\\,u_c", tupleStr: "(r, u_c, 1, 1)",
         c1: id_r, c2: id_uc, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "F", "P"], color: "#fb923c"
       }),
       gluon_01: makeParticleSpecies({
         id: "gluon_01", name: "Gluon g(0,1) [v_c]", symbol: "g(0,1)", symbolTex: "g(0,1)",
         word: "r v_c", wordTex: "r\\,v_c", tupleStr: "(r, v_c, 1, 1)",
         c1: id_r, c2: id_vc, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "F", "P"], color: "#f97316"
       }),
       gluon_11: makeParticleSpecies({
         id: "gluon_11", name: "Gluon g(1,1) [u_c v_c]", symbol: "g(1,1)", symbolTex: "g(1,1)",
         word: "r u_c v_c", wordTex: "r\\,u_c v_c", tupleStr: "(r, u_c v_c, 1, 1)",
         c1: id_r, c2: G2.mul[id_uc][id_vc], c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "F", "P"], color: "#ea580c"
       }),
       w_plus: makeParticleSpecies({
-        id: "w_plus", name: "Weak Boson W⁺ (Q = +1)", symbol: "W⁺", symbolTex: "W^+",
-        word: "r P̄⁻¹", wordTex: "r\\,\\bar{P}^{-1}", tupleStr: "(r, P̄⁻¹, 1, 1)",
-        c1: id_r, c2: G2.inv[id_Pbar], c3: 0, c4: 0,
-        gens: ["r", "P"], color: "#c084fc"
+        id: "w_plus", name: "Weak Boson W⁺ (Q = +1, Y = 0)", symbol: "W⁺", symbolTex: "W^+",
+        word: "r F₁", wordTex: "r\\,F_1", tupleStr: "(r, F₁, 1, 1)",
+        c1: id_r, c2: id_F1, c3: 0, c4: 0,
+        t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "F"], color: "#c084fc"
       }),
       w_minus: makeParticleSpecies({
-        id: "w_minus", name: "Weak Boson W⁻ (Q = −1)", symbol: "W⁻", symbolTex: "W^-",
-        word: "r P̄", wordTex: "r\\,\\bar{P}", tupleStr: "(r, P̄, 1, 1)",
-        c1: id_r, c2: id_Pbar, c3: 0, c4: 0,
-        gens: ["r", "P"], color: "#a855f7"
+        id: "w_minus", name: "Weak Boson W⁻ (Q = −1, Y = 0)", symbol: "W⁻", symbolTex: "W^-",
+        word: "r F₁⁻¹", wordTex: "r\\,F_1^{-1}", tupleStr: "(r, F₁⁻¹, 1, 1)",
+        c1: id_r, c2: id_F1i, c3: 0, c4: 0,
+        t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "F"], color: "#a855f7"
       }),
       z_boson: makeParticleSpecies({
-        id: "z_boson", name: "Weak Boson Z⁰", symbol: "Z⁰", symbolTex: "Z^0",
-        word: "r F", wordTex: "r\\,F", tupleStr: "(r, F, 1, 1)",
-        c1: id_r, c2: id_F, c3: 0, c4: 0,
-        gens: ["r", "F"], color: "#e879f9"
+        id: "z_boson", name: "Weak Boson Z⁰ (Q = 0, Y = 0)", symbol: "Z⁰", symbolTex: "Z^0",
+        word: "r F₃", wordTex: "r\\,F_3", tupleStr: "(r, F₃, 1, 1)",
+        c1: id_r, c2: id_F3, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "F", "P"], color: "#e879f9"
       }),
       electron: makeParticleSpecies({
         id: "electron", name: "Electron (e⁻, Shell 1)", symbol: "e⁻", symbolTex: "e^-",
-        word: "t P̄ u_f q", wordTex: "t\\,\\bar{P}\\,u_f\\,q", tupleStr: "(t, P̄, u_f, q)",
-        c1: id_t, c2: id_Pbar, c3: id_uf, c4: id_q,
-        gens: ["t", "P", "uf", "q"], color: "#38bdf8"
+        word: "t F₁⁻¹ u_f q", wordTex: "t\\,F_1^{-1}\\,u_f\\,q", tupleStr: "(t, F₁⁻¹, u_f, q)",
+        c1: id_t, c2: id_F1i, c3: id_uf, c4: id_q,
+        t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
+        gens: ["t", "F", "uf", "q"], color: "#38bdf8"
       }),
       positron: makeParticleSpecies({
         id: "positron", name: "Positron (e⁺)", symbol: "e⁺", symbolTex: "e^+",
-        word: "t⁻¹ P̄⁻¹ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,\\bar{P}^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, P̄⁻¹, u_f⁻¹, q⁻¹)",
-        c1: id_ti, c2: G2.inv[id_Pbar], c3: G3.inv[id_uf], c4: G4.inv[id_q],
-        gens: ["t", "P", "uf", "q"], color: "#f472b6"
+        word: "t⁻¹ F₁ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,F_1\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, F₁, u_f⁻¹, q⁻¹)",
+        c1: id_ti, c2: id_F1, c3: G3.inv[id_uf], c4: G4.inv[id_q],
+        t3L: 0.5, yCharge: 0.5, baryon: 0, lepton: -1,
+        gens: ["t", "F", "uf", "q"], color: "#f472b6"
       }),
       electron_boosted: makeParticleSpecies({
         id: "electron_boosted", name: "Boosted Electron (e⁻, Shell 2)", symbol: "e⁻_boost", symbolTex: "e^-_{\\mathrm{boost}}",
-        word: "z₁ s F² P̄ u_f q", wordTex: "z_1 s\\,F^2\\bar{P}\\,u_f\\,q", tupleStr: "(z₁ s, F² P̄, u_f, q)",
-        c1: G1.mul[id_z1][id_s], c2: G2.mul[id_F2][id_Pbar], c3: id_uf, c4: id_q,
-        gens: ["r", "t", "F", "P", "uf", "q"], color: "#a78bfa"
+        word: "z₁ s F² F₁⁻¹ u_f q", wordTex: "z_1 s\\,F^2 F_1^{-1}\\,u_f\\,q", tupleStr: "(z₁ s, F² F₁⁻¹, u_f, q)",
+        c1: G1.mul[id_z1][id_s], c2: G2.mul[id_C][id_F1i], c3: id_uf, c4: id_q,
+        t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
+        gens: ["r", "t", "F", "uf", "q"], color: "#a78bfa"
       }),
       muon: makeParticleSpecies({
         id: "muon", name: "Muon (μ⁻, Gen 2)", symbol: "μ⁻", symbolTex: "\\mu^-",
-        word: "t P̄ u_f v_f q", wordTex: "t\\,\\bar{P}\\,u_f v_f\\,q", tupleStr: "(t, P̄, u_f v_f, q)",
-        c1: id_t, c2: id_Pbar, c3: G3.mul[id_uf][id_vf], c4: id_q,
-        gens: ["t", "P", "uf", "vf", "q"], color: "#60a5fa"
+        word: "t F₁⁻¹ u_f v_f q", wordTex: "t\\,F_1^{-1}\\,u_f v_f\\,q", tupleStr: "(t, F₁⁻¹, u_f v_f, q)",
+        c1: id_t, c2: id_F1i, c3: G3.mul[id_uf][id_vf], c4: id_q,
+        t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
+        gens: ["t", "F", "uf", "vf", "q"], color: "#60a5fa"
       }),
       muon_plus: makeParticleSpecies({
         id: "muon_plus", name: "Antimuon (μ⁺, Gen 2)", symbol: "μ⁺", symbolTex: "\\mu^+",
-        word: "t⁻¹ P̄⁻¹ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,\\bar{P}^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, P̄⁻¹, (u_f v_f)⁻¹, q⁻¹)",
-        c1: id_ti, c2: G2.inv[id_Pbar], c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
-        gens: ["t", "P", "uf", "vf", "q"], color: "#f472b6"
+        word: "t⁻¹ F₁ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,F_1\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, F₁, (u_f v_f)⁻¹, q⁻¹)",
+        c1: id_ti, c2: id_F1, c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
+        t3L: 0.5, yCharge: 0.5, baryon: 0, lepton: -1,
+        gens: ["t", "F", "uf", "vf", "q"], color: "#f472b6"
       }),
       muon_R: makeParticleSpecies({
         id: "muon_R", name: "Right-Handed Muon (μ⁻_R)", symbol: "μ⁻_R", symbolTex: "\\mu^-_R",
         word: "z₁ t P̄ v_f u_f q⁻¹", wordTex: "z_1 t\\,\\bar{P}\\,v_f u_f\\,q^{-1}", tupleStr: "(z₁ t, P̄, v_f u_f, q⁻¹)",
         c1: G1.mul[id_z1][id_t], c2: id_Pbar, c3: G3.mul[id_vf][id_uf], c4: G4.inv[id_q],
+        t3L: 0, yCharge: -1, baryon: 0, lepton: 1,
         gens: ["t", "P", "uf", "vf", "q"], color: "#818cf8"
       }),
       tau: makeParticleSpecies({
         id: "tau", name: "Tau Lepton (τ⁻, Gen 3)", symbol: "τ⁻", symbolTex: "\\tau^-",
-        word: "t P̄ u_f v_f² q", wordTex: "t\\,\\bar{P}\\,u_f v_f^2\\,q", tupleStr: "(t, P̄, u_f v_f², q)",
-        c1: id_t, c2: id_Pbar, c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
-        gens: ["t", "P", "uf", "vf", "q"], color: "#3b82f6"
+        word: "t F₁⁻¹ u_f v_f² q", wordTex: "t\\,F_1^{-1}\\,u_f v_f^2\\,q", tupleStr: "(t, F₁⁻¹, u_f v_f², q)",
+        c1: id_t, c2: id_F1i, c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
+        t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
+        gens: ["t", "F", "uf", "vf", "q"], color: "#3b82f6"
       }),
       nu_e: makeParticleSpecies({
         id: "nu_e", name: "Electron Neutrino (ν_e)", symbol: "ν_e", symbolTex: "\\nu_e",
         word: "t u_f q", wordTex: "t\\,u_f\\,q", tupleStr: "(t, 1, u_f, q)",
         c1: id_t, c2: 0, c3: id_uf, c4: id_q,
+        t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
         gens: ["t", "uf", "q"], color: "#67e8f9"
       }),
       anti_nu_e: makeParticleSpecies({
         id: "anti_nu_e", name: "Electron Antineutrino (ν̄_e)", symbol: "ν̄_e", symbolTex: "\\bar{\\nu}_e",
         word: "t⁻¹ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, 1, u_f⁻¹, q⁻¹)",
         c1: id_ti, c2: 0, c3: G3.inv[id_uf], c4: G4.inv[id_q],
+        t3L: -0.5, yCharge: 0.5, baryon: 0, lepton: -1,
         gens: ["t", "uf", "q"], color: "#a5f3fc"
       }),
       nu_e_boosted: makeParticleSpecies({
         id: "nu_e_boosted", name: "Boosted Neutrino (ν_e, Shell 2)", symbol: "ν_e*", symbolTex: "\\nu_{e,\\mathrm{boost}}",
         word: "s u_f q", wordTex: "s\\,u_f\\,q", tupleStr: "(s, 1, u_f, q)",
         c1: id_s, c2: 0, c3: id_uf, c4: id_q,
+        t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
         gens: ["r", "t", "uf", "q"], color: "#22d3ee"
       }),
       nu_mu: makeParticleSpecies({
         id: "nu_mu", name: "Muon Neutrino (ν_μ)", symbol: "ν_μ", symbolTex: "\\nu_\\mu",
         word: "t u_f v_f q", wordTex: "t\\,u_f v_f\\,q", tupleStr: "(t, 1, u_f v_f, q)",
         c1: id_t, c2: 0, c3: G3.mul[id_uf][id_vf], c4: id_q,
+        t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
         gens: ["t", "uf", "vf", "q"], color: "#22d3ee"
       }),
       nu_tau: makeParticleSpecies({
         id: "nu_tau", name: "Tau Neutrino (ν_τ)", symbol: "ν_τ", symbolTex: "\\nu_\\tau",
         word: "t u_f v_f² q", wordTex: "t\\,u_f v_f^2\\,q", tupleStr: "(t, 1, u_f v_f², q)",
         c1: id_t, c2: 0, c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
+        t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
         gens: ["t", "uf", "vf", "q"], color: "#06b6d4"
       }),
       quark_R: makeParticleSpecies({
-        id: "quark_R", name: "Quark q_R (Color Red)", symbol: "q_R", symbolTex: "q_R",
+        id: "quark_R", name: "Down Quark d_R (Color Red, Q = −1/3)", symbol: "d_R", symbolTex: "d_R",
         word: "z₁ s P u_c u_f q", wordTex: "z_1 s\\,P u_c\\,u_f\\,q", tupleStr: "(z₁ s, P u_c, u_f, q)",
         c1: G1.mul[id_z1][id_s], c2: G2.mul[id_P][id_uc], c3: id_uf, c4: id_q,
+        t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
         gens: ["r", "t", "F", "P", "uf", "q"], color: "#f87171"
       }),
       quark_G: makeParticleSpecies({
-        id: "quark_G", name: "Quark q_G (Color Green)", symbol: "q_G", symbolTex: "q_G",
+        id: "quark_G", name: "Down Quark d_G (Color Green, Q = −1/3)", symbol: "d_G", symbolTex: "d_G",
         word: "t⁻¹ P u_f q", wordTex: "t^{-1}\\,P\\,u_f\\,q", tupleStr: "(t⁻¹, P, u_f, q)",
         c1: id_ti, c2: id_P, c3: id_uf, c4: id_q,
+        t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
         gens: ["t", "P", "uf", "q"], color: "#4ade80"
       }),
       quark_B: makeParticleSpecies({
-        id: "quark_B", name: "Quark q_B (Color Blue)", symbol: "q_B", symbolTex: "q_B",
+        id: "quark_B", name: "Up Quark u_B (Color Blue, Q = +2/3)", symbol: "u_B", symbolTex: "u_B",
         word: "t P u_c² u_f q", wordTex: "t\\,P u_c^2\\,u_f\\,q", tupleStr: "(t, P u_c², u_f, q)",
         c1: id_t, c2: G2.mul[id_P][G2.mul[id_uc][id_uc]], c3: id_uf, c4: id_q,
+        t3L: 0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
         gens: ["t", "F", "P", "uf", "q"], color: "#60a5fa"
       }),
       antiquark_R: makeParticleSpecies({
-        id: "antiquark_R", name: "Antiquark q̄_R (Anti-Red)", symbol: "q̄_R", symbolTex: "\\bar{q}_R",
+        id: "antiquark_R", name: "Antidown Quark d̄_R (Anti-Red, Q = +1/3)", symbol: "d̄_R", symbolTex: "\\bar{d}_R",
         word: "(z₁s)⁻¹ (P u_c)⁻¹ u_f⁻¹ q⁻¹", wordTex: "(z_1 s)^{-1}\\,(P u_c)^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "((z₁s)⁻¹, (P u_c)⁻¹, u_f⁻¹, q⁻¹)",
         c1: G1.inv[G1.mul[id_z1][id_s]], c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[id_uf], c4: G4.inv[id_q],
+        t3L: 0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
         gens: ["r", "t", "F", "P", "uf", "q"], color: "#fb7185"
       }),
       proton: makeParticleSpecies({
         id: "proton", name: "Proton p (uud Baryon, Q = +1)", symbol: "p", symbolTex: "p",
-        word: "z₁ s P̄⁻¹ P³", wordTex: "z_1 s\\,\\bar{P}^{-1} P^3", tupleStr: "(z₁s, P̄⁻¹P³, 1, 1)",
+        word: "z₁ s F₁ P³", wordTex: "z_1 s\\,F_1 P^3", tupleStr: "(z₁s, F₁P³, 1, 1)",
         c1: G1.mul[id_z1][id_s], c2: id_p_c2, c3: 0, c4: 0,
+        t3L: 0.5, yCharge: 0.5, baryon: 1, lepton: 0,
         gens: ["r", "t", "F", "P"], color: "#ef4444"
       }),
       antiproton: makeParticleSpecies({
         id: "antiproton", name: "Antiproton p̄ (ūūd̄, Q = −1)", symbol: "p̄", symbolTex: "\\bar{p}",
-        word: "(z₁s)⁻¹ P̄ P⁻³", wordTex: "(z_1 s)^{-1}\\,\\bar{P} P^{-3}", tupleStr: "((z₁s)⁻¹, P̄P⁻³, 1, 1)",
+        word: "(z₁s)⁻¹ F₁⁻¹ P⁻³", wordTex: "(z_1 s)^{-1}\\,F_1^{-1} P^{-3}", tupleStr: "((z₁s)⁻¹, F₁⁻¹P⁻³, 1, 1)",
         c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_pbar_c2, c3: 0, c4: 0,
+        t3L: -0.5, yCharge: -0.5, baryon: -1, lepton: 0,
         gens: ["r", "t", "F", "P"], color: "#fca5a5"
       }),
       neutron: makeParticleSpecies({
         id: "neutron", name: "Neutron n (udd Baryon, Q = 0)", symbol: "n", symbolTex: "n",
         word: "z₁ s P³", wordTex: "z_1 s\\,P^3", tupleStr: "(z₁s, P³, 1, 1)",
         c1: G1.mul[id_z1][id_s], c2: id_z2, c3: 0, c4: 0,
+        t3L: -0.5, yCharge: 0.5, baryon: 1, lepton: 0,
         gens: ["r", "t", "P"], color: "#94a3b8"
       }),
       antineutron: makeParticleSpecies({
         id: "antineutron", name: "Antineutron n̄ (ūd̄d̄, Q = 0)", symbol: "n̄", symbolTex: "\\bar{n}",
         word: "(z₁s)⁻¹ P⁻³", wordTex: "(z_1 s)^{-1}\\,P^{-3}", tupleStr: "((z₁s)⁻¹, P⁻³, 1, 1)",
         c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_z2i, c3: 0, c4: 0,
+        t3L: 0.5, yCharge: -0.5, baryon: -1, lepton: 0,
         gens: ["r", "t", "P"], color: "#cbd5e1"
       }),
       higgs_00: makeParticleSpecies({
         id: "higgs_00", name: "Light SM Higgs h⁰ (125.7 GeV)", symbol: "h⁰", symbolTex: "h^0",
         word: "1", wordTex: "1", tupleStr: "(1, 1, 1, 1)",
         c1: 0, c2: 0, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "t"], color: "#34d399"
       }),
       higgs_01: makeParticleSpecies({
-        id: "higgs_01", name: "Flavon-Higgs Shift H(0,1)", symbol: "H(0,1)", symbolTex: "H(0,1)",
-        word: "z₁ v_f q", wordTex: "z_1\\,v_f\\,q", tupleStr: "(z₁, 1, v_f, q)",
-        c1: id_z1, c2: 0, c3: id_vf, c4: id_q,
-        gens: ["r", "t", "vf", "q"], color: "#10b981"
+        id: "higgs_01", name: "Chiral Flavon-Higgs H_e(0,1)", symbol: "H_e(0,1)", symbolTex: "H_e(0,1)",
+        word: "z₁ P̄ F₁ v_f q", wordTex: "z_1\\,\\bar{P} F_1\\,v_f\\,q", tupleStr: "(z₁, P̄F₁, v_f, q)",
+        c1: id_z1, c2: id_He_c2, c3: id_vf, c4: id_q,
+        t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 0,
+        gens: ["r", "t", "F", "P", "vf", "q"], color: "#10b981"
       }),
       heavy_higgs_A0: makeParticleSpecies({
         id: "heavy_higgs_A0", name: "Heavy 2HDM Higgs A⁰ / H⁰ (2.46 TeV)", symbol: "A⁰", symbolTex: "A^0",
         word: "z₁ u_f q", wordTex: "z_1\\,u_f\\,q", tupleStr: "(z₁, 1, u_f, q)",
         c1: id_z1, c2: 0, c3: id_uf, c4: id_q,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r", "t", "uf", "q"], color: "#059669"
       }),
       wimp_0: makeParticleSpecies({
         id: "wimp_0", name: "WIMP Dark Matter Φ⁰_DM (2.46 TeV)", symbol: "Φ⁰_DM", symbolTex: "\\Phi^0_{\\mathrm{DM}}",
-        word: "z₁ F", wordTex: "z_1\\,\\bar{F}", tupleStr: "(z₁, F, 1, 1)",
-        c1: id_z1, c2: id_F, c3: 0, c4: 0,
-        gens: ["r", "t", "F"], color: "#c084fc"
+        word: "z₁ F₃", wordTex: "z_1\\,F_3", tupleStr: "(z₁, F₃, 1, 1)",
+        c1: id_z1, c2: id_F3, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+        gens: ["r", "t", "F", "P"], color: "#c084fc"
       }),
       wimp_plus: makeParticleSpecies({
         id: "wimp_plus", name: "WIMP Triplet Partner Φ⁺_DM", symbol: "Φ⁺_DM", symbolTex: "\\Phi^+_{\\mathrm{DM}}",
-        word: "t F", wordTex: "t\\,\\bar{F}", tupleStr: "(t, F, 1, 1)",
-        c1: id_t, c2: id_F, c3: 0, c4: 0,
+        word: "t F₁", wordTex: "t\\,F_1", tupleStr: "(t, F₁, 1, 1)",
+        c1: id_t, c2: id_F1, c3: 0, c4: 0,
+        t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["t", "F"], color: "#d8b4fe"
       }),
       wimp_minus: makeParticleSpecies({
         id: "wimp_minus", name: "WIMP Triplet Partner Φ⁻_DM", symbol: "Φ⁻_DM", symbolTex: "\\Phi^-_{\\mathrm{DM}}",
-        word: "t⁻¹ F⁻¹", wordTex: "t^{-1}\\,\\bar{F}^{-1}", tupleStr: "(t⁻¹, F⁻¹, 1, 1)",
-        c1: id_ti, c2: G2.inv[id_F], c3: 0, c4: 0,
+        word: "t⁻¹ F₁⁻¹", wordTex: "t^{-1}\\,F_1^{-1}", tupleStr: "(t⁻¹, F₁⁻¹, 1, 1)",
+        c1: id_ti, c2: id_F1i, c3: 0, c4: 0,
+        t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["t", "F"], color: "#e9d5ff"
       }),
       graviton: makeParticleSpecies({
         id: "graviton", name: "Graviton (G)", symbol: "G", symbolTex: "G",
         word: "r", wordTex: "r", tupleStr: "(r, 1, 1, 1)",
         c1: id_r, c2: 0, c3: 0, c4: 0,
+        t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
         gens: ["r"], color: "#fde047"
       })
     };
@@ -1325,6 +1394,16 @@
     //    3-particle outgoing factorizations h'_1 * ... * h'_n === h_tot!
     // ============================================================================
     function solveCayleyVertexFactorizations(incomingStates) {
+      // Exact additive Paper I R[G_*] Hermitian operator eigenvalues (Theorems 3.1-3.2, Table 1):
+      // Electric charge Q_em = T_{3L} + Y in (1/3)Z and B - L in (1/3)Z (stored as exact integers 3*Q_em and 3*(B - L))
+      const totalQEm3 = incomingStates.reduce((s, st) => s + (st.species.qEm3 || 0), 0);
+      const totalBL3 = incomingStates.reduce((s, st) => s + (st.species.bl3 || 0), 0);
+      const conservesAdditiveCharges = (speciesList) => {
+        let q3 = 0, bl3 = 0;
+        for (const sp of speciesList) { q3 += sp.qEm3 || 0; bl3 += sp.bl3 || 0; }
+        return q3 === totalQEm3 && bl3 === totalBL3;
+      };
+
       // Single particle in [0, L]^4: check if an exothermic 3-body decay factorization A * B * C === h_in
       // exists in mulGStar with m_A + m_B + m_C < m(h_in) (such as neutron beta decay n -> p + e^- + anti_nu_e)!
       if (incomingStates.length === 1) {
@@ -1343,6 +1422,7 @@
               const B = ALL_SPECIES_LIST[j];
               if (B.id === st.species.id || B.id === "graviton") continue;
               if ((A.restMassGeV + B.restMassGeV) >= mIn) continue;
+              if (!conservesAdditiveCharges([A, B])) continue;
               const matchAB = G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4;
               const matchBA = G2.mul[B.c2][A.c2] === t2 && G3.mul[B.c3][A.c3] === t3 && G4.mul[B.c4][A.c4] === t4;
               if (!matchAB && !matchBA) continue;
@@ -1385,6 +1465,7 @@
               const B = ALL_SPECIES_LIST[j];
               if (B.id === st.species.id || B.id === "graviton") continue;
               if ((A.restMassGeV + B.restMassGeV + C.restMassGeV) >= mIn) continue;
+              if (!conservesAdditiveCharges([A, B, C])) continue;
               if (G2.mul[A.c2][B.c2] !== t2_AB || G3.mul[A.c3][B.c3] !== t3_AB || G4.mul[A.c4][B.c4] !== t4_AB) {
                 continue;
               }
@@ -1449,7 +1530,7 @@
 
       // A. Search all 1-particle dictionary states A such that [a1, A.c2, A.c3, A.c4] === hTot
       for (const A of ALL_SPECIES_LIST) {
-        if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1)) {
+        if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1) && conservesAdditiveCharges([A])) {
           factorizations.push({
             label: `1-Particle Fusion: ${A.symbol} [${A.word}]`,
             labelTex: `\\text{1-Particle Fusion: } ${A.symbolTex}\\;[${A.wordTex}]`,
@@ -1469,6 +1550,7 @@
           const B = ALL_SPECIES_LIST[j];
           // Unless an incoming particle is a graviton, exclude tree-level graviton emission from pure SM gauge/matter vertices
           if (!incomingHasGraviton && (A.id === "graviton" || B.id === "graviton")) continue;
+          if (!conservesAdditiveCharges([A, B])) continue;
 
           const matchAB =
             G2.mul[A.c2][B.c2] === t2 &&
@@ -1532,6 +1614,7 @@
             for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
               const B = ALL_SPECIES_LIST[j];
               if (!incomingHasGraviton && B.id === "graviton") continue;
+              if (!conservesAdditiveCharges([A, B, C])) continue;
               const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
               const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
               if (!matchAB && !matchBA) {
@@ -2138,7 +2221,7 @@
         const plainTitle = st.species.name
           .replace(/\s*\([^)]*\)/g, "")
           .replace(/\s*\[[^\]]*\]/g, "")
-          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|h⁰|H|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
+          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|u_B|d̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
           .trim();
         const div = document.createElement("div");
         div.className = "inspect-item";
@@ -2153,7 +2236,7 @@
             <span>${tex(`G_2{:}\\; ${G2.formatWordLatex(c2)}`)}</span>
             <span>${tex(`G_3{:}\\; ${G3.formatWordLatex(c3)}`)}</span>
             <span>${tex(`G_4{:}\\; ${G4.formatWordLatex(c4)}`)}</span>
-            <span>${tex(`\\text{2-Step } G_1 \\text{ Diamonds: } ${G1_TWO_STEP_DIAMONDS[c1].length}`)}</span>
+            <span>${tex(`Q_{\\mathrm{em}} = ${fmtThirdTex(st.species.qEm3)},\\; B - L = ${fmtThirdTex(st.species.bl3)}`)}</span>
             <span>${tex(`J^{\\mathrm{ab}} = (${jAb.map(fmtZ3).join(", ")})`)}</span>
           </div>
         `;
@@ -2168,16 +2251,22 @@
         activeFact.rays[rIdx].forEach((st, idx) => addInspectCard(st, `OUT #${idx + 1}`));
       }
 
-      // Kirchhoff Table computed purely from G2_AB, G3_AB_U, G3_AB_V, G4
+      // Additive Paper I R[G_*] Charges (Q_em = T_{3L} + Y, B - L in (1/3)Z) & Abelianized Kirchhoff Table (Z_3^4)
       const tbody = document.getElementById("kirchhoff-tbody");
       tbody.innerHTML = "";
       let sumIn = [0, 0, 0, 0];
+      let sumQ3 = 0;
+      let sumBL3 = 0;
       incomingStates.forEach((st, idx) => {
         const j = kirchhoffCurrent(st.tuple);
         for (let k = 0; k < 4; k++) sumIn[k] = (sumIn[k] + j[k]) % 3;
+        sumQ3 += st.species.qEm3 || 0;
+        sumBL3 += st.species.bl3 || 0;
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td style="color:${st.species.color}">In #${idx + 1} (${tex(st.species.symbolTex)})</td>
+          <td>${tex(fmtThirdTex(st.species.qEm3 || 0))}</td>
+          <td>${tex(fmtThirdTex(st.species.bl3 || 0))}</td>
           <td>${tex(fmtZ3(j[0]))}</td><td>${tex(fmtZ3(j[1]))}</td><td>${tex(fmtZ3(j[2]))}</td><td>${tex(fmtZ3(j[3]))}</td>
         `;
         tbody.appendChild(tr);
@@ -2188,11 +2277,13 @@
       trTot.style.fontWeight = "700";
       trTot.style.color = "#34d399";
       trTot.innerHTML = `
-        <td>${tex("J^{\\mathrm{ab}}(h_{\\mathrm{tot}}) \\equiv \\sum J_{\\mathrm{in}}")}</td>
-        <td>${tex(`${fmtZ3(jTot[0])} \\equiv ${fmtZ3(sumIn[0])}`)}</td>
-        <td>${tex(`${fmtZ3(jTot[1])} \\equiv ${fmtZ3(sumIn[1])}`)}</td>
-        <td>${tex(`${fmtZ3(jTot[2])} \\equiv ${fmtZ3(sumIn[2])}`)}</td>
-        <td>${tex(`${fmtZ3(jTot[3])} \\equiv ${fmtZ3(sumIn[3])}`)}</td>
+        <td>${tex("\\sum \\text{In} = \\sum \\text{Out}")}</td>
+        <td>${tex(fmtThirdTex(sumQ3))}</td>
+        <td>${tex(fmtThirdTex(sumBL3))}</td>
+        <td>${tex(`${fmtZ3(jTot[0])}`)}</td>
+        <td>${tex(`${fmtZ3(jTot[1])}`)}</td>
+        <td>${tex(`${fmtZ3(jTot[2])}`)}</td>
+        <td>${tex(`${fmtZ3(jTot[3])}`)}</td>
       `;
       tbody.appendChild(trTot);
 
@@ -2693,11 +2784,14 @@
               // Solve exact 2-body Cayley decay A * B === oc.tuple with m_A + m_B < m(oc) and l_{Z(G_2)} === 0 (e.g. h^0 -> gamma + gamma)
               const [rt1, rt2, rt3, rt4] = oc.tuple;
               const mRes = oc.species.restMassGeV || 0;
+              const resQ3 = oc.species.qEm3 || 0;
+              const resBL3 = oc.species.bl3 || 0;
               for (const A of ALL_SPECIES_LIST) {
                 if (A.id === oc.species.id || A.id === "graviton" || G2_CENTRAL_TRIALITY_LEN[A.c2] !== 0) continue;
                 for (const B of ALL_SPECIES_LIST) {
                   if (B.id === oc.species.id || B.id === "graviton" || G2_CENTRAL_TRIALITY_LEN[B.c2] !== 0) continue;
                   if ((A.restMassGeV + B.restMassGeV) >= mRes) continue;
+                  if ((A.qEm3 + B.qEm3) !== resQ3 || (A.bl3 + B.bl3) !== resBL3) continue;
                   if (G2.mul[A.c2][B.c2] !== rt2 || G3.mul[A.c3][B.c3] !== rt3 || G4.mul[A.c4][B.c4] !== rt4) continue;
                   const candRays = [];
                   for (const a1 of A.orbitG1) {
@@ -3517,13 +3611,15 @@
         }
       });
 
-      // Kirchhoff table headers
+      // Paper I Additive Charge & Abelianized Kirchhoff table headers
       const ths = document.querySelectorAll(".kirchhoff-table thead th");
-      if (ths.length === 5) {
-        ths[1].innerHTML = tex("\\bar{P} \\in G_2/G_2'");
-        ths[2].innerHTML = tex("\\bar{u}_f \\in G_3/G_3'");
-        ths[3].innerHTML = tex("\\bar{v}_f \\in G_3/G_3'");
-        ths[4].innerHTML = tex("\\bar{q} \\in G_4");
+      if (ths.length === 7) {
+        ths[1].innerHTML = tex("Q_{\\mathrm{em}}");
+        ths[2].innerHTML = tex("B-L");
+        ths[3].innerHTML = tex("q_Y");
+        ths[4].innerHTML = tex("\\bar{u}_f");
+        ths[5].innerHTML = tex("\\bar{v}_f");
+        ths[6].innerHTML = tex("\\bar{q}");
       }
 
       // Legend items

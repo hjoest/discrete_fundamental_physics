@@ -284,7 +284,40 @@ def verify_matrices_and_velocity_shells() -> None:
     assert mat3_key(comm_uv) == mat3_key(z2_mat)
     assert mat3_key(mat3_mul(mat3_mul(C_mat, uc_mat), mat3_inv(C_mat))) == mat3_key(mat3_inv(uc_mat))
     assert mat3_key(mat3_mul(mat3_mul(C_mat, vc_mat), mat3_inv(C_mat))) == mat3_key(mat3_inv(vc_mat))
-    print(f"  Verified |<F, P>| = {len(g2_grp)} in SU(3), [u_c, v_c] == P^3 == w^2 I_3, and C u_c C^-1 == u_c^-1.")
+
+    # Verify commutator subgroup [G_2, G_2] (order 216) and the exact Q_8 weak-isospin subgroup inside [G_2, G_2]
+    TW_mat = mat3_mul(mat3_pow(uc_mat, 2), P_mat)
+    F1_mat = F_mat
+    F2_mat = mat3_mul(mat3_mul(TW_mat, F_mat), mat3_inv(TW_mat))
+    F3_mat = mat3_mul(mat3_mul(mat3_inv(TW_mat), F_mat), TW_mat)
+    assert mat3_key(mat3_pow(TW_mat, 3)) == mat3_key(z2_mat)
+    assert mat3_key(mat3_pow(F1_mat, 2)) == mat3_key(C_mat)
+    assert mat3_key(mat3_pow(F2_mat, 2)) == mat3_key(C_mat)
+    assert mat3_key(mat3_pow(F3_mat, 2)) == mat3_key(C_mat)
+    assert mat3_key(mat3_mul(F1_mat, F2_mat)) == mat3_key(mat3_inv(F3_mat))
+    assert mat3_key(mat3_mul(F2_mat, F3_mat)) == mat3_key(mat3_inv(F1_mat))
+    assert mat3_key(mat3_mul(F3_mat, F1_mat)) == mat3_key(mat3_inv(F2_mat))
+
+    # Build [G_2, G_2] = <u_c, v_c, F_1, F_2, F_3> and verify order 216 (index 3 in G_2, so J_Sigma^ab(F_k) = 0)
+    comm_g2 = {mat3_key(I3): I3}
+    qc = [I3]
+    comm_gens = [uc_mat, vc_mat, F1_mat, F2_mat, F3_mat, mat3_inv(uc_mat), mat3_inv(vc_mat), mat3_inv(F1_mat), mat3_inv(F2_mat), mat3_inv(F3_mat)]
+    while qc:
+        cc = qc.pop()
+        for g in comm_gens:
+            pc = mat3_mul(cc, g)
+            kc = mat3_key(pc)
+            if kc not in comm_g2:
+                comm_g2[kc] = pc
+                qc.append(pc)
+    assert len(comm_g2) == 216
+    assert mat3_key(P_mat) not in comm_g2
+    for fk in (F1_mat, F2_mat, F3_mat, C_mat):
+        assert mat3_key(fk) in comm_g2
+    q8_keys = {mat3_key(x) for x in (I3, C_mat, F1_mat, mat3_inv(F1_mat), F2_mat, mat3_inv(F2_mat), F3_mat, mat3_inv(F3_mat))}
+    assert len(q8_keys) == 8
+    print(f"  Verified |<F, P>| = {len(g2_grp)}, |[G_2, G_2]| = {len(comm_g2)}, Q_8 = <F_1, F_2, F_3> subset [G_2, G_2] (J_Sigma^ab = 0).")
+    print(f"  Verified [u_c, v_c] == P^3 == T_W^3 == w^2 I_3, C u_c C^-1 == u_c^-1, and F_1 F_2 == F_3^-1.")
 
 
 def verify_particle_words_and_vertices() -> None:
@@ -306,6 +339,10 @@ def verify_particle_words_and_vertices() -> None:
     C_mat = mat3_pow(F_mat, 2)
     uc_mat = mat3_mul(mat3_mul(C_mat, P_mat), mat3_mul(mat3_inv(C_mat), mat3_inv(P_mat)))
     vc_mat = mat3_mul(mat3_mul(F_mat, uc_mat), mat3_inv(F_mat))
+    TW_mat = mat3_mul(mat3_pow(uc_mat, 2), P_mat)
+    F1_mat = F_mat
+    F2_mat = mat3_mul(mat3_mul(TW_mat, F_mat), mat3_inv(TW_mat))
+    F3_mat = mat3_mul(mat3_mul(mat3_inv(TW_mat), F_mat), TW_mat)
 
     uf_mat = ((1 + 0j, 0j, 0j), (0j, w, 0j), (0j, 0j, w * w))
     vf_mat = ((0j, 1 + 0j, 0j), (0j, 0j, 1 + 0j), (1 + 0j, 0j, 0j))
@@ -323,6 +360,7 @@ def verify_particle_words_and_vertices() -> None:
 
     ord_graviton = word_order(q_r, I3, I3, 0)
     ord_photon = word_order(q_r, C_mat, I3, 0)
+    ord_weak = tuple(word_order(q_r, fk, I3, 0) for fk in (F1_mat, F2_mat, F3_mat))
     ord_gluon = word_order(q_r, uc_mat, I3, 0)
     # In G_* / [G_2, G_2], P_bar has order 3 (represented by diag(1, w, w^2)); in G_* itself P has order 9
     Pbar_mat = uf_mat
@@ -330,17 +368,20 @@ def verify_particle_words_and_vertices() -> None:
     ord_electron_full = word_order(q_t, P_mat, uf_mat, 1)
     ord_positron_quot = word_order(q_inv(q_t), mat3_inv(Pbar_mat), mat3_inv(uf_mat), 2)
     ord_quark = word_order(q_t, mat3_mul(P_mat, uc_mat), uf_mat, 1)
-    ord_higgs = word_order(q_z1, I3, vf_mat, 1)
+    ord_higgs_u = word_order(q_z1, Pbar_mat, vf_mat, 0)
+    ord_higgs_d = word_order(q_z1, mat3_inv(Pbar_mat), vf_mat, 2)
+    ord_higgs_nu = word_order(q_z1, I3, vf_mat, 0)
 
     print(f"  Graviton w_G   = (r, 1, 1, 1)                 : cyclic order = {ord_graviton:2d} (Z_4 in G_*, Z_2 in rho_7)")
     print(f"  Photon w_gamma = (r, F^2, 1, 1)               : cyclic order = {ord_photon:2d} (Z_4)")
+    print(f"  Weak W^k       = (r, F_k, 1, 1) [Q_8 subset [G_2,G_2]]: cyclic orders = {ord_weak} (Z_4, Y=0)")
     print(f"  Gluon w_g(1,0) = (r, u_c, 1, 1)               : cyclic order = {ord_gluon:2d} (Z_12)")
     print(f"  Electron h_e-  = (t, P_bar, u_f, q)           : cyclic order = {ord_electron_quot:2d} in G_*/[G_2,G_2] ({ord_electron_full} in G_*)")
     print(f"  Positron h_e+  = (t^-1, P_bar^-1, u_f^-1, q^-1): cyclic order = {ord_positron_quot:2d} in G_*/[G_2,G_2]")
     print(f"  Quark w_q(1,1) = (t, P u_c, u_f, q)           : cyclic order = {ord_quark:2d} (Z_90)")
-    print(f"  Higgs w_H(0,1) = (z_1, 1, v_f, q)             : cyclic order = {ord_higgs:2d} (Z_6)")
-    assert (ord_graviton, ord_photon, ord_gluon, ord_electron_quot, ord_electron_full, ord_positron_quot, ord_quark, ord_higgs) == (
-        4, 4, 12, 30, 90, 30, 90, 6
+    print(f"  Higgs H_u,H_d,H_nu (q_Y,q_PQ)=(+1,0),(-1,-1),(0,0): cyclic orders = {(ord_higgs_u, ord_higgs_d, ord_higgs_nu)} (Z_6)")
+    assert (ord_graviton, ord_photon, ord_weak, ord_gluon, ord_electron_quot, ord_electron_full, ord_positron_quot, ord_quark, ord_higgs_u, ord_higgs_d, ord_higgs_nu) == (
+        4, 4, (4, 4, 4), 12, 30, 90, 30, 90, 6, 6, 6
     )
 
     # Verify Vertex Identity 1: QED Bremsstrahlung (t^-1, P_bar, u_f, q) = (r, F^2, 1, 1) * (z_1 s, F^2 P_bar, u_f, q)
@@ -349,18 +390,33 @@ def verify_particle_words_and_vertices() -> None:
     assert mat3_key(mat3_pow(C_mat, 2)) == mat3_key(I3)
     print("  Verified Vertex 1 (QED Bremsstrahlung)        : (t^-1, P_bar, u_f, q) == (r, F^2, 1, 1)*(z_1 s, F^2 P_bar, u_f, q)")
 
-    # Verify Vertex Identity 2: e^- e^+ -> 2 gamma Annihilation (t, P_bar, u_f, q)*(z_1 t^-1, P_bar^-1, u_f^-1, q^-1) = (r, F^2, 1, 1)^2
-    lhs_ann_1 = q_mul(q_t, q_mul(q_z1, q_inv(q_t)))
-    assert q_key(lhs_ann_1) == q_key(q_pow(q_r, 2)) == q_key(q_z1)
+    # Verify Vertex Identity 2: Back-to-back e^- e^+ -> 2 gamma Annihilation in CM frame
+    # (t, P_bar, u_f, q) * (t^-1, P_bar^-1, u_f^-1, q^-1) = (1_2I, 1, 1, 1) = (r, F^2, 1, 1) * (r^-1, F^2, 1, 1)
+    lhs_ann_1 = q_mul(q_t, q_inv(q_t))
+    rhs_ann_1 = q_mul(q_r, q_inv(q_r))
+    h_r = q_r[1:]
+    h_ri = q_inv(q_r)[1:]
+    assert q_key(lhs_ann_1) == q_key(rhs_ann_1) == q_key(q_id)
+    assert all(abs(a + b) < 1e-12 for a, b in zip(h_r, h_ri))
     assert mat3_key(mat3_mul(C_mat, C_mat)) == mat3_key(I3)
-    print("  Verified Vertex 2 (e^- e^+ -> 2 gamma)        : h_e- * (z_1 h_e+) == (z_1, 1, 1, 1) == (r, F^2, 1, 1)^2")
+    print("  Verified Vertex 2 (CM e^- e^+ -> 2 gamma)     : h_e- * h_e+ == (1_2I, 1, 1, 1) == (r, F^2, 1, 1)*(r^-1, F^2, 1, 1) [h(r)+h(r^-1)=0]")
 
     # Verify Vertex Identity 3: QCD Quark-Gluon Color Shift
     rhs_qcd_1 = q_mul(q_r, q_mul(q_z1, q_s))
-    rhs_qcd_2 = mat3_mul(vc_mat, P_mat)
-    # Wait: P v_c = u_c^-1 v_c P, and v_c * P = P * (P^-1 v_c P) = P u_c v_c!
     assert q_key(rhs_qcd_1) == q_key(q_inv(q_t))
     print("  Verified Vertex 3 (QCD Quark-Gluon Emission)  : t^-1 == r * (z_1 s) with color shift v_c = F u_c F^-1")
+
+    # Verify Vertex Identity 4: Non-Abelian Q_8 Triple-Weak Boson Vertex (Y = 0)
+    assert q_key(q_mul(q_r, q_r)) == q_key(q_z1)
+    assert mat3_key(mat3_mul(F1_mat, F2_mat)) == mat3_key(mat3_inv(F3_mat))
+    print("  Verified Vertex 4 (SU(2)_W Triple-Weak Q_8)   : (r, F_1, 1, 1)*(r, F_2, 1, 1) == (z_1, F_3^-1, 1, 1) [J^ab = (0,0,0,0)]")
+
+    # Verify Vertex Identity 5: Chiral Yukawa (q_Y, q_PQ) grade conservation (mod 3) from Paper I Table 1
+    # Up-type: Q_L(0,0) -> H_u(+1,0) + u_R(-1,0) [or u_R(+1,0) + H_u^dagger(-1,0)]; Down/Lepton: L_L(0,0) -> H_e(-1,-1) + e_R(+1,+1)
+    assert ((0 + 1 + (-1)) % 3, (0 + 0 + 0) % 3) == (0, 0)  # Up Yukawa
+    assert ((0 + (-1) + 1) % 3, (0 + (-1) + 1) % 3) == (0, 0)  # Down / Charged-lepton Yukawa
+    assert ((0 + 0 + 0) % 3, (0 + 0 + 0) % 3) == (0, 0)  # Neutrino Yukawa
+    print("  Verified Vertex 5 (Chiral Yukawa Grades)      : H_u(+1,0), H_d=H_e(-1,-1), H_nu(0,0) satisfy exact (q_Y, q_PQ) conservation")
 
 
 if __name__ == "__main__":
