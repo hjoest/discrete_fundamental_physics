@@ -810,21 +810,69 @@
       }
     })();
 
-    // Aperiodic Z[phi] Fibonacci chain nodes (L/S = phi = 1.618034: sequence L, S, L, L, S, ...)
-    // tiled at fixed physical Z[phi] lattice spacing across [0, ARENA_L] on y = 0
-    const FIB_WORD_PATTERN = [PHI, 1.0, PHI, PHI, 1.0, PHI, 1.0, PHI];
-    const FIB_UNIT_SCALE = 10.0 / (3.0 * PHI + 2.0); // Exact physical tile scale at L = 10
-    function getAperiodicFloorTicks(L) {
-      const ticks = [0.0];
-      let acc = 0.0;
-      let idx = 0;
-      while (acc < L - 1e-6) {
-        const step = FIB_WORD_PATTERN[idx % FIB_WORD_PATTERN.length] * FIB_UNIT_SCALE;
-        acc = Math.min(L, acc + step);
-        ticks.push(acc);
-        idx++;
+    // Exact 3D spatial slice of the 4D aperiodic 600-cell / 2I icosahedral cut-and-project quasicrystal (Papers II & III):
+    // Generated directly from the 6 antipodal pairs of Shell-1 (12_a) links in G1_VEC (E_parallel) and their exact
+    // Galois conjugates G1_VEC_PERP (E_perp, orthogonal to machine precision), accepted inside the phason window ||x_perp|| <= R_perp.
+    const G1_ICO_STAR_PAR = [];
+    const G1_ICO_STAR_PERP = [];
+    (function extractIcosahedralStarFromG1() {
+      const seen = new Set();
+      for (let c = 0; c < G1.order; c++) {
+        if (G1_CLASS_NAME[c] !== "12_a" || seen.has(c)) continue;
+        seen.add(c);
+        seen.add(G1.inv[c]);
+        const vp = G1_VEC[c], vq = G1_VEC_PERP[c];
+        const np = Math.hypot(vp[0], vp[1], vp[2]);
+        const nq = Math.hypot(vq[0], vq[1], vq[2]);
+        G1_ICO_STAR_PAR.push([vp[0] / np, vp[1] / np, vp[2] / np]);
+        G1_ICO_STAR_PERP.push([vq[0] / nq, vq[1] / nq, vq[2] / nq]);
       }
-      return ticks;
+    })();
+
+    const ICO_QUASICRYSTAL_CACHE = new Map();
+    function getIcosahedralQuasicrystalVertices(L) {
+      const keyL = Math.round(L * 10);
+      if (ICO_QUASICRYSTAL_CACHE.has(keyL)) return ICO_QUASICRYSTAL_CACHE.get(keyL);
+      const spacing = 1.95;
+      const rPerpSq = 1.55 * 1.55;
+      const halfL = L * 0.5;
+      const pad = spacing * 1.1;
+      const visited = new Set(["0,0,0,0,0,0"]);
+      const queue = [[0, 0, 0, 0, 0, 0]];
+      const verts = [[halfL, halfL, halfL]];
+      let head = 0;
+      while (head < queue.length && verts.length < 4000) {
+        const n = queue[head++];
+        for (let k = 0; k < 6; k++) {
+          for (const sgn of [1, -1]) {
+            const nxt = n.slice();
+            nxt[k] += sgn;
+            const nKey = nxt.join(",");
+            if (visited.has(nKey)) continue;
+            visited.add(nKey);
+            let qx = 0, qy = 0, qz = 0;
+            for (let m = 0; m < 6; m++) {
+              qx += nxt[m] * G1_ICO_STAR_PERP[m][0];
+              qy += nxt[m] * G1_ICO_STAR_PERP[m][1];
+              qz += nxt[m] * G1_ICO_STAR_PERP[m][2];
+            }
+            if (qx * qx + qy * qy + qz * qz > rPerpSq) continue;
+            let px = halfL, py = halfL, pz = halfL;
+            for (let m = 0; m < 6; m++) {
+              px += nxt[m] * G1_ICO_STAR_PAR[m][0] * spacing;
+              py += nxt[m] * G1_ICO_STAR_PAR[m][1] * spacing;
+              pz += nxt[m] * G1_ICO_STAR_PAR[m][2] * spacing;
+            }
+            if (px < -pad || px > L + pad || py < -pad || py > L + pad || pz < -pad || pz > L + pad) continue;
+            queue.push(nxt);
+            if (px >= 0.25 && px <= L - 0.25 && py >= 0.25 && py <= L - 0.25 && pz >= 0.25 && pz <= L - 0.25) {
+              verts.push([px, py, pz]);
+            }
+          }
+        }
+      }
+      ICO_QUASICRYSTAL_CACHE.set(keyL, verts);
+      return verts;
     }
 
     // Compute commutator subgroups [G_2, G_2] (order 216) and [G_3, G_3] (order 3) purely from G2.mul and G3.mul
@@ -3014,18 +3062,31 @@
 
       const L = ARENA_L;
       const halfL = L * 0.5;
-      const floorTicks = getAperiodicFloorTicks(L);
-      // 1. Aperiodic Z[phi] Fibonacci Quasicrystal Reference Grid (L-S-L-L-S spacing, L/S = phi = 1.618034) on y = 0
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(34, 50, 82, 0.42)";
-      for (const tick of floorTicks) {
-        const a = project3D([tick, 0, 0], W, H);
-        const b = project3D([tick, 0, L], W, H);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-        const c = project3D([0, 0, tick], W, H);
-        const d = project3D([L, 0, tick], W, H);
-        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      const icoVerts = getIcosahedralQuasicrystalVertices(L);
+      const maxHalfDiag = L * 0.866;
+      // 1. Faint 3D Aperiodic 600-Cell / 2I Icosahedral Cut-and-Project Quasicrystal Vertices (depth-cued dots)
+      const backDots = [], midDots = [], frontDots = [];
+      for (const v of icoVerts) {
+        const sp = project3D(v, W, H);
+        const frontFrac = 0.5 - sp.depth / (2 * maxHalfDiag);
+        if (frontFrac < 0.35) backDots.push(sp);
+        else if (frontFrac < 0.68) midDots.push(sp);
+        else frontDots.push(sp);
+      }
+      const dotLayers = [
+        { pts: backDots, r: 1.0, color: "rgba(123, 152, 204, 0.14)" },
+        { pts: midDots, r: 1.2, color: "rgba(138, 168, 220, 0.24)" },
+        { pts: frontDots, r: 1.45, color: "rgba(160, 192, 240, 0.36)" }
+      ];
+      for (const layer of dotLayers) {
+        if (layer.pts.length === 0) continue;
+        ctx.fillStyle = layer.color;
+        ctx.beginPath();
+        for (const p of layer.pts) {
+          ctx.moveTo(p.x + layer.r, p.y);
+          ctx.arc(p.x, p.y, layer.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
       }
 
       // 2. Wireframe 3D spatial cube [0, L]^3
@@ -3038,7 +3099,6 @@
         [4, 5], [5, 6], [6, 7], [7, 4],
         [0, 4], [1, 5], [2, 6], [3, 7]
       ];
-      const maxHalfDiag = L * 0.866;
       const edgeRenderList = edges.map(([i, j]) => {
         const p1 = project3D(corners[i], W, H);
         const p2 = project3D(corners[j], W, H);
