@@ -15,12 +15,12 @@
     <!-- HEADER -->
     <header class="app-header">
       <div class="title-group">
-        <h1>4D Hypercube Arena [0, L]⁴ — Pure S★ Presentation &amp; Todd–Coxeter Cayley Engine</h1>
-        <span class="subtitle">Zero Matrices · S★ = {r, t; F, P; u_f, v_f; q} · mulGStar(a, b) = [G₁.mul, G₂.mul, G₃.mul, G₄.mul]</span>
+        <h1>4D Hypercube Arena <span class="math-tex" data-tex="[0, L]^4"></span> — Pure <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Presentation &amp; Todd–Coxeter Cayley Engine</h1>
+        <span class="subtitle">Zero Matrices · <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> · <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}(a, b) = (G_1, G_2, G_3, G_4)"></span></span>
       </div>
       <div class="header-badges">
-        <span class="badge cayley" id="badge-tc">Todd–Coxeter: |G★| = 120×648×27×3 = 6,298,560</span>
-        <span class="badge ok" id="badge-axiom">Axiom 1.3 Verified in Cayley Table ✓</span>
+        <span class="badge cayley" id="badge-tc"></span>
+        <span class="badge ok" id="badge-axiom"></span>
         <button type="button" class="btn-help" id="btn-help-drawer" aria-label="Open Overview, User Manual, and Paper Links" title="Overview, User Manual &amp; Paper Links">?</button>
       </div>
     </header>
@@ -32,7 +32,7 @@
           <span>Paper IV Presentation Identities</span>
           <span class="hint">Zero Matrices</span>
         </div>
-        <label class="field-label" for="preset-select">Select Initial S★ Word Configuration</label>
+        <label class="field-label" for="preset-select">Select Initial <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Word Configuration</label>
         <select id="preset-select">
           <option value="annihilation">1. e⁻ + e⁺ → (z₁, 1, 1, 1) = (r, F², 1, 1)² [r² = t⁵ = z₁, (F²)² = 1]</option>
           <option value="free_propagation">2. Free 1-Particle Propagation in [0, L]⁴ [h_out = h_in, 2-step G₁ diamonds]</option>
@@ -62,10 +62,10 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Place 1 to 3 Particles at t = 0 (∂₋Z)</span>
-          <span class="hint">Cosets in G₁×G₂×G₃×G₄</span>
+          <span>Place 1 to 3 Particles at <span class="math-tex" data-tex="t = 0\;(\partial_- Z)"></span></span>
+          <span class="hint">Cosets in <span class="math-tex" data-tex="G_1 \times G_2 \times G_3 \times G_4"></span></span>
         </div>
-        <label class="field-label">Number of Particles Placed at t = 0</label>
+        <label class="field-label">Number of Particles Placed at <span class="math-tex" data-tex="t = 0"></span></label>
         <div class="count-selector" role="group" aria-label="Number of incoming particles">
           <button type="button" class="count-btn" data-count="1">1 Particle</button>
           <button type="button" class="count-btn active" data-count="2">2 Particles</button>
@@ -75,28 +75,28 @@
         <!-- Slot 1 -->
         <div class="particle-slot" id="slot-box-0">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#38bdf8"></span>Particle 1 (at t = 0)</span>
-            <span id="slot-coset-0" style="color:var(--text-2);font-family:var(--font-mono)">Coset (0,0,0,0)</span>
+            <span><span class="slot-dot" style="background:#38bdf8"></span>Particle 1 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span id="slot-coset-0" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
             <select id="slot-species-0" aria-label="Particle 1 species"></select>
             <select id="slot-dir-0" aria-label="Particle 1 G1 conjugate coset"></select>
           </div>
           <div class="slot-word-preview">
-            <span id="slot-word-0">w₁ = t P̄ u_f q</span>
-            <span id="slot-ord-0">ord = 30</span>
+            <span id="slot-word-0"></span>
+            <span id="slot-ord-0"></span>
           </div>
           <div class="slot-energy-row">
             <div class="slot-energy-top">
-              <span id="slot-energy-label-0">Beam Energy E₁</span>
-              <span id="slot-kin-0">v₁ = 0.59 c</span>
+              <span id="slot-energy-label-0"></span>
+              <span id="slot-kin-0"></span>
             </div>
             <input type="range" class="slot-energy-slider" id="slot-energy-0" min="0" max="100" step="1" value="34" aria-label="Particle 1 beam energy" />
           </div>
           <div class="slot-energy-row" id="poset-decay-row" style="display:none;border-top:1px dashed rgba(251,191,36,0.45);padding-top:6px;margin-top:6px">
             <div class="slot-energy-top" style="color:var(--warn);font-weight:700">
-              <span id="poset-decay-label">Poset (1→3) Vertex t_decay = 5.0 ℓ_Λ</span>
-              <span style="font-size:0.62rem;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);padding:1px 5px;border-radius:4px">External P Input · Not from Axioms</span>
+              <span id="poset-decay-label"></span>
+              <span style="font-size:0.62rem;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);padding:1px 5px;border-radius:4px">External <span class="math-tex" data-tex="P"></span> Input · Not from Axioms</span>
             </div>
             <input type="range" class="slot-energy-slider" id="poset-decay-slider" min="1.0" max="24.0" step="0.5" value="5.0" style="accent-color:#fbbf24" aria-label="External poset 1-to-3 vertex time t_decay" />
           </div>
@@ -105,21 +105,21 @@
         <!-- Slot 2 -->
         <div class="particle-slot" id="slot-box-1">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#f472b6"></span>Particle 2 (at t = 0)</span>
-            <span id="slot-coset-1" style="color:var(--text-2);font-family:var(--font-mono)">Coset (0,0,0,0)</span>
+            <span><span class="slot-dot" style="background:#f472b6"></span>Particle 2 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span id="slot-coset-1" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
             <select id="slot-species-1" aria-label="Particle 2 species"></select>
             <select id="slot-dir-1" aria-label="Particle 2 G1 conjugate coset"></select>
           </div>
           <div class="slot-word-preview">
-            <span id="slot-word-1">w₂ = z₁ t⁻¹ P̄⁻¹ u_f⁻¹ q⁻¹</span>
-            <span id="slot-ord-1">ord = 30</span>
+            <span id="slot-word-1"></span>
+            <span id="slot-ord-1"></span>
           </div>
           <div class="slot-energy-row">
             <div class="slot-energy-top">
-              <span id="slot-energy-label-1">Beam Energy E₂</span>
-              <span id="slot-kin-1">v₂ = 0.59 c</span>
+              <span id="slot-energy-label-1"></span>
+              <span id="slot-kin-1"></span>
             </div>
             <input type="range" class="slot-energy-slider" id="slot-energy-1" min="0" max="100" step="1" value="34" aria-label="Particle 2 beam energy" />
           </div>
@@ -128,21 +128,21 @@
         <!-- Slot 3 -->
         <div class="particle-slot disabled" id="slot-box-2">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#fbbf24"></span>Particle 3 (at t = 0)</span>
-            <span id="slot-coset-2" style="color:var(--text-2);font-family:var(--font-mono)">Coset (0,0,0,0)</span>
+            <span><span class="slot-dot" style="background:#fbbf24"></span>Particle 3 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span id="slot-coset-2" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
             <select id="slot-species-2" aria-label="Particle 3 species"></select>
             <select id="slot-dir-2" aria-label="Particle 3 G1 conjugate coset"></select>
           </div>
           <div class="slot-word-preview">
-            <span id="slot-word-2">w₃ = r F²</span>
-            <span id="slot-ord-2">ord = 4</span>
+            <span id="slot-word-2"></span>
+            <span id="slot-ord-2"></span>
           </div>
           <div class="slot-energy-row">
             <div class="slot-energy-top">
-              <span id="slot-energy-label-2">Beam Energy E₃</span>
-              <span id="slot-kin-2">v₃ = 1.00 c</span>
+              <span id="slot-energy-label-2"></span>
+              <span id="slot-kin-2"></span>
             </div>
             <input type="range" class="slot-energy-slider" id="slot-energy-2" min="0" max="100" step="1" value="34" aria-label="Particle 3 beam energy" />
           </div>
@@ -151,35 +151,35 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Active Letters in S★ = {r, t; F, P; u_f, v_f; q}</span>
+          <span>Active Letters in <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span></span>
         </div>
         <div class="gen-grid" id="generator-activity-grid">
-          <div class="gen-cell" data-gen="r"><span class="letter-sym">r</span><span class="letter-ord">G₁ · ord 4</span></div>
-          <div class="gen-cell" data-gen="t"><span class="letter-sym">t</span><span class="letter-ord">G₁ · ord 10</span></div>
-          <div class="gen-cell" data-gen="F"><span class="letter-sym">F</span><span class="letter-ord">G₂ · ord 4</span></div>
-          <div class="gen-cell" data-gen="P"><span class="letter-sym">P</span><span class="letter-ord">G₂ · ord 9</span></div>
-          <div class="gen-cell" data-gen="uf"><span class="letter-sym">u_f</span><span class="letter-ord">G₃ · ord 3</span></div>
-          <div class="gen-cell" data-gen="vf"><span class="letter-sym">v_f</span><span class="letter-ord">G₃ · ord 3</span></div>
-          <div class="gen-cell" data-gen="q"><span class="letter-sym">q</span><span class="letter-ord">G₄ · ord 3</span></div>
+          <div class="gen-cell" data-gen="r"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="t"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="F"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="P"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="uf"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="vf"><span class="letter-sym"></span><span class="letter-ord"></span></div>
+          <div class="gen-cell" data-gen="q"><span class="letter-sym"></span><span class="letter-ord"></span></div>
         </div>
       </div>
     </aside>
 
-    <!-- CENTER 3D HYPERCUBE ARENA [0, L]³ × t -->
+    <!-- CENTER 3D HYPERCUBE ARENA [0, L]^3 x t -->
     <main class="canvas-stage">
       <canvas id="arena-canvas" aria-label="3D spatial cube slice [0, L]^3 of the 4D hypercube arena [0, L]^4"></canvas>
 
       <div class="canvas-overlay-top">
         <div class="hud-box" id="hud-slice-info">
-          <div><strong>3D Slice [0, L]³ of [0, L]⁴</strong> · Pure S★ Cayley Poset</div>
-          <div id="hud-time-phase" style="color:var(--accent)">t = 3.00 ℓ_Λ</div>
-          <div id="hud-cayley-counts" style="color:#c4b5fd;font-size:0.68rem">2-Step G₁ Causal Diamonds: G₁.mul[a][b] = c₁</div>
+          <div><strong>3D Slice <span class="math-tex" data-tex="[0, L]^3"></span> of <span class="math-tex" data-tex="[0, L]^4"></span></strong> · Pure <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Cayley Poset</div>
+          <div id="hud-time-phase" style="color:var(--accent)"></div>
+          <div id="hud-cayley-counts" style="color:#c4b5fd;font-size:0.68rem"></div>
         </div>
 
         <div class="hud-controls">
-          <button type="button" class="hud-btn active" id="btn-toggle-diamonds">2-Step G₁ Diamonds (a·b = c₁)</button>
+          <button type="button" class="hud-btn active" id="btn-toggle-diamonds">2-Step <span class="math-tex" data-tex="G_1"></span> Diamonds (<span class="math-tex" data-tex="a \cdot b = c_1"></span>)</button>
           <button type="button" class="hud-btn" id="btn-toggle-trails">Worldline Trails</button>
-          <button type="button" class="hud-btn" id="btn-toggle-shells">G₁ Conjugacy Orbits</button>
+          <button type="button" class="hud-btn" id="btn-toggle-shells"><span class="math-tex" data-tex="G_1"></span> Conjugacy Orbits</button>
           <button type="button" class="hud-btn active" id="btn-toggle-labels">Coset &amp; Word Labels</button>
           <button type="button" class="hud-btn" id="btn-reset-camera">Reset 3D View</button>
         </div>
@@ -187,12 +187,12 @@
 
       <div class="canvas-legend">
         <div class="legend-box">
-          <span class="legend-item"><strong>Every link &amp; diamond is an exact solution in G₁.mul × G₂.mul × G₃.mul × G₄.mul</strong></span>
+          <span class="legend-item"><strong>Every link &amp; diamond is an exact solution in <span class="math-tex" data-tex="\mathrm{mul}_{G_1} \times \mathrm{mul}_{G_2} \times \mathrm{mul}_{G_3} \times \mathrm{mul}_{G_4}"></span></strong></span>
         </div>
         <div class="legend-box">
-          <span class="legend-item"><span class="legend-swatch" style="background:#fde047"></span>[r] ∈ 30_a (4+2 diamonds/step)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>[t] ∈ 12_a (5 pentagonal diamonds/step)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>[s] ∈ 20_a (6 hexagonal diamonds/step)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#fde047"></span></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span></span>
         </div>
       </div>
     </main>
@@ -202,14 +202,14 @@
       <div class="card">
         <div class="card-title">
           <span>Todd–Coxeter Cayley Vertex Product</span>
-          <span class="hint">mulGStar(h_in)</span>
+          <span class="hint"><span class="math-tex" data-tex="\mathrm{mul}_{G_\star}(h_{\mathrm{in}})"></span></span>
         </div>
         <div class="vertex-equation-box" id="vertex-equation-display"></div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Exact Cayley-Table Factorizations (∏ h_out = h_tot)</span>
+          <span>Exact Cayley-Table Factorizations (<span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}"></span>)</span>
           <span class="hint" id="branch-mode-hint">All Solutions</span>
         </div>
         <div class="branch-list" id="cayley-factorizations-list"></div>
@@ -217,25 +217,25 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Active Particle Coset 4-Tuples &amp; Reduced S★ Words</span>
-          <span class="hint">(c₁, c₂, c₃, c₄) ∈ G★</span>
+          <span>Active Particle Coset 4-Tuples &amp; Reduced <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Words</span>
+          <span class="hint"><span class="math-tex" data-tex="(c_1, c_2, c_3, c_4) \in G_\star"></span></span>
         </div>
         <div class="particle-inspect-list" id="particle-inspect-list"></div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Abelianized Kirchhoff Conservation J^ab ∈ G★^ab ≅ Z₃⁴</span>
-          <span class="hint">From [G₂,G₂] &amp; [G₃,G₃]</span>
+          <span>Abelianized Kirchhoff Conservation <span class="math-tex" data-tex="J^{\mathrm{ab}} \in G_\star^{\mathrm{ab}} \cong \mathbb{Z}_3^4"></span></span>
+          <span class="hint">From <span class="math-tex" data-tex="[G_2, G_2]"></span> &amp; <span class="math-tex" data-tex="[G_3, G_3]"></span></span>
         </div>
         <table class="kirchhoff-table">
           <thead>
             <tr>
               <th>Link Word</th>
-              <th>P̄ ∈ G₂/G₂'</th>
-              <th>ū_f ∈ G₃/G₃'</th>
-              <th>v̄_f ∈ G₃/G₃'</th>
-              <th>q̄ ∈ G₄</th>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="kirchhoff-tbody"></tbody>
@@ -243,20 +243,20 @@
       </div>
     </aside>
 
-    <!-- FOOTER: TIME SLIDER t ∈ [0, L] -->
+    <!-- FOOTER: TIME SLIDER -->
     <footer class="time-bar">
       <div class="transport-controls">
         <button type="button" class="btn-primary" id="btn-play-pause">⏸ Pause</button>
-        <button type="button" id="btn-step-back" title="Step backward Δt = -0.25">⏮ −Δt</button>
-        <button type="button" id="btn-step-ToCollision" title="Jump to t_c = 5.0">⚡ t = t_c</button>
-        <button type="button" id="btn-step-fwd" title="Step forward Δt = +0.25">+Δt ⏭</button>
+        <button type="button" id="btn-step-back" title="Step backward Δt = -0.25"></button>
+        <button type="button" id="btn-step-ToCollision" title="Jump to collision slice"></button>
+        <button type="button" id="btn-step-fwd" title="Step forward Δt = +0.25"></button>
       </div>
 
       <div class="slider-container">
         <div class="slider-labels">
-          <span id="time-min-label">t = 0.00 (∂₋Z Past Boundary)</span>
-          <span class="time-readout" id="time-readout-label">Arena Time t = 0.00 / 30.00 ℓ_Λ</span>
-          <span id="time-max-label">T_max = 3L = 30.00 (∂₊Z Future Boundary)</span>
+          <span id="time-min-label"></span>
+          <span class="time-readout" id="time-readout-label"></span>
+          <span id="time-max-label"></span>
         </div>
         <input
           type="range"
@@ -272,8 +272,8 @@
       <div class="transport-controls" style="gap:12px">
         <div style="display:flex;flex-direction:column;gap:2px;min-width:122px">
           <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.70rem;color:var(--text-1)">
-            <span>Cube [0, L]³</span>
-            <span id="arena-l-label" style="color:var(--accent);font-weight:700">L = 10 ℓ_Λ</span>
+            <span>Cube <span class="math-tex" data-tex="[0, L]^3"></span></span>
+            <span id="arena-l-label" style="color:var(--accent);font-weight:700"></span>
           </div>
           <input
             type="range"
@@ -288,8 +288,8 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:2px;min-width:132px">
           <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.70rem;color:var(--text-1)">
-            <span>Ratio T_max / L</span>
-            <span id="arena-tmax-ratio-label" style="color:var(--accent);font-weight:700">3.0× (30 ℓ_Λ)</span>
+            <span>Ratio <span class="math-tex" data-tex="T_{\max} / L"></span></span>
+            <span id="arena-tmax-ratio-label" style="color:var(--accent);font-weight:700"></span>
           </div>
           <input
             type="range"
@@ -325,20 +325,20 @@
       <section class="drawer-section">
         <h3>1. What We Are Showing Here</h3>
         <p>
-          This interactive 4D simulator executes a strictly finitist synthesis of <strong>Causal Set Theory</strong> and <strong>Noncommutative Geometry</strong> on a decorated causal network <em>(P, G<sub>★</sub>, Z, ≺<sub>Z</sub>)</em>, where every elementary particle and interaction is governed by the minimal four-factor finite group
-          <strong>G<sub>★</sub> = 2I × Σ(216×3) × Δ(27)<sub>f</sub> × ℤ<sub>3</sub><sup>PQ</sup></strong> (order 6,298,560) presented by the 7-letter alphabet <strong>S<sub>★</sub> = {r, t; F, P; u<sub>f</sub>, v<sub>f</sub>; q}</strong>.
+          This interactive 4D simulator executes a strictly finitist synthesis of <strong>Causal Set Theory</strong> and <strong>Noncommutative Geometry</strong> on a decorated causal network <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span>, where every elementary particle and interaction is governed by the minimal four-factor finite group
+          <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}"></span> (order <span class="math-tex" data-tex="6{,}298{,}560"></span>) presented by the 7-letter alphabet <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span>.
         </p>
         <p>
-          <strong>Zero Matrices &amp; Live Todd–Coxeter Engine:</strong> At startup, the browser builds the exact Cayley multiplication tables of <em>G<sub>1</sub> (120)</em>, <em>G<sub>2</sub> (648)</em>, <em>G<sub>3</sub> (27)</em>, and <em>G<sub>4</sub> (3)</em> directly from their defining generator relations via Todd–Coxeter coset enumeration. Incoming particle words are multiplied in <em>G<sub>★</sub></em> to enforce the local vertex conservation law <strong>∏ h<sub>in</sub> = ∏ h<sub>out</sub></strong> (Axiom 1.3), while 3D wavepackets evolve step-by-step across discrete causal slices <em>Σ<sub>n</sub></em> via 2-step Cartan soldering diamonds in <em>2I</em>.
+          <strong>Zero Matrices &amp; Live Todd–Coxeter Engine:</strong> At startup, the browser builds the exact Cayley multiplication tables of <span class="math-tex" data-tex="G_1\;(120)"></span>, <span class="math-tex" data-tex="G_2\;(648)"></span>, <span class="math-tex" data-tex="G_3\;(27)"></span>, and <span class="math-tex" data-tex="G_4\;(3)"></span> directly from their defining generator relations via Todd–Coxeter coset enumeration. Incoming particle words are multiplied in <span class="math-tex" data-tex="G_\star"></span> to enforce the local vertex conservation law <span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span> (Axiom 1.3), while 3D wavepackets evolve step-by-step across discrete causal slices <span class="math-tex" data-tex="\Sigma_n"></span> via 2-step Cartan soldering diamonds in <span class="math-tex" data-tex="2I"></span>.
         </p>
       </section>
 
       <section class="drawer-section">
         <h3>2. Brief User Manual</h3>
         <ul class="drawer-list">
-          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 14 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <em>G<sub>1</sub></em> propagation direction coset, and their beam energy <em>E<sub>i</sub></em> (plus the external poset vertex time <em>t<sub>decay</sub></em> for 1-particle decays).</li>
-          <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <em>h<sub>tot</sub></em>, active <em>S<sub>★</sub></em> generators, and ℤ<sub>3</sub><sup>4</sup> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
-          <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <em>[0, L]<sup>3</sup></em>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ t = t<sub>c</sub></strong>), adjust cube size <em>L</em> and time horizon <em>T<sub>max</sub>/L</em>, or toggle 2-Step Diamonds, Worldline Trails, <em>G<sub>1</sub></em> Velocity Shells, and Labels.</li>
+          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 14 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
+          <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active <span class="math-tex" data-tex="\mathcal{S}_\star"></span> generators, and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
+          <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Velocity Shells, and Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically encoded in the URL query string—copy or bookmark the browser URL at any time to share the exact simulation state.</li>
         </ul>
       </section>
@@ -351,8 +351,8 @@
             <span class="paper-tag">Paper I · Foundation</span>
             <a class="paper-link" href="https://doi.org/10.5281/zenodo.24639033" target="_blank" rel="noopener noreferrer">zenodo.org/records/24639033 ↗</a>
           </div>
-          <span class="paper-title">Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group G<sub>★</sub> = 2I × Σ(216×3) × Δ(27)<sub>f</sub> × ℤ<sub>3</sub><sup>PQ</sup></span>
-          <p class="paper-summary">Proves the Four-Factor Unitary Design Theorem uniquely selecting G<sub>★</sub>, derives the Standard Model gauge/fermion Wedderburn spectrum and d = 4 vertex degree, and computes 35 coupling, mass, and mixing predictions anchored to M<sub>Z</sub>.</p>
+          <span class="paper-title">Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}"></span></span>
+          <p class="paper-summary">Proves the Four-Factor Unitary Design Theorem uniquely selecting <span class="math-tex" data-tex="G_\star"></span>, derives the Standard Model gauge/fermion Wedderburn spectrum and <span class="math-tex" data-tex="d = 4"></span> vertex degree, and computes 35 coupling, mass, and mixing predictions anchored to <span class="math-tex" data-tex="M_Z"></span>.</p>
         </div>
 
         <div class="paper-item">
@@ -360,7 +360,7 @@
             <span class="paper-tag">Paper II · Numerics &amp; RG</span>
             <a class="paper-link" href="https://doi.org/10.5281/zenodo.24515067" target="_blank" rel="noopener noreferrer">zenodo.org/records/24515067 ↗</a>
           </div>
-          <span class="paper-title">Numerical Poset Collider Simulations, 4D Aperiodic 600-Cell Quasicrystals, and Kadanoff Renormalization on (P, G<sub>★</sub>, Z, ≺<sub>Z</sub>)</span>
+          <span class="paper-title">Numerical Poset Collider Simulations, 4D Aperiodic 600-Cell Quasicrystals, and Kadanoff Renormalization on <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span></span>
           <p class="paper-summary">Investigates the open dynamical problems of Paper I across eight Monte Carlo, Kadanoff block-spin renormalization, and 4D poset collider simulations on cubic, Poisson, and aperiodic 600-cell quasicrystal arenas.</p>
         </div>
 
@@ -369,8 +369,8 @@
             <span class="paper-tag">Paper III · 4D Geometry</span>
             <a class="paper-link" href="https://doi.org/10.5281/zenodo.24544608" target="_blank" rel="noopener noreferrer">zenodo.org/records/24544608 ↗</a>
           </div>
-          <span class="paper-title">The Causal Set Inverse Problem on (P, G<sub>★</sub>, Z, ≺<sub>Z</sub>): Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry</span>
-          <p class="paper-summary">Establishes the 2I ⊂ SU(2) Hermitian Cartan soldering map, forward light-cone determinant identity, five quantized velocity shells, spherical 5-design isotropy, φ<sup>4</sup> Galois phason confinement, and 4D harmonic coordinate reconstruction.</p>
+          <span class="paper-title">The Causal Set Inverse Problem on <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span>: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry</span>
+          <p class="paper-summary">Establishes the <span class="math-tex" data-tex="2I \subset \mathrm{SU}(2)"></span> Hermitian Cartan soldering map, forward light-cone determinant identity, five quantized velocity shells, spherical 5-design isotropy, <span class="math-tex" data-tex="\phi^4"></span> Galois phason confinement, and 4D harmonic coordinate reconstruction.</p>
         </div>
 
         <div class="paper-item">
@@ -378,8 +378,8 @@
             <span class="paper-tag">Paper IV · Word Calculus</span>
             <a class="paper-link" href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Joest%2C%20Holger%22" target="_blank" rel="noopener noreferrer">zenodo.org (Author Series) ↗</a>
           </div>
-          <span class="paper-title">The Seven-Letter Word Calculus of the Standard Model on (P, G<sub>★</sub>, Z, ≺<sub>Z</sub>)</span>
-          <p class="paper-summary">Formulates the matrix-free 7-letter generator-and-relation presentation S<sub>★</sub> = {r, t; F, P; u<sub>f</sub>, v<sub>f</sub>; q} of G<sub>★</sub>, reducing particle quantum numbers, Kirchhoff currents, and reaction kinematics to pure word algebra.</p>
+          <span class="paper-title">The Seven-Letter Word Calculus of the Standard Model on <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span></span>
+          <p class="paper-summary">Formulates the matrix-free 7-letter generator-and-relation presentation <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> of <span class="math-tex" data-tex="G_\star"></span>, reducing particle quantum numbers, Kirchhoff currents, and reaction kinematics to pure word algebra.</p>
         </div>
       </section>
     </div>
@@ -2135,12 +2135,17 @@
         const [c1, c2, c3, c4] = st.tuple;
         const jAb = kirchhoffCurrent(st.tuple);
         const c1ClsTex = G1_CLASS_NAME[c1].replace("(z₁)", "(z_1)");
+        const plainTitle = st.species.name
+          .replace(/\s*\([^)]*\)/g, "")
+          .replace(/\s*\[[^\]]*\]/g, "")
+          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|h⁰|H|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
+          .trim();
         const div = document.createElement("div");
         div.className = "inspect-item";
         div.style.borderLeftColor = st.species.color;
         div.innerHTML = `
           <div class="inspect-header">
-            <span>${roleLabel}: ${tex(st.species.symbolTex)} (${st.species.name.split(" (")[0]})</span>
+            <span>${roleLabel}: ${tex(st.species.symbolTex)} (${plainTitle})</span>
             <span class="word-pill">${tex(`(${c1}, ${c2}, ${c3}, ${c4}) \\in G_\\star`)}</span>
           </div>
           <div class="inspect-meta">
@@ -3230,28 +3235,28 @@
       const isSingleDecay = currentSimulation && currentSimulation.solved && currentSimulation.solved.isSingleParticleDecay;
       const curSlice = currentSimulation && currentSimulation.posetHistory && currentSimulation.posetHistory[stepIdx];
       if (isFree) {
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Free 1-Particle } G_1 \\text{ Cayley Probability Cloud } \\rho(\\vec{x}, t_n)`);
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Free 1-Particle } G_1 \\text{ Cayley Probability Cloud } \\rho(\\vec{x}, t_n)`);
         phaseEl.style.color = "#38bdf8";
       } else if (isSingleDecay) {
         if (!curSlice || curSlice.cumulativeReactedProb < 0.02) {
-          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Waiting for User-Set Poset }(1{\\to}3)\\text{ Vertex at } t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda\\;(\\text{External } P \\text{ Input})`);
+          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Waiting for User-Set Poset }(1{\\to}3)\\text{ Vertex at } t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda\\;(\\text{External } P \\text{ Input})`);
           phaseEl.style.color = "#fbbf24";
         } else {
-          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{External Poset }(1{\\to}3)\\text{ Vertex }(t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda) \\;\\longrightarrow\\; \\text{Axiom 1.3 Forces } \\prod h_{\\mathrm{out}} = (${currentSimulation.solved.hTot.join(",")})`);
+          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{External Poset }(1{\\to}3)\\text{ Vertex }(t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda) \\;\\longrightarrow\\; \\text{Axiom 1.3 Forces } \\prod h_{\\mathrm{out}} = (${currentSimulation.solved.hTot.join(",")})`);
           phaseEl.style.color = "#34d399";
         }
       } else if (curSlice && curSlice.selectedBranchSubThresholdGeV > 0) {
         const sqrtS = currentSimulation.solved.sqrtSGeV || 0;
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(curSlice.selectedBranchSubThresholdGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(curSlice.selectedBranchSubThresholdGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
         phaseEl.style.color = "#fbbf24";
       } else if (curSlice && curSlice.overlapVertices.length > 0) {
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{3D Cloud Overlap Reaction } \\mathrm{mul}_{G_\\star}(h_{\\mathrm{in}}) = (${currentSimulation.solved.hTot.join(",")})`);
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{3D Cloud Overlap Reaction } \\mathrm{mul}_{G_\\star}(h_{\\mathrm{in}}) = (${currentSimulation.solved.hTot.join(",")})`);
         phaseEl.style.color = "#fbbf24";
       } else if (!curSlice || curSlice.cumulativeReactedProb < 0.02) {
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Incoming } G_1 \\text{ Cayley Probability Clouds } \\rho_i(\\vec{x}, t_n)`);
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Incoming } G_1 \\text{ Cayley Probability Clouds } \\rho_i(\\vec{x}, t_n)`);
         phaseEl.style.color = "#38bdf8";
       } else {
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Outgoing Superposition Probability Cloud } \\prod h_{\\mathrm{out}} = (${currentSimulation.solved.hTot.join(",")})`);
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Outgoing Superposition Probability Cloud } \\prod h_{\\mathrm{out}} = (${currentSimulation.solved.hTot.join(",")})`);
         phaseEl.style.color = "#34d399";
       }
     }
@@ -3476,11 +3481,11 @@
 
     // Render all static mathematical and physical headings via KaTeX
     function renderStaticMath() {
-      const h1 = document.querySelector(".title-group h1");
-      if (h1) h1.innerHTML = `4D Hypercube Arena ${tex("[0, L]^4")} — Pure ${tex("\\mathcal{S}_\\star")} Presentation &amp; Todd–Coxeter Cayley Engine`;
-
-      const sub = document.querySelector(".title-group .subtitle");
-      if (sub) sub.innerHTML = `Zero Matrices · ${tex("\\mathcal{S}_\\star = \\{r, t;\\, F, P;\\, u_f, v_f;\\, q\\}")} · ${tex("\\mathrm{mul}_{G_\\star}(a, b) = (G_1, G_2, G_3, G_4)")}`;
+      document.querySelectorAll(".math-tex").forEach(el => {
+        if (el.dataset && el.dataset.tex) {
+          el.innerHTML = tex(el.dataset.tex);
+        }
+      });
 
       document.getElementById("badge-tc").innerHTML =
         `Todd–Coxeter: ${tex(`|G_\\star| = ${G1.order}\\times ${G2.order}\\times ${G3.order}\\times ${G4.order} = 6{,}298{,}560`)}`;
