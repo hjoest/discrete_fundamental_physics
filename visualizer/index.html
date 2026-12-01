@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4D Hypercube Arena [0, L]⁴ — Pure S★ Presentation &amp; Todd–Coxeter Cayley Engine (Paper IV)</title>
+  <title>4D Hypercube Arena [0, L]⁴ — Finite Group G★ &amp; Todd–Coxeter Cayley Engine</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <style>
@@ -15,8 +15,8 @@
     <!-- HEADER -->
     <header class="app-header">
       <div class="title-group">
-        <h1>4D Hypercube Arena <span class="math-tex" data-tex="[0, L]^4"></span> — Pure <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Presentation &amp; Todd–Coxeter Cayley Engine</h1>
-        <span class="subtitle">Zero Matrices · <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> · <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}(a, b) = (G_1, G_2, G_3, G_4)"></span></span>
+        <h1>4D Hypercube Arena <span class="math-tex" data-tex="[0, L]^4"></span> — Finite Group <span class="math-tex" data-tex="G_\star"></span> &amp; Todd–Coxeter Cayley Engine</h1>
+        <span class="subtitle">Generators of <span class="math-tex" data-tex="G_\star"></span>: <span class="math-tex" data-tex="\{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> · <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}(a, b) = (G_1, G_2, G_3, G_4)"></span></span>
       </div>
       <div class="header-badges">
         <span class="badge cayley" id="badge-tc"></span>
@@ -30,9 +30,9 @@
       <div class="card">
         <div class="card-title">
           <span>Paper IV Presentation Identities</span>
-          <span class="hint">Zero Matrices</span>
+          <span class="hint">Generator–Relation Calculus</span>
         </div>
-        <label class="field-label" for="preset-select">Select Initial <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Word Configuration</label>
+        <label class="field-label" for="preset-select">Select Initial <span class="math-tex" data-tex="G_\star"></span> Configuration</label>
         <select id="preset-select">
           <option value="annihilation">1. e⁻ + e⁺ → (z₁, 1, 1, 1) = (r, F², 1, 1)² [r² = t⁵ = z₁, (F²)² = 1]</option>
           <option value="free_propagation">2. Free 1-Particle Propagation in [0, L]⁴ [h_out = h_in, 2-step G₁ diamonds]</option>
@@ -151,7 +151,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Active Letters in <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span></span>
+          <span>Active Generators of <span class="math-tex" data-tex="G_\star"></span>: <span class="math-tex" data-tex="\{r, t;\, F, P;\, u_f, v_f;\, q\}"></span></span>
         </div>
         <div class="gen-grid" id="generator-activity-grid">
           <div class="gen-cell" data-gen="r"><span class="letter-sym"></span><span class="letter-ord"></span></div>
@@ -171,7 +171,7 @@
 
       <div class="canvas-overlay-top">
         <div class="hud-box" id="hud-slice-info">
-          <div><strong>3D Slice <span class="math-tex" data-tex="[0, L]^3"></span> of <span class="math-tex" data-tex="[0, L]^4"></span></strong> · Pure <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Cayley Poset</div>
+          <div><strong>3D Slice <span class="math-tex" data-tex="[0, L]^3"></span> of <span class="math-tex" data-tex="[0, L]^4"></span></strong> · Pure <span class="math-tex" data-tex="G_\star"></span> Cayley Poset</div>
           <div id="hud-time-phase" style="color:var(--accent)"></div>
           <div id="hud-cayley-counts" style="color:#c4b5fd;font-size:0.68rem"></div>
         </div>
@@ -217,7 +217,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Active Particle Coset 4-Tuples &amp; Reduced <span class="math-tex" data-tex="\mathcal{S}_\star"></span> Words</span>
+          <span>Active Particle Coset 4-Tuples &amp; Reduced <span class="math-tex" data-tex="G_\star"></span> Words</span>
           <span class="hint"><span class="math-tex" data-tex="(c_1, c_2, c_3, c_4) \in G_\star"></span></span>
         </div>
         <div class="particle-inspect-list" id="particle-inspect-list"></div>
@@ -326,10 +326,10 @@
         <h3>1. What We Are Showing Here</h3>
         <p>
           This interactive 4D simulator executes a strictly finitist synthesis of <strong>Causal Set Theory</strong> and <strong>Noncommutative Geometry</strong> on a decorated causal network <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span>, where every elementary particle and interaction is governed by the minimal four-factor finite group
-          <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}"></span> (order <span class="math-tex" data-tex="6{,}298{,}560"></span>) presented by the 7-letter alphabet <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span>.
+          <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}"></span> (order <span class="math-tex" data-tex="6{,}298{,}560"></span>) presented by its 7 generators <span class="math-tex" data-tex="\{r, t;\, F, P;\, u_f, v_f;\, q\}"></span>.
         </p>
         <p>
-          <strong>Zero Matrices &amp; Live Todd–Coxeter Engine:</strong> At startup, the browser builds the exact Cayley multiplication tables of <span class="math-tex" data-tex="G_1\;(120)"></span>, <span class="math-tex" data-tex="G_2\;(648)"></span>, <span class="math-tex" data-tex="G_3\;(27)"></span>, and <span class="math-tex" data-tex="G_4\;(3)"></span> directly from their defining generator relations via Todd–Coxeter coset enumeration. Incoming particle words are multiplied in <span class="math-tex" data-tex="G_\star"></span> to enforce the local vertex conservation law <span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span> (Axiom 1.3), while 3D wavepackets evolve step-by-step across discrete causal slices <span class="math-tex" data-tex="\Sigma_n"></span> via 2-step Cartan soldering diamonds in <span class="math-tex" data-tex="2I"></span>.
+          <strong>Direct Generator–Relation Presentation &amp; Live Todd–Coxeter Engine:</strong> At startup, the browser builds the exact Cayley multiplication tables of <span class="math-tex" data-tex="G_1\;(120)"></span>, <span class="math-tex" data-tex="G_2\;(648)"></span>, <span class="math-tex" data-tex="G_3\;(27)"></span>, and <span class="math-tex" data-tex="G_4\;(3)"></span> directly from their defining generator relations via Todd–Coxeter coset enumeration. Incoming particle words are multiplied in <span class="math-tex" data-tex="G_\star"></span> to enforce the local vertex conservation law <span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span> (Axiom 1.3), while 3D wavepackets evolve step-by-step across discrete causal slices <span class="math-tex" data-tex="\Sigma_n"></span> via 2-step Cartan soldering diamonds in <span class="math-tex" data-tex="2I"></span>.
         </p>
       </section>
 
@@ -337,7 +337,7 @@
         <h3>2. Brief User Manual</h3>
         <ul class="drawer-list">
           <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 14 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset vertex time <span class="math-tex" data-tex="t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
-          <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active <span class="math-tex" data-tex="\mathcal{S}_\star"></span> generators, and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
+          <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
           <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Velocity Shells, and Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically encoded in the URL query string—copy or bookmark the browser URL at any time to share the exact simulation state.</li>
         </ul>
@@ -379,7 +379,7 @@
             <a class="paper-link" href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Joest%2C%20Holger%22" target="_blank" rel="noopener noreferrer">zenodo.org (Author Series) ↗</a>
           </div>
           <span class="paper-title">The Seven-Letter Word Calculus of the Standard Model on <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)"></span></span>
-          <p class="paper-summary">Formulates the matrix-free 7-letter generator-and-relation presentation <span class="math-tex" data-tex="\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> of <span class="math-tex" data-tex="G_\star"></span>, reducing particle quantum numbers, Kirchhoff currents, and reaction kinematics to pure word algebra.</p>
+          <p class="paper-summary">Formulates the 7-generator presentation <span class="math-tex" data-tex="\{r, t;\, F, P;\, u_f, v_f;\, q\}"></span> of <span class="math-tex" data-tex="G_\star"></span> directly from defining relations, reducing particle quantum numbers, Kirchhoff currents, and reaction kinematics to pure group-word algebra.</p>
         </div>
       </section>
     </div>
@@ -389,9 +389,9 @@
     "use strict";
 
     // ============================================================================
-    // 1. PURE TODD–COXETER COSET ENUMERATION & CAYLEY TABLE ENGINE (ZERO MATRICES)
+    // 1. PURE TODD–COXETER COSET ENUMERATION & CAYLEY TABLE ENGINE
     //    Builds G_1 (120), G_2 (648), G_3 (27), G_4 (3) directly from the
-    //    defining relations of Definition 2.1 in Paper IV (docs/paper4.tex).
+    //    defining generator relations of Definition 2.1 in Paper IV (docs/paper4.tex).
     // ============================================================================
     const PHI = (1 + Math.sqrt(5)) / 2;
     const PHI_INV = PHI - 1;
@@ -2057,7 +2057,7 @@
       const posetHistory = evolveCausalPosetArena(incomingStates, solved, state.selectedBranch);
       currentSimulation = { incomingStates, solved, posetHistory };
 
-      // Highlight active letters in S_* = {r, t; F, P; u_f, v_f; q}
+      // Highlight active generators of G_* = <r, t; F, P; u_f, v_f; q>
       const activeGens = new Set();
       incomingStates.forEach(st => st.species.gens.forEach(g => activeGens.add(g)));
       solved.factorizations.forEach(f =>
@@ -2078,7 +2078,7 @@
         : "";
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`\\text{Todd--Coxeter Product: } ${inCosetTex} = (${hTot.join(",")}) \\;\\cdot\\; \\sqrt{s} = ${formatEnergyTex(sqrtSGeV)}`)}</span>
-        ${tex(`\\text{Reduced } \\mathcal{S}_\\star \\text{ Word of } h_{\\mathrm{tot}}{:}\\; ${wTotTex} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)}
+        ${tex(`\\text{Reduced } G_\\star \\text{ Generator Word of } h_{\\mathrm{tot}}{:}\\; ${wTotTex} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)}
         ${decayNoteHtml}
       `;
 
