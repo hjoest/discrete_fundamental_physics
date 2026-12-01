@@ -3272,9 +3272,8 @@
         curSlice.incoming.forEach((ic, idx) => {
           if (ic.stats.totalProb < 0.04) return;
           const cp = project3D(ic.stats.centroid, W, H);
-          const pct = Math.round(Math.min(100, ic.stats.totalProb * 100));
           const effV = formatBetaSpeed(ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0);
-          const txt = `${ic.state.species.symbol} ⟨x⟩ ${formatGStarTuple(ic.state.tuple)} · v=${effV}c · P=${pct}%`;
+          const txt = `${ic.state.species.symbol} ⟨x⟩ ${formatGStarTuple(ic.state.tuple)} · v=${effV}c`;
           ctx.font = "700 10.5px ui-monospace, monospace";
           ctx.fillStyle = "#f0f6ff";
           ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
@@ -3285,9 +3284,8 @@
           curSlice.outgoing.forEach((oc, idx) => {
             if (oc.stats.totalProb < 0.03) return;
             const cp = project3D(oc.stats.centroid, W, H);
-            const pct = Math.round(Math.min(100, oc.stats.totalProb * 100));
             const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
-            const txt = `${oc.species.symbol} ⟨x⟩ ${formatGStarTuple(oc.tuple)} · v=${effV}c · P=${pct}%`;
+            const txt = `${oc.species.symbol} ⟨x⟩ ${formatGStarTuple(oc.tuple)} · v=${effV}c`;
             ctx.font = "700 10.5px ui-monospace, monospace";
             ctx.fillStyle = "#f0f6ff";
             ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
