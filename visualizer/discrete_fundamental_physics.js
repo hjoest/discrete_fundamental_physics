@@ -23,16 +23,12 @@ SOFTWARE.
 */
 "use strict";
 
-// ============================================================================
 // 1. PURE TODD–COXETER COSET ENUMERATION & CAYLEY TABLE ENGINE
-//    Builds G_1 (120), G_2 (648), G_3 (27), G_4 (3) directly from the
-//    defining generator relations of Definition 2.1 in Paper IV (docs/paper4.tex).
-// ============================================================================
 const PHI = (1 + Math.sqrt(5)) / 2;
 const PHI_INV = PHI - 1;
 let ARENA_L = 10.0;
 const STEP_DT = 0.50; // 0.50 l_Lambda per discrete causal step
-let TIME_HORIZON_FACTOR = 3.0; // Ratio T_max / L (configurable via #arena-tmax-ratio-slider)
+let TIME_HORIZON_FACTOR = 3.0;
 let ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
 let N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
 let COLLISION_T = 5.0;
@@ -215,21 +211,10 @@ function buildGroupToddCoxeter(numGens, genSyms, rels) {
     return runs.map(r => (r.exp === 1 ? r.base : `${r.base}${toUnicodeSup(r.exp)}`)).join("·");
   }
 
-  function formatWordLatex(c) {
-    const w = words[c];
-    if (!w || w.length === 0) return "1";
-    const runs = compressRuns(w);
-    if (runs.length === 0) return "1";
-    return runs
-      .map(r => (r.exp === 1 ? r.base : `${r.base}^{${r.exp}}`))
-      .join("\\,");
-  }
-
-  return { order: n, action, words, mul, inv, evalWord, conj, conjClass, formatWord, formatWordLatex };
+  return { order: n, action, words, mul, inv, evalWord, conj, conjClass, compressRuns, formatWord };
 }
 
 // Build G_1, G_2, G_3, G_4 purely from the 7-generator presentation of Definition 2.1:
-// G_1 = <r, t | r^2 = (r t^-1)^3 = t^5> (Order 120)
 const r_g1 = 0, t_g1 = 1, ri_g1 = 2, ti_g1 = 3;
 const G1 = buildGroupToddCoxeter(2, ["r", "t"], [
   [r_g1, r_g1, t_g1, ri_g1, t_g1, ri_g1, t_g1, ri_g1],
@@ -264,10 +249,7 @@ const G3 = buildGroupToddCoxeter(2, ["u_f", "v_f"], [
 const q_g4 = 0, qi_g4 = 1;
 const G4 = buildGroupToddCoxeter(1, ["q"], [[q_g4, q_g4, q_g4]]);
 
-// ============================================================================
 // EXACT GROUP MULTIPLICATION IN G_* = G_1 x G_2 x G_3 x G_4 (LINE 677)
-// Every element of G_* is a 4-tuple of Todd-Coxeter coset IDs [c1, c2, c3, c4].
-// ============================================================================
 function mulGStar(a, b) {
   return [
     G1.mul[a[0]][b[0]],
@@ -295,18 +277,12 @@ function orderGStar(g) {
   return -1;
 }
 
-// Format any G_* element as a 4-tuple of reduced generator words (never internal Todd-Coxeter array indices)
+// Format any G_* element as a 4-tuple of reduced generator words (never internal Todd-Coxeter array
 function formatGStarTuple(g) {
   return `(${G1.formatWord(g[0])}, ${G2.formatWord(g[1])}, ${G3.formatWord(g[2])}, ${G4.formatWord(g[3])})`;
 }
 
-function formatGStarTupleLatex(g) {
-  return `\\bigl(${G1.formatWordLatex(g[0])},\\;${G2.formatWordLatex(g[1])},\\;${G3.formatWordLatex(g[2])},\\;${G4.formatWordLatex(g[3])}\\bigr)`;
-}
-
-// ============================================================================
 // 2. RECONSTRUCT 3D VELOCITY VECTORS & 2-STEP CAUSAL DIAMONDS PURELY FROM G1.mul
-// ============================================================================
 const id_r = G1.evalWord([r_g1]);
 const id_t = G1.evalWord([t_g1]);
 const id_ti = G1.evalWord([ti_g1]);
@@ -343,8 +319,7 @@ function dotCayleyG1(a, b) {
   return G1_COS_HALF[abInv] - G1_COS_HALF[a] * G1_COS_HALF[b];
 }
 
-// Galois automorphism sigma: sqrt(5) -> -sqrt(5) (phi -> -phi^-1, swapping 12_a <-> 12_d and 12_c <-> 12_b)
-// Reconstructs the perpendicular phason vectors h_perp(c1) in E_perp purely from G1.mul!
+// Galois automorphism sigma: sqrt(5) -> -sqrt(5) (phi -> -phi^-1, swapping 12_a <-> 12_d and 12_c
 const G1_COS_HALF_PERP = new Float64Array(G1.order);
 for (let c = 0; c < G1.order; c++) {
   const cls = G1_CLASS_NAME[c];
@@ -360,8 +335,7 @@ function dotCayleyG1Perp(a, b) {
   return G1_COS_HALF_PERP[abInv] - G1_COS_HALF_PERP[a] * G1_COS_HALF_PERP[b];
 }
 
-// Reconstruct both parallel physical vectors G1_VEC (E_parallel) and perpendicular phason vectors G1_VEC_PERP (E_perp)
-// for all 120 cosets c1 in G_1 purely from G1.mul!
+// Reconstruct both parallel physical vectors G1_VEC (E_parallel) and perpendicular phason vectors
 const G1_VEC = Array(G1.order);
 const G1_VEC_PERP = Array(G1.order);
 (function reconstructAperiodicSolderingFromCayleyTable() {
@@ -396,8 +370,6 @@ const G1_VEC_PERP = Array(G1.order);
 })();
 
 // Precompute for every coset c1 in G_1 all exact 2-step causal diamond factorizations
-//   G1.mul[a][b] === c1
-// filtered and weighted by the Galois cut-and-project perpendicular phason window ||h_perp(a) + h_perp(b)||!
 const G1_TWO_STEP_DIAMONDS = Array.from({ length: G1.order }, () => []);
 (function precomputeG1CausalDiamonds() {
   for (let a = 0; a < G1.order; a++) {
@@ -418,9 +390,7 @@ const G1_TWO_STEP_DIAMONDS = Array.from({ length: G1.order }, () => []);
   }
 })();
 
-// Exact 3D spatial slice of the 4D aperiodic 600-cell / 2I icosahedral cut-and-project quasicrystal (Papers II & III):
-// Generated directly from the 6 antipodal pairs of Shell-1 (12_a) links in G1_VEC (E_parallel) and their exact
-// Galois conjugates G1_VEC_PERP (E_perp, orthogonal to machine precision), accepted inside the phason window ||x_perp|| <= R_perp.
+// Exact 3D spatial slice of the 4D aperiodic 600-cell / 2I icosahedral cut-and-project quasicrystal
 const G1_ICO_STAR_PAR = [];
 const G1_ICO_STAR_PERP = [];
 (function extractIcosahedralStarFromG1() {
@@ -483,27 +453,26 @@ function getIcosahedralQuasicrystalVertices(L) {
   return verts;
 }
 
-// Compute commutator subgroups [G_2, G_2] (order 216) and [G_3, G_3] (order 3) purely from G2.mul and G3.mul
-// to obtain the exact abelianization homomorphism J^ab : G_* -> G_*^ab = Z_3^4 and the Q_8 weak-isospin subgroup!
+// Compute commutator subgroups [G_2, G_2] (order 216) and [G_3, G_3] (order 3) purely from G2.mul
 const id_F = G2.evalWord([F_g2]);
-const id_C = G2.evalWord([F_g2, F_g2]); // C = F^2: charge-conjugation / photon involution in [G_2, G_2]
+const id_C = G2.evalWord([F_g2, F_g2]);
 const id_P = G2.evalWord([P_g2]);
 const id_Pi = G2.evalWord([Pi_g2]);
 const id_uc = G2.evalWord(uc_word);
 const id_vc = G2.evalWord([F_g2].concat(uc_word, [Fi_g2]));
-const id_Pbar = G2.mul[id_P][id_vc]; // Order 3 right-handed hypercharge grade P_bar = +1 mod [G_2, G_2] (q_Y = +1)
-const id_z2 = G2.mul[G2.mul[id_P][id_P]][id_P]; // Central color-singlet baryon element z_2 = P^3 = [u_c, v_c] in Z(G_2)
+const id_Pbar = G2.mul[id_P][id_vc];
+const id_z2 = G2.mul[G2.mul[id_P][id_P]][id_P];
 const id_z2i = G2.inv[id_z2]; // Antineutron central element z_2^-1 = P^-3
-// Exact SU(2)_{W,L} weak-isospin quaternion subgroup Q_8 = {1, C, F_1^+-1, F_2^+-1, F_3^+-1} subset [G_2, G_2] (Y = q_Y = 0)
+// Exact SU(2)_{W,L} weak-isospin quaternion subgroup Q_8 = {1, C, F_1^+-1, F_2^+-1, F_3^+-1} subset
 const id_TW = G2.mul[G2.mul[id_uc][id_uc]][id_P]; // T_W = u_c^2 P with T_W^3 = P^3 = z_2
 const id_F1 = id_F;                                // F_1 = F in Q_8 subset [G_2, G_2]
 const id_F1i = G2.inv[id_F1];                      // F_1^-1 = F^3 = C F_1
 const id_F2 = G2.conj(id_F, id_TW);                // F_2 = T_W F T_W^-1 in Q_8 subset [G_2, G_2]
 const id_F3 = G2.conj(id_F, G2.inv[id_TW]);        // F_3 = T_W^-1 F T_W in Q_8 subset [G_2, G_2]
 // Proton/neutron SU(2)_{W,L} isospin doublet on the color-singlet baryon center z_2 = P^3:
-const id_p_c2 = G2.mul[id_F1][id_z2]; // Proton G_2 element F_1 P^3 (T_3L = +1/2, Y = +1/2, Q_em = +1, q_Y = 0)
-const id_pbar_c2 = G2.inv[id_p_c2];   // Antiproton G_2 element F_1^-1 P^-3 (Q_em = -1, B = -1)
-// Chiral flavon-Higgs doublet element converting left-handed doublet e_L^- (F_1^-1, q_Y=0) to right-handed singlet mu_R^- (P_bar, q_Y=+1):
+const id_p_c2 = G2.mul[id_F1][id_z2];
+const id_pbar_c2 = G2.inv[id_p_c2];
+// Chiral flavon-Higgs doublet element converting left-handed doublet e_L^- (F_1^-1, q_Y=0) to
 const id_He_c2 = G2.mul[id_Pbar][id_F1];
 
 const id_uf = G3.evalWord([uf_g3]);
@@ -526,7 +495,7 @@ const G3_AB_V = new Int32Array(G3.order);
     }
     isCenterG2[z] = cent;
   }
-  // Central 3-step triality remainder word length l_{Z(G_2)}(c2) = G2.words[c2^3].length if c2^3 in Z(G_2) else 0
+  // Central 3-step triality remainder word length l_{Z(G_2)}(c2) = G2.words[c2^3].length if c2^3 in
   for (let c2 = 0; c2 < G2.order; c2++) {
     const c2Cubed = G2.mul[G2.mul[c2][c2]][c2];
     G2_CENTRAL_TRIALITY_LEN[c2] = isCenterG2[c2Cubed] ? G2.words[c2Cubed].length : 0;
@@ -577,12 +546,7 @@ function fmtZ3(n) {
   return m === 0 ? "0" : (m === 1 ? "+1" : "−1");
 }
 
-// ============================================================================
 // 3. SINGLE-ANCHOR MASS DERIVATION FROM M_Z = 91.1876 GeV & G_* GROUP ORDERS
-//    Zero hardcoded particle masses: every species mass m(h) is derived from
-//    the single dimensionful unit anchor M_Z = 91.1876 GeV and the Todd-Coxeter
-//    group tables (G_1, G_2, G_3, G_4) via the Paper I Feynman-Plancherel cascade.
-// ============================================================================
 const M_Z_ANCHOR_GEV = 91.1876;
 
 // Build the normal color Heisenberg subgroup H_c = <u_c, v_c> in G_2 purely from G2.mul
@@ -620,7 +584,7 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const M_fl = M_A0 * ordGcore;
   const Lambda_UV = (M_Z_ANCHOR_GEV * ordGcore * ordGstar) / ord2TW;
 
-  // 2. Unification coupling alpha_U^-1 = (|G_1| - |G_4| - 1) / |G_4| = 116 / 3 and 3-stage 1-loop RGE to M_Z
+  // 2. Unification coupling alpha_U^-1 = (|G_1| - |G_4| - 1) / |G_4| = 116 / 3 and 3-stage 1-loop RGE
   const alpha_U_inv = (ordG1 - ordG4 - 1) / ordG4;
   const ln_fl_lam = Math.log(Lambda_UV / M_fl);
   const ln_a0_fl = Math.log(M_fl / M_A0);
@@ -645,7 +609,7 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const m_h0 = m_t * Math.sqrt(1.0 - 2.0 * sin2_tw_MZ);
   const m_b = m_t / ordA5;
 
-  // 4. 2-step diamond b/tau ratio R_{d/e} = (alpha_U^-1 / alpha_3^-1(M_Z))^(4/11) and Koide/Brannen eigenvalues (delta_e = 2 / |G_3^ab|)
+  // 4. 2-step diamond b/tau ratio R_{d/e} = (alpha_U^-1 / alpha_3^-1(M_Z))^(4/11) and Koide/Brannen
   const R_de = Math.pow(alpha_U_inv / a3_inv_MZ, 4.0 / 11.0);
   const m_tau = m_b / R_de;
   const delta_e = 2.0 / ordG3ab;
@@ -661,15 +625,15 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const m_u = (m_c / ordG4) * (koideVals[0] / koideVals[1]);
   const m_nu3 = (v_ew * v_ew) / (M_Z_ANCHOR_GEV * ordGcore * ordGstar);
 
-  // 5. 1-loop QCD dimensional transmutation Lambda_QCD and color-singlet 3-quark nucleon masses (proton p = uud, neutron n = udd)
-  const b3_abs = 7.0; // 1-loop 6-flavor QCD beta coefficient |b_3| = 11 - (2/3)*6 = 7
+  // 5. 1-loop QCD dimensional transmutation Lambda_QCD and color-singlet 3-quark nucleon masses
+  const b3_abs = 7.0;
   const a3_inv_mt = a3_inv_MZ + (b3_abs * Math.log(m_t / M_Z_ANCHOR_GEV)) / twoPi;
   const a3_inv_mb = a3_inv_mt - ((23.0 / 3.0) * Math.log(m_t / m_b)) / twoPi;
   const a3_inv_mc = a3_inv_mb - ((25.0 / 3.0) * Math.log(m_b / m_c)) / twoPi;
   const Lambda_QCD = m_c * Math.exp(-(twoPi / ordG3ab) * a3_inv_mc);
   const m_proton = b3_abs * Lambda_QCD + (2.0 * m_u + m_d);
   const m_neutron = b3_abs * Lambda_QCD + (m_u + 2.0 * m_d);
-  // Color-singlet pseudoscalar meson scales from Lambda_QCD and the GMOR chiral relation m_K / m_pi = sqrt((m_s + m_d) / (m_u + m_d))
+  // Color-singlet pseudoscalar meson scales from Lambda_QCD and the GMOR chiral relation m_K / m_pi =
   const m_pion = Lambda_QCD + (m_u + m_d);
   const m_kaon = m_pion * Math.sqrt((m_s + m_d) / (m_u + m_d));
 
@@ -699,15 +663,13 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   // 1. Null Shell 4 (c1 in 30_a, ds^2(c1) = 0, c3 = 0, c4 = 0):
   if (sh1 === 4 && c3 === 0 && c4 === 0) {
     // Graviton (c2 = 0), Photon (c2 = C = F^2), and the 8 Gluons (c2 in H_c = <u_c, v_c>)
-    // preserve unbroken gauge symmetries and stay strictly on the null light cone: m = 0!
     if (c2 === 0 || c2 === id_C || G2_IS_IN_HC[c2]) return 0.0;
     // Broken electroweak generators in Q_8 subset [G_2, G_2] (Y = q_Y = 0):
-    // neutral Cartan axis F_3^+-1 -> Z^0 (M_Z), transverse axes F_1^+-1, F_2^+-1 -> W^+- (M_W)
     if (c2 === id_F3 || c2 === G2.inv[id_F3]) return GSTAR_DERIVED_SCALES.M_Z;
     return GSTAR_DERIVED_SCALES.M_W;
   }
 
-  // 2. Color-singlet 3-quark baryons carrying the central baryon triality element z_2 = P^3 = [u_c, v_c] in Z(G_2):
+  // 2. Color-singlet 3-quark baryons carrying the central baryon triality element z_2 = P^3 = [u_c
   if (c3 === 0 && c4 === 0 && (c2 === id_z2 || c2 === id_z2i)) {
     return GSTAR_DERIVED_SCALES.m_neutron;
   }
@@ -716,7 +678,6 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   }
 
   // 2b. Color-singlet quark-antiquark pseudoscalar mesons on Shell 2 (c4 = q*q^-1 = 1, non-baryon):
-  //     Flavor-singlet (c3 = 1) -> pions (pi^+, pi^-, pi^0); strange Delta(27)_f commutator (c3 != 1) -> neutral kaons (K^0, Kbar^0)
   if (sh1 === 2 && c4 === 0) {
     return c3 === 0 ? GSTAR_DERIVED_SCALES.m_pion : GSTAR_DERIVED_SCALES.m_kaon;
   }
@@ -727,18 +688,14 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   }
 
   // 3. Rest-frame Shell 0 (c1 in {1, z_1} = Z(G_1)):
-  //    Flavor & PQ singlet (c2 = 0, c3 = 0, c4 = 0) is the physical neutral CP-even SM Higgs boson h^0 (125.7 GeV);
-  //    off-diagonal flavon-Higgs states (c3 != 0) have the heavy 2HDM mass M_A0 = 27 * M_Z
   if (sh1 === 0) {
     return c3 === 0 ? GSTAR_DERIVED_SCALES.m_h0 : GSTAR_DERIVED_SCALES.M_A0;
   }
 
   // 4. Timelike Spin-1/2 Fermions on Shells 1 & 2:
-  // Generation index g in {0, 1, 2} (Gen 1, 2, 3) is read directly from the v_f exponent G3_AB_V[c3] in Delta(27)_f!
-  // In G_3 = <u_f, v_f>, Gen 1 has v_f^0 (vExp = 0), Gen 2 has v_f^+-1 (vExp = 1, uExp != 0), Gen 3 has v_f^2.
   const uExp = G3_AB_U[c3];
   const vExp = G3_AB_V[c3];
-  // Distinguish Gen 2 (u_f v_f or (u_f v_f)^-1, where uExp === vExp) from Gen 3 (u_f v_f^2, where uExp !== vExp)
+  // Distinguish Gen 2 (u_f v_f or (u_f v_f)^-1, where uExp === vExp) from Gen 3 (u_f v_f^2, where uExp
   const genIdx = vExp === 0 ? 0 : (uExp === vExp ? 1 : 2);
 
   if (c2 === 0) {
@@ -752,41 +709,48 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   return GSTAR_DERIVED_SCALES.leptonGenMassGeV[genIdx];
 }
 
-function fmtThirdTex(n3) {
-  if (n3 === 0) return "0";
-  const sign = n3 > 0 ? "+" : "-";
-  const abs = Math.abs(n3);
-  if (abs % 3 === 0) return `${sign}${abs / 3}`;
-  return `${sign}\\tfrac{${abs}}{3}`;
+function inferActiveGensFromTuple(tuple) {
+  const [c1, c2, c3, c4] = tuple;
+  const gens = new Set();
+  for (const sym of (G1.words[c1] || [])) gens.add(sym % 2 === 0 ? "r" : "t");
+  for (const sym of (G2.words[c2] || [])) gens.add(sym % 2 === 0 ? "F" : "P");
+  for (const sym of (G3.words[c3] || [])) gens.add(sym % 2 === 0 ? "uf" : "vf");
+  if ((G4.words[c4] || []).length > 0) gens.add("q");
+  return [...gens];
 }
 
 function makeParticleSpecies(spec) {
   const baseTuple = [spec.c1, spec.c2, spec.c3, spec.c4];
   const orbitG1 = spec.orbitG1 || G1.conjClass(spec.c1);
-  const ord = orderGStar(baseTuple);
-  const t3L = spec.t3L ?? 0;
-  const yCharge = spec.yCharge ?? 0;
-  const baryon = spec.baryon ?? 0;
-  const lepton = spec.lepton ?? 0;
-  const qEm = t3L + yCharge;
-  const qEm3 = Math.round(qEm * 3);
+  const t3L = spec.t3L ?? 0, yCharge = spec.yCharge ?? 0;
+  const baryon = spec.baryon ?? 0, lepton = spec.lepton ?? 0;
+  const qEm = t3L + yCharge, qEm3 = Math.round(qEm * 3);
   const bl3 = Math.round((baryon - lepton) * 3);
-  const restMassGeV = deriveMassGeVFromGStarTuple(baseTuple, Math.abs(qEm3) === 2);
+  const meta = (typeof SP_EN !== "undefined" && SP_EN[spec.id]) || null;
+  const word = spec.word || (meta ? meta[3] : formatGStarTuple(baseTuple));
+  const wordTex = spec.wordTex || (meta ? meta[4] : word);
   return {
-    ...spec,
-    t3L,
-    yCharge,
-    qEm,
-    qEm3,
-    baryon,
-    lepton,
-    bl3,
-    restMassGeV,
-    baseTuple,
-    orbitG1,
-    orbitSet: new Set(orbitG1),
-    order: ord
+    id: spec.id,
+    name: spec.name || (meta ? meta[0] : spec.id),
+    symbol: spec.symbol || (meta ? meta[1] : spec.id),
+    symbolTex: spec.symbolTex || (meta ? meta[2] : spec.id),
+    word, wordTex,
+    tupleStr: spec.tupleStr || (meta ? meta[5] : formatGStarTuple(baseTuple)),
+    color: spec.color || (meta ? meta[6] : (typeof TH !== "undefined" ? TH.defCol : "#38bdf8")),
+    gens: spec.gens || inferActiveGensFromTuple(baseTuple),
+    c1: spec.c1, c2: spec.c2, c3: spec.c3, c4: spec.c4,
+    isCustom: Boolean(spec.isCustom),
+    isUncataloged: Boolean(spec.isUncataloged),
+    customPos: spec.customPos || null,
+    t3L, yCharge, qEm, qEm3, baryon, lepton, bl3,
+    restMassGeV: deriveMassGeVFromGStarTuple(baseTuple, Math.abs(qEm3) === 2),
+    baseTuple, orbitG1, orbitSet: new Set(orbitG1),
+    order: orderGStar(baseTuple)
   };
+}
+
+function spDef(id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1) {
+  return makeParticleSpecies({ id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1 });
 }
 
 function sliderToEnergyGeV(sp, sliderVal) {
@@ -794,20 +758,13 @@ function sliderToEnergyGeV(sp, sliderVal) {
   const m0 = sp.restMassGeV;
   const eMax = 50 * M_Z_ANCHOR_GEV;
   if (m0 > 0) {
-    if (u <= 0.005) return m0; // At u = 0, exact rest threshold E = m_0 c^2 (v = 0)
-    // Map u in (0, 1] logarithmically from m_0 up to eMax so E(u) / m_0 is 100% independent of M_Z_ANCHOR_GEV
+    if (u <= 0.005) return m0;
+    // Map u in (0, 1] logarithmically from m_0 up to eMax so E(u) / m_0 is 100% independent of
     return m0 * Math.pow(eMax / m0, u);
   }
   // Massless particle (m_0 = 0): sweep beam energy from the G_*-derived electron mass scale m_e up to eMax
   const eMin = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
   return eMin * Math.pow(eMax / eMin, u);
-}
-
-function formatEnergyTex(eGeV) {
-  if (eGeV < 0.001) return `${(eGeV * 1e6).toFixed(0)}\\;\\mathrm{keV}`;
-  if (eGeV < 1.0) return `${(eGeV * 1e3).toFixed(1)}\\;\\mathrm{MeV}`;
-  if (eGeV < 1000.0) return `${eGeV.toFixed(1)}\\;\\mathrm{GeV}`;
-  return `${(eGeV / 1000.0).toFixed(2)}\\;\\mathrm{TeV}`;
 }
 
 // Format relativistic velocity beta = v/c without EVER rounding a massive particle (m > 0) up to 1.00 c!
@@ -846,476 +803,70 @@ function computeBeamKinematics(sp, sliderVal) {
   };
 }
 
+// 51 cataloged species defined purely by (c1, c2, c3, c4) in G_* and Wedderburn Cartan charges (T3L
 const PARTICLE_DICTIONARY = {
-  photon: makeParticleSpecies({
-    id: "photon", name: "Photon (γ)", symbol: "γ", symbolTex: "\\gamma",
-    word: "r F²", wordTex: "r\\,F^2", tupleStr: "(r, F², 1, 1)",
-    c1: id_r, c2: id_C, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F"], color: "#facc15"
-  }),
-  gluon_10: makeParticleSpecies({
-    id: "gluon_10", name: "Gluon g(1,0) [u_c]", symbol: "g(1,0)", symbolTex: "g(1,0)",
-    word: "r u_c", wordTex: "r\\,u_c", tupleStr: "(r, u_c, 1, 1)",
-    c1: id_r, c2: id_uc, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F", "P"], color: "#fb923c"
-  }),
-  gluon_01: makeParticleSpecies({
-    id: "gluon_01", name: "Gluon g(0,1) [v_c]", symbol: "g(0,1)", symbolTex: "g(0,1)",
-    word: "r v_c", wordTex: "r\\,v_c", tupleStr: "(r, v_c, 1, 1)",
-    c1: id_r, c2: id_vc, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F", "P"], color: "#f97316"
-  }),
-  gluon_11: makeParticleSpecies({
-    id: "gluon_11", name: "Gluon g(1,1) [u_c v_c]", symbol: "g(1,1)", symbolTex: "g(1,1)",
-    word: "r u_c v_c", wordTex: "r\\,u_c v_c", tupleStr: "(r, u_c v_c, 1, 1)",
-    c1: id_r, c2: G2.mul[id_uc][id_vc], c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F", "P"], color: "#ea580c"
-  }),
-  w_plus: makeParticleSpecies({
-    id: "w_plus", name: "Weak Boson W⁺ (Q = +1, Y = 0)", symbol: "W⁺", symbolTex: "W^+",
-    word: "r F₁", wordTex: "r\\,F_1", tupleStr: "(r, F₁, 1, 1)",
-    c1: id_r, c2: id_F1, c3: 0, c4: 0,
-    t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F"], color: "#2dd4bf"
-  }),
-  w_minus: makeParticleSpecies({
-    id: "w_minus", name: "Weak Boson W⁻ (Q = −1, Y = 0)", symbol: "W⁻", symbolTex: "W^-",
-    word: "r F₁⁻¹", wordTex: "r\\,F_1^{-1}", tupleStr: "(r, F₁⁻¹, 1, 1)",
-    c1: id_r, c2: id_F1i, c3: 0, c4: 0,
-    t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F"], color: "#a855f7"
-  }),
-  z_boson: makeParticleSpecies({
-    id: "z_boson", name: "Weak Boson Z⁰ (Q = 0, Y = 0)", symbol: "Z⁰", symbolTex: "Z^0",
-    word: "r F₃", wordTex: "r\\,F_3", tupleStr: "(r, F₃, 1, 1)",
-    c1: id_r, c2: id_F3, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "F", "P"], color: "#e879f9"
-  }),
-  electron: makeParticleSpecies({
-    id: "electron", name: "Electron (e⁻, Shell 1)", symbol: "e⁻", symbolTex: "e^-",
-    word: "t F₁⁻¹ u_f q", wordTex: "t\\,F_1^{-1}\\,u_f\\,q", tupleStr: "(t, F₁⁻¹, u_f, q)",
-    c1: id_t, c2: id_F1i, c3: id_uf, c4: id_q,
-    t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "F", "uf", "q"], color: "#38bdf8"
-  }),
-  positron: makeParticleSpecies({
-    id: "positron", name: "Positron (e⁺)", symbol: "e⁺", symbolTex: "e^+",
-    word: "t⁻¹ F₁ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,F_1\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, F₁, u_f⁻¹, q⁻¹)",
-    c1: id_ti, c2: id_F1, c3: G3.inv[id_uf], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "F", "uf", "q"], color: "#f472b6"
-  }),
-  electron_boosted: makeParticleSpecies({
-    id: "electron_boosted", name: "Boosted Electron (e⁻, Shell 2)", symbol: "e⁻_boost", symbolTex: "e^-_{\\mathrm{boost}}",
-    word: "z₁ s F² F₁⁻¹ u_f q", wordTex: "z_1 s\\,F^2 F_1^{-1}\\,u_f\\,q", tupleStr: "(z₁ s, F² F₁⁻¹, u_f, q)",
-    c1: G1.mul[id_z1][id_s], orbitG1: G1.conjClass(G1.mul[id_z1][id_s]).concat(G1.conjClass(id_s)), c2: G2.mul[id_C][id_F1i], c3: id_uf, c4: id_q,
-    t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["r", "t", "F", "uf", "q"], color: "#a78bfa"
-  }),
-  muon: makeParticleSpecies({
-    id: "muon", name: "Muon (μ⁻, Gen 2)", symbol: "μ⁻", symbolTex: "\\mu^-",
-    word: "t F₁⁻¹ u_f v_f q", wordTex: "t\\,F_1^{-1}\\,u_f v_f\\,q", tupleStr: "(t, F₁⁻¹, u_f v_f, q)",
-    c1: id_t, c2: id_F1i, c3: G3.mul[id_uf][id_vf], c4: id_q,
-    t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "F", "uf", "vf", "q"], color: "#60a5fa"
-  }),
-  muon_plus: makeParticleSpecies({
-    id: "muon_plus", name: "Antimuon (μ⁺, Gen 2)", symbol: "μ⁺", symbolTex: "\\mu^+",
-    word: "t⁻¹ F₁ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,F_1\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, F₁, (u_f v_f)⁻¹, q⁻¹)",
-    c1: id_ti, c2: id_F1, c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "F", "uf", "vf", "q"], color: "#f472b6"
-  }),
-  muon_R: makeParticleSpecies({
-    id: "muon_R", name: "Right-Handed Muon (μ⁻_R)", symbol: "μ⁻_R", symbolTex: "\\mu^-_R",
-    word: "z₁ t P̄ v_f u_f q⁻¹", wordTex: "z_1 t\\,\\bar{P}\\,v_f u_f\\,q^{-1}", tupleStr: "(z₁ t, P̄, v_f u_f, q⁻¹)",
-    c1: G1.mul[id_z1][id_t], c2: id_Pbar, c3: G3.mul[id_vf][id_uf], c4: G4.inv[id_q],
-    t3L: 0, yCharge: -1, baryon: 0, lepton: 1,
-    gens: ["t", "P", "uf", "vf", "q"], color: "#818cf8"
-  }),
-  tau: makeParticleSpecies({
-    id: "tau", name: "Tau Lepton (τ⁻, Gen 3)", symbol: "τ⁻", symbolTex: "\\tau^-",
-    word: "t F₁⁻¹ u_f v_f² q", wordTex: "t\\,F_1^{-1}\\,u_f v_f^2\\,q", tupleStr: "(t, F₁⁻¹, u_f v_f², q)",
-    c1: id_t, c2: id_F1i, c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
-    t3L: -0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "F", "uf", "vf", "q"], color: "#3b82f6"
-  }),
-  tau_plus: makeParticleSpecies({
-    id: "tau_plus", name: "Antitau Lepton (τ⁺, Gen 3)", symbol: "τ⁺", symbolTex: "\\tau^+",
-    word: "t⁻¹ F₁ (u_f v_f²)⁻¹ q⁻¹", wordTex: "t^{-1}\\,F_1\\,(u_f v_f^2)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, F₁, (u_f v_f²)⁻¹, q⁻¹)",
-    c1: id_ti, c2: id_F1, c3: G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "F", "uf", "vf", "q"], color: "#f472b6"
-  }),
-  nu_e: makeParticleSpecies({
-    id: "nu_e", name: "Electron Neutrino (ν_e)", symbol: "ν_e", symbolTex: "\\nu_e",
-    word: "t u_f q", wordTex: "t\\,u_f\\,q", tupleStr: "(t, 1, u_f, q)",
-    c1: id_t, c2: 0, c3: id_uf, c4: id_q,
-    t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "uf", "q"], color: "#67e8f9"
-  }),
-  anti_nu_e: makeParticleSpecies({
-    id: "anti_nu_e", name: "Electron Antineutrino (ν̄_e)", symbol: "ν̄_e", symbolTex: "\\bar{\\nu}_e",
-    word: "t⁻¹ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, 1, u_f⁻¹, q⁻¹)",
-    c1: id_ti, c2: 0, c3: G3.inv[id_uf], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "uf", "q"], color: "#a5f3fc"
-  }),
-  nu_e_boosted: makeParticleSpecies({
-    id: "nu_e_boosted", name: "Boosted Neutrino (ν_e, Shell 2)", symbol: "ν_e*", symbolTex: "\\nu_{e,\\mathrm{boost}}",
-    word: "s u_f q", wordTex: "s\\,u_f\\,q", tupleStr: "(s, 1, u_f, q)",
-    c1: id_s, c2: 0, c3: id_uf, c4: id_q,
-    t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["r", "t", "uf", "q"], color: "#22d3ee"
-  }),
-  nu_mu: makeParticleSpecies({
-    id: "nu_mu", name: "Muon Neutrino (ν_μ)", symbol: "ν_μ", symbolTex: "\\nu_\\mu",
-    word: "t u_f v_f q", wordTex: "t\\,u_f v_f\\,q", tupleStr: "(t, 1, u_f v_f, q)",
-    c1: id_t, c2: 0, c3: G3.mul[id_uf][id_vf], c4: id_q,
-    t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "uf", "vf", "q"], color: "#22d3ee"
-  }),
-  anti_nu_mu: makeParticleSpecies({
-    id: "anti_nu_mu", name: "Muon Antineutrino (ν̄_μ)", symbol: "ν̄_μ", symbolTex: "\\bar{\\nu}_\\mu",
-    word: "t⁻¹ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, 1, (u_f v_f)⁻¹, q⁻¹)",
-    c1: id_ti, c2: 0, c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "uf", "vf", "q"], color: "#a5f3fc"
-  }),
-  nu_tau: makeParticleSpecies({
-    id: "nu_tau", name: "Tau Neutrino (ν_τ)", symbol: "ν_τ", symbolTex: "\\nu_\\tau",
-    word: "t u_f v_f² q", wordTex: "t\\,u_f v_f^2\\,q", tupleStr: "(t, 1, u_f v_f², q)",
-    c1: id_t, c2: 0, c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
-    t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 1,
-    gens: ["t", "uf", "vf", "q"], color: "#06b6d4"
-  }),
-  anti_nu_tau: makeParticleSpecies({
-    id: "anti_nu_tau", name: "Tau Antineutrino (ν̄_τ)", symbol: "ν̄_τ", symbolTex: "\\bar{\\nu}_\\tau",
-    word: "t⁻¹ (u_f v_f²)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, 1, (u_f v_f²)⁻¹, q⁻¹)",
-    c1: id_ti, c2: 0, c3: G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: 0.5, baryon: 0, lepton: -1,
-    gens: ["t", "uf", "vf", "q"], color: "#cffafe"
-  }),
-  quark_R: makeParticleSpecies({
-    id: "quark_R", name: "Down Quark d_R (Color Red, Q = −1/3)", symbol: "d_R", symbolTex: "d_R",
-    word: "z₁ s P u_c u_f q", wordTex: "z_1 s\\,P u_c\\,u_f\\,q", tupleStr: "(z₁ s, P u_c, u_f, q)",
-    c1: G1.mul[id_z1][id_s], c2: G2.mul[id_P][id_uc], c3: id_uf, c4: id_q,
-    t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["r", "t", "F", "P", "uf", "q"], color: "#f87171"
-  }),
-  quark_G: makeParticleSpecies({
-    id: "quark_G", name: "Down Quark d_G (Color Green, Q = −1/3)", symbol: "d_G", symbolTex: "d_G",
-    word: "t⁻¹ P u_f q", wordTex: "t^{-1}\\,P\\,u_f\\,q", tupleStr: "(t⁻¹, P, u_f, q)",
-    c1: id_ti, c2: id_P, c3: id_uf, c4: id_q,
-    t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "P", "uf", "q"], color: "#4ade80"
-  }),
-  quark_B: makeParticleSpecies({
-    id: "quark_B", name: "Up Quark u_B (Color Blue, Q = +2/3)", symbol: "u_B", symbolTex: "u_B",
-    word: "t P u_c² u_f q", wordTex: "t\\,P u_c^2\\,u_f\\,q", tupleStr: "(t, P u_c², u_f, q)",
-    c1: id_t, c2: G2.mul[id_P][G2.mul[id_uc][id_uc]], c3: id_uf, c4: id_q,
-    t3L: 0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "q"], color: "#60a5fa"
-  }),
-  antiquark_u: makeParticleSpecies({
-    id: "antiquark_u", name: "Antiup Quark ū_B (Anti-Blue, Q = −2/3)", symbol: "ū_B", symbolTex: "\\bar{u}_B",
-    word: "t⁻¹ (P u_c²)⁻¹ u_f⁻¹ q⁻¹", wordTex: "t^{-1}\\,(P u_c^2)^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, (P u_c²)⁻¹, u_f⁻¹, q⁻¹)",
-    c1: id_ti, c2: G2.inv[G2.mul[id_P][G2.mul[id_uc][id_uc]]], c3: G3.inv[id_uf], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "q"], color: "#93c5fd"
-  }),
-  antiquark_R: makeParticleSpecies({
-    id: "antiquark_R", name: "Antidown Quark d̄_R (Anti-Red, Q = +1/3)", symbol: "d̄_R", symbolTex: "\\bar{d}_R",
-    word: "(z₁s)⁻¹ (P u_c)⁻¹ u_f⁻¹ q⁻¹", wordTex: "(z_1 s)^{-1}\\,(P u_c)^{-1}\\,u_f^{-1}\\,q^{-1}", tupleStr: "((z₁s)⁻¹, (P u_c)⁻¹, u_f⁻¹, q⁻¹)",
-    c1: G1.inv[G1.mul[id_z1][id_s]], c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[id_uf], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["r", "t", "F", "P", "uf", "q"], color: "#fb7185"
-  }),
-  quark_c: makeParticleSpecies({
-    id: "quark_c", name: "Charm Quark c_R (Gen 2, Q = +2/3)", symbol: "c_R", symbolTex: "c_R",
-    word: "t P u_c u_f v_f q", wordTex: "t\\,P u_c\\,u_f v_f\\,q", tupleStr: "(t, P u_c, u_f v_f, q)",
-    c1: id_t, c2: G2.mul[id_P][id_uc], c3: G3.mul[id_uf][id_vf], c4: id_q,
-    t3L: 0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#fbbf24"
-  }),
-  antiquark_c: makeParticleSpecies({
-    id: "antiquark_c", name: "Anticharm Quark c̄_R (Gen 2, Q = −2/3)", symbol: "c̄_R", symbolTex: "\\bar{c}_R",
-    word: "t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)",
-    c1: id_ti, c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#fde68a"
-  }),
-  quark_s: makeParticleSpecies({
-    id: "quark_s", name: "Strange Quark s_R (Gen 2, Q = −1/3)", symbol: "s_R", symbolTex: "s_R",
-    word: "t P u_c u_f v_f q", wordTex: "t\\,P u_c\\,u_f v_f\\,q", tupleStr: "(t, P u_c, u_f v_f, q)",
-    c1: id_t, c2: G2.mul[id_P][id_uc], c3: G3.mul[id_uf][id_vf], c4: id_q,
-    t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#34d399"
-  }),
-  antiquark_s: makeParticleSpecies({
-    id: "antiquark_s", name: "Antistrange Quark s̄_R (Gen 2, Q = +1/3)", symbol: "s̄_R", symbolTex: "\\bar{s}_R",
-    word: "t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)",
-    c1: id_ti, c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[G3.mul[id_uf][id_vf]], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#a7f3d0"
-  }),
-  quark_t: makeParticleSpecies({
-    id: "quark_t", name: "Top Quark t_R (Gen 3, Q = +2/3)", symbol: "t_R", symbolTex: "t_R",
-    word: "t P u_c u_f v_f² q", wordTex: "t\\,P u_c\\,u_f v_f^2\\,q", tupleStr: "(t, P u_c, u_f v_f², q)",
-    c1: id_t, c2: G2.mul[id_P][id_uc], c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
-    t3L: 0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#f97316"
-  }),
-  antiquark_t: makeParticleSpecies({
-    id: "antiquark_t", name: "Antitop Quark t̄_R (Gen 3, Q = −2/3)", symbol: "t̄_R", symbolTex: "\\bar{t}_R",
-    word: "t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)",
-    c1: id_ti, c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], c4: G4.inv[id_q],
-    t3L: -0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#fdba74"
-  }),
-  quark_b: makeParticleSpecies({
-    id: "quark_b", name: "Bottom Quark b_R (Gen 3, Q = −1/3)", symbol: "b_R", symbolTex: "b_R",
-    word: "t P u_c u_f v_f² q", wordTex: "t\\,P u_c\\,u_f v_f^2\\,q", tupleStr: "(t, P u_c, u_f v_f², q)",
-    c1: id_t, c2: G2.mul[id_P][id_uc], c3: G3.mul[id_uf][G3.mul[id_vf][id_vf]], c4: id_q,
-    t3L: -0.5, yCharge: 1 / 6, baryon: 1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#a855f7"
-  }),
-  antiquark_b: makeParticleSpecies({
-    id: "antiquark_b", name: "Antibottom Quark b̄_R (Gen 3, Q = +1/3)", symbol: "b̄_R", symbolTex: "\\bar{b}_R",
-    word: "t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹", wordTex: "t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}", tupleStr: "(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)",
-    c1: id_ti, c2: G2.inv[G2.mul[id_P][id_uc]], c3: G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], c4: G4.inv[id_q],
-    t3L: 0.5, yCharge: -1 / 6, baryon: -1 / 3, lepton: 0,
-    gens: ["t", "F", "P", "uf", "vf", "q"], color: "#d8b4fe"
-  }),
-  proton: makeParticleSpecies({
-    id: "proton", name: "Proton p (uud Baryon, Q = +1)", symbol: "p", symbolTex: "p",
-    word: "z₁ s F₁ P³", wordTex: "z_1 s\\,F_1 P^3", tupleStr: "(z₁s, F₁P³, 1, 1)",
-    c1: G1.mul[id_z1][id_s], c2: id_p_c2, c3: 0, c4: 0,
-    t3L: 0.5, yCharge: 0.5, baryon: 1, lepton: 0,
-    gens: ["r", "t", "F", "P"], color: "#ef4444"
-  }),
-  antiproton: makeParticleSpecies({
-    id: "antiproton", name: "Antiproton p̄ (ūūd̄, Q = −1)", symbol: "p̄", symbolTex: "\\bar{p}",
-    word: "(z₁s)⁻¹ F₁⁻¹ P⁻³", wordTex: "(z_1 s)^{-1}\\,F_1^{-1} P^{-3}", tupleStr: "((z₁s)⁻¹, F₁⁻¹P⁻³, 1, 1)",
-    c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_pbar_c2, c3: 0, c4: 0,
-    t3L: -0.5, yCharge: -0.5, baryon: -1, lepton: 0,
-    gens: ["r", "t", "F", "P"], color: "#fca5a5"
-  }),
-  neutron: makeParticleSpecies({
-    id: "neutron", name: "Neutron n (udd Baryon, Q = 0)", symbol: "n", symbolTex: "n",
-    word: "z₁ s P³", wordTex: "z_1 s\\,P^3", tupleStr: "(z₁s, P³, 1, 1)",
-    c1: G1.mul[id_z1][id_s], c2: id_z2, c3: 0, c4: 0,
-    t3L: -0.5, yCharge: 0.5, baryon: 1, lepton: 0,
-    gens: ["r", "t", "P"], color: "#94a3b8"
-  }),
-  antineutron: makeParticleSpecies({
-    id: "antineutron", name: "Antineutron n̄ (ūd̄d̄, Q = 0)", symbol: "n̄", symbolTex: "\\bar{n}",
-    word: "(z₁s)⁻¹ P⁻³", wordTex: "(z_1 s)^{-1}\\,P^{-3}", tupleStr: "((z₁s)⁻¹, P⁻³, 1, 1)",
-    c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_z2i, c3: 0, c4: 0,
-    t3L: 0.5, yCharge: -0.5, baryon: -1, lepton: 0,
-    gens: ["r", "t", "P"], color: "#cbd5e1"
-  }),
-  pion_plus: makeParticleSpecies({
-    id: "pion_plus", name: "Charged Pion π⁺ (ud̄ Meson, Q = +1)", symbol: "π⁺", symbolTex: "\\pi^+",
-    word: "z₁ s F₁", wordTex: "z_1 s\\,F_1", tupleStr: "(z₁s, F₁, 1, 1)",
-    c1: G1.mul[id_z1][id_s], c2: id_F1, c3: 0, c4: 0,
-    t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "F"], color: "#fb7185"
-  }),
-  pion_minus: makeParticleSpecies({
-    id: "pion_minus", name: "Charged Pion π⁻ (dū Meson, Q = −1)", symbol: "π⁻", symbolTex: "\\pi^-",
-    word: "(z₁s)⁻¹ F₁⁻¹", wordTex: "(z_1 s)^{-1}\\,F_1^{-1}", tupleStr: "((z₁s)⁻¹, F₁⁻¹, 1, 1)",
-    c1: G1.inv[G1.mul[id_z1][id_s]], c2: id_F1i, c3: 0, c4: 0,
-    t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "F"], color: "#38bdf8"
-  }),
-  pion_0: makeParticleSpecies({
-    id: "pion_0", name: "Neutral Pion π⁰ (uū/dd̄ Meson, Q = 0)", symbol: "π⁰", symbolTex: "\\pi^0",
-    word: "z₁ s", wordTex: "z_1 s", tupleStr: "(z₁s, 1, 1, 1)",
-    c1: G1.mul[id_z1][id_s], c2: 0, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t"], color: "#e2e8f0"
-  }),
-  kaon_0: makeParticleSpecies({
-    id: "kaon_0", name: "Neutral Kaon K⁰ (ds̄ Meson, Q = 0)", symbol: "K⁰", symbolTex: "K^0",
-    word: "z₁ s u_f v_f⁻¹ u_f⁻¹", wordTex: "z_1 s\\,u_f v_f^{-1} u_f^{-1}", tupleStr: "(z₁s, 1, w_f⁻¹v_f⁻¹, 1)",
-    c1: G1.mul[id_z1][id_s], c2: 0, c3: G3.mul[id_uf][G3.inv[G3.mul[id_uf][id_vf]]], c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "uf", "vf"], color: "#2dd4bf"
-  }),
-  antikaon_0: makeParticleSpecies({
-    id: "antikaon_0", name: "Neutral Antikaon K̄⁰ (sd̄ Meson, Q = 0)", symbol: "K̄⁰", symbolTex: "\\bar{K}^0",
-    word: "(z₁s)⁻¹ u_f v_f u_f⁻¹", wordTex: "(z_1 s)^{-1}\\,u_f v_f u_f^{-1}", tupleStr: "((z₁s)⁻¹, 1, w_f v_f, 1)",
-    c1: G1.inv[G1.mul[id_z1][id_s]], c2: 0, c3: G3.mul[G3.mul[id_uf][id_vf]][G3.inv[id_uf]], c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "uf", "vf"], color: "#c084fc"
-  }),
-  higgs_00: makeParticleSpecies({
-    id: "higgs_00", name: "Light SM Higgs h⁰ (125.7 GeV)", symbol: "h⁰", symbolTex: "h^0",
-    word: "r²", wordTex: "r^2", tupleStr: "(r², 1, 1, 1)",
-    c1: id_z1, orbitG1: [id_z1, 0], c2: 0, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t"], color: "#34d399"
-  }),
-  higgs_01: makeParticleSpecies({
-    id: "higgs_01", name: "Chiral Flavon-Higgs H_e(0,1)", symbol: "H_e(0,1)", symbolTex: "H_e(0,1)",
-    word: "z₁ P̄ F₁ v_f q", wordTex: "z_1\\,\\bar{P} F_1\\,v_f\\,q", tupleStr: "(z₁, P̄F₁, v_f, q)",
-    c1: id_z1, c2: id_He_c2, c3: id_vf, c4: id_q,
-    t3L: 0.5, yCharge: -0.5, baryon: 0, lepton: 0,
-    gens: ["r", "t", "F", "P", "vf", "q"], color: "#10b981"
-  }),
-  heavy_higgs_A0: makeParticleSpecies({
-    id: "heavy_higgs_A0", name: "Heavy 2HDM Higgs A⁰ / H⁰ (2.46 TeV)", symbol: "A⁰", symbolTex: "A^0",
-    word: "z₁ u_f q", wordTex: "z_1\\,u_f\\,q", tupleStr: "(z₁, 1, u_f, q)",
-    c1: id_z1, c2: 0, c3: id_uf, c4: id_q,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "uf", "q"], color: "#059669"
-  }),
-  wimp_0: makeParticleSpecies({
-    id: "wimp_0", name: "WIMP Dark Matter Φ⁰_DM (2.46 TeV)", symbol: "Φ⁰_DM", symbolTex: "\\Phi^0_{\\mathrm{DM}}",
-    word: "z₁ F₃", wordTex: "z_1\\,F_3", tupleStr: "(z₁, F₃, 1, 1)",
-    c1: id_z1, c2: id_F3, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r", "t", "F", "P"], color: "#c084fc"
-  }),
-  wimp_plus: makeParticleSpecies({
-    id: "wimp_plus", name: "WIMP Triplet Partner Φ⁺_DM", symbol: "Φ⁺_DM", symbolTex: "\\Phi^+_{\\mathrm{DM}}",
-    word: "t F₁", wordTex: "t\\,F_1", tupleStr: "(t, F₁, 1, 1)",
-    c1: id_t, c2: id_F1, c3: 0, c4: 0,
-    t3L: 1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["t", "F"], color: "#f472b6"
-  }),
-  wimp_minus: makeParticleSpecies({
-    id: "wimp_minus", name: "WIMP Triplet Partner Φ⁻_DM", symbol: "Φ⁻_DM", symbolTex: "\\Phi^-_{\\mathrm{DM}}",
-    word: "t⁻¹ F₁⁻¹", wordTex: "t^{-1}\\,F_1^{-1}", tupleStr: "(t⁻¹, F₁⁻¹, 1, 1)",
-    c1: id_ti, c2: id_F1i, c3: 0, c4: 0,
-    t3L: -1, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["t", "F"], color: "#818cf8"
-  }),
-  graviton: makeParticleSpecies({
-    id: "graviton", name: "Graviton (G)", symbol: "G", symbolTex: "G",
-    word: "r", wordTex: "r", tupleStr: "(r, 1, 1, 1)",
-    c1: id_r, c2: 0, c3: 0, c4: 0,
-    t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
-    gens: ["r"], color: "#fde047"
-  })
+  photon: spDef("photon", id_r, id_C, 0, 0, 0, 0, 0, 0),
+  gluon_10: spDef("gluon_10", id_r, id_uc, 0, 0, 0, 0, 0, 0),
+  gluon_01: spDef("gluon_01", id_r, id_vc, 0, 0, 0, 0, 0, 0),
+  gluon_11: spDef("gluon_11", id_r, G2.mul[id_uc][id_vc], 0, 0, 0, 0, 0, 0),
+  w_plus: spDef("w_plus", id_r, id_F1, 0, 0, 1, 0, 0, 0),
+  w_minus: spDef("w_minus", id_r, id_F1i, 0, 0, -1, 0, 0, 0),
+  z_boson: spDef("z_boson", id_r, id_F3, 0, 0, 0, 0, 0, 0),
+  electron: spDef("electron", id_t, id_F1i, id_uf, id_q, -0.5, -0.5, 0, 1),
+  positron: spDef("positron", id_ti, id_F1, G3.inv[id_uf], G4.inv[id_q], 0.5, 0.5, 0, -1),
+  electron_boosted: spDef("electron_boosted", G1.mul[id_z1][id_s], G2.mul[id_C][id_F1i], id_uf, id_q, -0.5, -0.5, 0, 1),
+  muon: spDef("muon", id_t, id_F1i, G3.mul[id_uf][id_vf], id_q, -0.5, -0.5, 0, 1),
+  muon_plus: spDef("muon_plus", id_ti, id_F1, G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], 0.5, 0.5, 0, -1),
+  muon_R: spDef("muon_R", G1.mul[id_z1][id_t], id_Pbar, G3.mul[id_vf][id_uf], G4.inv[id_q], 0, -1, 0, 1),
+  tau: spDef("tau", id_t, id_F1i, G3.mul[id_uf][G3.mul[id_vf][id_vf]], id_q, -0.5, -0.5, 0, 1),
+  tau_plus: spDef("tau_plus", id_ti, id_F1, G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], G4.inv[id_q], 0.5, 0.5, 0, -1),
+  nu_e: spDef("nu_e", id_t, 0, id_uf, id_q, 0.5, -0.5, 0, 1),
+  anti_nu_e: spDef("anti_nu_e", id_ti, 0, G3.inv[id_uf], G4.inv[id_q], -0.5, 0.5, 0, -1),
+  nu_e_boosted: spDef("nu_e_boosted", id_s, 0, id_uf, id_q, 0.5, -0.5, 0, 1),
+  nu_mu: spDef("nu_mu", id_t, 0, G3.mul[id_uf][id_vf], id_q, 0.5, -0.5, 0, 1),
+  anti_nu_mu: spDef("anti_nu_mu", id_ti, 0, G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], -0.5, 0.5, 0, -1),
+  nu_tau: spDef("nu_tau", id_t, 0, G3.mul[id_uf][G3.mul[id_vf][id_vf]], id_q, 0.5, -0.5, 0, 1),
+  anti_nu_tau: spDef("anti_nu_tau", id_ti, 0, G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], G4.inv[id_q], -0.5, 0.5, 0, -1),
+  quark_R: spDef("quark_R", G1.mul[id_z1][id_s], G2.mul[id_P][id_uc], id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0),
+  quark_G: spDef("quark_G", id_ti, id_P, id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0),
+  quark_B: spDef("quark_B", id_t, G2.mul[id_P][G2.mul[id_uc][id_uc]], id_uf, id_q, 0.5, 1 / 6, 1 / 3, 0),
+  antiquark_u: spDef("antiquark_u", id_ti, G2.inv[G2.mul[id_P][G2.mul[id_uc][id_uc]]], G3.inv[id_uf], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
+  antiquark_R: spDef("antiquark_R", G1.inv[G1.mul[id_z1][id_s]], G2.inv[G2.mul[id_P][id_uc]], G3.inv[id_uf], G4.inv[id_q], 0.5, -1 / 6, -1 / 3, 0),
+  quark_c: spDef("quark_c", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][id_vf], id_q, 0.5, 1 / 6, 1 / 3, 0),
+  antiquark_c: spDef("antiquark_c", id_ti, G2.inv[G2.mul[id_P][id_uc]], G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
+  quark_s: spDef("quark_s", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][id_vf], id_q, -0.5, 1 / 6, 1 / 3, 0),
+  antiquark_s: spDef("antiquark_s", id_ti, G2.inv[G2.mul[id_P][id_uc]], G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], 0.5, -1 / 6, -1 / 3, 0),
+  quark_t: spDef("quark_t", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][G3.mul[id_vf][id_vf]], id_q, 0.5, 1 / 6, 1 / 3, 0),
+  antiquark_t: spDef("antiquark_t", id_ti, G2.inv[G2.mul[id_P][id_uc]], G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
+  quark_b: spDef("quark_b", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][G3.mul[id_vf][id_vf]], id_q, -0.5, 1 / 6, 1 / 3, 0),
+  antiquark_b: spDef("antiquark_b", id_ti, G2.inv[G2.mul[id_P][id_uc]], G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], G4.inv[id_q], 0.5, -1 / 6, -1 / 3, 0),
+  proton: spDef("proton", G1.mul[id_z1][id_s], id_p_c2, 0, 0, 0.5, 0.5, 1, 0),
+  antiproton: spDef("antiproton", G1.inv[G1.mul[id_z1][id_s]], id_pbar_c2, 0, 0, -0.5, -0.5, -1, 0),
+  neutron: spDef("neutron", G1.mul[id_z1][id_s], id_z2, 0, 0, -0.5, 0.5, 1, 0),
+  antineutron: spDef("antineutron", G1.inv[G1.mul[id_z1][id_s]], id_z2i, 0, 0, 0.5, -0.5, -1, 0),
+  pion_plus: spDef("pion_plus", G1.mul[id_z1][id_s], id_F1, 0, 0, 1, 0, 0, 0),
+  pion_minus: spDef("pion_minus", G1.inv[G1.mul[id_z1][id_s]], id_F1i, 0, 0, -1, 0, 0, 0),
+  pion_0: spDef("pion_0", G1.mul[id_z1][id_s], 0, 0, 0, 0, 0, 0, 0),
+  kaon_0: spDef("kaon_0", G1.mul[id_z1][id_s], 0, G3.mul[id_uf][G3.inv[G3.mul[id_uf][id_vf]]], 0, 0, 0, 0, 0),
+  antikaon_0: spDef("antikaon_0", G1.inv[G1.mul[id_z1][id_s]], 0, G3.mul[G3.mul[id_uf][id_vf]][G3.inv[id_uf]], 0, 0, 0, 0, 0),
+  higgs_00: spDef("higgs_00", id_z1, 0, 0, 0, 0, 0, 0, 0, [id_z1, 0]),
+  higgs_01: spDef("higgs_01", id_z1, id_He_c2, id_vf, id_q, 0.5, -0.5, 0, 0),
+  heavy_higgs_A0: spDef("heavy_higgs_A0", id_z1, 0, id_uf, id_q, 0, 0, 0, 0),
+  wimp_0: spDef("wimp_0", id_z1, id_F3, 0, 0, 0, 0, 0, 0),
+  wimp_plus: spDef("wimp_plus", id_t, id_F1, 0, 0, 1, 0, 0, 0),
+  wimp_minus: spDef("wimp_minus", id_ti, id_F1i, 0, 0, -1, 0, 0, 0),
+  graviton: spDef("graviton", id_r, 0, 0, 0, 0, 0, 0, 0)
 };
 
 const ALL_SPECIES_LIST = Object.values(PARTICLE_DICTIONARY);
-
-// ============================================================================
-// 3b. CUSTOM G_* PARTICLE PROFILES (localStorage-persisted, full G_* picker + (x,y,z))
-//     Custom profiles NEVER pollute the fixed physical outgoing catalog ALL_SPECIES_LIST.
-// ============================================================================
-const CUSTOM_PROFILES_STORAGE_KEY = "gstar_custom_profiles_v1";
 let customProfiles = [];
 const customSpeciesMap = new Map();
-
-function inferActiveGensFromTuple(tuple) {
-  const [c1, c2, c3, c4] = tuple;
-  const gens = new Set();
-  for (const sym of (G1.words[c1] || [])) gens.add(sym < 2 ? "r" : "t");
-  for (const sym of (G2.words[c2] || [])) gens.add(sym < 2 ? "F" : "P");
-  for (const sym of (G3.words[c3] || [])) gens.add(sym < 2 ? "uf" : "vf");
-  if ((G4.words[c4] || []).length > 0) gens.add("q");
-  return [...gens];
-}
-
-function escapeLatexText(str) {
-  return String(str || "X").replace(/[\\{}#$%&_^~]/g, "");
-}
-
-function buildCustomSpecies(prof) {
-  const c1 = ((Number(prof.c1) || 0) % G1.order + G1.order) % G1.order;
-  const c2 = ((Number(prof.c2) || 0) % G2.order + G2.order) % G2.order;
-  const c3 = ((Number(prof.c3) || 0) % G3.order + G3.order) % G3.order;
-  const c4 = ((Number(prof.c4) || 0) % G4.order + G4.order) % G4.order;
-  const tuple = [c1, c2, c3, c4];
-  const rawOrbit = G1.conjClass(c1);
-  const orbitG1 = [c1, ...rawOrbit.filter(x => x !== c1)];
-  const word = `${G1.formatWord(c1)} ${G2.formatWord(c2)} ${G3.formatWord(c3)} ${G4.formatWord(c4)}`;
-  const wordTex = `${G1.formatWordLatex(c1)}\\,${G2.formatWordLatex(c2)}\\,${G3.formatWordLatex(c3)}\\,${G4.formatWordLatex(c4)}`;
-  const sym = String(prof.symbol || "X").trim() || "X";
-  const safeName = String(prof.name || "Custom State").trim() || "Custom State";
-  const useCustomPos = Boolean(prof.useCustomPos);
-  const customPos = useCustomPos
-    ? [Number(prof.posX) || 5.0, Number(prof.posY) || 5.0, Number(prof.posZ) || 5.0]
-    : null;
-  return makeParticleSpecies({
-    id: prof.id,
-    name: `${safeName} [Custom]`,
-    symbol: sym,
-    symbolTex: `\\text{${escapeLatexText(sym)}}`,
-    word,
-    wordTex,
-    tupleStr: formatGStarTuple(tuple),
-    c1,
-    orbitG1,
-    c2,
-    c3,
-    c4,
-    t3L: Number(prof.t3L) || 0,
-    yCharge: Number(prof.yCharge) || 0,
-    baryon: Number(prof.baryon) || 0,
-    lepton: Number(prof.lepton) || 0,
-    gens: inferActiveGensFromTuple(tuple),
-    color: /^#[0-9a-fA-F]{6}$/.test(prof.color || "") ? prof.color : "#38bdf8",
-    isCustom: true,
-    customPos
-  });
-}
-
-function rebuildCustomSpeciesMap() {
-  customSpeciesMap.clear();
-  for (const prof of customProfiles) {
-    if (!prof || !prof.id) continue;
-    customSpeciesMap.set(prof.id, buildCustomSpecies(prof));
-  }
-}
-
-function loadCustomProfilesFromStorage() {
-  try {
-    if (typeof window === "undefined" || !window.localStorage) return;
-    const raw = window.localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      customProfiles = parsed.filter(p => p && typeof p.id === "string" && p.id.startsWith("custom_"));
-      rebuildCustomSpeciesMap();
-    }
-  } catch (err) {
-    console.warn("Could not load custom G_* profiles:", err);
-  }
-}
-
-function saveCustomProfilesToStorage() {
-  rebuildCustomSpeciesMap();
-  try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      window.localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(customProfiles));
-    }
-  } catch (err) {
-    console.warn("Could not save custom G_* profiles:", err);
-  }
-}
 
 function getSpeciesById(id) {
   return PARTICLE_DICTIONARY[id] || customSpeciesMap.get(id) || null;
 }
 
-// ============================================================================
 // 4. AUTOMATIC AXIOM-1.3 CAYLEY-TABLE FACTORIZATION SOLVER
-//    Given incoming coset 4-tuples h_1, ..., h_m in G_*, computes their exact
-//    product h_tot = mulGStar(...) in the Todd-Coxeter Cayley tables and
-//    searches PARTICLE_DICTIONARY using ONLY mulGStar to find all 1-, 2-, or
-//    3-particle outgoing factorizations h'_1 * ... * h'_n === h_tot!
-// ============================================================================
-// Find all exact exothermic color-singlet 2-body CM-antipodal decays A * B === resTuple of a resting Shell-0 scalar resonance
 function findExactShell0DecayChannels(resSpecies, resTuple) {
   const [rt1, rt2, rt3, rt4] = resTuple;
   if (G1_SHELL[rt1] !== 0) return [];
@@ -1356,8 +907,8 @@ function findExactShell0DecayChannels(resSpecies, resTuple) {
         seenKeys.add(key);
         channels.push({
           key,
-          label: `${resSpecies.symbol} → ${first.symbol} + ${second.symbol} (${candRays.length} exact G₁ pairs)`,
-          labelTex: `${resSpecies.symbolTex} \\to ${first.symbolTex} + ${second.symbolTex}`,
+          label: T.s0(resSpecies.symbol, first.symbol, second.symbol, candRays.length),
+          labelTex: T.s0Tex(resSpecies.symbolTex, first.symbolTex, second.symbolTex),
           rays: candRays
         });
       }
@@ -1367,10 +918,6 @@ function findExactShell0DecayChannels(resSpecies, resTuple) {
 }
 
 // Relativistic 4-momentum (energy-momentum) on-shell check for an outgoing ray:
-//  - Multi-body (n >= 2): on-shell iff sqrt(s) >= sum m_i (excess Q goes into relative 3-momenta).
-//  - 1-body fusion (m_in >= 2 -> 1 cataloged species A): P_in^2 = P_A^2 requires sqrt(s) = m_A
-//    (within a +5% resonance-pole window for massive A; a single massless particle m_A = 0 is
-//    strictly off-shell whenever sqrt(s) > 0, as P_A^2 = 0 != s).
 function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
   const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
   if (isFreePropagation || ray.length === 0) {
@@ -1402,7 +949,6 @@ function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
 
 function solveCayleyVertexFactorizations(incomingStates) {
   // Exact additive Paper I R[G_*] Hermitian operator eigenvalues (Theorems 3.1-3.2, Table 1):
-  // Electric charge Q_em = T_{3L} + Y in (1/3)Z and B - L in (1/3)Z (stored as exact integers 3*Q_em and 3*(B - L))
   const totalQEm3 = incomingStates.reduce((s, st) => s + (st.species.qEm3 || 0), 0);
   const totalBL3 = incomingStates.reduce((s, st) => s + (st.species.bl3 || 0), 0);
   const conservesAdditiveCharges = (speciesList) => {
@@ -1412,7 +958,6 @@ function solveCayleyVertexFactorizations(incomingStates) {
   };
 
   // Single particle in [0, L]^4: check if an exothermic 3-body decay factorization A * B * C === h_in
-  // exists in mulGStar with m_A + m_B + m_C < m(h_in) (such as neutron beta decay n -> p + e^- + anti_nu_e)!
   if (incomingStates.length === 1) {
     const st = incomingStates[0];
     const [t1, t2, t3, t4] = st.tuple;
@@ -1420,7 +965,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
     const decayFactorizations = [];
 
     if (mIn > 0) {
-      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma + gamma, mu^- + mu^+, b + bbar, Z^0 -> e^- + e^+)
+      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma +
       const seen2Keys = new Set();
       for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
         const A = ALL_SPECIES_LIST[i];
@@ -1451,8 +996,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
           if (validRays.length > 0) {
             seen2Keys.add(pairKey);
             decayFactorizations.push({
-              label: `${first.symbol} + ${second.symbol} (${validRays.length} exact G₁ decay pairs)`,
-              labelTex: `${first.symbolTex} + ${second.symbolTex}\\;\\;(\\text{${validRays.length} exact } G_1 \\text{ decay pairs})`,
+              label: T.d2(first.symbol, second.symbol, validRays.length),
+              labelTex: T.d2Tex(first.symbolTex, second.symbolTex, validRays.length),
               rays: validRays
             });
           }
@@ -1495,8 +1040,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
           }
           if (validTriples.length > 0) {
             decayFactorizations.push({
-              label: `${A.symbol} + ${B.symbol} + ${C.symbol} (${validTriples.length} G₁ β-decay triples)`,
-              labelTex: `${A.symbolTex} + ${B.symbolTex} + ${C.symbolTex}\\;\\;(\\text{${validTriples.length} } G_1 \\text{ }\\beta\\text{-decay triples})`,
+              label: T.d3(A.symbol, B.symbol, C.symbol, validTriples.length),
+              labelTex: T.d3Tex(A.symbolTex, B.symbolTex, C.symbolTex, validTriples.length),
               rays: validTriples
             });
           }
@@ -1505,8 +1050,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
     }
 
     const identityFact = {
-      label: `1-Link Identity: ${st.species.symbol} [${st.species.word}]`,
-      labelTex: `\\text{1-Link Identity: } ${st.species.symbolTex}\\;[${st.species.wordTex}]`,
+      label: T.id1(st.species.symbol, st.species.word),
+      labelTex: T.id1Tex(st.species.symbolTex, st.species.wordTex),
       rays: [[{ species: st.species, c1: st.tuple[0], tuple: st.tuple }]]
     };
 
@@ -1539,18 +1084,16 @@ function solveCayleyVertexFactorizations(incomingStates) {
   for (const A of ALL_SPECIES_LIST) {
     if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1) && conservesAdditiveCharges([A])) {
       factorizations.push({
-        label: `1-Particle Fusion: ${A.symbol} [${A.word}]`,
-        labelTex: `\\text{1-Particle Fusion: } ${A.symbolTex}\\;[${A.wordTex}]`,
+        label: T.fus(A.symbol, A.word),
+        labelTex: T.fusTex(A.symbolTex, A.wordTex),
         rays: [[{ species: A, c1: t1, tuple: [t1, t2, t3, t4] }]]
       });
     }
   }
 
   // B. Search all 2-particle dictionary pairs (A, B) such that
-  //    G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4
-  //    and find ALL G_1 coset pairs (a1, b1) in A.orbitG1 x B.orbitG1 with G1.mul[a1][b1] === t1!
   const incomingHasGraviton = incomingStates.some(s => s.species.id === "graviton");
-  // Keep ALL_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic scattering works
+  // Keep ALL_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic
   const incomingCustomList = [];
   const seenIncomingCustom = new Set();
   for (const st of incomingStates) {
@@ -1567,7 +1110,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
     const A = pairSearchList[i];
     for (let j = i; j < pairSearchList.length; j++) {
       const B = pairSearchList[j];
-      // Unless an incoming particle is a graviton, exclude tree-level graviton emission from pure SM gauge/matter vertices
+      // Unless an incoming particle is a graviton, exclude tree-level graviton emission from pure SM
       if (!incomingHasGraviton && (A.id === "graviton" || B.id === "graviton")) continue;
       if (!conservesAdditiveCharges([A, B])) continue;
 
@@ -1589,7 +1132,6 @@ function solveCayleyVertexFactorizations(incomingStates) {
       const validG1Rays = [];
       for (const a1 of first.orbitG1) {
         // Since G1.mul[a1][b1] === t1 <==> b1 === G1.mul[G1.inv[a1]][t1],
-        // we solve for b1 directly in the G_1 Cayley table in O(1) time!
         const b1 = G1.mul[G1.inv[a1]][t1];
         if (second.orbitSet.has(b1)) {
           // For identical species (e.g. gamma + gamma), deduplicate unordered antipodal pairs {a1, b1}
@@ -1604,15 +1146,15 @@ function solveCayleyVertexFactorizations(incomingStates) {
       if (validG1Rays.length > 0) {
         seenPairKeys.add(pairKey);
         factorizations.push({
-          label: `${first.symbol} + ${second.symbol} (${validG1Rays.length} exact G₁ Cayley pairs)`,
-          labelTex: `${first.symbolTex} + ${second.symbolTex}\\;\\;(\\text{${validG1Rays.length} exact } G_1 \\text{ Cayley pairs})`,
+          label: T.p2(first.symbol, second.symbol, validG1Rays.length),
+          labelTex: T.p2Tex(first.symbolTex, second.symbolTex, validG1Rays.length),
           rays: validG1Rays
         });
       }
     }
   }
 
-  // C. If 3 incoming particles (or if <= 2 two-body factorizations were found, e.g. p + p collisions), search 3-particle triples (A, B, C)
+  // C. If 3 incoming particles (or if <= 2 two-body factorizations were found, e.g. p + p collisions)
   if (incomingStates.length === 3 || factorizations.length <= 2) {
     const candidateBosons = [
       PARTICLE_DICTIONARY.higgs_00,
@@ -1663,8 +1205,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
           if (validTriples.length > 0) {
             seenTripleKeys.add(tripleKey);
             factorizations.push({
-              label: `${first.symbol} + ${second.symbol} + ${C.symbol} (${validTriples.length} G₁ triples)`,
-              labelTex: `${first.symbolTex} + ${second.symbolTex} + ${C.symbolTex}\\;\\;(\\text{${validTriples.length} } G_1 \\text{ triples})`,
+              label: T.p3(first.symbol, second.symbol, C.symbol, validTriples.length),
+              labelTex: T.p3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
               rays: validTriples
             });
           }
@@ -1673,8 +1215,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
     }
   }
 
-  // D. If zero cataloged 1-, 2-, or 3-particle factorizations match hTot (e.g., an uncataloged composite or arbitrary custom G_* element),
-  //    emit the exact 1-word Axiom 1.3 fusion state honestly labeled as an Uncataloged G_* Word (never a fake elementary particle).
+  // D. If zero cataloged 1-, 2-, or 3-particle factorizations match hTot (e.g., an uncataloged
   if (factorizations.length === 0) {
     const rawWord = formatGStarTuple(hTot);
     const rawWordTex = formatGStarTupleLatex(hTot);
@@ -1684,9 +1225,9 @@ function solveCayleyVertexFactorizations(incomingStates) {
     const sumL = incomingStates.reduce((s, st) => s + (st.species.lepton || 0), 0);
     const uncatSp = makeParticleSpecies({
       id: `uncataloged_${hTot.join("_")}`,
-      name: `Uncataloged G★ Word ${rawWord}`,
+      name: T.uncN(rawWord),
       symbol: `X${rawWord}`,
-      symbolTex: `\\text{Uncataloged } ${rawWordTex}`,
+      symbolTex: T.uncSymTex(rawWordTex),
       word: rawWord,
       wordTex: rawWordTex,
       tupleStr: rawWord,
@@ -1699,12 +1240,12 @@ function solveCayleyVertexFactorizations(incomingStates) {
       baryon: sumB,
       lepton: sumL,
       gens: inferActiveGensFromTuple(hTot),
-      color: "#f472b6",
+      color: TH.uncCol,
       isUncataloged: true
     });
     factorizations.push({
-      label: `Uncataloged G_* Word: ${rawWord}`,
-      labelTex: `\\text{Uncataloged } G_\\star \\text{ Word: } ${rawWordTex}`,
+      label: T.uncL(rawWord),
+      labelTex: T.uncTex(rawWordTex),
       rays: [[{ species: uncatSp, c1: hTot[0], tuple: hTot.slice() }]]
     });
   }
@@ -1716,148 +1257,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
   };
 }
 
-// ============================================================================
-// 5. PRESET INITIAL CONFIGURATIONS & UI STATE
-// ============================================================================
-const PRESETS = {
-  annihilation: {
-    count: 2,
-    slots: [
-      { species: "electron", orbitIdx: 0 },
-      { species: "positron", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  free_propagation: {
-    count: 1,
-    slots: [
-      { species: "electron", orbitIdx: 0 },
-      { species: "positron", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  compton_absorb: {
-    count: 2,
-    slots: [
-      { species: "photon", orbitIdx: 0 },
-      { species: "electron_boosted", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  qcd_quark_gluon: {
-    count: 2,
-    slots: [
-      { species: "gluon_01", orbitIdx: 0 },
-      { species: "quark_R", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  qcd_3gluon: {
-    count: 2,
-    slots: [
-      { species: "gluon_10", orbitIdx: 0 },
-      { species: "gluon_01", orbitIdx: 10 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  yukawa_flavor: {
-    count: 2,
-    slots: [
-      { species: "higgs_01", orbitIdx: 0 },
-      { species: "electron", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  wimp_annihilation: {
-    count: 2,
-    slots: [
-      { species: "wimp_plus", orbitIdx: 0 },
-      { species: "wimp_minus", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  three_particle_qed: {
-    count: 3,
-    slots: [
-      { species: "electron", orbitIdx: 0 },
-      { species: "positron", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  three_particle_qcd: {
-    count: 3,
-    slots: [
-      { species: "quark_R", orbitIdx: 0 },
-      { species: "antiquark_R", orbitIdx: 0 },
-      { species: "gluon_10", orbitIdx: 0 }
-    ]
-  },
-  graviton_scatter: {
-    count: 2,
-    slots: [
-      { species: "graviton", orbitIdx: 0 },
-      { species: "nu_e", orbitIdx: 11 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  electron_capture: {
-    count: 2,
-    slots: [
-      { species: "electron", orbitIdx: 0 },
-      { species: "proton", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  baryon_confinement: {
-    count: 3,
-    slots: [
-      { species: "quark_R", orbitIdx: 0 },
-      { species: "quark_G", orbitIdx: 0 },
-      { species: "quark_B", orbitIdx: 0 }
-    ]
-  },
-  lhc_pp_collider: {
-    count: 2,
-    slots: [
-      { species: "proton", orbitIdx: 0, energySlider: 86 },
-      { species: "proton", orbitIdx: 19, energySlider: 86 },
-      { species: "photon", orbitIdx: 0 }
-    ]
-  },
-  neutron_beta_decay: {
-    count: 1,
-    slots: [
-      { species: "neutron", orbitIdx: 0, energySlider: 0 },
-      { species: "positron", orbitIdx: 0, energySlider: 34 },
-      { species: "photon", orbitIdx: 0, energySlider: 34 }
-    ]
-  },
-  t_channel_moller: {
-    count: 2,
-    slots: [
-      { species: "electron", orbitIdx: 0, energySlider: 34 },
-      { species: "electron", orbitIdx: 11, energySlider: 34 },
-      { species: "photon", orbitIdx: 0, energySlider: 34 }
-    ]
-  },
-  comoving_pp_exchange: {
-    count: 2,
-    slots: [
-      { species: "proton", orbitIdx: 18, energySlider: 1 },
-      { species: "proton", orbitIdx: 18, energySlider: 1 },
-      { species: "photon", orbitIdx: 0, energySlider: 34 }
-    ]
-  },
-  kaon_cp_factory: {
-    count: 2,
-    slots: [
-      { species: "electron", orbitIdx: 0, energySlider: 45 },
-      { species: "positron", orbitIdx: 0, energySlider: 45 },
-      { species: "photon", orbitIdx: 0, energySlider: 34 }
-    ]
-  }
-};
-
+// Simulation state (scenarios in presets.js)
 const state = {
   activePreset: "annihilation",
   arenaTime: 0.00,
@@ -1890,22 +1290,11 @@ let currentSimulation = null;
 let isApplyingUrlState = false;
 let lastDefaultSecondaryChannel = "";
 
-const PRESET_KEYS = Object.keys(PRESETS);
 const SPECIES_ID_TO_IDX = new Map(ALL_SPECIES_LIST.map((sp, idx) => [sp.id, idx]));
 
-// ============================================================================
 // 6. DISCRETE CAUSAL POSET EVOLUTION ON [0, L]^3 x [0, T_max] & 3D PROBABILITY CLOUD ENGINE
-//    Zero linear-interpolation lines: states evolve step-by-step across
-//    discrete causal slices Sigma_n (n = 0..N_CAUSAL_STEPS) purely via the exact 2-step
-//    Cayley factorizations G1.mul[a][b] === c1 and react only where their
-//    3D probability clouds rho_i(x, t_n) physically overlap in [0, L]^3.
-// ============================================================================
 
 // Precompute exact 2-step Cayley transition kernel for all 120 elements c1 in G_1
-// from the 4D Cartan soldering map Delta X^mu(a) = (Delta t, h(a)) in R^{1,3} and G1.mul[a][b] === c1:
-// Every transition (a, b) satisfies G1.mul[a][b] === c1 identically in the G_1 Cayley table,
-// factored on the positive trace sheet C_+ = {1_a, 12_a, 20_a, 12_b} and weighted SOLELY
-// by the Galois perpendicular-space phason acceptance window W(dx_perp) = exp(-||dx_perp - h_perp(c1)||^2 / 0.85).
 const G1_POS_SHEET_CLASSES = new Set(["1_a", "12_a", "20_a", "12_b"]);
 
 const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
@@ -1935,7 +1324,6 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
     }
   } else {
     // Central elements c1 in {1, z_1} with h(c1) = (0,0,0): local isotropic 2-step Zitterbewegung a * b = c1
-    // across the icosahedral Shell-1 and Shell-2 vertices (zero net drift: sum dx = 0, rawSpeed = 0)
     for (let a = 0; a < G1.order; a++) {
       const sh = G1_SHELL[a];
       if (sh !== 1 && sh !== 2) continue;
@@ -1959,18 +1347,12 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
     mz += item.prob * item.dx[2];
   }
   const rawSpeed = Math.hypot(mx, my, mz);
-  // 4D Minkowski soldering scale: 1 causal step of coordinate time STEP_DT on the null light cone (dtau = 0)
-  // advances the spatial expectation value <dx> by STEP_DT * c
+  // 4D Minkowski soldering scale: 1 causal step of coordinate time STEP_DT on the null light cone
   const unitStepScale = rawSpeed > 1e-4 ? ((STEP_DT * 0.80) / rawSpeed) : (STEP_DT * 0.68);
   return { transitions: list, meanDrift: [mx, my, mz], rawSpeed, unitStepScale };
 });
 
 // Advance a 3D probability cloud by one discrete causal step Sigma_n -> Sigma_{n+1}
-// purely via:
-//  1. Rest-clock Zitterbewegung on z_1 = r^2 = s^3 = t^5 in Z(G_1) (h(z_1) = 0, dtau = dt) with proper-time fraction (1 - beta),
-//  2. Spatial 2-step factorizations G1.mul[a][b] === c1 with active fraction beta = sqrt(1 - m(h)^2 / E^2),
-//     yielding net coarse-step displacement Delta x_{a,b}(beta) = (1 - beta)*h(z_1) + beta*dx_{a,b}*unitStepScale, and
-//  3. The G_2 central triality word-length action l_{Z(G_2)}(c2) = G2.words[c2^3].length!
 function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72) {
   const k = G1_CAYLEY_KERNEL[c1];
   const kRest = G1_CAYLEY_KERNEL[id_z1];
@@ -1982,7 +1364,6 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
   const clampedBeta = k.rawSpeed > 1e-4 ? Math.max(0.0, Math.min(1.0, beta)) : 1.0;
   const zitterFrac = k.rawSpeed > 1e-4 ? (1.0 - clampedBeta) : 0.0;
   // Exact directed drift per step = beta * unitStepScale * meanDrift (speed v = beta * c),
-  // while quantum spread stays finite even at beta -> 0 via isotropic 2-step Zitterbewegung (a * b = z_1 in Z(2I))!
   const linkScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * clampedBeta) : k.unitStepScale;
   const spreadScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.42, clampedBeta)) : k.unitStepScale;
   const zitterScale = kRest.unitStepScale * 1.55;
@@ -2034,7 +1415,7 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
   for (const s of sites) {
     if (s.prob < minSiteProb) continue;
 
-    // 1. Pure rest state (beta = 0): isotropic 2-step Zitterbewegung a * b = z_1 in Z(2I) (<dx> = 0, finite Delta x > 0)
+    // 1. Pure rest state (beta = 0): isotropic 2-step Zitterbewegung a * b = z_1 in Z(2I) (<dx> = 0
     if (k.rawSpeed > 1e-4 && clampedBeta <= 1e-4) {
       for (const tr of zitterTrans) {
         const p = s.prob * (tr.prob / zitterProbSum);
@@ -2055,7 +1436,7 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
     const rOld = Math.hypot(rx, ry, rz);
     const movingOutward = (rx * k.meanDrift[0] + ry * k.meanDrift[1] + rz * k.meanDrift[2]) > 0;
 
-    // 2. Active spatial 2-step diamond transitions G1.mul[a][b] === c1 (and double-cover reflection (z_1 a)*(z_1 b) === c1)
+    // 2. Active spatial 2-step diamond transitions G1.mul[a][b] === c1 (and double-cover reflection (z_1
     const wPosSheet = 1.0;
     const wNegSheet = (trialityLen > 0 && movingOutward)
       ? Math.exp(-2.1 + 1.85 * trialityLen * Math.max(0, rOld - 0.15))
@@ -2084,7 +1465,7 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
       }
     }
 
-    // 3. Rest-clock Zitterbewegung component (1 - beta): isotropic 2-step fluctuations around exact drifted position s.pos + drift
+    // 3. Rest-clock Zitterbewegung component (1 - beta): isotropic 2-step fluctuations around exact
     if (zitWeight > 1e-3) {
       const zStep = zitterScale * Math.max(0.45, zitterFrac);
       for (const tr of zitterTrans) {
@@ -2147,18 +1528,47 @@ function cloneSites(sites) {
 }
 
 // Run the discrete causal-poset evolution on [0, L]^3 x [0, T_max]
+function seedG1Cloud(pos, trans, scale, posFactor, midFactor, totalWeight) {
+  const pSum = trans.reduce((s, t) => s + t.prob, 0) || 1;
+  return trans.map(tr => {
+    const p = totalWeight * (tr.prob / pSum);
+    return {
+      pos: [pos[0] + tr.dx[0] * scale * posFactor, pos[1] + tr.dx[1] * scale * posFactor, pos[2] + tr.dx[2] * scale * posFactor],
+      prevPos: pos.slice(),
+      midPos: [pos[0] + midFactor * tr.va[0] * scale, pos[1] + midFactor * tr.va[1] * scale, pos[2] + midFactor * tr.va[2] * scale],
+      prob: p, maxLinkProb: p, a: tr.a, b: tr.b
+    };
+  });
+}
+
+function snapshotSlice(step, reactedProb, verts, inList, outList, halfL, subThreshGeV = 0, blockInfo = null) {
+  return {
+    step,
+    time: step * STEP_DT,
+    cumulativeReactedProb: Math.min(1.0, reactedProb),
+    selectedBranchSubThresholdGeV: subThreshGeV,
+    selectedBranchBlockInfo: blockInfo,
+    overlapVertices: verts,
+    incoming: inList.map(ic => ({
+      state: ic.state, effC1: ic.effC1, beta: ic.beta,
+      lastOverlapPos: ic.lastOverlapPos ? ic.lastOverlapPos.slice() : null,
+      sites: cloneSites(ic.sites), stats: computeCloudStats(ic.sites)
+    })),
+    outgoing: outList.filter(oc => oc.sites.length > 0).map(oc => ({
+      trackId: oc.trackId, originPos: oc.originPos ? oc.originPos.slice() : [halfL, halfL, halfL],
+      species: oc.species, c1: oc.c1, tuple: oc.tuple, beta: oc.beta,
+      isOnShell: oc.isOnShell, isCollapsedBranch: oc.isCollapsedBranch,
+      sites: cloneSites(oc.sites), stats: computeCloudStats(oc.sites)
+    }))
+  };
+}
+
 function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
   const sqrtSGeV = solved.sqrtSGeV || 10.0;
   const halfL = ARENA_L * 0.5;
   const baseRefSteps = 9.5 * (ARENA_L / 10.0);
 
   // Pure Axiom 1.3 two-vertex t-channel virtual-photon exchange:
-  //   1. Preset 15 (t_channel_moller): single null photon w_gamma = (r, F^2, 1, 1) with h_1 = h_1' * w_gamma, w_gamma * h_2 = h_2'.
-  //   2. General co-moving charged pair (Q_1 * Q_2 != 0, identical G_1 word, non-ultrarelativistic gamma < 10 so
-  //      1/gamma^2 magnetic cancellation does not suppress transverse exchange): exact 2-step virtual photon
-  //      w_gamma* = (r_a, F^2, 1, 1) * (r_b, F^2, 1, 1) = (t_a, 1, 1, 1) in 12_a with h_1' * h_2' === h_1 * h_2 in mulGStar!
-  // IMPORTANT: Zero continuum R^3 force law is used here—every deflection comes solely from mulGStar.
-  // Repulsive vs. attractive phase cannot be derived without complex amplitudes in C[G_*] / the 4D path integral.
   let tChannelPlan = null;
   if (incomingStates.length === 2) {
     const st0 = incomingStates[0], st1 = incomingStates[1];
@@ -2198,9 +1608,6 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       g1 < 10.0 && g2 < 10.0
     ) {
       // General co-moving charged pair: find exact 2-step virtual photon w_gamma* = (t_a, 1, 1, 1) in 12_a
-      // Use consistent right-action at both vertices: h_1 = h_1' * w_V and h_2 * w_V = h_2'
-      // so the non-abelian cross-product terms -h(h) x h(w_V) and +h(h) x h(w_V) CANCEL identically,
-      // guaranteeing exact 3-momentum conservation h(h_1') + h(h_2') || h(h_1) + h(h_2)!
       const vp = G1_VEC[h1[0]];
       const np = Math.hypot(vp[0], vp[1], vp[2]) || 1;
       const up = [vp[0] / np, vp[1] / np, vp[2] / np];
@@ -2237,7 +1644,6 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         if (score > bestScore) {
           bestScore = score;
           // Orient virtual photon flight V1 -> V2 along the diverging recoil axis (u2p - u1p) for like charges
-          // (or converging axis for opposite charges); repulsive vs. attractive phase requires complex amplitudes in C[G_*].
           const flipFlight = wantRepel ? (alignGam < 0) : (alignGam > 0);
           const gamFlightC1 = flipFlight ? G1.inv[ta] : ta;
           bestSol = { h1, h2, h1p, h2p, wGam: [gamFlightC1, id_C, 0, 0], gamFlightC1 };
@@ -2292,18 +1698,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
 
     const makeSeed = (c1, pos, beta, maxTr = 12) => {
       const kk = G1_CAYLEY_KERNEL[c1];
-      const sc = kk.unitStepScale * Math.max(0.35, beta);
-      const trs = kk.transitions.slice(0, maxTr);
-      const pSum = trs.reduce((s, t) => s + t.prob, 0) || 1;
-      return trs.map(tr => ({
-        pos: [pos[0] + tr.dx[0] * sc * 0.35, pos[1] + tr.dx[1] * sc * 0.35, pos[2] + tr.dx[2] * sc * 0.35],
-        prevPos: pos.slice(),
-        midPos: [pos[0] + 0.18 * tr.va[0] * sc, pos[1] + 0.18 * tr.va[1] * sc, pos[2] + 0.18 * tr.va[2] * sc],
-        prob: tr.prob / pSum,
-        maxLinkProb: tr.prob / pSum,
-        a: tr.a,
-        b: tr.b
-      }));
+      return seedG1Cloud(pos, kk.transitions.slice(0, maxTr), kk.unitStepScale * Math.max(0.35, beta), 0.35, 0.18, 1.0);
     };
 
     const tIn = [
@@ -2355,7 +1750,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         tOut.push(photonCloud);
       }
 
-      // Vertex 2 (Absorption): genuine 3D overlap of virtual photon cloud with particle 2 triggers w_gamma * h_2 = h_2'
+      // Vertex 2 (Absorption): genuine 3D overlap of virtual photon cloud with particle 2 triggers w_gamma
       if (emitted && !absorbed && photonCloud && photonCloud.sites.length > 0 && tIn[1].sites.length > 0 && step >= emitStep + 2) {
         const stG = computeCloudStats(photonCloud.sites);
         const st2 = computeCloudStats(tIn[1].sites);
@@ -2392,35 +1787,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         }
       }
 
-      tSlices.push({
-        step,
-        time: step * STEP_DT,
-        cumulativeReactedProb: reactedProb,
-        selectedBranchSubThresholdGeV: 0,
-        overlapVertices: verts,
-        incoming: tIn.map(ic => ({
-          state: ic.state,
-          effC1: ic.effC1,
-          beta: ic.beta,
-          lastOverlapPos: ic.lastOverlapPos ? ic.lastOverlapPos.slice() : null,
-          sites: cloneSites(ic.sites),
-          stats: computeCloudStats(ic.sites)
-        })),
-        outgoing: tOut
-          .filter(oc => oc.sites.length > 0)
-          .map(oc => ({
-            trackId: oc.trackId,
-            originPos: oc.originPos ? oc.originPos.slice() : [halfL, halfL, halfL],
-            species: oc.species,
-            c1: oc.c1,
-            tuple: oc.tuple,
-            beta: oc.beta,
-            isOnShell: true,
-            isCollapsedBranch: true,
-            sites: cloneSites(oc.sites),
-            stats: computeCloudStats(oc.sites)
-          }))
-      });
+      tSlices.push(snapshotSlice(step, reactedProb, verts, tIn, tOut, halfL));
 
       if (step < N_CAUSAL_STEPS) {
         for (const ic of tIn) {
@@ -2438,8 +1805,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
     return tSlices;
   }
 
-  // Compute collision step horizon so the fastest incoming particle launches from the outer region (~0.38 L from center)
-  // and slower incoming particles take proportionally more time (targetCollisionSteps ~ baseRefSteps / maxBeta) to reach [L/2, L/2, L/2]!
+  // Compute collision step horizon so the fastest incoming particle launches from the outer region
   let maxInBeta = 0.0;
   for (const st of incomingStates) {
     const b = st.kinematics ? st.kinematics.beta : 1.0;
@@ -2476,8 +1842,6 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
           halfL - k.meanDrift[2] * launchSpan
         ];
     // If multiple incoming particles are genuinely co-moving (same G_1 direction & nearly equal speed),
-    // offset them slightly side-by-side perpendicular to their shared velocity so both parallel tracks are visible
-    // (unless the user explicitly placed this particle at a custom (x, y, z) coordinate!).
     if (!hasExplicitPos && k.rawSpeed > 1e-4) {
       const sameDirPeers = incomingStates.filter(o => o.c1 === effC1 && Math.abs((o.kinematics?.beta ?? 1) - beta) < 0.02);
       if (sameDirPeers.length > 1) {
@@ -2497,24 +1861,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       }
     }
     const seedInTrans = isSlowIn ? seedInKernel.transitions.slice(0, 12) : seedInKernel.transitions;
-    const seedInProbSum = seedInTrans.reduce((acc, t) => acc + t.prob, 0) || 1;
-    const seedSites = seedInTrans.map(tr => ({
-      pos: [
-        sc[0] + tr.dx[0] * seedScale * (isSlowIn ? 1.0 : 0.42),
-        sc[1] + tr.dx[1] * seedScale * (isSlowIn ? 1.0 : 0.42),
-        sc[2] + tr.dx[2] * seedScale * (isSlowIn ? 1.0 : 0.42)
-      ],
-      prevPos: sc.slice(),
-      midPos: [
-        sc[0] + (isSlowIn ? 0.14 : 0.21) * tr.va[0] * seedScale,
-        sc[1] + (isSlowIn ? 0.14 : 0.21) * tr.va[1] * seedScale,
-        sc[2] + (isSlowIn ? 0.14 : 0.21) * tr.va[2] * seedScale
-      ],
-      prob: tr.prob / seedInProbSum,
-      maxLinkProb: tr.prob / seedInProbSum,
-      a: tr.a,
-      b: tr.b
-    }));
+    const seedSites = seedG1Cloud(sc, seedInTrans, seedScale, isSlowIn ? 1.0 : 0.42, isSlowIn ? 0.14 : 0.21, 1.0);
     return { state: st, effC1, beta, sites: seedSites };
   });
 
@@ -2574,12 +1921,12 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         });
       }
     } else {
-      // Uncollapsed superposition: populate representative conjugate G_1 rays across all on-shell outgoing channels
+      // Uncollapsed superposition: populate representative conjugate G_1 rays across all on-shell outgoing
       const seenKey = new Set();
       solved.factorizations.forEach((fact) => {
         const sampleRay = fact.rays[0] || [];
         const { itemBetas, kinWeight } = computeOutBetaAndWeight(sampleRay);
-        if (kinWeight <= 0) return; // Sub-threshold channel (1 - M_thresh^2 / s < 0): zero on-shell nucleation
+        if (kinWeight <= 0) return;
         const stride = Math.max(1, Math.floor(fact.rays.length / 5));
         for (let r = 0; r < fact.rays.length; r += stride) {
           fact.rays[r].forEach((outSt, idx) => {
@@ -2611,7 +1958,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
   for (let step = 0; step <= N_CAUSAL_STEPS; step++) {
     const stepOverlapVertices = [];
 
-    // Check genuine 3D Euclidean wavepacket overlap (or 1-particle spontaneous beta-decay at step === singleDecayStep!)
+    // Check genuine 3D Euclidean wavepacket overlap (or 1-particle spontaneous beta-decay at step ===
     if (!solved.isFreePropagation && activeIn.length >= 1 && activeOut.length > 0 && step > 0) {
       const inStats = activeIn.map(ic => computeCloudStats(ic.sites));
       const minRemainingProb = Math.min(...inStats.map(st => st.totalProb));
@@ -2683,28 +2030,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
               const seedTrans = (kOut.rawSpeed <= 1e-4 || isSlowOut)
                 ? seedKernel.transitions.slice(0, 12)
                 : kOut.transitions.slice(0, selectedBranch ? 12 : 6);
-              const seedProbSum = seedTrans.reduce((s, t) => s + t.prob, 0) || 1;
-              const seedPosFactor = isSlowOut ? 1.0 : 0.35;
-              for (const tr of seedTrans) {
-                const pSeed = weightForOc * (tr.prob / seedProbSum);
-                oc.sites.push({
-                  pos: [
-                    vPos[0] + tr.dx[0] * effOutScale * seedPosFactor,
-                    vPos[1] + tr.dx[1] * effOutScale * seedPosFactor,
-                    vPos[2] + tr.dx[2] * effOutScale * seedPosFactor
-                  ],
-                  prevPos: vPos.slice(),
-                  midPos: [
-                    vPos[0] + 0.18 * tr.va[0] * effOutScale,
-                    vPos[1] + 0.18 * tr.va[1] * effOutScale,
-                    vPos[2] + 0.18 * tr.va[2] * effOutScale
-                  ],
-                  prob: pSeed,
-                  maxLinkProb: pSeed,
-                  a: tr.a,
-                  b: tr.b
-                });
-              }
+              oc.sites.push(...seedG1Cloud(vPos, seedTrans, effOutScale, isSlowOut ? 1.0 : 0.35, 0.18, weightForOc));
             }
           }
         }
@@ -2712,9 +2038,6 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
     }
 
     // Secondary re-overlap and unstable-resonance decay check on activeOut:
-    //  (a) Any color-confined outgoing clouds (G2_CENTRAL_TRIALITY_LEN[c2] > 0) that turn back inward (dr < 0) and re-overlap, OR
-    //  (b) Any unstable Shell-0 scalar resonance (e.g. Higgs h^0, A^0, H(0,1) with G1_SHELL[c1] === 0 and m > 0) after 4 causal steps
-    // undergo the local vertex law mulGStar(h_1, h_2) = h_res -> on-shell color-singlet 2-body decay channel (e.g. h^0 -> gamma + gamma)!
     const newDecayClouds = [];
     for (const oc of activeOut) {
       if (oc.sites.length === 0) continue;
@@ -2739,7 +2062,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       if (quarkTurnedInward || resonanceLifetimeReached) {
         let decayRay = null;
         if (isUnstableShell0Resonance) {
-          // Solve ALL exact 2-body CM-antipodal mulGStar decays A * B === oc.tuple (enforcing exact G1.mul[a1][b1] === rt1)
+          // Solve ALL exact 2-body CM-antipodal mulGStar decays A * B === oc.tuple (enforcing exact
           const exactChannels = findExactShell0DecayChannels(oc.species, oc.tuple);
           const chosenChan =
             exactChannels.find(c => c.key === state.secondaryDecayChannel) ||
@@ -2751,7 +2074,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
             decayRay = chosenChan.rays[rIdx];
           }
         } else {
-          // Confined quark pair re-overlap: find an on-shell multi-body self-closing (G2_CENTRAL_TRIALITY_LEN[c2] === 0) channel of h_tot
+          // Confined quark pair re-overlap: find an on-shell multi-body self-closing
           const selfClosingFact = solved.factorizations.find(
             f => f.rays.length > 0 &&
               f.rays[0].length >= 2 &&
@@ -2773,28 +2096,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
           for (const dSt of decayRay) {
             const kDec = G1_CAYLEY_KERNEL[dSt.c1];
             const effDecScale = kDec.unitStepScale;
-            const seedTrans = kDec.transitions.slice(0, 10);
-            const seedProbSum = seedTrans.reduce((s, t) => s + t.prob, 0) || 1;
-            const decSites = seedTrans.map(tr => {
-              const pSeed = share * (tr.prob / seedProbSum);
-              return {
-                pos: [
-                  decPos[0] + tr.dx[0] * effDecScale * 0.35,
-                  decPos[1] + tr.dx[1] * effDecScale * 0.35,
-                  decPos[2] + tr.dx[2] * effDecScale * 0.35
-                ],
-                prevPos: decPos.slice(),
-                midPos: [
-                  decPos[0] + 0.18 * tr.va[0] * effDecScale,
-                  decPos[1] + 0.18 * tr.va[1] * effDecScale,
-                  decPos[2] + 0.18 * tr.va[2] * effDecScale
-                ],
-                prob: pSeed,
-                maxLinkProb: pSeed,
-                a: tr.a,
-                b: tr.b
-              };
-            });
+            const decSites = seedG1Cloud(decPos, kDec.transitions.slice(0, 10), effDecScale, 0.35, 0.18, share);
             newDecayClouds.push({
               trackId: nextOutTrackId++,
               birthStep: step,
@@ -2823,36 +2125,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
     }
 
     // Snapshot current discrete poset slice Sigma_step
-    slices.push({
-      step,
-      time: step * STEP_DT,
-      cumulativeReactedProb: Math.min(1.0, cumulativeReactedProb),
-      selectedBranchSubThresholdGeV,
-      selectedBranchBlockInfo,
-      overlapVertices: stepOverlapVertices,
-      incoming: activeIn.map(ic => ({
-        state: ic.state,
-        effC1: ic.effC1,
-        beta: ic.beta,
-        lastOverlapPos: ic.lastOverlapPos ? ic.lastOverlapPos.slice() : null,
-        sites: cloneSites(ic.sites),
-        stats: computeCloudStats(ic.sites)
-      })),
-      outgoing: activeOut
-        .filter(oc => oc.sites.length > 0)
-        .map(oc => ({
-          trackId: oc.trackId,
-          originPos: oc.originPos ? oc.originPos.slice() : [halfL, halfL, halfL],
-          species: oc.species,
-          c1: oc.c1,
-          tuple: oc.tuple,
-          beta: oc.beta,
-          isOnShell: oc.isOnShell,
-          isCollapsedBranch: oc.isCollapsedBranch,
-          sites: cloneSites(oc.sites),
-          stats: computeCloudStats(oc.sites)
-        }))
-    });
+    slices.push(snapshotSlice(step, cumulativeReactedProb, stepOverlapVertices, activeIn, activeOut, halfL, selectedBranchSubThresholdGeV, selectedBranchBlockInfo));
 
     // Advance all active clouds to the next discrete causal slice Sigma_{step + 1} via G1.mul x G2.mul
     if (step < N_CAUSAL_STEPS) {
@@ -2948,7 +2221,7 @@ function drawArena() {
   const halfL = L * 0.5;
   const icoVerts = getIcosahedralQuasicrystalVertices(L);
   const maxHalfDiag = L * 0.866;
-  // 1. Faint 3D Aperiodic 600-Cell / 2I Icosahedral Cut-and-Project Quasicrystal Vertices (depth-cued dots)
+  // 1. Faint 3D Aperiodic 600-Cell / 2I Icosahedral Cut-and-Project Quasicrystal Vertices (depth-cued
   const backDots = [], midDots = [], frontDots = [];
   for (const v of icoVerts) {
     const sp = project3D(v, W, H);
@@ -2958,9 +2231,9 @@ function drawArena() {
     else frontDots.push(sp);
   }
   const dotLayers = [
-    { pts: backDots, r: 1.0, color: "rgba(123, 152, 204, 0.14)" },
-    { pts: midDots, r: 1.2, color: "rgba(138, 168, 220, 0.24)" },
-    { pts: frontDots, r: 1.45, color: "rgba(160, 192, 240, 0.36)" }
+    { pts: backDots, r: TH.dots[0].r, color: TH.dots[0].c },
+    { pts: midDots, r: TH.dots[1].r, color: TH.dots[1].c },
+    { pts: frontDots, r: TH.dots[2].r, color: TH.dots[2].c }
   ];
   for (const layer of dotLayers) {
     if (layer.pts.length === 0) continue;
@@ -2993,18 +2266,18 @@ function drawArena() {
   }).sort((a, b) => b.avgDepth - a.avgDepth);
   for (const e of edgeRenderList) {
     ctx.lineWidth = 0.9 + 1.1 * e.frontFrac;
-    ctx.strokeStyle = `rgba(148, 178, 224, ${(0.18 + 0.44 * e.frontFrac).toFixed(2)})`;
+    ctx.strokeStyle = TH.edgeRgba((0.18 + 0.44 * e.frontFrac).toFixed(2));
     ctx.beginPath(); ctx.moveTo(e.p1.x, e.p1.y); ctx.lineTo(e.p2.x, e.p2.y); ctx.stroke();
   }
 
-  ctx.font = "600 11px ui-monospace, monospace";
-  ctx.fillStyle = "#7b90b5";
+  ctx.font = TH.axisFont;
+  ctx.fillStyle = TH.axisCol;
   const px = project3D([L + 0.35, 0, 0], W, H);
   const py = project3D([0, L + 0.35, 0], W, H);
   const pz = project3D([0, 0, L + 0.35], W, H);
-  ctx.fillText("X (L)", px.x, px.y);
-  ctx.fillText("Y (L)", py.x, py.y);
-  ctx.fillText("Z (L)", pz.x, pz.y);
+  ctx.fillText(T.ax[0], px.x, px.y);
+  ctx.fillText(T.ax[1], py.x, py.y);
+  ctx.fillText(T.ax[2], pz.x, pz.y);
 
   if (!currentSimulation || !currentSimulation.posetHistory) return;
 
@@ -3034,7 +2307,6 @@ function drawArena() {
   }
 
   // 4. Optional Worldline Trails: draw historical expectation-value paths <x(t_0)> -> ... -> <x(t_n)>
-  //    strictly in the unclipped interior (away from the [0, L]^3 boundary where partial cloud clipping skews <x>)
   if (state.showTrails && stepIdx > 0) {
     const isAwayFromBorder = (c, rms) => {
       const margin = Math.max(0.85, 0.25 + 1.5 * rms);
@@ -3122,7 +2394,6 @@ function drawArena() {
   }
 
   // 5. Collect all active 3D probability cloud voxels on slice Sigma_{stepIdx}
-  //    Each voxel is an occupied Z[phi]^3 poset vertex reached by multi-step G1.mul[a][b] = c1 transitions.
   const voxels = [];
   let totalActiveSites = 0;
   let totalDiamondsDrawn = 0;
@@ -3135,7 +2406,7 @@ function drawArena() {
       const rgb = hexToRgb(color);
       const maxP = cloud.stats.maxProb;
       const diamondCutoffIdx = isOutgoing && !cloud.isCollapsedBranch ? 3 : 22;
-      // In superposition mode, scale visual intensity by (totalProb * numClouds) so the 40-ray shell is clearly visible
+      // In superposition mode, scale visual intensity by (totalProb * numClouds) so the 40-ray shell is
       const visualCloudProb = (isOutgoing && !cloud.isCollapsedBranch)
         ? Math.min(1.0, cloud.stats.totalProb * numClouds * 0.45)
         : Math.min(1.0, cloud.stats.totalProb);
@@ -3224,9 +2495,9 @@ function drawArena() {
     const pv = project3D(ov.pos, W, H);
     const flashR = 14 + 24 * Math.min(1.0, ov.reactedProb * 2.5);
     const grad = ctx.createRadialGradient(pv.x, pv.y, 1, pv.x, pv.y, flashR);
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-    grad.addColorStop(0.4, "rgba(251, 191, 36, 0.45)");
-    grad.addColorStop(1, "rgba(251, 191, 36, 0.0)");
+    grad.addColorStop(0, TH.flash[0]);
+    grad.addColorStop(0.4, TH.flash[1]);
+    grad.addColorStop(1, TH.flash[2]);
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(pv.x, pv.y, flashR, 0, Math.PI * 2);
@@ -3240,8 +2511,8 @@ function drawArena() {
       const cp = project3D(ic.stats.centroid, W, H);
       const effV = formatBetaSpeed(ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0);
       const txt = `${ic.state.species.symbol} ⟨x⟩ ${formatGStarTuple(ic.state.tuple)} · v=${effV}c`;
-      ctx.font = "700 10.5px ui-monospace, monospace";
-      ctx.fillStyle = "#f0f6ff";
+      ctx.font = TH.lblFont;
+      ctx.fillStyle = TH.lblCol;
       ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
     });
 
@@ -3252,8 +2523,8 @@ function drawArena() {
         const cp = project3D(oc.stats.centroid, W, H);
         const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
         const txt = `${oc.species.symbol} ⟨x⟩ ${formatGStarTuple(oc.tuple)} · v=${effV}c`;
-        ctx.font = "700 10.5px ui-monospace, monospace";
-        ctx.fillStyle = "#f0f6ff";
+        ctx.font = TH.lblFont;
+        ctx.fillStyle = TH.lblCol;
         ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
       });
     } else if (curSlice.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
@@ -3265,23 +2536,20 @@ function drawArena() {
         labeledSpecies.add(oc.species.id);
         const cp = project3D(oc.stats.centroid, W, H);
         const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
-        const shellNote = oc.isOnShell ? `v=${effV}c` : "off-shell";
-        const txt = `${oc.species.symbol} Cloud [${G1.formatWord(oc.c1)} · ${shellNote}]`;
-        ctx.font = "700 10px ui-monospace, monospace";
+        const shellNote = oc.isOnShell ? `v=${effV}c` : T.off;
+        const txt = `${oc.species.symbol} ${T.cloud} [${G1.formatWord(oc.c1)} · ${shellNote}]`;
+        ctx.font = TH.cloudFont;
         ctx.fillStyle = oc.species.color;
         ctx.fillText(txt, cp.x + 22, cp.y - 5);
       }
     }
   }
 
-
   const hudCountsEl = typeof document !== "undefined" ? document.getElementById("hud-cayley-counts") : null;
   if (hudCountsEl && typeof tex === "function") {
     const totalRays = currentSimulation.solved.factorizations.reduce((s, f) => s + f.rays.length, 0);
     const reactPct = Math.round(curSlice.cumulativeReactedProb * 100);
-    hudCountsEl.innerHTML = tex(
-      `\\text{Slice } \\Sigma_{${stepIdx}}{:}\\; ${totalActiveSites}\\;\\mathbb{Z}[\\phi]^3\\text{ Cloud Sites} \\;\\cdot\\; ${totalDiamondsDrawn}\\;G_1\\text{ Diamonds} \\;\\cdot\\; \\text{Overlap Reacted: } ${reactPct}\\% \\;(${totalRays}\\text{ rays})`
-    );
+    hudCountsEl.innerHTML = tex(T.hudTex(stepIdx, totalActiveSites, totalDiamondsDrawn, reactPct, totalRays));
   }
 }
 
@@ -3302,7 +2570,7 @@ function runCayleySimulation() {
     incomingStates.push({ species: sp, c1, tuple, slotIdx: i, kinematics: kin, energySlider: state.slots[i].energySlider });
   }
 
-  // Cancellation-free invariant center-of-mass energy sqrt(s) = sqrt(sum m_i^2 + 2 sum_{i<j} (E_i E_j - p_i . p_j))
+  // Cancellation-free invariant center-of-mass energy sqrt(s) = sqrt(sum m_i^2 + 2 sum_{i<j} (E_i E_j
   let sInvariant = 0;
   const inDirs = incomingStates.map(st => {
     const v = G1_VEC[st.c1];
@@ -3397,7 +2665,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         new ResizeObserver(resizeCanvas).observe(canvas);
       }
     }
-    loadCustomProfilesFromStorage();
+    if (typeof loadCustomProfilesFromStorage === "function") loadCustomProfilesFromStorage();
     let tInit = 0.00;
     if (typeof applyUrlQueryToState === "function") {
       const res = applyUrlQueryToState(window.location.search);
@@ -3431,3 +2699,4 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     requestAnimationFrame(minimalLoop);
   });
 }
+

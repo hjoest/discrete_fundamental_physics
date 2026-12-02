@@ -23,6 +23,82 @@ SOFTWARE.
 */
 "use strict";
 
+const CUSTOM_PROFILES_STORAGE_KEY = "gstar_custom_profiles_v1";
+
+function buildCustomSpecies(prof) {
+  const c1 = ((Number(prof.c1) || 0) % G1.order + G1.order) % G1.order;
+  const c2 = ((Number(prof.c2) || 0) % G2.order + G2.order) % G2.order;
+  const c3 = ((Number(prof.c3) || 0) % G3.order + G3.order) % G3.order;
+  const c4 = ((Number(prof.c4) || 0) % G4.order + G4.order) % G4.order;
+  const tuple = [c1, c2, c3, c4];
+  const rawOrbit = G1.conjClass(c1);
+  const orbitG1 = [c1, ...rawOrbit.filter(x => x !== c1)];
+  const word = `${G1.formatWord(c1)} ${G2.formatWord(c2)} ${G3.formatWord(c3)} ${G4.formatWord(c4)}`;
+  const wordTex = `${formatWordLatexOf(G1, c1)}\\,${formatWordLatexOf(G2, c2)}\\,${formatWordLatexOf(G3, c3)}\\,${formatWordLatexOf(G4, c4)}`;
+  const sym = String(prof.symbol || "X").trim() || "X";
+  const safeName = String(prof.name || "Custom State").trim() || "Custom State";
+  const useCustomPos = Boolean(prof.useCustomPos);
+  const customPos = useCustomPos
+    ? [Number(prof.posX) || 5.0, Number(prof.posY) || 5.0, Number(prof.posZ) || 5.0]
+    : null;
+  return makeParticleSpecies({
+    id: prof.id,
+    name: `${safeName} [Custom]`,
+    symbol: sym,
+    symbolTex: `\\text{${escapeLatexText(sym)}}`,
+    word,
+    wordTex,
+    tupleStr: formatGStarTuple(tuple),
+    c1,
+    orbitG1,
+    c2,
+    c3,
+    c4,
+    t3L: Number(prof.t3L) || 0,
+    yCharge: Number(prof.yCharge) || 0,
+    baryon: Number(prof.baryon) || 0,
+    lepton: Number(prof.lepton) || 0,
+    gens: inferActiveGensFromTuple(tuple),
+    color: /^#[0-9a-fA-F]{6}$/.test(prof.color || "") ? prof.color : "#38bdf8",
+    isCustom: true,
+    customPos
+  });
+}
+
+function rebuildCustomSpeciesMap() {
+  customSpeciesMap.clear();
+  for (const prof of customProfiles) {
+    if (!prof || !prof.id) continue;
+    customSpeciesMap.set(prof.id, buildCustomSpecies(prof));
+  }
+}
+
+function loadCustomProfilesFromStorage() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    const raw = window.localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      customProfiles = parsed.filter(p => p && typeof p.id === "string" && p.id.startsWith("custom_"));
+      rebuildCustomSpeciesMap();
+    }
+  } catch (err) {
+    console.warn("Could not load custom G_* profiles:", err);
+  }
+}
+
+function saveCustomProfilesToStorage() {
+  rebuildCustomSpeciesMap();
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(customProfiles));
+    }
+  } catch (err) {
+    console.warn("Could not save custom G_* profiles:", err);
+  }
+}
+
 // ============================================================================
 // COMPACT BIT-PACKED BASE64URL (?z=...) & VERBOSE URL PARAMETER CODEC
 // ============================================================================

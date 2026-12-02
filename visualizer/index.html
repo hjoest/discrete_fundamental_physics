@@ -666,7 +666,9 @@
     </div>
   </dialog>
 
+  <script src="i18n_en.js"></script>
   <script src="discrete_fundamental_physics.js"></script>
+  <script src="presets.js"></script>
   <script src="url_parameter_compression.js"></script>
   <script>
     "use strict";
@@ -1198,10 +1200,10 @@
             <span class="word-pill">${tex(`${formatGStarTupleLatex(st.tuple)} \\in G_\\star`)}</span>
           </div>
           <div class="inspect-meta">
-            <span>${tex(`G_1{:}\\; ${G1.formatWordLatex(c1)}\\;(${c1ClsTex})`)}</span>
-            <span>${tex(`G_2{:}\\; ${G2.formatWordLatex(c2)}`)}</span>
-            <span>${tex(`G_3{:}\\; ${G3.formatWordLatex(c3)}`)}</span>
-            <span>${tex(`G_4{:}\\; ${G4.formatWordLatex(c4)}`)}</span>
+            <span>${tex(`G_1{:}\\; ${formatWordLatexOf(G1, c1)}\\;(${c1ClsTex})`)}</span>
+            <span>${tex(`G_2{:}\\; ${formatWordLatexOf(G2, c2)}`)}</span>
+            <span>${tex(`G_3{:}\\; ${formatWordLatexOf(G3, c3)}`)}</span>
+            <span>${tex(`G_4{:}\\; ${formatWordLatexOf(G4, c4)}`)}</span>
             <span>${tex(`Q_{\\mathrm{em}} = ${fmtThirdTex(st.species.qEm3)},\\; B - L = ${fmtThirdTex(st.species.bl3)}`)}</span>
             <span>${tex(`J^{\\mathrm{ab}} = (${jAb.map(fmtZ3).join(", ")})`)}</span>
           </div>
