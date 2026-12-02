@@ -184,34 +184,7 @@ function buildGroupToddCoxeter(numGens, genSyms, rels) {
     return Array.from(s);
   }
 
-  function toUnicodeSup(exp) {
-    const supMap = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-    return String(exp).split("").map(ch => supMap[ch] || ch).join("");
-  }
-
-  function compressRuns(w) {
-    const runs = [];
-    for (const g of w) {
-      const base = g < numGens ? genSyms[g] : genSyms[g - numGens];
-      const sgn = g < numGens ? 1 : -1;
-      if (runs.length > 0 && runs[runs.length - 1].base === base) {
-        runs[runs.length - 1].exp += sgn;
-      } else {
-        runs.push({ base, exp: sgn });
-      }
-    }
-    return runs.filter(r => r.exp !== 0);
-  }
-
-  function formatWord(c) {
-    const w = words[c];
-    if (!w || w.length === 0) return "1";
-    const runs = compressRuns(w);
-    if (runs.length === 0) return "1";
-    return runs.map(r => (r.exp === 1 ? r.base : `${r.base}${toUnicodeSup(r.exp)}`)).join("·");
-  }
-
-  return { order: n, action, words, mul, inv, evalWord, conj, conjClass, compressRuns, formatWord };
+  return { order: n, numGens, genSyms, action, words, mul, inv, evalWord, conj, conjClass };
 }
 
 // Build G_1, G_2, G_3, G_4 purely from the 7-generator presentation of Definition 2.1:
@@ -275,11 +248,6 @@ function orderGStar(g) {
     cur = mulGStar(cur, g);
   }
   return -1;
-}
-
-// Format any G_* element as a 4-tuple of reduced generator words (never internal Todd-Coxeter array
-function formatGStarTuple(g) {
-  return `(${G1.formatWord(g[0])}, ${G2.formatWord(g[1])}, ${G3.formatWord(g[2])}, ${G4.formatWord(g[3])})`;
 }
 
 // 2. RECONSTRUCT 3D VELOCITY VECTORS & 2-STEP CAUSAL DIAMONDS PURELY FROM G1.mul
@@ -541,11 +509,6 @@ function kirchhoffCurrent(g) {
   return [G2_AB[g[1]], G3_AB_U[g[2]], G3_AB_V[g[2]], g[3]];
 }
 
-function fmtZ3(n) {
-  const m = ((n % 3) + 3) % 3;
-  return m === 0 ? "0" : (m === 1 ? "+1" : "−1");
-}
-
 // 3. SINGLE-ANCHOR MASS DERIVATION FROM M_Z = 91.1876 GeV & G_* GROUP ORDERS
 const M_Z_ANCHOR_GEV = 91.1876;
 
@@ -709,16 +672,6 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   return GSTAR_DERIVED_SCALES.leptonGenMassGeV[genIdx];
 }
 
-function inferActiveGensFromTuple(tuple) {
-  const [c1, c2, c3, c4] = tuple;
-  const gens = new Set();
-  for (const sym of (G1.words[c1] || [])) gens.add(sym % 2 === 0 ? "r" : "t");
-  for (const sym of (G2.words[c2] || [])) gens.add(sym % 2 === 0 ? "F" : "P");
-  for (const sym of (G3.words[c3] || [])) gens.add(sym % 2 === 0 ? "uf" : "vf");
-  if ((G4.words[c4] || []).length > 0) gens.add("q");
-  return [...gens];
-}
-
 function makeParticleSpecies(spec) {
   const baseTuple = [spec.c1, spec.c2, spec.c3, spec.c4];
   const orbitG1 = spec.orbitG1 || G1.conjClass(spec.c1);
@@ -726,18 +679,8 @@ function makeParticleSpecies(spec) {
   const baryon = spec.baryon ?? 0, lepton = spec.lepton ?? 0;
   const qEm = t3L + yCharge, qEm3 = Math.round(qEm * 3);
   const bl3 = Math.round((baryon - lepton) * 3);
-  const meta = (typeof SP_EN !== "undefined" && SP_EN[spec.id]) || null;
-  const word = spec.word || (meta ? meta[3] : formatGStarTuple(baseTuple));
-  const wordTex = spec.wordTex || (meta ? meta[4] : word);
-  return {
+  const sp = {
     id: spec.id,
-    name: spec.name || (meta ? meta[0] : spec.id),
-    symbol: spec.symbol || (meta ? meta[1] : spec.id),
-    symbolTex: spec.symbolTex || (meta ? meta[2] : spec.id),
-    word, wordTex,
-    tupleStr: spec.tupleStr || (meta ? meta[5] : formatGStarTuple(baseTuple)),
-    color: spec.color || (meta ? meta[6] : (typeof TH !== "undefined" ? TH.defCol : "#38bdf8")),
-    gens: spec.gens || inferActiveGensFromTuple(baseTuple),
     c1: spec.c1, c2: spec.c2, c3: spec.c3, c4: spec.c4,
     isCustom: Boolean(spec.isCustom),
     isUncataloged: Boolean(spec.isUncataloged),
@@ -747,6 +690,7 @@ function makeParticleSpecies(spec) {
     baseTuple, orbitG1, orbitSet: new Set(orbitG1),
     order: orderGStar(baseTuple)
   };
+  return typeof enrichSpeciesDisplay === "function" ? enrichSpeciesDisplay(sp, spec) : sp;
 }
 
 function spDef(id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1) {
@@ -765,17 +709,6 @@ function sliderToEnergyGeV(sp, sliderVal) {
   // Massless particle (m_0 = 0): sweep beam energy from the G_*-derived electron mass scale m_e up to eMax
   const eMin = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
   return eMin * Math.pow(eMax / eMin, u);
-}
-
-// Format relativistic velocity beta = v/c without EVER rounding a massive particle (m > 0) up to 1.00 c!
-function formatBetaSpeed(beta, isMassless) {
-  if (isMassless) return "1.000";
-  if (beta <= 0) return "0.000";
-  if (beta < 0.99) return beta.toFixed(2);
-  if (beta < 0.999) return beta.toFixed(3);
-  if (beta < 0.9999) return beta.toFixed(4);
-  if (beta < 0.99999) return beta.toFixed(5);
-  return "0.99999";
 }
 
 function computeBeamKinematics(sp, sliderVal) {
@@ -1287,10 +1220,7 @@ const state = {
 };
 
 let currentSimulation = null;
-let isApplyingUrlState = false;
 let lastDefaultSecondaryChannel = "";
-
-const SPECIES_ID_TO_IDX = new Map(ALL_SPECIES_LIST.map((sp, idx) => [sp.id, idx]));
 
 // 6. DISCRETE CAUSAL POSET EVOLUTION ON [0, L]^3 x [0, T_max] & 3D PROBABILITY CLOUD ENGINE
 
@@ -2203,12 +2133,6 @@ function project3D(pt, width, height) {
   };
 }
 
-function hexToRgb(hex) {
-  const h = hex.replace("#", "");
-  const num = parseInt(h, 16);
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-}
-
 function drawArena() {
   if (!canvas || !ctx) return;
   const rect = canvas.getBoundingClientRect();
@@ -2300,7 +2224,7 @@ function drawArena() {
         const sp = project3D(pt, W, H);
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = sh === 4 ? "rgba(253,224,71,0.34)" : (sh === 2 ? "rgba(167,139,250,0.3)" : "rgba(56,189,248,0.34)");
+        ctx.fillStyle = TH.shellFill[sh] || TH.shellFill[1];
         ctx.fill();
       }
     }
@@ -2509,48 +2433,34 @@ function drawArena() {
     curSlice.incoming.forEach((ic, idx) => {
       if (ic.stats.totalProb < 0.04) return;
       const cp = project3D(ic.stats.centroid, W, H);
-      const effV = formatBetaSpeed(ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0);
-      const txt = `${ic.state.species.symbol} ⟨x⟩ ${formatGStarTuple(ic.state.tuple)} · v=${effV}c`;
       ctx.font = TH.lblFont;
       ctx.fillStyle = TH.lblCol;
-      ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
+      ctx.fillText(T.stLbl(ic.state.species.symbol, ic.state.tuple, ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
     });
 
-    // Outgoing cloud labels
     if (state.selectedBranch || (curSlice.outgoing.length > 0 && curSlice.outgoing.every(oc => oc.isCollapsedBranch))) {
       curSlice.outgoing.forEach((oc, idx) => {
         if (oc.stats.totalProb < 0.03) return;
         const cp = project3D(oc.stats.centroid, W, H);
-        const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
-        const txt = `${oc.species.symbol} ⟨x⟩ ${formatGStarTuple(oc.tuple)} · v=${effV}c`;
         ctx.font = TH.lblFont;
         ctx.fillStyle = TH.lblCol;
-        ctx.fillText(txt, cp.x + 25, cp.y - 7 + idx * 13);
+        ctx.fillText(T.stLbl(oc.species.symbol, oc.tuple, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
       });
     } else if (curSlice.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
-      // Label each distinct outgoing species shell in the expanding 3D superposition cloud
       const labeledSpecies = new Set();
       const minLabelProb = Math.min(0.005, 0.25 / Math.max(1, curSlice.outgoing.length));
       for (const oc of curSlice.outgoing) {
         if (labeledSpecies.has(oc.species.id) || oc.stats.totalProb < minLabelProb) continue;
         labeledSpecies.add(oc.species.id);
         const cp = project3D(oc.stats.centroid, W, H);
-        const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
-        const shellNote = oc.isOnShell ? `v=${effV}c` : T.off;
-        const txt = `${oc.species.symbol} ${T.cloud} [${G1.formatWord(oc.c1)} · ${shellNote}]`;
         ctx.font = TH.cloudFont;
         ctx.fillStyle = oc.species.color;
-        ctx.fillText(txt, cp.x + 22, cp.y - 5);
+        ctx.fillText(T.clLbl(oc.species.symbol, oc.c1, oc.isOnShell, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 22, cp.y - 5);
       }
     }
   }
 
-  const hudCountsEl = typeof document !== "undefined" ? document.getElementById("hud-cayley-counts") : null;
-  if (hudCountsEl && typeof tex === "function") {
-    const totalRays = currentSimulation.solved.factorizations.reduce((s, f) => s + f.rays.length, 0);
-    const reactPct = Math.round(curSlice.cumulativeReactedProb * 100);
-    hudCountsEl.innerHTML = tex(T.hudTex(stepIdx, totalActiveSites, totalDiamondsDrawn, reactPct, totalRays));
-  }
+  return { stepIdx, totalActiveSites, totalDiamondsDrawn, curSlice };
 }
 
 // Pure headless simulation runner (shared by index.html and minimal.html)
@@ -2652,51 +2562,5 @@ function advanceArenaTime(dtSec) {
   }
   state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, nextT));
   return state.arenaTime;
-}
-
-// Auto-boot for minimal.html (non-interactive full-window arena when #preset-select is absent)
-if (typeof window !== "undefined" && typeof document !== "undefined") {
-  window.addEventListener("DOMContentLoaded", () => {
-    if (document.getElementById("preset-select")) return;
-    if (!canvas) {
-      canvas = document.getElementById("arena-canvas");
-      ctx = canvas ? canvas.getContext("2d") : null;
-      if (typeof ResizeObserver !== "undefined" && canvas) {
-        new ResizeObserver(resizeCanvas).observe(canvas);
-      }
-    }
-    if (typeof loadCustomProfilesFromStorage === "function") loadCustomProfilesFromStorage();
-    let tInit = 0.00;
-    if (typeof applyUrlQueryToState === "function") {
-      const res = applyUrlQueryToState(window.location.search);
-      if (res) tInit = res.tInit;
-    }
-    runCayleySimulation();
-    if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
-      const numFacts = currentSimulation.solved.factorizations.length;
-      if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
-        state.selectedBranch = null;
-        runCayleySimulation();
-      }
-    }
-    state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
-    const simLink = document.getElementById("btn-open-sim");
-    if (simLink && typeof buildCompactShareUrl === "function") {
-      const syncSimHref = () => { simLink.href = buildCompactShareUrl("index.html"); };
-      syncSimHref();
-      simLink.addEventListener("click", syncSimHref);
-      simLink.addEventListener("pointerenter", syncSimHref);
-    }
-    resizeCanvas();
-    let lastTs = performance.now();
-    function minimalLoop(now) {
-      const dtSec = Math.min(0.1, (now - lastTs) / 1000);
-      lastTs = now;
-      if (state.playing) advanceArenaTime(dtSec);
-      drawArena();
-      requestAnimationFrame(minimalLoop);
-    }
-    requestAnimationFrame(minimalLoop);
-  });
 }
 

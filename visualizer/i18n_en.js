@@ -47,7 +47,9 @@ const T = {
   uncSymTex: (wT) => `\\text{Uncataloged } ${wT}`,
   uncTex: (wT) => `\\text{Uncataloged } G_\\star \\text{ Word: } ${wT}`,
   hudTex: (step, sites, diam, pct, rays) =>
-    `\\text{Slice } \\Sigma_{${step}}{:}\\; ${sites}\\;\\mathbb{Z}[\\phi]^3\\text{ Cloud Sites} \\;\\cdot\\; ${diam}\\;G_1\\text{ Diamonds} \\;\\cdot\\; \\text{Overlap Reacted: } ${pct}\\% \\;(${rays}\\text{ rays})`
+    `\\text{Slice } \\Sigma_{${step}}{:}\\; ${sites}\\;\\mathbb{Z}[\\phi]^3\\text{ Cloud Sites} \\;\\cdot\\; ${diam}\\;G_1\\text{ Diamonds} \\;\\cdot\\; \\text{Overlap Reacted: } ${pct}\\% \\;(${rays}\\text{ rays})`,
+  stLbl: (sym, tuple, beta, isMassless) => `${sym} ⟨x⟩ ${formatGStarTuple(tuple)} · v=${formatBetaSpeed(beta, isMassless)}c`,
+  clLbl: (sym, c1, isOnShell, beta, isMassless) => `${sym} ${T.cloud} [${formatWordOf(G1, c1)} · ${isOnShell ? `v=${formatBetaSpeed(beta, isMassless)}c` : T.off}]`
 };
 
 // Canvas styling palette & typography (kept separate from mathematical model)
@@ -61,6 +63,7 @@ const TH = {
   axisFont: "600 11px ui-monospace, monospace",
   axisCol: "#7b90b5",
   shellCol: "rgba(123, 144, 181, 0.28)",
+  shellFill: { 1: "rgba(56,189,248,0.34)", 2: "rgba(167,139,250,0.3)", 4: "rgba(253,224,71,0.34)" },
   lblFont: "700 10.5px ui-monospace, monospace",
   lblCol: "#f0f6ff",
   cloudFont: "700 10px ui-monospace, monospace",
@@ -71,58 +74,133 @@ const TH = {
 
 // Particle display metadata: [name, symbol, symbolTex, word, wordTex, tupleStr, color]
 const SP_EN = {
-  photon: ["Photon (γ)","γ","\\\\gamma","r F²","r\\\\,F^2","(r, F², 1, 1)","#facc15"],
-  gluon_10: ["Gluon g(1,0) [u_c]","g(1,0)","g(1,0)","r u_c","r\\\\,u_c","(r, u_c, 1, 1)","#fb923c"],
-  gluon_01: ["Gluon g(0,1) [v_c]","g(0,1)","g(0,1)","r v_c","r\\\\,v_c","(r, v_c, 1, 1)","#f97316"],
-  gluon_11: ["Gluon g(1,1) [u_c v_c]","g(1,1)","g(1,1)","r u_c v_c","r\\\\,u_c v_c","(r, u_c v_c, 1, 1)","#ea580c"],
-  w_plus: ["Weak Boson W⁺ (Q = +1, Y = 0)","W⁺","W^+","r F₁","r\\\\,F_1","(r, F₁, 1, 1)","#2dd4bf"],
-  w_minus: ["Weak Boson W⁻ (Q = −1, Y = 0)","W⁻","W^-","r F₁⁻¹","r\\\\,F_1^{-1}","(r, F₁⁻¹, 1, 1)","#a855f7"],
-  z_boson: ["Weak Boson Z⁰ (Q = 0, Y = 0)","Z⁰","Z^0","r F₃","r\\\\,F_3","(r, F₃, 1, 1)","#e879f9"],
-  electron: ["Electron (e⁻, Shell 1)","e⁻","e^-","t F₁⁻¹ u_f q","t\\\\,F_1^{-1}\\\\,u_f\\\\,q","(t, F₁⁻¹, u_f, q)","#38bdf8"],
-  positron: ["Positron (e⁺)","e⁺","e^+","t⁻¹ F₁ u_f⁻¹ q⁻¹","t^{-1}\\\\,F_1\\\\,u_f^{-1}\\\\,q^{-1}","(t⁻¹, F₁, u_f⁻¹, q⁻¹)","#f472b6"],
-  electron_boosted: ["Boosted Electron (e⁻, Shell 2)","e⁻_boost","e^-_{\\\\mathrm{boost}}","z₁ s F² F₁⁻¹ u_f q","z_1 s\\\\,F^2 F_1^{-1}\\\\,u_f\\\\,q","(z₁ s, F² F₁⁻¹, u_f, q)","#a78bfa"],
-  muon: ["Muon (μ⁻, Gen 2)","μ⁻","\\\\mu^-","t F₁⁻¹ u_f v_f q","t\\\\,F_1^{-1}\\\\,u_f v_f\\\\,q","(t, F₁⁻¹, u_f v_f, q)","#60a5fa"],
-  muon_plus: ["Antimuon (μ⁺, Gen 2)","μ⁺","\\\\mu^+","t⁻¹ F₁ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\\\,F_1\\\\,(u_f v_f)^{-1}\\\\,q^{-1}","(t⁻¹, F₁, (u_f v_f)⁻¹, q⁻¹)","#f472b6"],
-  muon_R: ["Right-Handed Muon (μ⁻_R)","μ⁻_R","\\\\mu^-_R","z₁ t P̄ v_f u_f q⁻¹","z_1 t\\\\,\\\\bar{P}\\\\,v_f u_f\\\\,q^{-1}","(z₁ t, P̄, v_f u_f, q⁻¹)","#818cf8"],
-  tau: ["Tau Lepton (τ⁻, Gen 3)","τ⁻","\\\\tau^-","t F₁⁻¹ u_f v_f² q","t\\\\,F_1^{-1}\\\\,u_f v_f^2\\\\,q","(t, F₁⁻¹, u_f v_f², q)","#3b82f6"],
-  tau_plus: ["Antitau Lepton (τ⁺, Gen 3)","τ⁺","\\\\tau^+","t⁻¹ F₁ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\\\,F_1\\\\,(u_f v_f^2)^{-1}\\\\,q^{-1}","(t⁻¹, F₁, (u_f v_f²)⁻¹, q⁻¹)","#f472b6"],
-  nu_e: ["Electron Neutrino (ν_e)","ν_e","\\\\nu_e","t u_f q","t\\\\,u_f\\\\,q","(t, 1, u_f, q)","#67e8f9"],
-  anti_nu_e: ["Electron Antineutrino (ν̄_e)","ν̄_e","\\\\bar{\\\\nu}_e","t⁻¹ u_f⁻¹ q⁻¹","t^{-1}\\\\,u_f^{-1}\\\\,q^{-1}","(t⁻¹, 1, u_f⁻¹, q⁻¹)","#a5f3fc"],
-  nu_e_boosted: ["Boosted Neutrino (ν_e, Shell 2)","ν_e*","\\\\nu_{e,\\\\mathrm{boost}}","s u_f q","s\\\\,u_f\\\\,q","(s, 1, u_f, q)","#22d3ee"],
-  nu_mu: ["Muon Neutrino (ν_μ)","ν_μ","\\\\nu_\\\\mu","t u_f v_f q","t\\\\,u_f v_f\\\\,q","(t, 1, u_f v_f, q)","#22d3ee"],
-  anti_nu_mu: ["Muon Antineutrino (ν̄_μ)","ν̄_μ","\\\\bar{\\\\nu}_\\\\mu","t⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\\\,(u_f v_f)^{-1}\\\\,q^{-1}","(t⁻¹, 1, (u_f v_f)⁻¹, q⁻¹)","#a5f3fc"],
-  nu_tau: ["Tau Neutrino (ν_τ)","ν_τ","\\\\nu_\\\\tau","t u_f v_f² q","t\\\\,u_f v_f^2\\\\,q","(t, 1, u_f v_f², q)","#06b6d4"],
-  anti_nu_tau: ["Tau Antineutrino (ν̄_τ)","ν̄_τ","\\\\bar{\\\\nu}_\\\\tau","t⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\\\,(u_f v_f^2)^{-1}\\\\,q^{-1}","(t⁻¹, 1, (u_f v_f²)⁻¹, q⁻¹)","#cffafe"],
-  quark_R: ["Down Quark d_R (Color Red, Q = −1/3)","d_R","d_R","z₁ s P u_c u_f q","z_1 s\\\\,P u_c\\\\,u_f\\\\,q","(z₁ s, P u_c, u_f, q)","#f87171"],
-  quark_G: ["Down Quark d_G (Color Green, Q = −1/3)","d_G","d_G","t⁻¹ P u_f q","t^{-1}\\\\,P\\\\,u_f\\\\,q","(t⁻¹, P, u_f, q)","#4ade80"],
-  quark_B: ["Up Quark u_B (Color Blue, Q = +2/3)","u_B","u_B","t P u_c² u_f q","t\\\\,P u_c^2\\\\,u_f\\\\,q","(t, P u_c², u_f, q)","#60a5fa"],
-  antiquark_u: ["Antiup Quark ū_B (Anti-Blue, Q = −2/3)","ū_B","\\\\bar{u}_B","t⁻¹ (P u_c²)⁻¹ u_f⁻¹ q⁻¹","t^{-1}\\\\,(P u_c^2)^{-1}\\\\,u_f^{-1}\\\\,q^{-1}","(t⁻¹, (P u_c²)⁻¹, u_f⁻¹, q⁻¹)","#93c5fd"],
-  antiquark_R: ["Antidown Quark d̄_R (Anti-Red, Q = +1/3)","d̄_R","\\\\bar{d}_R","(z₁s)⁻¹ (P u_c)⁻¹ u_f⁻¹ q⁻¹","(z_1 s)^{-1}\\\\,(P u_c)^{-1}\\\\,u_f^{-1}\\\\,q^{-1}","((z₁s)⁻¹, (P u_c)⁻¹, u_f⁻¹, q⁻¹)","#fb7185"],
-  quark_c: ["Charm Quark c_R (Gen 2, Q = +2/3)","c_R","c_R","t P u_c u_f v_f q","t\\\\,P u_c\\\\,u_f v_f\\\\,q","(t, P u_c, u_f v_f, q)","#fbbf24"],
-  antiquark_c: ["Anticharm Quark c̄_R (Gen 2, Q = −2/3)","c̄_R","\\\\bar{c}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\\\,(P u_c)^{-1}\\\\,(u_f v_f)^{-1}\\\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)","#fde68a"],
-  quark_s: ["Strange Quark s_R (Gen 2, Q = −1/3)","s_R","s_R","t P u_c u_f v_f q","t\\\\,P u_c\\\\,u_f v_f\\\\,q","(t, P u_c, u_f v_f, q)","#34d399"],
-  antiquark_s: ["Antistrange Quark s̄_R (Gen 2, Q = +1/3)","s̄_R","\\\\bar{s}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\\\,(P u_c)^{-1}\\\\,(u_f v_f)^{-1}\\\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)","#a7f3d0"],
-  quark_t: ["Top Quark t_R (Gen 3, Q = +2/3)","t_R","t_R","t P u_c u_f v_f² q","t\\\\,P u_c\\\\,u_f v_f^2\\\\,q","(t, P u_c, u_f v_f², q)","#f97316"],
-  antiquark_t: ["Antitop Quark t̄_R (Gen 3, Q = −2/3)","t̄_R","\\\\bar{t}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\\\,(P u_c)^{-1}\\\\,(u_f v_f^2)^{-1}\\\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)","#fdba74"],
-  quark_b: ["Bottom Quark b_R (Gen 3, Q = −1/3)","b_R","b_R","t P u_c u_f v_f² q","t\\\\,P u_c\\\\,u_f v_f^2\\\\,q","(t, P u_c, u_f v_f², q)","#a855f7"],
-  antiquark_b: ["Antibottom Quark b̄_R (Gen 3, Q = +1/3)","b̄_R","\\\\bar{b}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\\\,(P u_c)^{-1}\\\\,(u_f v_f^2)^{-1}\\\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)","#d8b4fe"],
-  proton: ["Proton p (uud Baryon, Q = +1)","p","p","z₁ s F₁ P³","z_1 s\\\\,F_1 P^3","(z₁s, F₁P³, 1, 1)","#ef4444"],
-  antiproton: ["Antiproton p̄ (ūūd̄, Q = −1)","p̄","\\\\bar{p}","(z₁s)⁻¹ F₁⁻¹ P⁻³","(z_1 s)^{-1}\\\\,F_1^{-1} P^{-3}","((z₁s)⁻¹, F₁⁻¹P⁻³, 1, 1)","#fca5a5"],
-  neutron: ["Neutron n (udd Baryon, Q = 0)","n","n","z₁ s P³","z_1 s\\\\,P^3","(z₁s, P³, 1, 1)","#94a3b8"],
-  antineutron: ["Antineutron n̄ (ūd̄d̄, Q = 0)","n̄","\\\\bar{n}","(z₁s)⁻¹ P⁻³","(z_1 s)^{-1}\\\\,P^{-3}","((z₁s)⁻¹, P⁻³, 1, 1)","#cbd5e1"],
-  pion_plus: ["Charged Pion π⁺ (ud̄ Meson, Q = +1)","π⁺","\\\\pi^+","z₁ s F₁","z_1 s\\\\,F_1","(z₁s, F₁, 1, 1)","#fb7185"],
-  pion_minus: ["Charged Pion π⁻ (dū Meson, Q = −1)","π⁻","\\\\pi^-","(z₁s)⁻¹ F₁⁻¹","(z_1 s)^{-1}\\\\,F_1^{-1}","((z₁s)⁻¹, F₁⁻¹, 1, 1)","#38bdf8"],
-  pion_0: ["Neutral Pion π⁰ (uū/dd̄ Meson, Q = 0)","π⁰","\\\\pi^0","z₁ s","z_1 s","(z₁s, 1, 1, 1)","#e2e8f0"],
-  kaon_0: ["Neutral Kaon K⁰ (ds̄ Meson, Q = 0)","K⁰","K^0","z₁ s u_f v_f⁻¹ u_f⁻¹","z_1 s\\\\,u_f v_f^{-1} u_f^{-1}","(z₁s, 1, w_f⁻¹v_f⁻¹, 1)","#2dd4bf"],
-  antikaon_0: ["Neutral Antikaon K̄⁰ (sd̄ Meson, Q = 0)","K̄⁰","\\\\bar{K}^0","(z₁s)⁻¹ u_f v_f u_f⁻¹","(z_1 s)^{-1}\\\\,u_f v_f u_f^{-1}","((z₁s)⁻¹, 1, w_f v_f, 1)","#c084fc"],
+  photon: ["Photon (γ)","γ","\\gamma","r F²","r\\,F^2","(r, F², 1, 1)","#facc15"],
+  gluon_10: ["Gluon g(1,0) [u_c]","g(1,0)","g(1,0)","r u_c","r\\,u_c","(r, u_c, 1, 1)","#fb923c"],
+  gluon_01: ["Gluon g(0,1) [v_c]","g(0,1)","g(0,1)","r v_c","r\\,v_c","(r, v_c, 1, 1)","#f97316"],
+  gluon_11: ["Gluon g(1,1) [u_c v_c]","g(1,1)","g(1,1)","r u_c v_c","r\\,u_c v_c","(r, u_c v_c, 1, 1)","#ea580c"],
+  w_plus: ["Weak Boson W⁺ (Q = +1, Y = 0)","W⁺","W^+","r F₁","r\\,F_1","(r, F₁, 1, 1)","#2dd4bf"],
+  w_minus: ["Weak Boson W⁻ (Q = −1, Y = 0)","W⁻","W^-","r F₁⁻¹","r\\,F_1^{-1}","(r, F₁⁻¹, 1, 1)","#a855f7"],
+  z_boson: ["Weak Boson Z⁰ (Q = 0, Y = 0)","Z⁰","Z^0","r F₃","r\\,F_3","(r, F₃, 1, 1)","#e879f9"],
+  electron: ["Electron (e⁻, Shell 1)","e⁻","e^-","t F₁⁻¹ u_f q","t\\,F_1^{-1}\\,u_f\\,q","(t, F₁⁻¹, u_f, q)","#38bdf8"],
+  positron: ["Positron (e⁺)","e⁺","e^+","t⁻¹ F₁ u_f⁻¹ q⁻¹","t^{-1}\\,F_1\\,u_f^{-1}\\,q^{-1}","(t⁻¹, F₁, u_f⁻¹, q⁻¹)","#f472b6"],
+  electron_boosted: ["Boosted Electron (e⁻, Shell 2)","e⁻_boost","e^-_{\\mathrm{boost}}","z₁ s F² F₁⁻¹ u_f q","z_1 s\\,F^2 F_1^{-1}\\,u_f\\,q","(z₁ s, F² F₁⁻¹, u_f, q)","#a78bfa"],
+  muon: ["Muon (μ⁻, Gen 2)","μ⁻","\\mu^-","t F₁⁻¹ u_f v_f q","t\\,F_1^{-1}\\,u_f v_f\\,q","(t, F₁⁻¹, u_f v_f, q)","#60a5fa"],
+  muon_plus: ["Antimuon (μ⁺, Gen 2)","μ⁺","\\mu^+","t⁻¹ F₁ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\,F_1\\,(u_f v_f)^{-1}\\,q^{-1}","(t⁻¹, F₁, (u_f v_f)⁻¹, q⁻¹)","#f472b6"],
+  muon_R: ["Right-Handed Muon (μ⁻_R)","μ⁻_R","\\mu^-_R","z₁ t P̄ v_f u_f q⁻¹","z_1 t\\,\\bar{P}\\,v_f u_f\\,q^{-1}","(z₁ t, P̄, v_f u_f, q⁻¹)","#818cf8"],
+  tau: ["Tau Lepton (τ⁻, Gen 3)","τ⁻","\\tau^-","t F₁⁻¹ u_f v_f² q","t\\,F_1^{-1}\\,u_f v_f^2\\,q","(t, F₁⁻¹, u_f v_f², q)","#3b82f6"],
+  tau_plus: ["Antitau Lepton (τ⁺, Gen 3)","τ⁺","\\tau^+","t⁻¹ F₁ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\,F_1\\,(u_f v_f^2)^{-1}\\,q^{-1}","(t⁻¹, F₁, (u_f v_f²)⁻¹, q⁻¹)","#f472b6"],
+  nu_e: ["Electron Neutrino (ν_e)","ν_e","\\nu_e","t u_f q","t\\,u_f\\,q","(t, 1, u_f, q)","#67e8f9"],
+  anti_nu_e: ["Electron Antineutrino (ν̄_e)","ν̄_e","\\bar{\\nu}_e","t⁻¹ u_f⁻¹ q⁻¹","t^{-1}\\,u_f^{-1}\\,q^{-1}","(t⁻¹, 1, u_f⁻¹, q⁻¹)","#a5f3fc"],
+  nu_e_boosted: ["Boosted Neutrino (ν_e, Shell 2)","ν_e*","\\nu_{e,\\mathrm{boost}}","s u_f q","s\\,u_f\\,q","(s, 1, u_f, q)","#22d3ee"],
+  nu_mu: ["Muon Neutrino (ν_μ)","ν_μ","\\nu_\\mu","t u_f v_f q","t\\,u_f v_f\\,q","(t, 1, u_f v_f, q)","#22d3ee"],
+  anti_nu_mu: ["Muon Antineutrino (ν̄_μ)","ν̄_μ","\\bar{\\nu}_\\mu","t⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}","(t⁻¹, 1, (u_f v_f)⁻¹, q⁻¹)","#a5f3fc"],
+  nu_tau: ["Tau Neutrino (ν_τ)","ν_τ","\\nu_\\tau","t u_f v_f² q","t\\,u_f v_f^2\\,q","(t, 1, u_f v_f², q)","#06b6d4"],
+  anti_nu_tau: ["Tau Antineutrino (ν̄_τ)","ν̄_τ","\\bar{\\nu}_\\tau","t⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}","(t⁻¹, 1, (u_f v_f²)⁻¹, q⁻¹)","#cffafe"],
+  quark_R: ["Down Quark d_R (Color Red, Q = −1/3)","d_R","d_R","z₁ s P u_c u_f q","z_1 s\\,P u_c\\,u_f\\,q","(z₁ s, P u_c, u_f, q)","#f87171"],
+  quark_G: ["Down Quark d_G (Color Green, Q = −1/3)","d_G","d_G","t⁻¹ P u_f q","t^{-1}\\,P\\,u_f\\,q","(t⁻¹, P, u_f, q)","#4ade80"],
+  quark_B: ["Up Quark u_B (Color Blue, Q = +2/3)","u_B","u_B","t P u_c² u_f q","t\\,P u_c^2\\,u_f\\,q","(t, P u_c², u_f, q)","#60a5fa"],
+  antiquark_u: ["Antiup Quark ū_B (Anti-Blue, Q = −2/3)","ū_B","\\bar{u}_B","t⁻¹ (P u_c²)⁻¹ u_f⁻¹ q⁻¹","t^{-1}\\,(P u_c^2)^{-1}\\,u_f^{-1}\\,q^{-1}","(t⁻¹, (P u_c²)⁻¹, u_f⁻¹, q⁻¹)","#93c5fd"],
+  antiquark_R: ["Antidown Quark d̄_R (Anti-Red, Q = +1/3)","d̄_R","\\bar{d}_R","(z₁s)⁻¹ (P u_c)⁻¹ u_f⁻¹ q⁻¹","(z_1 s)^{-1}\\,(P u_c)^{-1}\\,u_f^{-1}\\,q^{-1}","((z₁s)⁻¹, (P u_c)⁻¹, u_f⁻¹, q⁻¹)","#fb7185"],
+  quark_c: ["Charm Quark c_R (Gen 2, Q = +2/3)","c_R","c_R","t P u_c u_f v_f q","t\\,P u_c\\,u_f v_f\\,q","(t, P u_c, u_f v_f, q)","#fbbf24"],
+  antiquark_c: ["Anticharm Quark c̄_R (Gen 2, Q = −2/3)","c̄_R","\\bar{c}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)","#fde68a"],
+  quark_s: ["Strange Quark s_R (Gen 2, Q = −1/3)","s_R","s_R","t P u_c u_f v_f q","t\\,P u_c\\,u_f v_f\\,q","(t, P u_c, u_f v_f, q)","#34d399"],
+  antiquark_s: ["Antistrange Quark s̄_R (Gen 2, Q = +1/3)","s̄_R","\\bar{s}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f)⁻¹ q⁻¹","t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f)^{-1}\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f)⁻¹, q⁻¹)","#a7f3d0"],
+  quark_t: ["Top Quark t_R (Gen 3, Q = +2/3)","t_R","t_R","t P u_c u_f v_f² q","t\\,P u_c\\,u_f v_f^2\\,q","(t, P u_c, u_f v_f², q)","#f97316"],
+  antiquark_t: ["Antitop Quark t̄_R (Gen 3, Q = −2/3)","t̄_R","\\bar{t}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)","#fdba74"],
+  quark_b: ["Bottom Quark b_R (Gen 3, Q = −1/3)","b_R","b_R","t P u_c u_f v_f² q","t\\,P u_c\\,u_f v_f^2\\,q","(t, P u_c, u_f v_f², q)","#a855f7"],
+  antiquark_b: ["Antibottom Quark b̄_R (Gen 3, Q = +1/3)","b̄_R","\\bar{b}_R","t⁻¹ (P u_c)⁻¹ (u_f v_f²)⁻¹ q⁻¹","t^{-1}\\,(P u_c)^{-1}\\,(u_f v_f^2)^{-1}\\,q^{-1}","(t⁻¹, (P u_c)⁻¹, (u_f v_f²)⁻¹, q⁻¹)","#d8b4fe"],
+  proton: ["Proton p (uud Baryon, Q = +1)","p","p","z₁ s F₁ P³","z_1 s\\,F_1 P^3","(z₁s, F₁P³, 1, 1)","#ef4444"],
+  antiproton: ["Antiproton p̄ (ūūd̄, Q = −1)","p̄","\\bar{p}","(z₁s)⁻¹ F₁⁻¹ P⁻³","(z_1 s)^{-1}\\,F_1^{-1} P^{-3}","((z₁s)⁻¹, F₁⁻¹P⁻³, 1, 1)","#fca5a5"],
+  neutron: ["Neutron n (udd Baryon, Q = 0)","n","n","z₁ s P³","z_1 s\\,P^3","(z₁s, P³, 1, 1)","#94a3b8"],
+  antineutron: ["Antineutron n̄ (ūd̄d̄, Q = 0)","n̄","\\bar{n}","(z₁s)⁻¹ P⁻³","(z_1 s)^{-1}\\,P^{-3}","((z₁s)⁻¹, P⁻³, 1, 1)","#cbd5e1"],
+  pion_plus: ["Charged Pion π⁺ (ud̄ Meson, Q = +1)","π⁺","\\pi^+","z₁ s F₁","z_1 s\\,F_1","(z₁s, F₁, 1, 1)","#fb7185"],
+  pion_minus: ["Charged Pion π⁻ (dū Meson, Q = −1)","π⁻","\\pi^-","(z₁s)⁻¹ F₁⁻¹","(z_1 s)^{-1}\\,F_1^{-1}","((z₁s)⁻¹, F₁⁻¹, 1, 1)","#38bdf8"],
+  pion_0: ["Neutral Pion π⁰ (uū/dd̄ Meson, Q = 0)","π⁰","\\pi^0","z₁ s","z_1 s","(z₁s, 1, 1, 1)","#e2e8f0"],
+  kaon_0: ["Neutral Kaon K⁰ (ds̄ Meson, Q = 0)","K⁰","K^0","z₁ s u_f v_f⁻¹ u_f⁻¹","z_1 s\\,u_f v_f^{-1} u_f^{-1}","(z₁s, 1, w_f⁻¹v_f⁻¹, 1)","#2dd4bf"],
+  antikaon_0: ["Neutral Antikaon K̄⁰ (sd̄ Meson, Q = 0)","K̄⁰","\\bar{K}^0","(z₁s)⁻¹ u_f v_f u_f⁻¹","(z_1 s)^{-1}\\,u_f v_f u_f^{-1}","((z₁s)⁻¹, 1, w_f v_f, 1)","#c084fc"],
   higgs_00: ["Light SM Higgs h⁰ (125.7 GeV)","h⁰","h^0","r²","r^2","(r², 1, 1, 1)","#34d399"],
-  higgs_01: ["Chiral Flavon-Higgs H_e(0,1)","H_e(0,1)","H_e(0,1)","z₁ P̄ F₁ v_f q","z_1\\\\,\\\\bar{P} F_1\\\\,v_f\\\\,q","(z₁, P̄F₁, v_f, q)","#10b981"],
-  heavy_higgs_A0: ["Heavy 2HDM Higgs A⁰ / H⁰ (2.46 TeV)","A⁰","A^0","z₁ u_f q","z_1\\\\,u_f\\\\,q","(z₁, 1, u_f, q)","#059669"],
-  wimp_0: ["WIMP Dark Matter Φ⁰_DM (2.46 TeV)","Φ⁰_DM","\\\\Phi^0_{\\\\mathrm{DM}}","z₁ F₃","z_1\\\\,F_3","(z₁, F₃, 1, 1)","#c084fc"],
-  wimp_plus: ["WIMP Triplet Partner Φ⁺_DM","Φ⁺_DM","\\\\Phi^+_{\\\\mathrm{DM}}","t F₁","t\\\\,F_1","(t, F₁, 1, 1)","#f472b6"],
-  wimp_minus: ["WIMP Triplet Partner Φ⁻_DM","Φ⁻_DM","\\\\Phi^-_{\\\\mathrm{DM}}","t⁻¹ F₁⁻¹","t^{-1}\\\\,F_1^{-1}","(t⁻¹, F₁⁻¹, 1, 1)","#818cf8"],
+  higgs_01: ["Chiral Flavon-Higgs H_e(0,1)","H_e(0,1)","H_e(0,1)","z₁ P̄ F₁ v_f q","z_1\\,\\bar{P} F_1\\,v_f\\,q","(z₁, P̄F₁, v_f, q)","#10b981"],
+  heavy_higgs_A0: ["Heavy 2HDM Higgs A⁰ / H⁰ (2.46 TeV)","A⁰","A^0","z₁ u_f q","z_1\\,u_f\\,q","(z₁, 1, u_f, q)","#059669"],
+  wimp_0: ["WIMP Dark Matter Φ⁰_DM (2.46 TeV)","Φ⁰_DM","\\Phi^0_{\\mathrm{DM}}","z₁ F₃","z_1\\,F_3","(z₁, F₃, 1, 1)","#c084fc"],
+  wimp_plus: ["WIMP Triplet Partner Φ⁺_DM","Φ⁺_DM","\\Phi^+_{\\mathrm{DM}}","t F₁","t\\,F_1","(t, F₁, 1, 1)","#f472b6"],
+  wimp_minus: ["WIMP Triplet Partner Φ⁻_DM","Φ⁻_DM","\\Phi^-_{\\mathrm{DM}}","t⁻¹ F₁⁻¹","t^{-1}\\,F_1^{-1}","(t⁻¹, F₁⁻¹, 1, 1)","#818cf8"],
   graviton: ["Graviton (G)","G","G","r","r","(r, 1, 1, 1)","#fde047"]
 };
+
+function toUnicodeSup(exp) {
+  const supMap = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  return String(exp).split("").map(ch => supMap[ch] || ch).join("");
+}
+
+function compressRunsOf(grp, w) {
+  const runs = [];
+  for (const g of w) {
+    const base = g < grp.numGens ? grp.genSyms[g] : grp.genSyms[g - grp.numGens];
+    const sgn = g < grp.numGens ? 1 : -1;
+    if (runs.length > 0 && runs[runs.length - 1].base === base) {
+      runs[runs.length - 1].exp += sgn;
+    } else {
+      runs.push({ base, exp: sgn });
+    }
+  }
+  return runs.filter(r => r.exp !== 0);
+}
+
+function formatWordOf(grp, c) {
+  const w = grp.words[c];
+  if (!w || w.length === 0) return "1";
+  const runs = compressRunsOf(grp, w);
+  if (runs.length === 0) return "1";
+  return runs.map(r => (r.exp === 1 ? r.base : `${r.base}${toUnicodeSup(r.exp)}`)).join("·");
+}
+
+function formatGStarTuple(g) {
+  return `(${formatWordOf(G1, g[0])}, ${formatWordOf(G2, g[1])}, ${formatWordOf(G3, g[2])}, ${formatWordOf(G4, g[3])})`;
+}
+
+function fmtZ3(n) {
+  const m = ((n % 3) + 3) % 3;
+  return m === 0 ? "0" : (m === 1 ? "+1" : "−1");
+}
+
+function formatBetaSpeed(beta, isMassless) {
+  if (isMassless) return "1.000";
+  if (beta <= 0) return "0.000";
+  if (beta < 0.99) return beta.toFixed(2);
+  if (beta < 0.999) return beta.toFixed(3);
+  if (beta < 0.9999) return beta.toFixed(4);
+  if (beta < 0.99999) return beta.toFixed(5);
+  return "0.99999";
+}
+
+function hexToRgb(hex) {
+  const num = parseInt(String(hex || TH.defCol).replace("#", ""), 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function inferActiveGensFromTuple(tuple) {
+  const [c1, c2, c3, c4] = tuple;
+  const gens = new Set();
+  for (const sym of (G1.words[c1] || [])) gens.add(sym % 2 === 0 ? "r" : "t");
+  for (const sym of (G2.words[c2] || [])) gens.add(sym % 2 === 0 ? "F" : "P");
+  for (const sym of (G3.words[c3] || [])) gens.add(sym % 2 === 0 ? "uf" : "vf");
+  if ((G4.words[c4] || []).length > 0) gens.add("q");
+  return [...gens];
+}
+
+function enrichSpeciesDisplay(sp, spec) {
+  const meta = SP_EN[spec.id] || null;
+  const word = spec.word || (meta ? meta[3] : formatGStarTuple(sp.baseTuple));
+  sp.name = spec.name || (meta ? meta[0] : spec.id);
+  sp.symbol = spec.symbol || (meta ? meta[1] : spec.id);
+  sp.symbolTex = spec.symbolTex || (meta ? meta[2] : spec.id);
+  sp.word = word;
+  sp.wordTex = spec.wordTex || (meta ? meta[4] : word);
+  sp.tupleStr = spec.tupleStr || (meta ? meta[5] : formatGStarTuple(sp.baseTuple));
+  sp.color = spec.color || (meta ? meta[6] : TH.defCol);
+  sp.gens = spec.gens || inferActiveGensFromTuple(sp.baseTuple);
+  return sp;
+}
 
 function escapeLatexText(str) {
   return String(str || "X").replace(/[\\{}#$%&_^~]/g, "");
@@ -145,7 +223,7 @@ function formatEnergyTex(eGeV) {
 function formatWordLatexOf(grp, c) {
   const w = grp.words[c];
   if (!w || w.length === 0) return "1";
-  const runs = grp.compressRuns(w);
+  const runs = compressRunsOf(grp, w);
   if (runs.length === 0) return "1";
   return runs.map(r => (r.exp === 1 ? r.base : `${r.base}^{${r.exp}}`)).join("\\,");
 }

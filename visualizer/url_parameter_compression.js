@@ -24,6 +24,8 @@ SOFTWARE.
 "use strict";
 
 const CUSTOM_PROFILES_STORAGE_KEY = "gstar_custom_profiles_v1";
+let isApplyingUrlState = false;
+const SPECIES_ID_TO_IDX = new Map(ALL_SPECIES_LIST.map((sp, idx) => [sp.id, idx]));
 
 function buildCustomSpecies(prof) {
   const c1 = ((Number(prof.c1) || 0) % G1.order + G1.order) % G1.order;
@@ -33,7 +35,7 @@ function buildCustomSpecies(prof) {
   const tuple = [c1, c2, c3, c4];
   const rawOrbit = G1.conjClass(c1);
   const orbitG1 = [c1, ...rawOrbit.filter(x => x !== c1)];
-  const word = `${G1.formatWord(c1)} ${G2.formatWord(c2)} ${G3.formatWord(c3)} ${G4.formatWord(c4)}`;
+  const word = `${formatWordOf(G1, c1)} ${formatWordOf(G2, c2)} ${formatWordOf(G3, c3)} ${formatWordOf(G4, c4)}`;
   const wordTex = `${formatWordLatexOf(G1, c1)}\\,${formatWordLatexOf(G2, c2)}\\,${formatWordLatexOf(G3, c3)}\\,${formatWordLatexOf(G4, c4)}`;
   const sym = String(prof.symbol || "X").trim() || "X";
   const safeName = String(prof.name || "Custom State").trim() || "Custom State";
@@ -590,4 +592,48 @@ function applyUrlQueryToState(searchStr) {
     }
   }
   return parseVerboseUrlParamsToState(params);
+}
+
+// Auto-boot for minimal.html (non-interactive full-window arena when #preset-select is absent)
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  window.addEventListener("DOMContentLoaded", () => {
+    if (document.getElementById("preset-select")) return;
+    if (!canvas) {
+      canvas = document.getElementById("arena-canvas");
+      ctx = canvas ? canvas.getContext("2d") : null;
+      if (typeof ResizeObserver !== "undefined" && canvas) {
+        new ResizeObserver(resizeCanvas).observe(canvas);
+      }
+    }
+    loadCustomProfilesFromStorage();
+    let tInit = 0.00;
+    const res = applyUrlQueryToState(window.location.search);
+    if (res) tInit = res.tInit;
+    runCayleySimulation();
+    if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
+      const numFacts = currentSimulation.solved.factorizations.length;
+      if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
+        state.selectedBranch = null;
+        runCayleySimulation();
+      }
+    }
+    state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
+    const simLink = document.getElementById("btn-open-sim");
+    if (simLink) {
+      const syncSimHref = () => { simLink.href = buildCompactShareUrl("index.html"); };
+      syncSimHref();
+      simLink.addEventListener("click", syncSimHref);
+      simLink.addEventListener("pointerenter", syncSimHref);
+    }
+    resizeCanvas();
+    let lastTs = performance.now();
+    function minimalLoop(now) {
+      const dtSec = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      if (state.playing) advanceArenaTime(dtSec);
+      drawArena();
+      requestAnimationFrame(minimalLoop);
+    }
+    requestAnimationFrame(minimalLoop);
+  });
 }

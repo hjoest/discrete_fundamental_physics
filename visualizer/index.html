@@ -844,7 +844,7 @@
       sp.orbitG1.forEach((c1, idx) => {
         const opt = document.createElement("option");
         opt.value = String(idx);
-        opt.textContent = G1.formatWord(c1);
+        opt.textContent = formatWordOf(G1, c1);
         dirSel.appendChild(opt);
       });
       if (state.slots[slotIdx].orbitIdx >= sp.orbitG1.length) {
@@ -1577,7 +1577,15 @@
         setArenaTime(advanceArenaTime(dtSec));
       }
 
-      drawArena();
+      const stats = drawArena();
+      if (stats) {
+        const hudCountsEl = document.getElementById("hud-cayley-counts");
+        if (hudCountsEl) {
+          const totalRays = currentSimulation.solved.factorizations.reduce((s, f) => s + f.rays.length, 0);
+          const reactPct = Math.round(stats.curSlice.cumulativeReactedProb * 100);
+          hudCountsEl.innerHTML = tex(T.hudTex(stats.stepIdx, stats.totalActiveSites, stats.totalDiamondsDrawn, reactPct, totalRays));
+        }
+      }
       requestAnimationFrame(animate);
     }
 
@@ -1663,7 +1671,7 @@
       if (parsedId !== null) {
         const opt = document.createElement("option");
         opt.value = String(parsedId);
-        opt.textContent = `✓ Exact word: ${G2.formatWord(parsedId)} (ord ${G2.orders ? G2.orders[parsedId] : ""})`;
+        opt.textContent = `✓ Exact word: ${formatWordOf(G2, parsedId)} (ord ${G2.orders ? G2.orders[parsedId] : ""})`;
         g2Sel.appendChild(opt);
         added.add(parsedId);
       }
@@ -1893,7 +1901,7 @@
           if (G1_SHELL[id] !== shIdx) continue;
           const opt = document.createElement("option");
           opt.value = String(id);
-          opt.textContent = `${G1.formatWord(id)}  [${G1_CLASS_NAME[id]}]`;
+          opt.textContent = `${formatWordOf(G1, id)}  [${G1_CLASS_NAME[id]}]`;
           og.appendChild(opt);
         }
         g1Sel.appendChild(og);
@@ -1916,7 +1924,7 @@
       ]);
       customDialogState.g2AllEntries = [];
       for (let id = 0; id < G2.order; id++) {
-        const w = G2.formatWord(id);
+        const w = formatWordOf(G2, id);
         const tag = g2SpecialTags.get(id);
         const label = tag ? `${w}  [${tag}]` : w;
         customDialogState.g2AllEntries.push({
@@ -1933,7 +1941,7 @@
       for (let id = 0; id < G3.order; id++) {
         const opt = document.createElement("option");
         opt.value = String(id);
-        const w = G3.formatWord(id);
+        const w = formatWordOf(G3, id);
         const centerTag = id === id_wf ? " [w_f = [u_f,v_f] ∈ Z]" : (id === G3.inv[id_wf] ? " [w_f⁻¹ ∈ Z]" : "");
         opt.textContent = `${w}${centerTag}`;
         g3Sel.appendChild(opt);
@@ -1945,7 +1953,7 @@
       for (let id = 0; id < G4.order; id++) {
         const opt = document.createElement("option");
         opt.value = String(id);
-        opt.textContent = G4.formatWord(id);
+        opt.textContent = formatWordOf(G4, id);
         g4Sel.appendChild(opt);
       }
 
