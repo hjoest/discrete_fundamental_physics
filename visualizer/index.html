@@ -353,10 +353,13 @@
   <div class="drawer-backdrop" id="help-drawer-backdrop"></div>
   <aside class="help-drawer" id="help-drawer" aria-hidden="true" aria-label="Overview, User Manual, and Paper Links">
     <div class="drawer-header">
-      <h2>Overview, User Manual &amp; Papers</h2>
+      <h2>Physics is a Game of Life...</h2>
       <button type="button" class="btn-drawer-close" id="btn-close-drawer" aria-label="Close help drawer" title="Close (Esc)">✕</button>
     </div>
     <div class="drawer-body">
+      <p style="margin:0;font-size:0.88rem;color:var(--text-0);font-weight:700">
+        ...and the answer to the Ultimate Question isn't 42.
+      </p>
       <section class="drawer-section">
         <h3>1. What We Are Showing Here</h3>
         <p>
@@ -2511,6 +2514,7 @@
       showTrails: false,
       showShells: false,
       showLabels: true,
+      helpOpen: false,
       yaw: -0.64,
       pitch: 0.40,
       zoom: 1.06,
@@ -2552,6 +2556,7 @@
       params.set("trails", state.showTrails ? "1" : "0");
       params.set("shells", state.showShells ? "1" : "0");
       params.set("labels", state.showLabels ? "1" : "0");
+      params.set("help", state.helpOpen ? "1" : "0");
       params.set("yaw", state.yaw.toFixed(2));
       params.set("pitch", state.pitch.toFixed(2));
       params.set("zoom", state.zoom.toFixed(2));
@@ -2669,6 +2674,9 @@
         state.showTrails = parseBool(params.get("trails"), state.showTrails);
         state.showShells = parseBool(params.get("shells"), state.showShells);
         state.showLabels = parseBool(params.get("labels"), state.showLabels);
+        const helpParam = params.has("help") ? params.get("help") : params.get("drawer");
+        state.helpOpen = parseBool(helpParam, false);
+        setHelpDrawerOpen(state.helpOpen, false);
         document.getElementById("btn-toggle-diamonds").classList.toggle("active", state.showDiamonds);
         document.getElementById("btn-toggle-trails").classList.toggle("active", state.showTrails);
         document.getElementById("btn-toggle-shells").classList.toggle("active", state.showShells);
@@ -5373,6 +5381,21 @@
       });
     }
 
+    function setHelpDrawerOpen(open, syncUrl = true) {
+      const drawer = document.getElementById("help-drawer");
+      const backdrop = document.getElementById("help-drawer-backdrop");
+      const isOpen = Boolean(open);
+      state.helpOpen = isOpen;
+      if (drawer) {
+        drawer.classList.toggle("open", isOpen);
+        drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
+      }
+      if (backdrop) {
+        backdrop.classList.toggle("open", isOpen);
+      }
+      if (syncUrl) syncStateToUrl();
+    }
+
     // Boot
     loadCustomProfilesFromStorage();
     initCustomProfileDialog();
@@ -5385,16 +5408,11 @@
       const drawer = document.getElementById("help-drawer");
       const backdrop = document.getElementById("help-drawer-backdrop");
       if (!btnOpen || !drawer || !backdrop) return;
-      const setOpen = (open) => {
-        drawer.classList.toggle("open", open);
-        backdrop.classList.toggle("open", open);
-        drawer.setAttribute("aria-hidden", open ? "false" : "true");
-      };
-      btnOpen.addEventListener("click", () => setOpen(!drawer.classList.contains("open")));
-      if (btnClose) btnClose.addEventListener("click", () => setOpen(false));
-      backdrop.addEventListener("click", () => setOpen(false));
+      btnOpen.addEventListener("click", () => setHelpDrawerOpen(!state.helpOpen));
+      if (btnClose) btnClose.addEventListener("click", () => setHelpDrawerOpen(false));
+      backdrop.addEventListener("click", () => setHelpDrawerOpen(false));
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && drawer.classList.contains("open")) setOpen(false);
+        if (e.key === "Escape" && state.helpOpen) setHelpDrawerOpen(false);
       });
     })();
     window.addEventListener("popstate", () => { loadStateFromUrl(); });
