@@ -3412,6 +3412,13 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       }
     }
     state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
+    const simLink = document.getElementById("btn-open-sim");
+    if (simLink && typeof buildCompactShareUrl === "function") {
+      const syncSimHref = () => { simLink.href = buildCompactShareUrl("index.html"); };
+      syncSimHref();
+      simLink.addEventListener("click", syncSimHref);
+      simLink.addEventListener("pointerenter", syncSimHref);
+    }
     resizeCanvas();
     let lastTs = performance.now();
     function minimalLoop(now) {
