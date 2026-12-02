@@ -100,7 +100,7 @@
         <!-- Slot 1 -->
         <div class="particle-slot" id="slot-box-0">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#38bdf8"></span>Particle 1 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span><span class="slot-dot" style="background:#38bdf8"></span>Particle 1 (at <span class="math-tex" data-tex="t = 0"></span>)<button type="button" class="btn-slot-edit" id="slot-edit-0" style="display:none" title="Edit custom particle profile">✎ Edit</button></span>
             <span id="slot-coset-0" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
@@ -123,7 +123,7 @@
         <!-- Slot 2 -->
         <div class="particle-slot" id="slot-box-1">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#f472b6"></span>Particle 2 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span><span class="slot-dot" style="background:#f472b6"></span>Particle 2 (at <span class="math-tex" data-tex="t = 0"></span>)<button type="button" class="btn-slot-edit" id="slot-edit-1" style="display:none" title="Edit custom particle profile">✎ Edit</button></span>
             <span id="slot-coset-1" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
@@ -146,7 +146,7 @@
         <!-- Slot 3 -->
         <div class="particle-slot disabled" id="slot-box-2">
           <div class="slot-header">
-            <span><span class="slot-dot" style="background:#fbbf24"></span>Particle 3 (at <span class="math-tex" data-tex="t = 0"></span>)</span>
+            <span><span class="slot-dot" style="background:#fbbf24"></span>Particle 3 (at <span class="math-tex" data-tex="t = 0"></span>)<button type="button" class="btn-slot-edit" id="slot-edit-2" style="display:none" title="Edit custom particle profile">✎ Edit</button></span>
             <span id="slot-coset-2" style="color:var(--text-2);font-family:var(--font-mono)"></span>
           </div>
           <div class="slot-grid">
@@ -387,7 +387,7 @@
       <section class="drawer-section">
         <h3>3. Brief User Manual</h3>
         <ul class="drawer-list">
-          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 17 preset reactions or configure 1, 2, or 3 incoming particles, their species, their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the generalized external poset decay delay <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> and secondary decay channel selector whenever a 1-particle decay or unstable Shell-0 resonance is active).</li>
+          <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 17 preset reactions or configure 1, 2, or 3 incoming particles, their species (including <strong>Custom <span class="math-tex" data-tex="G_\star"></span> Profiles</strong> with any <span class="math-tex" data-tex="(g_1, g_2, g_3, g_4) \in G_\star"></span> and optional initial position <span class="math-tex" data-tex="(x_0, y_0, z_0) \in [0, L]^3"></span>), their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the generalized external poset decay delay <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> and secondary decay channel selector whenever a 1-particle decay or unstable Shell-0 resonance is active).</li>
           <li><strong>Cayley Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, additive Paper I charges (<span class="math-tex" data-tex="Q_{\mathrm{em}}, B - L"></span>), and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any outgoing factorization row or <strong>🔍 Step Cayley Solution</strong> to isolate one branch and cycle through its directional rays; click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
           <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Velocity Shells, and Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically encoded in the URL query string—copy or bookmark the browser URL at any time to share the exact simulation state.</li>
@@ -435,6 +435,142 @@
       </section>
     </div>
   </aside>
+
+  <!-- CUSTOM PARTICLE PROFILE MODAL DIALOG -->
+  <dialog id="custom-profile-dialog" class="custom-dialog" closedby="any" aria-labelledby="custom-dialog-title">
+    <div class="cd-header">
+      <h1 id="custom-dialog-title">Custom <span class="math-tex" data-tex="G_\star"></span> Particle Profile</h1>
+      <button type="button" class="btn-drawer-close" id="btn-close-custom-dialog" aria-label="Close custom profile dialog" title="Close (Esc)">✕</button>
+    </div>
+    <div class="cd-body">
+      <div class="cd-section">
+        <div class="cd-section-title">
+          <span>Saved Custom Profiles</span>
+          <button type="button" id="btn-cp-new" style="font-size:0.68rem;padding:3px 8px">+ New Profile</button>
+        </div>
+        <div class="cd-profiles" id="cp-saved-list"></div>
+      </div>
+
+      <div class="cd-section">
+        <div class="cd-section-title"><span>Profile Identity</span></div>
+        <div class="cd-grid-3">
+          <div class="cd-field">
+            <label for="cp-name">Profile Name</label>
+            <input type="text" id="cp-name" value="Custom State" maxlength="40" autofocus />
+          </div>
+          <div class="cd-field">
+            <label for="cp-symbol">Symbol</label>
+            <input type="text" id="cp-symbol" value="X" maxlength="12" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-color">Cloud Color</label>
+            <input type="color" id="cp-color" value="#38bdf8" />
+          </div>
+        </div>
+      </div>
+
+      <div class="cd-section">
+        <div class="cd-section-title">
+          <span>Exact Element <span class="math-tex" data-tex="(g_1, g_2, g_3, g_4) \in G_\star"></span></span>
+          <span style="font-size:0.66rem;color:var(--text-2);font-weight:400;text-transform:none"><span class="math-tex" data-tex="6{,}298{,}560"></span> exact elements</span>
+        </div>
+        <div class="cd-grid-2">
+          <div class="cd-field">
+            <label for="cp-g1-select"><span class="math-tex" data-tex="G_1 = 2I"></span> (120 elements · 5 velocity shells)</label>
+            <select id="cp-g1-select"></select>
+          </div>
+          <div class="cd-field">
+            <label for="cp-g3-select"><span class="math-tex" data-tex="G_3 = \Delta(27)_f"></span> (27 flavor elements)</label>
+            <select id="cp-g3-select"></select>
+          </div>
+        </div>
+        <div class="cd-field">
+          <label for="cp-g2-filter"><span class="math-tex" data-tex="G_2 = \Sigma(216 \times 3)"></span> (648 elements — filter or type word like <code>F*P^3</code>, <code>P*u_c</code>, <code>u_c*v_c</code>, <code>F^2</code>)</label>
+          <div class="cd-grid-2">
+            <input type="search" id="cp-g2-filter" placeholder="Filter or type word (e.g. F*P^3, P*u_c)…" />
+            <select id="cp-g2-select" aria-label="G2 element"></select>
+          </div>
+          <div class="cd-quick-row" id="cp-g2-quick">
+            <button type="button" class="cd-quick-btn" data-g2="1">1</button>
+            <button type="button" class="cd-quick-btn" data-g2="F^2">F² (γ)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F1">F₁ (W⁺)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F3">F₃ (Z⁰)</button>
+            <button type="button" class="cd-quick-btn" data-g2="Pbar">P̄ (e⁻)</button>
+            <button type="button" class="cd-quick-btn" data-g2="u_c">u_c (g)</button>
+            <button type="button" class="cd-quick-btn" data-g2="v_c">v_c (g)</button>
+            <button type="button" class="cd-quick-btn" data-g2="P*u_c">P·u_c (q)</button>
+            <button type="button" class="cd-quick-btn" data-g2="P^3">P³ (n)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F1*P^3">F₁·P³ (p)</button>
+          </div>
+        </div>
+        <div class="cd-grid-2">
+          <div class="cd-field">
+            <label for="cp-g4-select"><span class="math-tex" data-tex="G_4 = \mathbb{Z}_3^{\mathrm{PQ}}"></span> (3 PQ elements)</label>
+            <select id="cp-g4-select"></select>
+          </div>
+          <div class="cd-field" style="justify-content:flex-end">
+            <button type="button" id="btn-cp-infer-charges" style="font-size:0.71rem">Auto-infer <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span> from <span class="math-tex" data-tex="(g_2, g_4)"></span></button>
+          </div>
+        </div>
+        <div class="cd-grid-4">
+          <div class="cd-field">
+            <label for="cp-t3l"><span class="math-tex" data-tex="T_{3L}"></span> (e.g. 0, ±1/2, ±1)</label>
+            <input type="text" id="cp-t3l" value="0" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-y"><span class="math-tex" data-tex="Y"></span> (e.g. 0, 1/6, -1/2)</label>
+            <input type="text" id="cp-y" value="0" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-b"><span class="math-tex" data-tex="B"></span> (e.g. 0, ±1/3, ±1)</label>
+            <input type="text" id="cp-b" value="0" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-l"><span class="math-tex" data-tex="L"></span> (e.g. 0, ±1)</label>
+            <input type="text" id="cp-l" value="0" />
+          </div>
+        </div>
+        <div class="cd-preview" id="cp-live-preview"></div>
+      </div>
+
+      <div class="cd-section">
+        <div class="cd-section-title">
+          <span>Initial 3D Position in <span class="math-tex" data-tex="[0, L]^3"></span></span>
+          <label style="display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;color:var(--text-1);font-weight:600;cursor:pointer">
+            <input type="checkbox" id="cp-use-pos" />
+            <span>Override auto-aim with custom <span class="math-tex" data-tex="(x_0, y_0, z_0)"></span></span>
+          </label>
+        </div>
+        <div class="cd-grid-3" id="cp-pos-inputs">
+          <div class="cd-field">
+            <label for="cp-pos-x">x (0 to L)</label>
+            <input type="number" id="cp-pos-x" min="0.4" max="23.6" step="0.2" value="5.0" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-pos-y">y (0 to L)</label>
+            <input type="number" id="cp-pos-y" min="0.4" max="23.6" step="0.2" value="5.0" />
+          </div>
+          <div class="cd-field">
+            <label for="cp-pos-z">z (0 to L)</label>
+            <input type="number" id="cp-pos-z" min="0.4" max="23.6" step="0.2" value="5.0" />
+          </div>
+        </div>
+        <div class="cd-quick-row" id="cp-pos-quick">
+          <button type="button" class="cd-quick-btn" data-pos="center">Center (L/2, L/2, L/2)</button>
+          <button type="button" class="cd-quick-btn" data-pos="left">Left (0.2L, L/2, L/2)</button>
+          <button type="button" class="cd-quick-btn" data-pos="right">Right (0.8L, L/2, L/2)</button>
+          <button type="button" class="cd-quick-btn" data-pos="offset">Offset Impact (0.2L, 0.65L, L/2)</button>
+        </div>
+      </div>
+    </div>
+    <div class="cd-footer">
+      <button type="button" class="btn-danger" id="btn-cp-delete" style="display:none">Delete Profile</button>
+      <div class="cd-footer-right">
+        <button type="button" id="btn-cp-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="btn-cp-save">Save &amp; Assign to Slot</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     "use strict";
@@ -1637,6 +1773,210 @@
     const ALL_SPECIES_LIST = Object.values(PARTICLE_DICTIONARY);
 
     // ============================================================================
+    // 3b. CUSTOM G_* PARTICLE PROFILES (localStorage-persisted, full G_* picker + (x,y,z))
+    //     Custom profiles NEVER pollute the fixed physical outgoing catalog ALL_SPECIES_LIST.
+    // ============================================================================
+    const CUSTOM_PROFILES_STORAGE_KEY = "gstar_custom_profiles_v1";
+    let customProfiles = [];
+    const customSpeciesMap = new Map();
+
+    function inferActiveGensFromTuple(tuple) {
+      const [c1, c2, c3, c4] = tuple;
+      const gens = new Set();
+      for (const sym of (G1.words[c1] || [])) gens.add(sym < 2 ? "r" : "t");
+      for (const sym of (G2.words[c2] || [])) gens.add(sym < 2 ? "F" : "P");
+      for (const sym of (G3.words[c3] || [])) gens.add(sym < 2 ? "uf" : "vf");
+      if ((G4.words[c4] || []).length > 0) gens.add("q");
+      return [...gens];
+    }
+
+    function parseFractionOrNumber(str) {
+      const s = String(str ?? "0").trim().replace(/\s+/g, "");
+      if (!s) return 0;
+      const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+      if (frac) {
+        const num = parseFloat(frac[1]);
+        const den = parseFloat(frac[2]);
+        if (Number.isFinite(num) && Number.isFinite(den) && Math.abs(den) > 1e-12) return num / den;
+      }
+      const v = parseFloat(s);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function formatFractionInput(val) {
+      const n = Number(val) || 0;
+      if (Math.abs(n) < 1e-9) return "0";
+      for (const den of [1, 2, 3, 6]) {
+        const num = Math.round(n * den);
+        if (Math.abs(n - num / den) < 1e-5) {
+          return den === 1 ? String(num) : `${num}/${den}`;
+        }
+      }
+      return String(Number(n.toFixed(4)));
+    }
+
+    function escapeLatexText(str) {
+      return String(str || "X").replace(/[\\{}#$%&_^~]/g, "");
+    }
+
+    function inferDefaultChargesFromG2G4(c2, c4) {
+      // Exact baryon center z_2 = P^3, proton F_1 P^3, neutron P^3
+      if (c2 === id_p_c2 && c4 === 0) return { t3L: 0.5, yCharge: 0.5, baryon: 1, lepton: 0 };
+      if (c2 === id_pbar_c2 && c4 === 0) return { t3L: -0.5, yCharge: -0.5, baryon: -1, lepton: 0 };
+      if (c2 === id_z2 && c4 === 0) return { t3L: -0.5, yCharge: 0.5, baryon: 1, lepton: 0 };
+      if (c2 === id_z2i && c4 === 0) return { t3L: 0.5, yCharge: -0.5, baryon: -1, lepton: 0 };
+      // Weak Q_8 charged bosons/pions
+      if (c2 === id_F1 && c4 === 0) return { t3L: 1, yCharge: 0, baryon: 0, lepton: 0 };
+      if (c2 === id_F1i && c4 === 0) return { t3L: -1, yCharge: 0, baryon: 0, lepton: 0 };
+      // Color-charged quarks (central triality > 0) with chiral PQ c4 != 0
+      if (G2_CENTRAL_TRIALITY_LEN[c2] > 0 && c4 !== 0) {
+        const sign = c4 === id_q ? 1 : -1;
+        return { t3L: -0.5 * sign, yCharge: (1 / 6) * sign, baryon: (1 / 3) * sign, lepton: 0 };
+      }
+      // Color-singlet leptons (Pbar or Pbar^-1) with chiral PQ c4 != 0
+      if ((c2 === id_Pbar || c2 === G2.inv[id_Pbar]) && c4 !== 0) {
+        const sign = c4 === id_q ? 1 : -1;
+        return { t3L: -0.5 * sign, yCharge: -0.5 * sign, baryon: 0, lepton: sign };
+      }
+      // Neutrinos (c2 = 1, c4 != 0)
+      if (c2 === 0 && c4 !== 0) {
+        const sign = c4 === id_q ? 1 : -1;
+        return { t3L: 0.5 * sign, yCharge: -0.5 * sign, baryon: 0, lepton: sign };
+      }
+      return { t3L: 0, yCharge: 0, baryon: 0, lepton: 0 };
+    }
+
+    function parseG2WordInput(raw) {
+      const cleaned = String(raw || "")
+        .trim()
+        .replace(/⁻¹/g, "^-1")
+        .replace(/⁻²/g, "^-2")
+        .replace(/⁻³/g, "^-3")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/⁴/g, "^4")
+        .replace(/₁/g, "1")
+        .replace(/₂/g, "2")
+        .replace(/₃/g, "3")
+        .replace(/P̄/g, "Pbar");
+      if (!cleaned) return null;
+      if (cleaned === "1" || cleaned.toLowerCase() === "e" || cleaned.toLowerCase() === "id") return 0;
+      const tokens = cleaned.split(/[\s*·.]+/).filter(Boolean);
+      const symTable = {
+        "1": 0,
+        "F": id_F,
+        "P": id_P,
+        "C": id_C,
+        "u_c": id_uc,
+        "uc": id_uc,
+        "v_c": id_vc,
+        "vc": id_vc,
+        "z_2": id_z2,
+        "z2": id_z2,
+        "F1": id_F1,
+        "F_1": id_F1,
+        "F2": id_F2,
+        "F_2": id_F2,
+        "F3": id_F3,
+        "F_3": id_F3,
+        "Pbar": id_Pbar,
+        "pbar": id_Pbar
+      };
+      let acc = 0;
+      for (const tok of tokens) {
+        const m = tok.match(/^([A-Za-z0-9_]+)(?:\^([+-]?\d+))?$/);
+        if (!m) return null;
+        const base = symTable[m[1]];
+        if (base === undefined) return null;
+        const exp = m[2] !== undefined ? parseInt(m[2], 10) : 1;
+        if (!Number.isFinite(exp) || Math.abs(exp) > 36) return null;
+        const stepEl = exp >= 0 ? base : G2.inv[base];
+        for (let k = 0; k < Math.abs(exp); k++) {
+          acc = G2.mul[acc][stepEl];
+        }
+      }
+      return acc;
+    }
+
+    function buildCustomSpecies(prof) {
+      const c1 = ((Number(prof.c1) || 0) % G1.order + G1.order) % G1.order;
+      const c2 = ((Number(prof.c2) || 0) % G2.order + G2.order) % G2.order;
+      const c3 = ((Number(prof.c3) || 0) % G3.order + G3.order) % G3.order;
+      const c4 = ((Number(prof.c4) || 0) % G4.order + G4.order) % G4.order;
+      const tuple = [c1, c2, c3, c4];
+      const rawOrbit = G1.conjClass(c1);
+      const orbitG1 = [c1, ...rawOrbit.filter(x => x !== c1)];
+      const word = `${G1.formatWord(c1)} ${G2.formatWord(c2)} ${G3.formatWord(c3)} ${G4.formatWord(c4)}`;
+      const wordTex = `${G1.formatWordLatex(c1)}\\,${G2.formatWordLatex(c2)}\\,${G3.formatWordLatex(c3)}\\,${G4.formatWordLatex(c4)}`;
+      const sym = String(prof.symbol || "X").trim() || "X";
+      const safeName = String(prof.name || "Custom State").trim() || "Custom State";
+      const useCustomPos = Boolean(prof.useCustomPos);
+      const customPos = useCustomPos
+        ? [Number(prof.posX) || 5.0, Number(prof.posY) || 5.0, Number(prof.posZ) || 5.0]
+        : null;
+      return makeParticleSpecies({
+        id: prof.id,
+        name: `${safeName} [Custom]`,
+        symbol: sym,
+        symbolTex: `\\text{${escapeLatexText(sym)}}`,
+        word,
+        wordTex,
+        tupleStr: formatGStarTuple(tuple),
+        c1,
+        orbitG1,
+        c2,
+        c3,
+        c4,
+        t3L: Number(prof.t3L) || 0,
+        yCharge: Number(prof.yCharge) || 0,
+        baryon: Number(prof.baryon) || 0,
+        lepton: Number(prof.lepton) || 0,
+        gens: inferActiveGensFromTuple(tuple),
+        color: /^#[0-9a-fA-F]{6}$/.test(prof.color || "") ? prof.color : "#38bdf8",
+        isCustom: true,
+        customPos
+      });
+    }
+
+    function rebuildCustomSpeciesMap() {
+      customSpeciesMap.clear();
+      for (const prof of customProfiles) {
+        if (!prof || !prof.id) continue;
+        customSpeciesMap.set(prof.id, buildCustomSpecies(prof));
+      }
+    }
+
+    function loadCustomProfilesFromStorage() {
+      try {
+        if (typeof window === "undefined" || !window.localStorage) return;
+        const raw = window.localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          customProfiles = parsed.filter(p => p && typeof p.id === "string" && p.id.startsWith("custom_"));
+          rebuildCustomSpeciesMap();
+        }
+      } catch (err) {
+        console.warn("Could not load custom G_* profiles:", err);
+      }
+    }
+
+    function saveCustomProfilesToStorage() {
+      rebuildCustomSpeciesMap();
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(customProfiles));
+        }
+      } catch (err) {
+        console.warn("Could not save custom G_* profiles:", err);
+      }
+    }
+
+    function getSpeciesById(id) {
+      return PARTICLE_DICTIONARY[id] || customSpeciesMap.get(id) || null;
+    }
+
+    // ============================================================================
     // 4. AUTOMATIC AXIOM-1.3 CAYLEY-TABLE FACTORIZATION SOLVER
     //    Given incoming coset 4-tuples h_1, ..., h_m in G_*, computes their exact
     //    product h_tot = mulGStar(...) in the Todd-Coxeter Cayley tables and
@@ -1844,11 +2184,23 @@
       //    G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4
       //    and find ALL G_1 coset pairs (a1, b1) in A.orbitG1 x B.orbitG1 with G1.mul[a1][b1] === t1!
       const incomingHasGraviton = incomingStates.some(s => s.species.id === "graviton");
+      // Keep ALL_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic scattering works
+      const incomingCustomList = [];
+      const seenIncomingCustom = new Set();
+      for (const st of incomingStates) {
+        if (st.species.isCustom && !seenIncomingCustom.has(st.species.id)) {
+          seenIncomingCustom.add(st.species.id);
+          incomingCustomList.push(st.species);
+        }
+      }
+      const pairSearchList = incomingCustomList.length > 0
+        ? ALL_SPECIES_LIST.concat(incomingCustomList)
+        : ALL_SPECIES_LIST;
       const seenPairKeys = new Set();
-      for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
-        const A = ALL_SPECIES_LIST[i];
-        for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
-          const B = ALL_SPECIES_LIST[j];
+      for (let i = 0; i < pairSearchList.length; i++) {
+        const A = pairSearchList[i];
+        for (let j = i; j < pairSearchList.length; j++) {
+          const B = pairSearchList[j];
           // Unless an incoming particle is a graviton, exclude tree-level graviton emission from pure SM gauge/matter vertices
           if (!incomingHasGraviton && (A.id === "graviton" || B.id === "graviton")) continue;
           if (!conservesAdditiveCharges([A, B])) continue;
@@ -1953,6 +2305,42 @@
             }
           }
         }
+      }
+
+      // D. If zero cataloged 1-, 2-, or 3-particle factorizations match hTot (e.g., an uncataloged composite or arbitrary custom G_* element),
+      //    emit the exact 1-word Axiom 1.3 fusion state honestly labeled as an Uncataloged G_* Word (never a fake elementary particle).
+      if (factorizations.length === 0) {
+        const rawWord = formatGStarTuple(hTot);
+        const rawWordTex = formatGStarTupleLatex(hTot);
+        const sumT3L = incomingStates.reduce((s, st) => s + (st.species.t3L || 0), 0);
+        const sumY = incomingStates.reduce((s, st) => s + (st.species.yCharge || 0), 0);
+        const sumB = incomingStates.reduce((s, st) => s + (st.species.baryon || 0), 0);
+        const sumL = incomingStates.reduce((s, st) => s + (st.species.lepton || 0), 0);
+        const uncatSp = makeParticleSpecies({
+          id: `uncataloged_${hTot.join("_")}`,
+          name: `Uncataloged G★ Word ${rawWord}`,
+          symbol: `X${rawWord}`,
+          symbolTex: `\\text{Uncataloged } ${rawWordTex}`,
+          word: rawWord,
+          wordTex: rawWordTex,
+          tupleStr: rawWord,
+          c1: hTot[0],
+          c2: hTot[1],
+          c3: hTot[2],
+          c4: hTot[3],
+          t3L: sumT3L,
+          yCharge: sumY,
+          baryon: sumB,
+          lepton: sumL,
+          gens: inferActiveGensFromTuple(hTot),
+          color: "#f472b6",
+          isUncataloged: true
+        });
+        factorizations.push({
+          label: `Uncataloged G_* Word: ${rawWord}`,
+          labelTex: `\\text{Uncataloged } G_\\star \\text{ Word: } ${rawWordTex}`,
+          rays: [[{ species: uncatSp, c1: hTot[0], tuple: hTot.slice() }]]
+        });
       }
 
       return {
@@ -2201,13 +2589,13 @@
         }
         for (let i = 0; i < 3; i++) {
           const spKey = params.get(`s${i + 1}`);
-          if (spKey && PARTICLE_DICTIONARY[spKey]) {
+          if (spKey && getSpeciesById(spKey)) {
             state.slots[i].species = spKey;
           }
           populateOrbitDropdown(i);
           if (params.has(`o${i + 1}`)) {
             const oIdx = parseInt(params.get(`o${i + 1}`), 10);
-            const sp = PARTICLE_DICTIONARY[state.slots[i].species];
+            const sp = getSpeciesById(state.slots[i].species) || PARTICLE_DICTIONARY.electron;
             if (!Number.isNaN(oIdx) && oIdx >= 0 && oIdx < sp.orbitG1.length) {
               state.slots[i].orbitIdx = oIdx;
             }
@@ -2318,7 +2706,11 @@
     }
 
     function populateOrbitDropdown(slotIdx) {
-      const sp = PARTICLE_DICTIONARY[state.slots[slotIdx].species];
+      let sp = getSpeciesById(state.slots[slotIdx].species);
+      if (!sp) {
+        state.slots[slotIdx].species = "electron";
+        sp = PARTICLE_DICTIONARY.electron;
+      }
       const dirSel = document.getElementById(`slot-dir-${slotIdx}`);
       dirSel.innerHTML = "";
       sp.orbitG1.forEach((c1, idx) => {
@@ -2333,23 +2725,74 @@
       dirSel.value = String(state.slots[slotIdx].orbitIdx);
     }
 
-    function initDropdowns() {
+    function refreshAllSpeciesDropdowns() {
       for (let i = 0; i < 3; i++) {
         const sel = document.getElementById(`slot-species-${i}`);
+        if (!sel) continue;
         sel.innerHTML = "";
+        const grpStd = document.createElement("optgroup");
+        grpStd.label = "Standard Model & Cataloged States";
         for (const sp of ALL_SPECIES_LIST) {
           const opt = document.createElement("option");
           opt.value = sp.id;
           opt.textContent = `${sp.name} [${sp.word}]`;
-          sel.appendChild(opt);
+          grpStd.appendChild(opt);
         }
+        sel.appendChild(grpStd);
+
+        const grpCustom = document.createElement("optgroup");
+        grpCustom.label = "Custom G★ Profiles";
+        for (const prof of customProfiles) {
+          const csp = customSpeciesMap.get(prof.id);
+          if (!csp) continue;
+          const opt = document.createElement("option");
+          opt.value = csp.id;
+          const posTag = csp.customPos
+            ? ` @(${csp.customPos.map(v => v.toFixed(1)).join(",")})`
+            : "";
+          opt.textContent = `★ ${prof.name} (${prof.symbol}) ${csp.tupleStr}${posTag}`;
+          grpCustom.appendChild(opt);
+        }
+        const optNew = document.createElement("option");
+        optNew.value = "__custom_new__";
+        optNew.textContent = "＋ Custom Particle (Choose G★ Element & x,y,z)…";
+        grpCustom.appendChild(optNew);
+        sel.appendChild(grpCustom);
+
+        const curSp = getSpeciesById(state.slots[i].species);
+        if (curSp) {
+          sel.value = curSp.id;
+        } else {
+          state.slots[i].species = "electron";
+          sel.value = "electron";
+        }
+      }
+    }
+
+    function initDropdowns() {
+      refreshAllSpeciesDropdowns();
+      for (let i = 0; i < 3; i++) {
+        const sel = document.getElementById(`slot-species-${i}`);
         sel.addEventListener("change", () => {
+          if (sel.value === "__custom_new__") {
+            sel.value = state.slots[i].species;
+            openCustomProfileDialog(i, null);
+            return;
+          }
           state.slots[i].species = sel.value;
           state.slots[i].orbitIdx = 0;
           state.selectedBranch = null;
           populateOrbitDropdown(i);
           updateCayleySimulationAndUI();
         });
+
+        const editBtn = document.getElementById(`slot-edit-${i}`);
+        if (editBtn) {
+          editBtn.addEventListener("click", () => {
+            const cur = getSpeciesById(state.slots[i].species);
+            openCustomProfileDialog(i, cur && cur.isCustom ? cur.id : null);
+          });
+        }
 
         const dirSel = document.getElementById(`slot-dir-${i}`);
         dirSel.addEventListener("change", () => {
@@ -2413,8 +2856,14 @@
         const enabled = i < state.particleCount;
         box.classList.toggle("disabled", !enabled);
 
-        const sp = PARTICLE_DICTIONARY[state.slots[i].species];
+        let sp = getSpeciesById(state.slots[i].species);
+        if (!sp) {
+          state.slots[i].species = "electron";
+          sp = PARTICLE_DICTIONARY.electron;
+        }
         document.getElementById(`slot-species-${i}`).value = sp.id;
+        const editBtn = document.getElementById(`slot-edit-${i}`);
+        if (editBtn) editBtn.style.display = sp.isCustom ? "inline-block" : "none";
         populateOrbitDropdown(i);
 
         const c1 = sp.orbitG1[state.slots[i].orbitIdx] ?? sp.c1;
@@ -3306,14 +3755,19 @@
         const launchSpan = solved.isFreePropagation
           ? (k.unitStepScale * baseRefSteps * beta)
           : (effScale * targetCollisionSteps);
-        const sc = [
-          halfL - k.meanDrift[0] * launchSpan,
-          halfL - k.meanDrift[1] * launchSpan,
-          halfL - k.meanDrift[2] * launchSpan
-        ];
+        const hasExplicitPos = Array.isArray(st.species.customPos) && st.species.customPos.length === 3;
+        const clampCoord = (v) => Math.max(0.35, Math.min(ARENA_L - 0.35, Number(v) || halfL));
+        const sc = hasExplicitPos
+          ? [clampCoord(st.species.customPos[0]), clampCoord(st.species.customPos[1]), clampCoord(st.species.customPos[2])]
+          : [
+              halfL - k.meanDrift[0] * launchSpan,
+              halfL - k.meanDrift[1] * launchSpan,
+              halfL - k.meanDrift[2] * launchSpan
+            ];
         // If multiple incoming particles are genuinely co-moving (same G_1 direction & nearly equal speed),
-        // offset them slightly side-by-side perpendicular to their shared velocity so both parallel tracks are visible!
-        if (k.rawSpeed > 1e-4) {
+        // offset them slightly side-by-side perpendicular to their shared velocity so both parallel tracks are visible
+        // (unless the user explicitly placed this particle at a custom (x, y, z) coordinate!).
+        if (!hasExplicitPos && k.rawSpeed > 1e-4) {
           const sameDirPeers = incomingStates.filter(o => o.c1 === effC1 && Math.abs((o.kinematics?.beta ?? 1) - beta) < 0.02);
           if (sameDirPeers.length > 1) {
             const peerRank = sameDirPeers.indexOf(st) - 0.5 * (sameDirPeers.length - 1);
@@ -4486,7 +4940,442 @@
       document.getElementById("btn-step-fwd").innerHTML = `${tex("+\\Delta t")} ⏭`;
     }
 
+    // ============================================================================
+    // 8. CUSTOM G_* PARTICLE PROFILE MODAL DIALOG CONTROLLER (CRUD + FULL G_* PICKER)
+    // ============================================================================
+    let customDialogState = {
+      targetSlotIdx: 0,
+      editingId: null,
+      g2AllEntries: [],
+      initialized: false
+    };
+
+    function populateCustomG2Select(filterStr, keepValue) {
+      const g2Sel = document.getElementById("cp-g2-select");
+      if (!g2Sel) return;
+      const q = String(filterStr || "").trim();
+      const parsedId = q ? parseG2WordInput(q) : null;
+      const qLow = q.toLowerCase();
+      g2Sel.innerHTML = "";
+
+      const added = new Set();
+      if (parsedId !== null) {
+        const opt = document.createElement("option");
+        opt.value = String(parsedId);
+        opt.textContent = `✓ Exact word: ${G2.formatWord(parsedId)} (ord ${G2.orders ? G2.orders[parsedId] : ""})`;
+        g2Sel.appendChild(opt);
+        added.add(parsedId);
+      }
+
+      let shown = 0;
+      for (const entry of customDialogState.g2AllEntries) {
+        if (added.has(entry.id)) continue;
+        if (!qLow || entry.searchText.includes(qLow)) {
+          const opt = document.createElement("option");
+          opt.value = String(entry.id);
+          opt.textContent = entry.label;
+          g2Sel.appendChild(opt);
+          added.add(entry.id);
+          shown++;
+          if (shown >= 220 && qLow) break;
+        }
+      }
+
+      if (parsedId !== null) {
+        g2Sel.value = String(parsedId);
+      } else if (keepValue !== undefined && added.has(Number(keepValue))) {
+        g2Sel.value = String(keepValue);
+      } else if (g2Sel.options.length > 0) {
+        g2Sel.selectedIndex = 0;
+      }
+    }
+
+    function updateCustomDialogPreview() {
+      const previewEl = document.getElementById("cp-live-preview");
+      if (!previewEl) return;
+      const c1 = Number(document.getElementById("cp-g1-select")?.value) || 0;
+      const c2 = Number(document.getElementById("cp-g2-select")?.value) || 0;
+      const c3 = Number(document.getElementById("cp-g3-select")?.value) || 0;
+      const c4 = Number(document.getElementById("cp-g4-select")?.value) || 0;
+      const t3L = parseFractionOrNumber(document.getElementById("cp-t3l")?.value);
+      const yCharge = parseFractionOrNumber(document.getElementById("cp-y")?.value);
+      const baryon = parseFractionOrNumber(document.getElementById("cp-b")?.value);
+      const lepton = parseFractionOrNumber(document.getElementById("cp-l")?.value);
+      const qEm3 = Math.round((t3L + yCharge) * 3);
+      const bl3 = Math.round((baryon - lepton) * 3);
+      const tuple = [c1, c2, c3, c4];
+      const ord = orderGStar(tuple);
+      const massGeV = deriveMassGeVFromGStarTuple(tuple, Math.abs(qEm3) === 2);
+      const jAb = kirchhoffCurrent(tuple);
+      const clsTex = G1_CLASS_NAME[c1].replace("(z₁)", "(z_1)");
+      const k1 = G1_CAYLEY_KERNEL[c1];
+      const massTex = massGeV <= 0 ? "0\\text{ (massless)}" : formatEnergyTex(massGeV);
+      previewEl.innerHTML =
+        `<div style="color:var(--warn);font-weight:700;margin-bottom:2px">${tex(`h = ${formatGStarTupleLatex(tuple)}`)}</div>` +
+        `<div>${tex(`\\mathrm{ord}(h) = ${ord} \\;\\cdot\\; G_1 \\text{ class } ${clsTex}\\;(v_{\\mathrm{shell}} = ${k1.rawSpeed.toFixed(3)}) \\;\\cdot\\; m(h) = ${massTex}`)}</div>` +
+        `<div>${tex(`Q_{\\mathrm{em}} = ${fmtThirdTex(qEm3)},\\; B-L = ${fmtThirdTex(bl3)} \\;\\cdot\\; J^{\\mathrm{ab}} = (${jAb.join(", ")}) \\in \\mathbb{Z}_3^4`)}</div>`;
+    }
+
+    function syncCustomPosControlsUI() {
+      const usePos = Boolean(document.getElementById("cp-use-pos")?.checked);
+      const box = document.getElementById("cp-pos-inputs");
+      const qRow = document.getElementById("cp-pos-quick");
+      if (box) {
+        box.style.opacity = usePos ? "1" : "0.45";
+        box.querySelectorAll("input").forEach(inp => { inp.disabled = !usePos; });
+      }
+      if (qRow) {
+        qRow.style.opacity = usePos ? "1" : "0.45";
+        qRow.querySelectorAll("button").forEach(btn => { btn.disabled = !usePos; });
+      }
+    }
+
+    function renderSavedCustomProfilesList() {
+      const listEl = document.getElementById("cp-saved-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      if (customProfiles.length === 0) {
+        listEl.innerHTML = `<span style="color:var(--text-2);font-size:0.71rem">No saved custom profiles yet — configure an element below and click Save.</span>`;
+        return;
+      }
+      for (const prof of customProfiles) {
+        const csp = customSpeciesMap.get(prof.id);
+        if (!csp) continue;
+        const chip = document.createElement("span");
+        chip.className = "cd-chip" + (customDialogState.editingId === prof.id ? " active-chip" : "");
+        const dot = document.createElement("span");
+        dot.className = "slot-dot";
+        dot.style.background = csp.color;
+        dot.style.marginRight = "0";
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.style.color = "var(--text-0)";
+        btnEdit.style.fontWeight = "600";
+        btnEdit.textContent = `${prof.name} (${prof.symbol})`;
+        btnEdit.title = `Edit ${prof.name} ${csp.tupleStr}`;
+        btnEdit.addEventListener("click", () => loadProfileIntoDialogForm(prof));
+
+        const btnUse = document.createElement("button");
+        btnUse.type = "button";
+        btnUse.style.color = "var(--accent)";
+        btnUse.textContent = "Use";
+        btnUse.title = `Assign to Particle ${customDialogState.targetSlotIdx + 1}`;
+        btnUse.addEventListener("click", () => {
+          state.slots[customDialogState.targetSlotIdx].species = prof.id;
+          state.slots[customDialogState.targetSlotIdx].orbitIdx = 0;
+          state.selectedBranch = null;
+          document.getElementById("custom-profile-dialog").close();
+          refreshAllSpeciesDropdowns();
+          updateCayleySimulationAndUI();
+        });
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.style.color = "var(--danger)";
+        btnDel.textContent = "✕";
+        btnDel.setAttribute("aria-label", `Delete ${prof.name}`);
+        btnDel.title = `Delete ${prof.name}`;
+        btnDel.addEventListener("click", () => deleteCustomProfileById(prof.id));
+
+        chip.appendChild(dot);
+        chip.appendChild(btnEdit);
+        chip.appendChild(btnUse);
+        chip.appendChild(btnDel);
+        listEl.appendChild(chip);
+      }
+    }
+
+    function loadProfileIntoDialogForm(prof) {
+      const halfL = ARENA_L * 0.5;
+      customDialogState.editingId = prof ? prof.id : null;
+      document.getElementById("cp-name").value = prof ? prof.name : `Custom #${customProfiles.length + 1}`;
+      document.getElementById("cp-symbol").value = prof ? prof.symbol : `X${customProfiles.length + 1}`;
+      document.getElementById("cp-color").value = prof ? prof.color : "#38bdf8";
+
+      const curSlotSp = getSpeciesById(state.slots[customDialogState.targetSlotIdx].species) || PARTICLE_DICTIONARY.electron;
+      const c1 = prof ? prof.c1 : (curSlotSp.orbitG1[state.slots[customDialogState.targetSlotIdx].orbitIdx] ?? curSlotSp.c1);
+      const c2 = prof ? prof.c2 : curSlotSp.c2;
+      const c3 = prof ? prof.c3 : curSlotSp.c3;
+      const c4 = prof ? prof.c4 : curSlotSp.c4;
+
+      document.getElementById("cp-g1-select").value = String(c1);
+      document.getElementById("cp-g2-filter").value = "";
+      populateCustomG2Select("", c2);
+      document.getElementById("cp-g3-select").value = String(c3);
+      document.getElementById("cp-g4-select").value = String(c4);
+
+      const ch = prof
+        ? { t3L: prof.t3L, yCharge: prof.yCharge, baryon: prof.baryon, lepton: prof.lepton }
+        : { t3L: curSlotSp.t3L, yCharge: curSlotSp.yCharge, baryon: curSlotSp.baryon, lepton: curSlotSp.lepton };
+      document.getElementById("cp-t3l").value = formatFractionInput(ch.t3L);
+      document.getElementById("cp-y").value = formatFractionInput(ch.yCharge);
+      document.getElementById("cp-b").value = formatFractionInput(ch.baryon);
+      document.getElementById("cp-l").value = formatFractionInput(ch.lepton);
+
+      document.getElementById("cp-use-pos").checked = prof ? Boolean(prof.useCustomPos) : false;
+      const maxC = (ARENA_L - 0.4).toFixed(1);
+      for (const [elId, val] of [
+        ["cp-pos-x", prof ? prof.posX : halfL],
+        ["cp-pos-y", prof ? prof.posY : halfL],
+        ["cp-pos-z", prof ? prof.posZ : halfL]
+      ]) {
+        const inp = document.getElementById(elId);
+        inp.max = maxC;
+        inp.value = Number(val ?? halfL).toFixed(1);
+      }
+      syncCustomPosControlsUI();
+
+      const delBtn = document.getElementById("btn-cp-delete");
+      if (delBtn) delBtn.style.display = prof ? "inline-block" : "none";
+      const saveBtn = document.getElementById("btn-cp-save");
+      if (saveBtn) {
+        saveBtn.textContent = prof
+          ? `Update & Assign to Particle ${customDialogState.targetSlotIdx + 1}`
+          : `Save & Assign to Particle ${customDialogState.targetSlotIdx + 1}`;
+      }
+      renderSavedCustomProfilesList();
+      updateCustomDialogPreview();
+    }
+
+    function deleteCustomProfileById(profId) {
+      customProfiles = customProfiles.filter(p => p.id !== profId);
+      saveCustomProfilesToStorage();
+      for (let i = 0; i < 3; i++) {
+        if (state.slots[i].species === profId) {
+          state.slots[i].species = "electron";
+          state.slots[i].orbitIdx = 0;
+        }
+      }
+      state.selectedBranch = null;
+      refreshAllSpeciesDropdowns();
+      updateCayleySimulationAndUI();
+      if (customDialogState.editingId === profId) {
+        loadProfileIntoDialogForm(null);
+      } else {
+        renderSavedCustomProfilesList();
+      }
+    }
+
+    function openCustomProfileDialog(slotIdx, profileId) {
+      const dlg = document.getElementById("custom-profile-dialog");
+      if (!dlg) return;
+      customDialogState.targetSlotIdx = slotIdx;
+      const existing = profileId ? customProfiles.find(p => p.id === profileId) || null : null;
+      loadProfileIntoDialogForm(existing);
+      if (typeof dlg.showModal === "function") {
+        dlg.showModal();
+      } else {
+        dlg.setAttribute("open", "");
+      }
+    }
+
+    function initCustomProfileDialog() {
+      if (customDialogState.initialized) return;
+      const dlg = document.getElementById("custom-profile-dialog");
+      if (!dlg) return;
+      customDialogState.initialized = true;
+
+      // 1. Populate G_1 (120 elements grouped by the 5 velocity shells)
+      const g1Sel = document.getElementById("cp-g1-select");
+      const shellMeta = [
+        [0, "Shell 0 · Rest Clock Z(2I) (v = 0)"],
+        [1, "Shell 1 · 12_a / 12_b (v = sin π/5 ≈ 0.588c)"],
+        [2, "Shell 2 · 20_a / 20_b (v = √3/2 ≈ 0.866c)"],
+        [3, "Shell 3 · 12_c / 12_d (v = sin 2π/5 ≈ 0.951c)"],
+        [4, "Shell 4 · Null 30_a (v = 1.000c)"]
+      ];
+      g1Sel.innerHTML = "";
+      for (const [shIdx, shTitle] of shellMeta) {
+        const og = document.createElement("optgroup");
+        og.label = shTitle;
+        for (let id = 0; id < G1.order; id++) {
+          if (G1_SHELL[id] !== shIdx) continue;
+          const opt = document.createElement("option");
+          opt.value = String(id);
+          opt.textContent = `${G1.formatWord(id)}  [${G1_CLASS_NAME[id]}]`;
+          og.appendChild(opt);
+        }
+        g1Sel.appendChild(og);
+      }
+
+      // 2. Index all 648 elements of G_2 = Sigma(216 x 3)
+      const g2SpecialTags = new Map([
+        [0, "singlet 1"],
+        [id_C, "photon F^2 C"],
+        [id_F1, "W+ F1"],
+        [id_F1i, "W- F1^-1"],
+        [id_F3, "Z0 F3"],
+        [id_Pbar, "lepton Pbar"],
+        [G2.inv[id_Pbar], "antilepton Pbar^-1"],
+        [id_uc, "gluon u_c"],
+        [id_vc, "gluon v_c"],
+        [id_z2, "baryon z2 P^3"],
+        [id_p_c2, "proton F1 P^3"],
+        [G2.mul[id_P][id_uc], "quark P u_c"]
+      ]);
+      customDialogState.g2AllEntries = [];
+      for (let id = 0; id < G2.order; id++) {
+        const w = G2.formatWord(id);
+        const tag = g2SpecialTags.get(id);
+        const label = tag ? `${w}  [${tag}]` : w;
+        customDialogState.g2AllEntries.push({
+          id,
+          label,
+          searchText: `${w} ${tag || ""}`.toLowerCase()
+        });
+      }
+      populateCustomG2Select("", 0);
+
+      // 3. Populate G_3 = Delta(27)_f (27 elements)
+      const g3Sel = document.getElementById("cp-g3-select");
+      g3Sel.innerHTML = "";
+      for (let id = 0; id < G3.order; id++) {
+        const opt = document.createElement("option");
+        opt.value = String(id);
+        const w = G3.formatWord(id);
+        const centerTag = id === id_wf ? " [w_f = [u_f,v_f] ∈ Z]" : (id === G3.inv[id_wf] ? " [w_f⁻¹ ∈ Z]" : "");
+        opt.textContent = `${w}${centerTag}`;
+        g3Sel.appendChild(opt);
+      }
+
+      // 4. Populate G_4 = Z_3^PQ (3 elements)
+      const g4Sel = document.getElementById("cp-g4-select");
+      g4Sel.innerHTML = "";
+      for (let id = 0; id < G4.order; id++) {
+        const opt = document.createElement("option");
+        opt.value = String(id);
+        opt.textContent = G4.formatWord(id);
+        g4Sel.appendChild(opt);
+      }
+
+      // 5. Wire live preview & filters
+      ["cp-g1-select", "cp-g2-select", "cp-g3-select", "cp-g4-select", "cp-t3l", "cp-y", "cp-b", "cp-l"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("change", updateCustomDialogPreview);
+          el.addEventListener("input", updateCustomDialogPreview);
+        }
+      });
+
+      const g2Filter = document.getElementById("cp-g2-filter");
+      if (g2Filter) {
+        g2Filter.addEventListener("input", () => {
+          const curVal = Number(document.getElementById("cp-g2-select")?.value) || 0;
+          populateCustomG2Select(g2Filter.value, curVal);
+          updateCustomDialogPreview();
+        });
+      }
+
+      document.querySelectorAll("#cp-g2-quick .cd-quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const g2Id = parseG2WordInput(btn.dataset.g2);
+          if (g2Id !== null) {
+            if (g2Filter) g2Filter.value = "";
+            populateCustomG2Select("", g2Id);
+            updateCustomDialogPreview();
+          }
+        });
+      });
+
+      document.getElementById("btn-cp-infer-charges")?.addEventListener("click", () => {
+        const c2 = Number(document.getElementById("cp-g2-select")?.value) || 0;
+        const c4 = Number(document.getElementById("cp-g4-select")?.value) || 0;
+        const ch = inferDefaultChargesFromG2G4(c2, c4);
+        document.getElementById("cp-t3l").value = formatFractionInput(ch.t3L);
+        document.getElementById("cp-y").value = formatFractionInput(ch.yCharge);
+        document.getElementById("cp-b").value = formatFractionInput(ch.baryon);
+        document.getElementById("cp-l").value = formatFractionInput(ch.lepton);
+        updateCustomDialogPreview();
+      });
+
+      document.getElementById("cp-use-pos")?.addEventListener("change", syncCustomPosControlsUI);
+      document.querySelectorAll("#cp-pos-quick .cd-quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const L = ARENA_L;
+          const map = {
+            center: [0.5 * L, 0.5 * L, 0.5 * L],
+            left: [0.2 * L, 0.5 * L, 0.5 * L],
+            right: [0.8 * L, 0.5 * L, 0.5 * L],
+            offset: [0.2 * L, 0.65 * L, 0.5 * L]
+          };
+          const pt = map[btn.dataset.pos];
+          if (!pt) return;
+          document.getElementById("cp-use-pos").checked = true;
+          syncCustomPosControlsUI();
+          document.getElementById("cp-pos-x").value = pt[0].toFixed(1);
+          document.getElementById("cp-pos-y").value = pt[1].toFixed(1);
+          document.getElementById("cp-pos-z").value = pt[2].toFixed(1);
+        });
+      });
+
+      document.getElementById("btn-cp-new")?.addEventListener("click", () => loadProfileIntoDialogForm(null));
+      document.getElementById("btn-close-custom-dialog")?.addEventListener("click", () => dlg.close());
+      document.getElementById("btn-cp-cancel")?.addEventListener("click", () => dlg.close());
+      document.getElementById("btn-cp-delete")?.addEventListener("click", () => {
+        if (customDialogState.editingId) deleteCustomProfileById(customDialogState.editingId);
+      });
+
+      // Fallback light-dismiss for browsers without closedby="any" (e.g. Safari)
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+      dlg.addEventListener("close", () => { dlg.returnValue = ""; });
+
+      document.getElementById("btn-cp-save")?.addEventListener("click", () => {
+        const name = (document.getElementById("cp-name").value || "").trim() || "Custom State";
+        const symbol = (document.getElementById("cp-symbol").value || "").trim() || "X";
+        const color = document.getElementById("cp-color").value || "#38bdf8";
+        const c1 = Number(document.getElementById("cp-g1-select").value) || 0;
+        const c2 = Number(document.getElementById("cp-g2-select").value) || 0;
+        const c3 = Number(document.getElementById("cp-g3-select").value) || 0;
+        const c4 = Number(document.getElementById("cp-g4-select").value) || 0;
+        const t3L = parseFractionOrNumber(document.getElementById("cp-t3l").value);
+        const yCharge = parseFractionOrNumber(document.getElementById("cp-y").value);
+        const baryon = parseFractionOrNumber(document.getElementById("cp-b").value);
+        const lepton = parseFractionOrNumber(document.getElementById("cp-l").value);
+        const useCustomPos = Boolean(document.getElementById("cp-use-pos").checked);
+        const posX = Number(document.getElementById("cp-pos-x").value);
+        const posY = Number(document.getElementById("cp-pos-y").value);
+        const posZ = Number(document.getElementById("cp-pos-z").value);
+
+        const profData = {
+          id: customDialogState.editingId || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          symbol,
+          color,
+          c1,
+          c2,
+          c3,
+          c4,
+          t3L,
+          yCharge,
+          baryon,
+          lepton,
+          useCustomPos,
+          posX: Number.isFinite(posX) ? posX : ARENA_L * 0.5,
+          posY: Number.isFinite(posY) ? posY : ARENA_L * 0.5,
+          posZ: Number.isFinite(posZ) ? posZ : ARENA_L * 0.5
+        };
+
+        const idx = customProfiles.findIndex(p => p.id === profData.id);
+        if (idx >= 0) {
+          customProfiles[idx] = profData;
+        } else {
+          customProfiles.push(profData);
+        }
+        saveCustomProfilesToStorage();
+        refreshAllSpeciesDropdowns();
+        state.slots[customDialogState.targetSlotIdx].species = profData.id;
+        state.slots[customDialogState.targetSlotIdx].orbitIdx = 0;
+        state.selectedBranch = null;
+        dlg.close();
+        updateCayleySimulationAndUI();
+      });
+    }
+
     // Boot
+    loadCustomProfilesFromStorage();
+    initCustomProfileDialog();
     initDropdowns();
     resizeCanvas();
     renderStaticMath();
