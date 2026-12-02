@@ -2104,6 +2104,40 @@
       return channels;
     }
 
+    // Relativistic 4-momentum (energy-momentum) on-shell check for an outgoing ray:
+    //  - Multi-body (n >= 2): on-shell iff sqrt(s) >= sum m_i (excess Q goes into relative 3-momenta).
+    //  - 1-body fusion (m_in >= 2 -> 1 cataloged species A): P_in^2 = P_A^2 requires sqrt(s) = m_A
+    //    (within a +5% resonance-pole window for massive A; a single massless particle m_A = 0 is
+    //    strictly off-shell whenever sqrt(s) > 0, as P_A^2 = 0 != s).
+    function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
+      const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
+      if (isFreePropagation || ray.length === 0) {
+        return { isOnShell: true, reason: "ok", threshGeV };
+      }
+      if (ray.length === 1) {
+        if (ray[0].species.isUncataloged) {
+          return { isOnShell: true, reason: "ok", threshGeV };
+        }
+        const mA = threshGeV;
+        if (mA <= 0) {
+          return sqrtSGeV <= 1e-6
+            ? { isOnShell: true, reason: "ok", threshGeV: 0 }
+            : { isOnShell: false, reason: "off_shell_1body", threshGeV: 0 };
+        }
+        if (sqrtSGeV + 1e-4 < mA) {
+          return { isOnShell: false, reason: "sub_threshold", threshGeV: mA };
+        }
+        if (Math.abs(sqrtSGeV - mA) <= 0.05 * mA) {
+          return { isOnShell: true, reason: "resonance_pole", threshGeV: mA };
+        }
+        return { isOnShell: false, reason: "off_shell_1body", threshGeV: mA };
+      }
+      if (sqrtSGeV + 1e-4 < threshGeV) {
+        return { isOnShell: false, reason: "sub_threshold", threshGeV };
+      }
+      return { isOnShell: true, reason: "ok", threshGeV };
+    }
+
     function solveCayleyVertexFactorizations(incomingStates) {
       // Exact additive Paper I R[G_*] Hermitian operator eigenvalues (Theorems 3.1-3.2, Table 1):
       // Electric charge Q_em = T_{3L} + Y in (1/3)Z and B - L in (1/3)Z (stored as exact integers 3*Q_em and 3*(B - L))
@@ -3365,8 +3399,7 @@
         for (const fact of activeFacts) {
           const sampleRay = fact.rays && fact.rays[0];
           if (!sampleRay) continue;
-          const mThresh = sampleRay.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
-          if (sqrtSGeV + 1e-4 < mThresh) continue;
+          if (!checkChannelKinematics(sampleRay, sqrtSGeV, solved.isFreePropagation).isOnShell) continue;
           for (const r of sampleRay) {
             if (G1_SHELL[r.tuple[0]] === 0 && (r.species.restMassGeV || 0) > 0) {
               const channels = findExactShell0DecayChannels(r.species, r.tuple);
@@ -3508,19 +3541,27 @@
         for (let k = 1; k < sampleRay.length; k++) checkProd = mulGStar(checkProd, sampleRay[k].tuple);
         const exactMatch = eqGStar(checkProd, hTot);
 
-        // Compute kinematic threshold M_thresh = sum m_out
-        const threshGeV = sampleRay.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
-        const isOnShell = sqrtSGeV + 1e-4 >= threshGeV;
+        // Check relativistic 4-momentum kinematics (multi-body threshold + 1-body s = m_A^2 pole)
+        const kinCheck = checkChannelKinematics(sampleRay, sqrtSGeV, solved.isFreePropagation);
+        const threshGeV = kinCheck.threshGeV;
+        const isOnShell = kinCheck.isOnShell;
         fact.threshGeV = threshGeV;
         fact.isOnShell = isOnShell;
+        fact.kinReason = kinCheck.reason;
 
         const row = document.createElement("div");
         row.className = "branch-row" + (isSelected ? " selected-branch" : "");
         if (!isOnShell && !isSelected) row.style.opacity = "0.62";
         const tupleListTex = sampleRay.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
-        const kinBadgeTex = isOnShell
-          ? `\\text{On-Shell }\\checkmark`
-          : `\\text{Sub-Threshold }(\\sqrt{s} < ${formatEnergyTex(threshGeV)})`;
+        const kinBadgeTex = kinCheck.reason === "resonance_pole"
+          ? `\\text{On-Shell Pole }\\checkmark`
+          : (isOnShell
+            ? `\\text{On-Shell }\\checkmark`
+            : (kinCheck.reason === "off_shell_1body"
+              ? (threshGeV <= 0
+                ? `\\text{Off-Shell 1-Body }(s \\neq 0)`
+                : `\\text{Off-Shell 1-Body }(\\sqrt{s} \\neq ${formatEnergyTex(threshGeV)})`)
+              : `\\text{Sub-Threshold }(\\sqrt{s} < ${formatEnergyTex(threshGeV)})`));
         row.innerHTML = `
           <div class="branch-top">
             <span>${tex(fact.labelTex || fact.label)}</span>
@@ -4247,18 +4288,20 @@
       const activeOut = [];
       let nextOutTrackId = 1;
       let selectedBranchSubThresholdGeV = 0;
+      let selectedBranchBlockInfo = null;
       if (!solved.isFreePropagation && solved.factorizations.length > 0) {
         const mElecFloor = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
         const computeOutBetaAndWeight = (ray) => {
-          const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
+          const kinCheck = checkChannelKinematics(ray, sqrtSGeV, solved.isFreePropagation);
+          const threshGeV = kinCheck.threshGeV;
+          if (!kinCheck.isOnShell) {
+            // Strictly forbidden by 4-momentum conservation (either sub-threshold or off-shell 1-body s != m^2)
+            return { outBeta: 0.0, itemBetas: ray.map(() => 0.0), kinWeight: 0.0, threshGeV, blockReason: kinCheck.reason };
+          }
           if (threshGeV <= 0) {
-            return { outBeta: 1.0, itemBetas: ray.map(() => 1.0), kinWeight: 1.0, threshGeV: 0 };
+            return { outBeta: 1.0, itemBetas: ray.map(() => 1.0), kinWeight: 1.0, threshGeV: 0, blockReason: null };
           }
-          const rad = 1.0 - (threshGeV * threshGeV) / (sqrtSGeV * sqrtSGeV);
-          if (rad < 0) {
-            // Strictly forbidden below rest-mass threshold: 1 - (M_thresh / sqrt(s))^2 < 0 -> zero real propagation!
-            return { outBeta: 0.0, itemBetas: ray.map(() => 0.0), kinWeight: 0.0, threshGeV };
-          }
+          const rad = Math.max(0.0, 1.0 - (threshGeV * threshGeV) / (sqrtSGeV * sqrtSGeV));
           const Q = Math.max(0.0, sqrtSGeV - threshGeV);
           const invMassWeights = ray.map(r => 1.0 / Math.max(mElecFloor, r.species.restMassGeV || 0));
           const invSum = invMassWeights.reduce((s, w) => s + w, 0) || 1.0;
@@ -4270,15 +4313,16 @@
             const gamma = Math.max(1.0, eOut / m0);
             return Math.sqrt(Math.max(0.0, 1.0 - 1.0 / (gamma * gamma)));
           });
-          return { outBeta: Math.sqrt(rad), itemBetas, kinWeight: 1.0, threshGeV };
+          return { outBeta: Math.sqrt(rad), itemBetas, kinWeight: 1.0, threshGeV, blockReason: null };
         };
 
         if (selectedBranch) {
           const fact = solved.factorizations[selectedBranch.factIdx] || solved.factorizations[0];
           const ray = fact.rays[selectedBranch.rayIdx % fact.rays.length];
-          const { itemBetas, kinWeight, threshGeV } = computeOutBetaAndWeight(ray);
+          const { itemBetas, kinWeight, threshGeV, blockReason } = computeOutBetaAndWeight(ray);
           if (kinWeight <= 0) {
             selectedBranchSubThresholdGeV = threshGeV;
+            selectedBranchBlockInfo = { reason: blockReason || "sub_threshold", threshGeV };
           } else {
             ray.forEach((outSt, idx) => {
               activeOut.push({
@@ -4473,9 +4517,12 @@
                 decayRay = chosenChan.rays[rIdx];
               }
             } else {
-              // Confined quark pair re-overlap: find self-closing (G2_CENTRAL_TRIALITY_LEN[c2] === 0) factorization channel of h_tot
+              // Confined quark pair re-overlap: find an on-shell multi-body self-closing (G2_CENTRAL_TRIALITY_LEN[c2] === 0) channel of h_tot
               const selfClosingFact = solved.factorizations.find(
-                f => f.rays.length > 0 && f.rays[0].every(r => G2_CENTRAL_TRIALITY_LEN[r.tuple[1]] === 0)
+                f => f.rays.length > 0 &&
+                  f.rays[0].length >= 2 &&
+                  checkChannelKinematics(f.rays[0], sqrtSGeV, solved.isFreePropagation).isOnShell &&
+                  f.rays[0].every(r => G2_CENTRAL_TRIALITY_LEN[r.tuple[1]] === 0)
               );
               if (selfClosingFact) {
                 const rayIdx = selectedBranch ? (selectedBranch.rayIdx % selfClosingFact.rays.length) : 0;
@@ -4547,6 +4594,7 @@
           time: step * STEP_DT,
           cumulativeReactedProb: Math.min(1.0, cumulativeReactedProb),
           selectedBranchSubThresholdGeV,
+          selectedBranchBlockInfo,
           overlapVertices: stepOverlapVertices,
           incoming: activeIn.map(ic => ({
             state: ic.state,
@@ -4777,8 +4825,9 @@
         // Outgoing particle worldline trails (stop once the cloud reaches the arena border / begins clipping)
         const outTracks = new Map();
         for (let s = 0; s <= stepIdx; s++) {
+          const minTrailProb = Math.min(0.005, 0.25 / Math.max(1, slices[s].outgoing.length));
           for (const oc of slices[s].outgoing) {
-            if (oc.stats.totalProb < 0.005) continue;
+            if (oc.stats.totalProb < minTrailProb) continue;
             let trk = outTracks.get(oc.trackId);
             if (!trk) {
               trk = {
@@ -4958,8 +5007,9 @@
         } else if (curSlice.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
           // Label each distinct outgoing species shell in the expanding 3D superposition cloud
           const labeledSpecies = new Set();
+          const minLabelProb = Math.min(0.005, 0.25 / Math.max(1, curSlice.outgoing.length));
           for (const oc of curSlice.outgoing) {
-            if (labeledSpecies.has(oc.species.id) || oc.stats.totalProb < 0.005) continue;
+            if (labeledSpecies.has(oc.species.id) || oc.stats.totalProb < minLabelProb) continue;
             labeledSpecies.add(oc.species.id);
             const cp = project3D(oc.stats.centroid, W, H);
             const effV = formatBetaSpeed(oc.beta ?? 1.0, oc.species.restMassGeV <= 0);
@@ -5044,9 +5094,15 @@
           phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{External Poset }(1{\\to}${nOut})\\text{ Vertex }(\\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda) \\;\\longrightarrow\\; \\text{Axiom 1.3 Forces } \\prod h_{\\mathrm{out}} = ${formatGStarTupleLatex(currentSimulation.solved.hTot)}`);
           phaseEl.style.color = "#34d399";
         }
-      } else if (curSlice && curSlice.selectedBranchSubThresholdGeV > 0) {
+      } else if (curSlice && curSlice.selectedBranchBlockInfo) {
         const sqrtS = currentSimulation.solved.sqrtSGeV || 0;
-        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(curSlice.selectedBranchSubThresholdGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
+        const blk = curSlice.selectedBranchBlockInfo;
+        if (blk.reason === "off_shell_1body") {
+          const mLabel = blk.threshGeV <= 0 ? "0" : formatEnergyTex(blk.threshGeV);
+          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Off-Shell 1-Body Channel Closed: 4-Momentum Requires } \\sqrt{s} = m_A \\;(${formatEnergyTex(sqrtS)} \\neq ${mLabel})`);
+        } else {
+          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(blk.threshGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
+        }
         phaseEl.style.color = "#fbbf24";
       } else if (curSlice && curSlice.overlapVertices.length > 0) {
         phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{3D Cloud Overlap Reaction } \\mathrm{mul}_{G_\\star}(h_{\\mathrm{in}}) = ${formatGStarTupleLatex(currentSimulation.solved.hTot)}`);
@@ -5165,13 +5221,16 @@
 
     function sliceHasActiveParticles(sl) {
       if (!sl) return false;
+      let inProbSum = 0;
       for (const ic of sl.incoming) {
-        if (ic.stats.totalProb >= 0.02 && ic.sites.length > 0) return true;
+        if (ic.sites.length > 0) inProbSum += ic.stats.totalProb;
       }
+      if (inProbSum >= 0.02) return true;
+      let outProbSum = 0;
       for (const oc of sl.outgoing) {
-        if (oc.stats.totalProb >= 0.015 && oc.sites.length > 0) return true;
+        if (oc.sites.length > 0) outProbSum += oc.stats.totalProb;
       }
-      return false;
+      return outProbSum >= 0.02;
     }
 
     document.getElementById("btn-play-pause").addEventListener("click", () => {
