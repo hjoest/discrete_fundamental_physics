@@ -303,16 +303,16 @@
     <aside class="panel-right">
       <div class="card">
         <div class="card-title">
-          <span>Todd–Coxeter Cayley Vertex Product</span>
-          <span class="hint"><span class="math-tex" data-tex="\mathrm{mul}_{G_\star}(h_{\mathrm{in}})"></span></span>
+          <span>Collision Vertex Total</span>
+          <span class="hint"><span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}}">h_tot = ∏ h_in</span></span>
         </div>
         <div class="vertex-equation-box" id="vertex-equation-display"></div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Exact Cayley-Table Factorizations (<span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}"></span>)</span>
-          <span class="hint" id="branch-mode-hint">All Solutions</span>
+          <span>Reaction Channels</span>
+          <span class="hint" id="branch-mode-hint"><span class="math-tex" data-tex="G_\star">G★</span> Factorizations</span>
         </div>
         <div class="branch-list" id="cayley-factorizations-list"></div>
       </div>
@@ -1753,9 +1753,9 @@
       const factListEl = document.getElementById("cayley-factorizations-list");
       factListEl.innerHTML = "";
       const modeHint = document.getElementById("branch-mode-hint");
-      modeHint.textContent = state.selectedBranch
-        ? `Branch #${state.selectedBranch.factIdx + 1} (Ray #${state.selectedBranch.rayIdx + 1})`
-        : `All ${solved.factorizations.length} Channels`;
+      modeHint.innerHTML = state.selectedBranch
+        ? `Channel #${state.selectedBranch.factIdx + 1} (Ray #${state.selectedBranch.rayIdx + 1})`
+        : `${tex("G_\\star")} Factorizations`;
 
       solved.factorizations.forEach((fact, fIdx) => {
         const isSelected = state.selectedBranch && state.selectedBranch.factIdx === fIdx;
