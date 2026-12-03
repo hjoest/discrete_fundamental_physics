@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Holger Joest — MIT Licensed
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discrete Fundamental Physics — Papers I–IV, Axioms &amp; 4D Cayley Simulator | Holger Joest</title>
+  <meta name="description" content="Research overview, Zenodo DOIs, BibTeX citations, open-source Python verification suite, and interactive 4D Todd–Coxeter Cayley simulator for Discrete Fundamental Physics on a causal poset decorated by G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ." />
+  <meta name="author" content="Holger Joest" />
+  <meta name="keywords" content="discrete fundamental physics, causal set theory, noncommutative geometry, Standard Model finite group, binary icosahedral group 2I, 600-cell quasicrystal, Sigma(216x3), Delta(27), Todd-Coxeter Cayley simulator, Holger Joest" />
+  <link rel="canonical" href="https://joest.org/physics/overview.html" />
+  <link rel="alternate" type="text/plain" title="LLMs Overview (llms.txt)" href="https://joest.org/physics/llms.txt" />
+  <!-- Scholarly Citation Metadata (Paper I Primary Record) -->
+  <meta name="citation_title" content="Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ" />
+  <meta name="citation_author" content="Joest, Holger" />
+  <meta name="citation_publication_date" content="2026" />
+  <meta name="citation_doi" content="10.5281/zenodo.24639033" />
+  <meta name="citation_abstract_html_url" content="https://zenodo.org/records/24639033" />
+  <meta name="citation_language" content="en" />
+  <!-- OpenGraph / Social -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Discrete Fundamental Physics — Holger Joest" />
+  <meta property="og:title" content="Discrete Fundamental Physics — Papers I–IV &amp; Interactive 4D Cayley Simulator" />
+  <meta property="og:description" content="A finitist synthesis of Causal Set Theory and Noncommutative Geometry built on G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ (order 6,298,560), with four Zenodo preprints, zero-dependency Python verification scripts, and an interactive 4D collider simulator." />
+  <meta property="og:url" content="https://joest.org/physics/overview.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Discrete Fundamental Physics — Papers I–IV &amp; 4D Cayley Simulator" />
+  <meta name="twitter:description" content="Four Zenodo preprints, zero-dependency Python verification code, and an interactive 4D Todd–Coxeter Cayley particle collider simulator on G★." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://joest.org/physics/overview.html",
+        "name": "Discrete Fundamental Physics — Research Overview & Papers I–IV",
+        "url": "https://joest.org/physics/overview.html",
+        "inLanguage": "en",
+        "author": { "@type": "Person", "name": "Holger Joest" },
+        "description": "Research portal for Discrete Fundamental Physics: a synthesis of Causal Set Theory and Noncommutative Geometry based on a locally finite causal poset decorated by the minimal finite group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ of order 6,298,560.",
+        "hasPart": [
+          { "@id": "https://doi.org/10.5281/zenodo.24639033" },
+          { "@id": "https://doi.org/10.5281/zenodo.24515067" },
+          { "@id": "https://doi.org/10.5281/zenodo.24544608" },
+          { "@id": "https://joest.org/physics/#simulator" },
+          { "@id": "https://github.com/hjoest/discrete_fundamental_physics" }
+        ]
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://doi.org/10.5281/zenodo.24639033",
+        "name": "Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ",
+        "identifier": "https://doi.org/10.5281/zenodo.24639033",
+        "url": "https://zenodo.org/records/24639033",
+        "sameAs": "https://doi.org/10.5281/zenodo.24639033",
+        "author": { "@type": "Person", "name": "Holger Joest" },
+        "datePublished": "2026",
+        "inLanguage": "en",
+        "abstract": "Formulates a strictly finitist synthesis of Causal Set Theory and Noncommutative Geometry in which both continuous spacetime and the internal Standard Model spectral triple emerge from a locally finite causal poset decorated by the minimal finite group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ of order 6,298,560."
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://doi.org/10.5281/zenodo.24515067",
+        "name": "Numerical Poset Collider Simulations, 4D Aperiodic 600-Cell Quasicrystals, and Kadanoff Renormalization on (P, G★, Z, ≺_Z)",
+        "identifier": "https://doi.org/10.5281/zenodo.24515067",
+        "url": "https://zenodo.org/records/24515067",
+        "sameAs": "https://doi.org/10.5281/zenodo.24515067",
+        "author": { "@type": "Person", "name": "Holger Joest" },
+        "datePublished": "2026",
+        "inLanguage": "en",
+        "abstract": "Investigates the foundational and perturbative open problems of Paper I through eight numerical poset, Kadanoff renormalization-group, and Monte Carlo experiments on 4D cubic, Poisson, and aperiodic 600-cell quasicrystal arenas."
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://doi.org/10.5281/zenodo.24544608",
+        "name": "The Causal Set Inverse Problem on (P, G★, Z, ≺_Z): Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry",
+        "identifier": "https://doi.org/10.5281/zenodo.24544608",
+        "url": "https://zenodo.org/records/24544608",
+        "sameAs": "https://doi.org/10.5281/zenodo.24544608",
+        "author": { "@type": "Person", "name": "Holger Joest" },
+        "datePublished": "2026",
+        "inLanguage": "en",
+        "abstract": "Constructs the canonical Discrete Cartan–Soldering map from the binary icosahedral group 2I ⊂ SU(2) to Hermitian 2×2 matrices, proving the forward light-cone determinant identity, five quantized velocity shells, spherical 5-design isotropy, φ⁴ Galois phason confinement, and 4D harmonic coordinate reconstruction."
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://joest.org/physics/#simulator",
+        "name": "4D Hypercube Arena [0, L]⁴ — Todd–Coxeter Cayley Simulator",
+        "url": "https://joest.org/physics/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "license": "https://mit-license.org/",
+        "author": { "@type": "Person", "name": "Holger Joest" }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://github.com/hjoest/discrete_fundamental_physics",
+        "name": "discrete_fundamental_physics",
+        "codeRepository": "https://github.com/hjoest/discrete_fundamental_physics",
+        "programmingLanguage": ["Python", "JavaScript", "TeX"],
+        "license": "https://mit-license.org/",
+        "author": { "@type": "Person", "name": "Holger Joest" }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #050811;
+      --bg-1: #0b1120;
+      --bg-2: #121c32;
+      --bg-card: rgba(14, 22, 40, 0.92);
+      --border: #223252;
+      --border-hi: #3b588f;
+      --text-0: #f0f6ff;
+      --text-1: #c5d4eb;
+      --text-2: #8aa0c4;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #101b33 0%, #050811 58%);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+    a:focus-visible, summary:focus-visible, pre:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-0);
+      letter-spacing: 0.01em;
+    }
+    .brand span { color: var(--accent); font-family: var(--font-mono); }
+    nav.primary-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-0);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--accent);
+      text-decoration: none;
+    }
+    .cta-btn:hover { background: rgba(56, 189, 248, 0.3); text-decoration: none; }
+    .cta-secondary {
+      background: var(--bg-2);
+      border-color: var(--border-hi);
+      color: var(--text-1);
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 34px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      padding: 26px 28px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--warn);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 8px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.55rem, 1.25rem + 1.2vw, 2.15rem);
+      line-height: 1.24;
+      color: var(--text-0);
+    }
+    .hero p { margin: 0 0 16px; color: var(--text-1); font-size: 0.98rem; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-2);
+    }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+    }
+    section h2 {
+      margin: 0 0 14px;
+      font-size: 1.32rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    section h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--text-0);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card p { margin: 0 0 10px; color: var(--text-1); font-size: 0.92rem; }
+    .card p:last-child { margin-bottom: 0; }
+    .paper-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    article.paper-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .paper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .paper-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warn);
+    }
+    .doi-link {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    article.paper-card p {
+      margin: 8px 0 0;
+      color: var(--text-1);
+      font-size: 0.93rem;
+    }
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .exp-link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      text-decoration: none;
+    }
+    .exp-link-card:hover {
+      border-color: var(--accent);
+      background: #101b33;
+      text-decoration: none;
+    }
+    .exp-link-card strong { font-size: 0.9rem; color: var(--text-0); }
+    .exp-link-card span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-2); }
+    details {
+      margin-top: 12px;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    pre {
+      margin: 10px 0 2px;
+      padding: 10px 12px;
+      background: #04070f;
+      border: 1px solid rgba(34, 50, 82, 0.8);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.48;
+      color: var(--text-1);
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: #e0f2fe;
+    }
+    ul.clean-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-1);
+      font-size: 0.93rem;
+    }
+    ul.clean-list strong { color: var(--text-0); }
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-1);
+      padding: 22px 20px;
+      font-size: 0.84rem;
+      color: var(--text-2);
+    }
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">Discrete Fundamental Physics <span>G★</span></div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="#axioms">Axioms &amp; Group</a></li>
+          <li><a href="#papers">Papers I–IV</a></li>
+          <li><a href="#experiments">17 Experiments</a></li>
+          <li><a href="#status">Scope &amp; Open Problems</a></li>
+          <li><a href="https://github.com/hjoest/discrete_fundamental_physics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a class="cta-btn" href="index.html">Launch 4D Simulator →</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Causal Set Theory × Noncommutative Geometry · Open Preprints &amp; Interactive Simulator</p>
+      <h1 id="hero-title">Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group G★ = 2I × Σ(216 × 3) × Δ(27)<sub>f</sub> × ℤ<sub>3</sub><sup>PQ</sup></h1>
+      <p>
+        This research program investigates a strictly finitist synthesis of
+        <a href="https://en.wikipedia.org/wiki/Causal_sets" target="_blank" rel="noopener noreferrer">Causal Set Theory</a>
+        and <a href="https://en.wikipedia.org/wiki/Noncommutative_geometry" target="_blank" rel="noopener noreferrer">Noncommutative Geometry</a>
+        in which both (3+1)-dimensional Lorentzian geometry and the internal Standard Model particle spectrum arise from a locally finite causal poset
+        <code>(P, ≤_P)</code> decorated by a single finite group <code>G★</code> of order <code>6,298,560</code> generated by seven elements
+        <code>{r, t; F, P; u_f, v_f; q}</code>.
+      </p>
+      <div class="hero-actions">
+        <a class="cta-btn" href="index.html">Launch Interactive 4D Cayley Simulator →</a>
+        <a class="cta-btn cta-secondary" href="https://doi.org/10.5281/zenodo.24639033" target="_blank" rel="noopener noreferrer">Read Paper I on Zenodo (DOI) ↗</a>
+        <a class="cta-btn cta-secondary" href="https://github.com/hjoest/discrete_fundamental_physics" target="_blank" rel="noopener noreferrer">Python Verification Suite (GitHub) ↗</a>
+      </div>
+      <div class="meta-strip">
+        <span class="pill">|G★| = 120 × 648 × 27 × 3 = 6,298,560</span>
+        <span class="pill">7 Generators · Todd–Coxeter Cayley Tables</span>
+        <span class="pill">4 Preprints (2026) · Zenodo Open Access</span>
+        <span class="pill">Zero-Dependency Python 3 Verification</span>
+        <span class="pill">MIT Licensed</span>
+      </div>
+    </section>
+
+    <section id="axioms" aria-labelledby="axioms-heading">
+      <h2 id="axioms-heading">Foundational Axioms &amp; Four-Factor Structure</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Axiom 1.1 — Causal Poset</h3>
+          <p>
+            Spacetime is a locally finite partially ordered set <code>(P, ≤_P)</code> of elementary events ordered strictly by causality, with no background continuum manifold presupposed.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Axiom 1.2 — Finite Group Fiber</h3>
+          <p>
+            A finite group <code>G</code> attaches as an internal fiber over <code>P</code>. Physical states, representations, and operators live in its real group algebra <code>ℝ[G]</code> via the Real Wedderburn decomposition.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Axiom 1.3 — Vertex Holonomy Conservation</h3>
+          <p>
+            On the total event poset <code>Z ⊆ P × G</code>, covering links <code>e = (x ≺_Z y)</code> carry holonomies <code>h(e) = π_G(x)⁻¹ π_G(y) ∈ G</code> obeying <code>∏ h_in = ∏ h_out</code> at every vertex.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Why G★ = 2I × Σ(216 × 3) × Δ(27)<sub>f</sub> × ℤ<sub>3</sub><sup>PQ</sup>?</h3>
+        <ul class="clean-list">
+          <li><strong>G₁ = 2I (order 120, generators r, t):</strong> Binary icosahedral double cover in SU(2); forms an exact spherical 11-design on S³ (zero SO(4) anisotropy through degree 11), supplies five quantized relativistic velocity shells, and maps via discrete Cartan soldering to forward light-cone displacements in ℝ<sup>1,3</sup>.</li>
+          <li><strong>G₂ = Σ(216 × 3) (order 648, generators F, P):</strong> Minimal finite subgroup of SU(3) forming a unitary 2-design; encodes color SU(3)<sub>c</sub> triality confinement (center Z(G₂) ≅ ℤ₃) and electroweak SU(2)<sub>L</sub> × U(1)<sub>Y</sub> generators.</li>
+          <li><strong>G₃ = Δ(27)<sub>f</sub> (order 27, generators u<sub>f</sub>, v<sub>f</sub>):</strong> Extraspecial 3-group with center ℤ₃ producing exactly three fermion generations and non-abelian CP commutator phases <code>e<sup>±2πi/3</sup></code>.</li>
+          <li><strong>G₄ = ℤ₃<sup>PQ</sup> (order 3, generator q):</strong> Cyclic chiral Peccei–Quinn grading separating two Higgs doublets (2HDM) and enforcing fermion chirality.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="experiments" aria-labelledby="experiments-heading">
+      <h2 id="experiments-heading">Interactive 4D Todd–Coxeter Cayley Simulator — Highlighted Experiments</h2>
+      <p style="color:var(--text-1);margin:0 0 14px;font-size:0.93rem">
+        Every reaction below runs directly in your browser using exact Todd–Coxeter Cayley tables for <code>G₁ × G₂ × G₃ × G₄</code>, relativistic 4-momentum kinematics, and 51 cataloged Standard Model, hadron, 2HDM Higgs, WIMP dark matter, and graviton states—with zero hardcoded reaction lookup tables.
+      </p>
+      <div class="exp-grid">
+        <a class="exp-link-card" href="index.html?preset=annihilation">
+          <strong>1. Electron–Positron Annihilation</strong>
+          <span>e⁻ + e⁺ → γ + γ / μ⁻ + μ⁺ / h⁰ + h⁰</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=compton_absorb">
+          <strong>3. Compton Scattering</strong>
+          <span>e⁻ + γ → e⁻' + γ' (QED)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=qcd_quark_gluon">
+          <strong>4. Quark–Gluon Color Exchange</strong>
+          <span>d_R + g(1,0) → d_G + g(0,1) (QCD)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=yukawa_flavor">
+          <strong>6. Yukawa Flavor Transition</strong>
+          <span>e⁻ + H_e → μ_R + h⁰ (Δ(27)_f × ℤ₃^PQ)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=wimp_annihilation">
+          <strong>7. WIMP Dark-Matter Annihilation</strong>
+          <span>Φ⁺_DM + Φ⁻_DM → γ + γ (BSM)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=electron_capture">
+          <strong>11. Weak Electron Capture</strong>
+          <span>e⁻ + p → n + ν_e (Electroweak)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=baryon_confinement">
+          <strong>12. Three-Quark Baryon Confinement</strong>
+          <span>d_R + d_G + u_B → n (P³ = z₂ in G₂)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=lhc_pp_collider">
+          <strong>13. LHC Proton–Proton Higgs Production</strong>
+          <span>p + p → p + p + h⁰ (Collider / Higgs)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=neutron_beta_decay">
+          <strong>14. Free Neutron Beta Decay</strong>
+          <span>n → p + e⁻ + ν̄_e (Electroweak)</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=t_channel_moller">
+          <strong>15. Møller Scattering (t-Channel)</strong>
+          <span>e⁻ + e⁻ → e⁻' + e⁻' via γ</span>
+        </a>
+        <a class="exp-link-card" href="index.html?preset=kaon_cp_factory">
+          <strong>17. Neutral Kaon Pair &amp; CP Phases</strong>
+          <span>e⁻ + e⁺ → K⁰ + K̄⁰ (Δ(27)_f commutator)</span>
+        </a>
+        <a class="exp-link-card" href="index.html">
+          <strong>All 17 Curated Experiments →</strong>
+          <span>Plus Custom G★ Particle Profile Builder</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="papers" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">Four-Paper Series (Zenodo Open-Access Preprints)</h2>
+      <div class="paper-list">
+        <article class="paper-card" id="paper-1">
+          <div class="paper-head">
+            <span class="paper-tag">Paper I · Foundation &amp; Quantitative Spectrum</span>
+            <a class="doi-link" href="https://doi.org/10.5281/zenodo.24639033" target="_blank" rel="noopener noreferrer">doi:10.5281/zenodo.24639033 (Zenodo) ↗</a>
+          </div>
+          <h3>Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group G★ = 2I × Σ(216 × 3) × Δ(27)<sub>f</sub> × ℤ<sub>3</sub><sup>PQ</sup></h3>
+          <p>
+            Derives the Four-Factor Design Theorem selecting <code>G★</code> uniquely under smooth symmetry approximation, extracts the Standard Model spectral triple <code>ℂ ⊕ ℍ ⊕ M₃(ℂ)</code> from the Real Wedderburn decomposition of <code>ℝ[G★]</code>, analyzes <code>d = 4</code> channel melting and non-supersymmetric Bose–Fermi balance, computes 35 quantitative coupling, mass, and mixing predictions anchored to <code>M_Z</code>, and catalogs four explicit foundational Open Problems.
+          </p>
+          <details>
+            <summary>BibTeX Citation (Paper I)</summary>
+            <pre role="region" aria-label="BibTeX citation for Paper I" tabindex="0"><code>@misc{joest2026paper1,
+  author       = {Joest, Holger},
+  title        = {Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}$},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24639033},
+  url          = {https://doi.org/10.5281/zenodo.24639033}
+}</code></pre>
+          </details>
+        </article>
+
+        <article class="paper-card" id="paper-2">
+          <div class="paper-head">
+            <span class="paper-tag">Paper II · Numerical Poset Collider &amp; Renormalization</span>
+            <a class="doi-link" href="https://doi.org/10.5281/zenodo.24515067" target="_blank" rel="noopener noreferrer">doi:10.5281/zenodo.24515067 (Zenodo) ↗</a>
+          </div>
+          <h3>Numerical Poset Collider Simulations, 4D Aperiodic 600-Cell Quasicrystals, and Kadanoff Renormalization on (P, G★, Z, ≺<sub>Z</sub>)</h3>
+          <p>
+            Tests the open dynamical problems of Paper I across eight reproducible Monte Carlo, Kadanoff block-spin renormalization-group, and 4D poset collider simulations comparing hypercubic, Poisson-sprinkled, and aperiodic 600-cell quasicrystal arenas (up to <code>N = 160,000</code> events), proving that <code>2I ⊂ S³</code> is an exact spherical 11-design with zero SO(4) anisotropy through polynomial degree 11.
+          </p>
+          <details>
+            <summary>BibTeX Citation (Paper II)</summary>
+            <pre role="region" aria-label="BibTeX citation for Paper II" tabindex="0"><code>@misc{joest2026paper2,
+  author       = {Joest, Holger},
+  title        = {Numerical Poset Collider Simulations, 4D Aperiodic 600-Cell Quasicrystals, and Kadanoff Renormalization on $(P, G_\star, Z, \prec_Z)$},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24515067},
+  url          = {https://doi.org/10.5281/zenodo.24515067}
+}</code></pre>
+          </details>
+        </article>
+
+        <article class="paper-card" id="paper-3">
+          <div class="paper-head">
+            <span class="paper-tag">Paper III · Causal Set Inverse Problem &amp; 4D Geometry</span>
+            <a class="doi-link" href="https://doi.org/10.5281/zenodo.24544608" target="_blank" rel="noopener noreferrer">doi:10.5281/zenodo.24544608 (Zenodo) ↗</a>
+          </div>
+          <h3>The Causal Set Inverse Problem on (P, G★, Z, ≺<sub>Z</sub>): Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry</h3>
+          <p>
+            Addresses the Causal Set inverse problem by deriving the canonical Discrete Cartan–Soldering map on <code>2I ⊂ SU(2)</code>, the Quaternionic–Determinant Interval Identity <code>det(X_e) = (ℓ_Λ² / 4) χ₁(h_e)² ≥ 0</code>, the five quantized relativistic velocity shells, S² spherical 5-design isotropy, the <code>φ⁴</code> Galois phason confinement theorem, and the discrete Hodge–Poisson chart <code>L_Z X^μ = d_Z^T (ΔX^μ)</code> reconstructing 4D Lorentzian coordinates from coordinate-free melted posets with 90.3%–93.1% light-cone fidelity.
+          </p>
+          <details>
+            <summary>BibTeX Citation (Paper III)</summary>
+            <pre role="region" aria-label="BibTeX citation for Paper III" tabindex="0"><code>@misc{joest2026paper3,
+  author       = {Joest, Holger},
+  title        = {The Causal Set Inverse Problem on $(P, G_\star, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24544608},
+  url          = {https://doi.org/10.5281/zenodo.24544608}
+}</code></pre>
+          </details>
+        </article>
+
+        <article class="paper-card" id="paper-4">
+          <div class="paper-head">
+            <span class="paper-tag">Paper IV · Top-Down Seven-Letter Word Calculus</span>
+            <a class="doi-link" href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Joest%2C%20Holger%22" target="_blank" rel="noopener noreferrer">Zenodo Author Series ↗</a>
+          </div>
+          <h3>The Seven-Letter Word Calculus of the Standard Model on (P, G★, Z, ≺<sub>Z</sub>)</h3>
+          <p>
+            Reverses the deductive direction to build a self-contained algebraic word calculus starting directly from the three poset axioms and the seven-generator presentation <code>{r, t; F, P; u_f, v_f; q}</code> of <code>G★</code>. Elementary particles, antiparticles, hadrons, additive charges, ℤ₃⁴ Kirchhoff currents, and collider vertices are computed directly from group-word identities—and executed live in the interactive 4D browser simulator.
+          </p>
+          <details>
+            <summary>BibTeX Citation (Paper IV)</summary>
+            <pre role="region" aria-label="BibTeX citation for Paper IV" tabindex="0"><code>@misc{joest2026paper4,
+  author       = {Joest, Holger},
+  title        = {The Seven-Letter Word Calculus of the Standard Model on $(P, G_\star, Z, \prec_Z)$},
+  year         = {2026},
+  note         = {Preprint and verification suite available at https://github.com/hjoest/discrete_fundamental_physics}
+}</code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Copyright © 2026 Holger Joest · <a href="https://mit-license.org/" target="_blank" rel="noopener noreferrer">MIT Licensed</a></span>
+      <span>
+        <a href="index.html">4D Simulator</a> ·
+        <a href="https://zenodo.org/records/24639033" target="_blank" rel="noopener noreferrer">Zenodo (Paper I)</a> ·
+        <a href="https://github.com/hjoest/discrete_fundamental_physics" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
