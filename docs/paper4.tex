@@ -119,11 +119,12 @@ At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x 
 \end{equation}
 \end{axiom}
 
-Applying the canonical abelianization homomorphism $\ab : G \to G^{\ab} = G/[G, G]$ (written additively) to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau)$ and yields the additive Kirchhoff current conservation law
+Applying the canonical abelianization homomorphism $\ab : G \to G^{\ab} = G/[G, G]$ (written additively) to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau)$ and yields the finite-order Kirchhoff current conservation law
 \begin{equation}
 \label{eq:kirchhoff_current}
 \sum_{i=1}^m \ab\bigl(h(u_i)\bigr) \;=\; \sum_{j=1}^n \ab\bigl(h(v_j)\bigr) \qquad \text{in } G^{\ab}.
 \end{equation}
+Because $G$ is finite, every element $h(e) \in G$ has finite order; consequently, Axiom~\ref{ax:product_conservation} applied to bare group elements directly enforces torsion (modular) conservation laws such as~\eqref{eq:kirchhoff_current} and central-element invariance, whereas non-torsion ($\Z$- or $\Q$-valued) additive eigenvalues live at the representation level of the real group algebra $\R[G]$ (Axiom~\ref{ax:regular_action}) rather than inside bare elements of $G$ alone.
 
 \subsection{The Seven-Generator Presentation of \texorpdfstring{$\Gstar$}{G*}}
 
@@ -460,7 +461,7 @@ Whereas the photon $w_\gamma = r\,F^2 = (r, F^2, 1, 1)$ carries the central elec
 
 A direct consequence of the seven-generator presentation of $\Gstar$ is that under the local ordered product conservation law (Axiom~\ref{ax:product_conservation}, $\prod_{i=1}^m h(u_{\sigma(i)}) = \prod_{j=1}^n h(v_{\tau(j)})$ at every non-boundary event $z \in Z$), the elementary interaction vertices of the Standard Model are not postulated separately from the group structure: they are the defining relations of $\Gstar$ themselves.
 
-Table~\ref{tab:interaction_vertices} lists the five fundamental interaction vertex classes of the Standard Model and the exact defining relation of $\Gstar$ that governs each vertex.
+Table~\ref{tab:interaction_vertices} lists the five fundamental interaction vertex classes of the Standard Model and the exact defining relation of $\Gstar$ that governs each vertex. In keeping with Section~1, bare link-word multiplication~\eqref{eq:product_conservation} in the finite group $\Gstar$ directly enforces the non-abelian word relations and modular conservation laws ($J^{\ab} \in \Z_3^4$, color $N$-ality $B - L \bmod 3$, and $Q_8 / \Delta(27)_c / \Delta(27)_f$ commutation identities), while the exact $\Z$- and $\tfrac{1}{3}\Z$-additive charges $(T_{3L}, Y, B, L)$---and hence unbroken $Q_{\mathrm{em}} = T_{3L} + Y$ and $B - L$---live at the $\R[\Gstar]$ Wedderburn representation level (preventing finite-order torsion wrap-around such as $F_1^2 = (F_1^{-1})^2$ from identifying $W^+ W^+$ with $W^- W^-$, and separating distinct irreps such as $u_R$ vs.\ $d_R$ that share a representative link word in $\Gstar$).
 
 \begin{table}[!htbp]
 \centering
@@ -491,7 +492,7 @@ We highlight three key mechanisms from Table~\ref{tab:interaction_vertices}:
     \item \emph{QED bremsstrahlung and pair annihilation from $r^2 = s^3 = t^5 = r\,s\,t = z_1$ and $F^4 = 1$:}
     By Proposition~\ref{prop:classical_structure}(1)--(2), the two fundamental vertices of Quantum Electrodynamics are direct rewriting rules of the presentation of $G_1 \times G_2$:
     \begin{itemize}
-        \item In single-photon radiation (Row~1 of Table~\ref{tab:interaction_vertices}), an incoming slow timelike electron $(t^{-1}, \bar{P}, u_f, q)$ on Velocity Shell 1 ($v = \sin\frac{\pi}{5} \approx 0.5878$) splits into a null photon $w_\gamma = r\,F^2 = (r, F^2, 1, 1)$ on Velocity Shell 4 ($v = 1$, $ds^2 = 0$) and a recoiling boosted timelike electron $(z_1 s, F^2\bar{P}, u_f, q)$ on Velocity Shell 2 ($v = \frac{\sqrt{3}}{2} \approx 0.8660$), conserving the abelian electric Kirchhoff charge $J^{\ab}_\Sigma(F^2\bar{P}) = J^{\ab}_\Sigma(\bar{P}) = +1 \bmod 3$ (whereas a neutral neutrino $(t^{-1}, 1, u_f, q) = (r, 1, 1, 1)\cdot(z_1 s, 1, u_f, q)$ radiates a graviton $w_G = r = (r, 1, 1, 1)$).
+        \item In single-photon radiation (Row~1 of Table~\ref{tab:interaction_vertices}), an incoming slow timelike electron $(t^{-1}, \bar{P}, u_f, q)$ on Velocity Shell 1 ($v = \sin\frac{\pi}{5} \approx 0.5878$) splits into a null photon $w_\gamma = r\,F^2 = (r, F^2, 1, 1)$ on Velocity Shell 4 ($v = 1$, $ds^2 = 0$) and a recoiling boosted timelike electron $(z_1 s, F^2\bar{P}, u_f, q)$ on Velocity Shell 2 ($v = \frac{\sqrt{3}}{2} \approx 0.8660$), conserving the abelianized $\Z_3$ hypercharge grade $J^{\ab}_\Sigma(F^2\bar{P}) = J^{\ab}_\Sigma(\bar{P}) = +1 \bmod 3$ alongside the additive electric charge $Q_{\mathrm{em}} = -1$ in $\R[\Gstar]$ (whereas a neutral neutrino $(t^{-1}, 1, u_f, q) = (r, 1, 1, 1)\cdot(z_1 s, 1, u_f, q)$ radiates a graviton $w_G = r = (r, 1, 1, 1)$).
         \item In center-of-mass two-photon annihilation (Row~2 of Table~\ref{tab:interaction_vertices}), an electron $(t, \bar{P}, u_f, q)$ and a positron $(t^{-1}, \bar{P}^{-1}, u_f^{-1}, q^{-1})$ with opposite spatial velocities ($\vec{h}(t) + \vec{h}(t^{-1}) = \vec{0}$) fuse all spacetime and internal holonomies to the identity $(1_{2I}, 1, 1, 1)$. Because $r\cdot r^{-1} = 1_{2I}$ ($r^{-1} = z_1 r = r^3$) in $2I$ and $(F^2)^2 = F^4 = 1$ in $\Sigma(216 \times 3)$, this neutral rest state factorizes into two back-to-back null photon words $(r, F^2, 1, 1)\cdot(r^{-1}, F^2, 1, 1)$ propagating along opposite spatial directions $\pm\hat{n}_r$ with $\vec{h}(r) + \vec{h}(r^{-1}) = \vec{0}$ (whereas squaring the same ray $(r, F^2, 1, 1)^2 = (z_1, 1, 1, 1)$ yields two collinear steps along $+\hat{n}_r$ with central spinor phase $z_1 = -I_2$).
     \end{itemize}
 
