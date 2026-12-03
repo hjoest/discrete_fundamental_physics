@@ -594,7 +594,83 @@ function applyUrlQueryToState(searchStr) {
   return parseVerboseUrlParamsToState(params);
 }
 
-// Auto-boot for minimal.html (non-interactive full-window arena when #preset-select is absent)
+function attachArenaCameraControls(canvasEl, onCameraEnd) {
+  if (!canvasEl) return;
+  const activePointers = new Map();
+  let lastPinchDist = null;
+
+  canvasEl.addEventListener("pointerdown", e => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (canvasEl.setPointerCapture) canvasEl.setPointerCapture(e.pointerId);
+    if (activePointers.size === 1) {
+      state.dragging = true;
+      state.lastMouseX = e.clientX;
+      state.lastMouseY = e.clientY;
+      lastPinchDist = null;
+    } else if (activePointers.size === 2) {
+      state.dragging = false;
+      const pts = [...activePointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvasEl.addEventListener("pointermove", e => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist && lastPinchDist > 1) {
+        state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * (dist / lastPinchDist)));
+      }
+      lastPinchDist = dist;
+      return;
+    }
+    if (!state.dragging) return;
+    const dx = e.clientX - state.lastMouseX;
+    const dy = e.clientY - state.lastMouseY;
+    state.lastMouseX = e.clientX;
+    state.lastMouseY = e.clientY;
+    state.yaw += dx * 0.0085;
+    state.pitch = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, state.pitch + dy * 0.0085));
+  });
+
+  const endPointer = e => {
+    activePointers.delete(e.pointerId);
+    if (canvasEl.hasPointerCapture && canvasEl.hasPointerCapture(e.pointerId)) {
+      canvasEl.releasePointerCapture(e.pointerId);
+    }
+    if (activePointers.size === 1) {
+      const [pt] = activePointers.values();
+      state.dragging = true;
+      state.lastMouseX = pt.x;
+      state.lastMouseY = pt.y;
+      lastPinchDist = null;
+    } else {
+      state.dragging = false;
+      lastPinchDist = null;
+    }
+    if (typeof onCameraEnd === "function") onCameraEnd();
+  };
+  canvasEl.addEventListener("pointerup", endPointer);
+  canvasEl.addEventListener("pointercancel", endPointer);
+
+  canvasEl.addEventListener("dblclick", () => {
+    state.yaw = -0.64;
+    state.pitch = 0.40;
+    state.zoom = 1.06;
+    if (typeof onCameraEnd === "function") onCameraEnd();
+  });
+
+  canvasEl.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0012);
+    state.zoom = Math.max(0.45, Math.min(2.8, state.zoom * factor));
+    if (typeof onCameraEnd === "function") onCameraEnd();
+  }, { passive: false });
+}
+
+// Auto-boot for minimal.html (full-window arena with camera drag/zoom when #preset-select is absent)
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   window.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("preset-select")) return;
@@ -619,12 +695,15 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     }
     state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
     const simLink = document.getElementById("btn-open-sim");
+    const syncSimHref = () => {
+      if (simLink) simLink.href = buildCompactShareUrl("index.html");
+    };
     if (simLink) {
-      const syncSimHref = () => { simLink.href = buildCompactShareUrl("index.html"); };
       syncSimHref();
       simLink.addEventListener("click", syncSimHref);
       simLink.addEventListener("pointerenter", syncSimHref);
     }
+    attachArenaCameraControls(canvas, syncSimHref);
     resizeCanvas();
     let lastTs = performance.now();
     function minimalLoop(now) {
