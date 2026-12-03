@@ -116,9 +116,9 @@ const PRESETS = {
   baryon_confinement: {
     count: 3,
     slots: [
-      { species: "quark_R", orbitIdx: 0 },
-      { species: "quark_G", orbitIdx: 0 },
-      { species: "quark_B", orbitIdx: 0 }
+      { species: "quark_R", orbitIdx: 0, energySlider: 36 },
+      { species: "quark_G", orbitIdx: 0, energySlider: 36 },
+      { species: "quark_B", orbitIdx: 0, energySlider: 36 }
     ]
   },
   lhc_pp_collider: {

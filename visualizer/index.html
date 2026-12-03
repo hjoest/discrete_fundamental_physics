@@ -1709,8 +1709,8 @@
             ? `\\text{On-Shell }\\checkmark`
             : (kinCheck.reason === "off_shell_1body"
               ? (threshGeV <= 0
-                ? `\\text{Off-Shell 1-Body }(s \\neq 0)`
-                : `\\text{Off-Shell 1-Body }(\\sqrt{s} \\neq ${formatEnergyTex(threshGeV)})`)
+                ? `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(s > 0)`
+                : `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(\\sqrt{s} > ${formatEnergyTex(threshGeV)})`)
               : `\\text{Sub-Threshold }(\\sqrt{s} < ${formatEnergyTex(threshGeV)})`));
         row.innerHTML = `
           <div class="branch-top">
@@ -1879,7 +1879,7 @@
         const blk = curSlice.selectedBranchBlockInfo;
         if (blk.reason === "off_shell_1body") {
           const mLabel = blk.threshGeV <= 0 ? "0" : formatEnergyTex(blk.threshGeV);
-          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Off-Shell 1-Body Channel Closed: 4-Momentum Requires } \\sqrt{s} = m_A \\;(${formatEnergyTex(sqrtS)} \\neq ${mLabel})`);
+          phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{1-Body Fusion Blocked (Excess Energy: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} > m_A = ${mLabel}\\text{) — Needs Recoil Particle or } \\sqrt{s} \\approx m_A`);
         } else {
           phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(blk.threshGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
         }
