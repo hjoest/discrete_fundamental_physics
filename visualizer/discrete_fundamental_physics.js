@@ -736,7 +736,10 @@ function computeBeamKinematics(sp, sliderVal) {
   };
 }
 
-// 51 cataloged species defined purely by (c1, c2, c3, c4) in G_* and Wedderburn Cartan charges (T3L
+// 54 cataloged species defined purely by (c1, c2, c3, c4) in G_* and Wedderburn Cartan charges (T3L
+const QUARK_ORBIT_20B_12A = G1.conjClass(G1.mul[id_z1][id_s]).concat(G1.conjClass(id_ti));
+const QUARK_ORBIT_12AI_20B = G1.conjClass(id_ti).concat(G1.conjClass(G1.mul[id_z1][id_s]));
+const QUARK_ORBIT_12A_20B = G1.conjClass(id_t).concat(G1.conjClass(G1.mul[id_z1][id_s]));
 const PARTICLE_DICTIONARY = {
   photon: spDef("photon", id_r, id_C, 0, 0, 0, 0, 0, 0),
   gluon_10: spDef("gluon_10", id_r, id_uc, 0, 0, 0, 0, 0, 0),
@@ -760,11 +763,14 @@ const PARTICLE_DICTIONARY = {
   anti_nu_mu: spDef("anti_nu_mu", id_ti, 0, G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], -0.5, 0.5, 0, -1),
   nu_tau: spDef("nu_tau", id_t, 0, G3.mul[id_uf][G3.mul[id_vf][id_vf]], id_q, 0.5, -0.5, 0, 1),
   anti_nu_tau: spDef("anti_nu_tau", id_ti, 0, G3.inv[G3.mul[id_uf][G3.mul[id_vf][id_vf]]], G4.inv[id_q], -0.5, 0.5, 0, -1),
-  quark_R: spDef("quark_R", G1.mul[id_z1][id_s], G2.mul[id_P][id_uc], id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0),
-  quark_G: spDef("quark_G", id_ti, id_P, id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0),
-  quark_B: spDef("quark_B", id_t, G2.mul[id_P][G2.mul[id_uc][id_uc]], id_uf, id_q, 0.5, 1 / 6, 1 / 3, 0),
-  antiquark_u: spDef("antiquark_u", id_ti, G2.inv[G2.mul[id_P][G2.mul[id_uc][id_uc]]], G3.inv[id_uf], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
-  antiquark_R: spDef("antiquark_R", G1.inv[G1.mul[id_z1][id_s]], G2.inv[G2.mul[id_P][id_uc]], G3.inv[id_uf], G4.inv[id_q], 0.5, -1 / 6, -1 / 3, 0),
+  quark_dR: spDef("quark_dR", G1.mul[id_z1][id_s], G2.mul[id_P][id_uc], id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_20B_12A),
+  quark_dG: spDef("quark_dG", id_ti, id_P, id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12AI_20B),
+  quark_dB: spDef("quark_dB", id_t, G2.mul[id_P][G2.mul[id_uc][id_uc]], id_uf, id_q, -0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
+  antiquark_dR: spDef("antiquark_dR", G1.inv[G1.mul[id_z1][id_s]], G2.inv[G2.mul[id_P][id_uc]], G3.inv[id_uf], G4.inv[id_q], 0.5, -1 / 6, -1 / 3, 0),
+  quark_uR: spDef("quark_uR", id_t, G2.mul[id_P][id_uc], id_uf, id_q, 0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
+  quark_uG: spDef("quark_uG", id_ti, id_P, id_uf, id_q, 0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12AI_20B),
+  quark_uB: spDef("quark_uB", id_t, G2.mul[id_P][G2.mul[id_uc][id_uc]], id_uf, id_q, 0.5, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
+  antiquark_uB: spDef("antiquark_uB", id_ti, G2.inv[G2.mul[id_P][G2.mul[id_uc][id_uc]]], G3.inv[id_uf], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
   quark_c: spDef("quark_c", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][id_vf], id_q, 0.5, 1 / 6, 1 / 3, 0),
   antiquark_c: spDef("antiquark_c", id_ti, G2.inv[G2.mul[id_P][id_uc]], G3.inv[G3.mul[id_uf][id_vf]], G4.inv[id_q], -0.5, -1 / 6, -1 / 3, 0),
   quark_s: spDef("quark_s", id_t, G2.mul[id_P][id_uc], G3.mul[id_uf][id_vf], id_q, -0.5, 1 / 6, 1 / 3, 0),
@@ -792,6 +798,65 @@ const PARTICLE_DICTIONARY = {
 };
 
 const ALL_SPECIES_LIST = Object.values(PARTICLE_DICTIONARY);
+
+// Full 24-element G_2 gluon color-octet conjugacy class H_c \ Z(G_2) = Conj_{G_2}(u_c):
+// 8 projective color-octet directions (a,b) in F_3^2 \ {(0,0)} x 3 central phases z_2^c (c = 0,1,2).
+// NON_GLUON_SPECIES_LIST lets every factorization loop handle non-gluons and the 24-element gluon
+// conjugacy class cleanly without special-casing or duplicating across gluon basis entries.
+PARTICLE_DICTIONARY.gluon_10.isGluon = true;
+PARTICLE_DICTIONARY.gluon_01.isGluon = true;
+PARTICLE_DICTIONARY.gluon_11.isGluon = true;
+const NON_GLUON_SPECIES_LIST = ALL_SPECIES_LIST.filter(sp => !sp.isGluon);
+const GLUON_OCTET_BY_C2 = new Map();
+const GLUON_OCTET_C2_LIST = [];
+(function buildGluonOctetOrbit() {
+  const powTerm = (base, baseTex, e) => {
+    if (e === 0) return ["", ""];
+    if (e === 1) return [base, baseTex];
+    return [`${base}²`, `${baseTex}^2`];
+  };
+  for (let a = 0; a < 3; a++) {
+    for (let b = 0; b < 3; b++) {
+      if (a === 0 && b === 0) continue;
+      for (let c = 0; c < 3; c++) {
+        let e = 0;
+        for (let i = 0; i < a; i++) e = G2.mul[e][id_uc];
+        for (let i = 0; i < b; i++) e = G2.mul[e][id_vc];
+        for (let i = 0; i < c; i++) e = G2.mul[e][id_z2];
+        let sp = null;
+        if (a === 1 && b === 0 && c === 0) sp = PARTICLE_DICTIONARY.gluon_10;
+        else if (a === 0 && b === 1 && c === 0) sp = PARTICLE_DICTIONARY.gluon_01;
+        else if (a === 1 && b === 1 && c === 0) sp = PARTICLE_DICTIONARY.gluon_11;
+        else {
+          const zPlain = c === 0 ? "" : (c === 1 ? "; z₂" : "; z₂²");
+          const zTex = c === 0 ? "" : (c === 1 ? ";\\,z_2" : ";\\,z_2^2");
+          const [ua, uaT] = powTerm("u_c", "u_c", a);
+          const [vb, vbT] = powTerm("v_c", "v_c", b);
+          const [zc, zcT] = powTerm("z₂", "z_2", c);
+          const g2Word = [ua, vb, zc].filter(Boolean).join(" ");
+          const g2WordTex = [uaT, vbT, zcT].filter(Boolean).join("\\,");
+          const sym = `g(${a},${b}${zPlain})`;
+          const symTex = `g(${a},${b}${zTex})`;
+          sp = makeParticleSpecies({
+            id: `gluon_${a}${b}${c === 0 ? "" : `_z${c}`}`,
+            name: `Gluon ${sym} [${g2Word}]`,
+            symbol: sym,
+            symbolTex: symTex,
+            word: `r ${g2Word}`,
+            wordTex: `r\\,${g2WordTex}`,
+            tupleStr: `(r, ${g2Word}, 1, 1)`,
+            c1: id_r, c2: e, c3: 0, c4: 0,
+            t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
+            color: "#f97316"
+          });
+          sp.isGluon = true;
+        }
+        GLUON_OCTET_BY_C2.set(e, sp);
+        GLUON_OCTET_C2_LIST.push(e);
+      }
+    }
+  }
+})();
 let customProfiles = [];
 const customSpeciesMap = new Map();
 
@@ -800,54 +865,164 @@ function getSpeciesById(id) {
 }
 
 // 4. AUTOMATIC AXIOM-1.3 CAYLEY-TABLE FACTORIZATION SOLVER
+// Unified exact 2-body factorization engine across NON_GLUON_SPECIES_LIST plus the full
+// 24-element G_2 gluon color-octet conjugacy class H_c \ Z(G_2).
+function findExactTwoBodyPairs({
+  t1, t2, t3, t4,
+  totalQEm3, totalBL3,
+  nonGluonList = NON_GLUON_SPECIES_LIST,
+  allowGluon = true,
+  allowGraviton = true,
+  excludeId = null,
+  maxMassSum = Infinity,
+  requireColorSinglet = false,
+  requireAntipodal = false,
+  inGluonPair = null,
+  formatLabel,
+  formatLabelTex
+}) {
+  const results = [];
+  const seenKeys = new Set();
+  const isOkMass = (a, b) => (a.restMassGeV + b.restMassGeV) < maxMassSum;
+  const isOkCharges = (a, b) => ((a.qEm3 + b.qEm3) === totalQEm3) && ((a.bl3 + b.bl3) === totalBL3);
+  const isAllowed = (sp) => {
+    if (excludeId && sp.id === excludeId) return false;
+    if (!allowGraviton && sp.id === "graviton") return false;
+    if (requireColorSinglet && G2_CENTRAL_TRIALITY_LEN[sp.c2] !== 0) return false;
+    return true;
+  };
+  const isAntipodal = (a1, b1) => {
+    const va = G1_VEC[a1], vb = G1_VEC[b1];
+    return Math.hypot(va[0] + vb[0], va[1] + vb[1], va[2] + vb[2]) <= 1e-4;
+  };
+
+  const emitPair = (first, second, keyOverride) => {
+    const key = keyOverride || [first.id, second.id].sort().join("+");
+    if (seenKeys.has(key)) return;
+    const rays = [];
+    for (const a1 of first.orbitG1) {
+      const b1 = G1.mul[G1.inv[a1]][t1];
+      if (!second.orbitSet.has(b1)) continue;
+      if (requireAntipodal && !isAntipodal(a1, b1)) continue;
+      if (first.id === second.id && a1 > b1) continue;
+      rays.push([
+        { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
+        { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] }
+      ]);
+    }
+    if (rays.length > 0) {
+      seenKeys.add(key);
+      results.push({
+        key,
+        label: formatLabel(first.symbol, second.symbol, rays.length),
+        labelTex: formatLabelTex(first.symbolTex, second.symbolTex, rays.length),
+        rays
+      });
+    }
+  };
+
+  // 1. Non-gluon + Non-gluon pairs
+  for (let i = 0; i < nonGluonList.length; i++) {
+    const A = nonGluonList[i];
+    if (!isAllowed(A)) continue;
+    for (let j = i; j < nonGluonList.length; j++) {
+      const B = nonGluonList[j];
+      if (!isAllowed(B)) continue;
+      if (!isOkMass(A, B) || !isOkCharges(A, B)) continue;
+      const matchAB = G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4;
+      const matchBA = G2.mul[B.c2][A.c2] === t2 && G3.mul[B.c3][A.c3] === t3 && G4.mul[B.c4][A.c4] === t4;
+      if (!matchAB && !matchBA) continue;
+      emitPair(matchAB ? A : B, matchAB ? B : A);
+    }
+  }
+
+  if (allowGluon) {
+    const gBase = PARTICLE_DICTIONARY.gluon_10;
+    // 2. Gluon (any of 24 elements in H_c \ Z(G_2)) + Non-gluon Q
+    for (let i = 0; i < nonGluonList.length; i++) {
+      const Q = nonGluonList[i];
+      if (!isAllowed(Q)) continue;
+      if (Q.c3 !== t3 || Q.c4 !== t4) continue;
+      if (!isOkMass(gBase, Q) || !isOkCharges(gBase, Q)) continue;
+      const gLeftC2 = G2.mul[t2][G2.inv[Q.c2]];
+      const gRightC2 = G2.mul[G2.inv[Q.c2]][t2];
+      const gLeftSp = GLUON_OCTET_BY_C2.get(gLeftC2);
+      const gRightSp = GLUON_OCTET_BY_C2.get(gRightC2);
+      if (gLeftSp) emitPair(gLeftSp, Q, `${gLeftSp.id}*${Q.id}`);
+      if (gRightSp && gRightC2 !== gLeftC2) emitPair(Q, gRightSp, `${Q.id}*${gRightSp.id}`);
+    }
+
+    // 3. Gluon + Gluon across the full 24-element color-octet conjugacy class H_c \ Z(G_2)
+    if (t3 === 0 && t4 === 0 && G2_IS_IN_HC[t2] && isOkMass(gBase, gBase) && isOkCharges(gBase, gBase)) {
+      const g1Pairs = [];
+      for (const a1 of gBase.orbitG1) {
+        const b1 = G1.mul[G1.inv[a1]][t1];
+        if (!gBase.orbitSet.has(b1)) continue;
+        if (requireAntipodal && !isAntipodal(a1, b1)) continue;
+        g1Pairs.push([a1, b1]);
+      }
+      if (g1Pairs.length > 0) {
+        const colorPairs = [];
+        for (const c2A of GLUON_OCTET_C2_LIST) {
+          const c2B = G2.mul[G2.inv[c2A]][t2];
+          if (!GLUON_OCTET_BY_C2.has(c2B)) continue;
+          if (t2 === 0 && c2A > c2B) continue;
+          colorPairs.push([c2A, c2B]);
+        }
+        if (inGluonPair) {
+          colorPairs.sort((p1, p2) => {
+            const m1 = (p1[0] === inGluonPair[0] && p1[1] === inGluonPair[1]) ? 0 : 1;
+            const m2 = (p2[0] === inGluonPair[0] && p2[1] === inGluonPair[1]) ? 0 : 1;
+            return m1 - m2;
+          });
+        }
+        const validGG = [];
+        for (const [c2A, c2B] of colorPairs) {
+          const spA = GLUON_OCTET_BY_C2.get(c2A);
+          const spB = GLUON_OCTET_BY_C2.get(c2B);
+          for (const [a1, b1] of g1Pairs) {
+            if (c2A === c2B && a1 > b1) continue;
+            if (t2 === 0 && a1 > b1) continue;
+            validGG.push([
+              { species: spA, c1: a1, tuple: [a1, c2A, 0, 0] },
+              { species: spB, c1: b1, tuple: [b1, c2B, 0, 0] }
+            ]);
+          }
+        }
+        if (validGG.length > 0) {
+          seenKeys.add("gluon+gluon");
+          results.push({
+            key: "gluon+gluon",
+            label: formatLabel("g", "g", validGG.length),
+            labelTex: formatLabelTex("g", "g", validGG.length),
+            rays: validGG
+          });
+        }
+      }
+    }
+  }
+
+  return results;
+}
+
 function findExactShell0DecayChannels(resSpecies, resTuple) {
   const [rt1, rt2, rt3, rt4] = resTuple;
   if (G1_SHELL[rt1] !== 0) return [];
   const mRes = resSpecies.restMassGeV || 0;
   if (mRes <= 0) return [];
-  const resQ3 = resSpecies.qEm3 || 0;
-  const resBL3 = resSpecies.bl3 || 0;
-  const channels = [];
-  const seenKeys = new Set();
-  for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
-    const A = ALL_SPECIES_LIST[i];
-    if (A.id === resSpecies.id || A.id === "graviton" || G2_CENTRAL_TRIALITY_LEN[A.c2] !== 0) continue;
-    for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
-      const B = ALL_SPECIES_LIST[j];
-      if (B.id === resSpecies.id || B.id === "graviton" || G2_CENTRAL_TRIALITY_LEN[B.c2] !== 0) continue;
-      if ((A.restMassGeV + B.restMassGeV) >= mRes) continue;
-      if ((A.qEm3 + B.qEm3) !== resQ3 || (A.bl3 + B.bl3) !== resBL3) continue;
-      const matchAB = G2.mul[A.c2][B.c2] === rt2 && G3.mul[A.c3][B.c3] === rt3 && G4.mul[A.c4][B.c4] === rt4;
-      const matchBA = G2.mul[B.c2][A.c2] === rt2 && G3.mul[B.c3][A.c3] === rt3 && G4.mul[B.c4][A.c4] === rt4;
-      if (!matchAB && !matchBA) continue;
-      const first = matchAB ? A : B;
-      const second = matchAB ? B : A;
-      const key = [first.id, second.id].sort().join("+");
-      if (seenKeys.has(key)) continue;
-      const candRays = [];
-      for (const a1 of first.orbitG1) {
-        const b1 = G1.mul[G1.inv[a1]][rt1];
-        if (!second.orbitSet.has(b1)) continue;
-        const va = G1_VEC[a1], vb = G1_VEC[b1];
-        if (Math.hypot(va[0] + vb[0], va[1] + vb[1], va[2] + vb[2]) > 1e-4) continue;
-        if (first.id === second.id && a1 > b1) continue;
-        candRays.push([
-          { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
-          { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] }
-        ]);
-      }
-      if (candRays.length > 0) {
-        seenKeys.add(key);
-        channels.push({
-          key,
-          label: T.s0(resSpecies.symbol, first.symbol, second.symbol, candRays.length),
-          labelTex: T.s0Tex(resSpecies.symbolTex, first.symbolTex, second.symbolTex),
-          rays: candRays
-        });
-      }
-    }
-  }
-  return channels;
+  return findExactTwoBodyPairs({
+    t1: rt1, t2: rt2, t3: rt3, t4: rt4,
+    totalQEm3: resSpecies.qEm3 || 0,
+    totalBL3: resSpecies.bl3 || 0,
+    allowGluon: true,
+    allowGraviton: false,
+    excludeId: resSpecies.id,
+    maxMassSum: mRes,
+    requireColorSinglet: true,
+    requireAntipodal: true,
+    formatLabel: (aS, bS, n) => T.s0(resSpecies.symbol, aS, bS, n),
+    formatLabelTex: (aT, bT) => T.s0Tex(resSpecies.symbolTex, aT, bT)
+  });
 }
 
 // Relativistic 4-momentum (energy-momentum) on-shell check for an outgoing ray:
@@ -898,44 +1073,17 @@ function solveCayleyVertexFactorizations(incomingStates) {
     const decayFactorizations = [];
 
     if (mIn > 0) {
-      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma +
-      const seen2Keys = new Set();
-      for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
-        const A = ALL_SPECIES_LIST[i];
-        if (A.id === st.species.id || A.id === "graviton") continue;
-        for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
-          const B = ALL_SPECIES_LIST[j];
-          if (B.id === st.species.id || B.id === "graviton") continue;
-          if ((A.restMassGeV + B.restMassGeV) >= mIn) continue;
-          if (!conservesAdditiveCharges([A, B])) continue;
-          const matchAB = G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4;
-          const matchBA = G2.mul[B.c2][A.c2] === t2 && G3.mul[B.c3][A.c3] === t3 && G4.mul[B.c4][A.c4] === t4;
-          if (!matchAB && !matchBA) continue;
-          const first = matchAB ? A : B;
-          const second = matchAB ? B : A;
-          const pairKey = [first.id, second.id].sort().join("+");
-          if (seen2Keys.has(pairKey)) continue;
-          const validRays = [];
-          for (const a1 of first.orbitG1) {
-            const b1 = G1.mul[G1.inv[a1]][t1];
-            if (second.orbitSet.has(b1)) {
-              if (first.id === second.id && a1 > b1) continue;
-              validRays.push([
-                { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
-                { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] }
-              ]);
-            }
-          }
-          if (validRays.length > 0) {
-            seen2Keys.add(pairKey);
-            decayFactorizations.push({
-              label: T.d2(first.symbol, second.symbol, validRays.length),
-              labelTex: T.d2Tex(first.symbolTex, second.symbolTex, validRays.length),
-              rays: validRays
-            });
-          }
-        }
-      }
+      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma + gamma, g + g)
+      decayFactorizations.push(...findExactTwoBodyPairs({
+        t1, t2, t3, t4,
+        totalQEm3, totalBL3,
+        allowGluon: !st.species.isGluon,
+        allowGraviton: false,
+        excludeId: st.species.id,
+        maxMassSum: mIn,
+        formatLabel: T.d2,
+        formatLabelTex: T.d2Tex
+      }));
     }
 
     if (mIn > 0 && PARTICLE_DICTIONARY.anti_nu_e) {
@@ -943,11 +1091,11 @@ function solveCayleyVertexFactorizations(incomingStates) {
       const t2_AB = G2.mul[t2][G2.inv[C.c2]];
       const t3_AB = G3.mul[t3][G3.inv[C.c3]];
       const t4_AB = G4.mul[t4][G4.inv[C.c4]];
-      for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
-        const A = ALL_SPECIES_LIST[i];
+      for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
+        const A = NON_GLUON_SPECIES_LIST[i];
         if (A.id === st.species.id || A.id === "graviton") continue;
-        for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
-          const B = ALL_SPECIES_LIST[j];
+        for (let j = i; j < NON_GLUON_SPECIES_LIST.length; j++) {
+          const B = NON_GLUON_SPECIES_LIST[j];
           if (B.id === st.species.id || B.id === "graviton") continue;
           if ((A.restMassGeV + B.restMassGeV + C.restMassGeV) >= mIn) continue;
           if (!conservesAdditiveCharges([A, B, C])) continue;
@@ -1014,7 +1162,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
   const factorizations = [];
 
   // A. Search all 1-particle dictionary states A such that [a1, A.c2, A.c3, A.c4] === hTot
-  for (const A of ALL_SPECIES_LIST) {
+  // (including the full 24-element G_2 gluon color-octet conjugacy class H_c \ Z(G_2))
+  for (const A of NON_GLUON_SPECIES_LIST) {
     if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1) && conservesAdditiveCharges([A])) {
       factorizations.push({
         label: T.fus(A.symbol, A.word),
@@ -1023,10 +1172,18 @@ function solveCayleyVertexFactorizations(incomingStates) {
       });
     }
   }
+  const fusionGluon = (t3 === 0 && t4 === 0) ? GLUON_OCTET_BY_C2.get(t2) : null;
+  if (fusionGluon && fusionGluon.orbitSet.has(t1) && conservesAdditiveCharges([fusionGluon])) {
+    factorizations.push({
+      label: T.fus(fusionGluon.symbol, fusionGluon.word),
+      labelTex: T.fusTex(fusionGluon.symbolTex, fusionGluon.wordTex),
+      rays: [[{ species: fusionGluon, c1: t1, tuple: [t1, t2, t3, t4] }]]
+    });
+  }
 
-  // B. Search all 2-particle dictionary pairs (A, B) such that
+  // B. Search all 2-particle dictionary pairs (A, B) such that h_A * h_B === hTot in G_*
   const incomingHasGraviton = incomingStates.some(s => s.species.id === "graviton");
-  // Keep ALL_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic
+  // Keep NON_GLUON_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic
   const incomingCustomList = [];
   const seenIncomingCustom = new Set();
   for (const st of incomingStates) {
@@ -1035,57 +1192,22 @@ function solveCayleyVertexFactorizations(incomingStates) {
       incomingCustomList.push(st.species);
     }
   }
-  const pairSearchList = incomingCustomList.length > 0
-    ? ALL_SPECIES_LIST.concat(incomingCustomList)
-    : ALL_SPECIES_LIST;
-  const seenPairKeys = new Set();
-  for (let i = 0; i < pairSearchList.length; i++) {
-    const A = pairSearchList[i];
-    for (let j = i; j < pairSearchList.length; j++) {
-      const B = pairSearchList[j];
-      // Unless an incoming particle is a graviton, exclude tree-level graviton emission from pure SM
-      if (!incomingHasGraviton && (A.id === "graviton" || B.id === "graviton")) continue;
-      if (!conservesAdditiveCharges([A, B])) continue;
-
-      const matchAB =
-        G2.mul[A.c2][B.c2] === t2 &&
-        G3.mul[A.c3][B.c3] === t3 &&
-        G4.mul[A.c4][B.c4] === t4;
-      const matchBA =
-        G2.mul[B.c2][A.c2] === t2 &&
-        G3.mul[B.c3][A.c3] === t3 &&
-        G4.mul[B.c4][A.c4] === t4;
-
-      if (!matchAB && !matchBA) continue;
-      const first = matchAB ? A : B;
-      const second = matchAB ? B : A;
-      const pairKey = [first.id, second.id].sort().join("+");
-      if (seenPairKeys.has(pairKey)) continue;
-
-      const validG1Rays = [];
-      for (const a1 of first.orbitG1) {
-        // Since G1.mul[a1][b1] === t1 <==> b1 === G1.mul[G1.inv[a1]][t1],
-        const b1 = G1.mul[G1.inv[a1]][t1];
-        if (second.orbitSet.has(b1)) {
-          // For identical species (e.g. gamma + gamma), deduplicate unordered antipodal pairs {a1, b1}
-          if (first.id === second.id && a1 > b1) continue;
-          validG1Rays.push([
-            { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
-            { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] }
-          ]);
-        }
-      }
-
-      if (validG1Rays.length > 0) {
-        seenPairKeys.add(pairKey);
-        factorizations.push({
-          label: T.p2(first.symbol, second.symbol, validG1Rays.length),
-          labelTex: T.p2Tex(first.symbolTex, second.symbolTex, validG1Rays.length),
-          rays: validG1Rays
-        });
-      }
-    }
-  }
+  const pairNonGluonList = incomingCustomList.length > 0
+    ? NON_GLUON_SPECIES_LIST.concat(incomingCustomList)
+    : NON_GLUON_SPECIES_LIST;
+  const inGluonPair = (incomingStates.length === 2 && incomingStates[0].species.isGluon && incomingStates[1].species.isGluon)
+    ? [incomingStates[0].tuple[1], incomingStates[1].tuple[1]]
+    : null;
+  factorizations.push(...findExactTwoBodyPairs({
+    t1, t2, t3, t4,
+    totalQEm3, totalBL3,
+    nonGluonList: pairNonGluonList,
+    allowGluon: true,
+    allowGraviton: incomingHasGraviton,
+    inGluonPair,
+    formatLabel: T.p2,
+    formatLabelTex: T.p2Tex
+  }));
 
   // C. If 3 incoming particles (or if <= 2 two-body factorizations were found, e.g. p + p collisions)
   if (incomingStates.length === 3 || factorizations.length <= 2) {
@@ -1097,53 +1219,67 @@ function solveCayleyVertexFactorizations(incomingStates) {
       PARTICLE_DICTIONARY.gluon_10
     ].filter(Boolean);
     const seenTripleKeys = new Set();
+    const emitTriple = (first, second, C, keyOverride) => {
+      const tripleKey = keyOverride || [first.id, second.id, C.id].sort().join("+");
+      if (seenTripleKeys.has(tripleKey)) return;
+      const validTriples = [];
+      for (let k = 0; k < Math.min(6, C.orbitG1.length); k++) {
+        const c1_C = C.orbitG1[k];
+        const t1_AB = G1.mul[t1][G1.inv[c1_C]];
+        for (const a1 of first.orbitG1) {
+          const b1 = G1.mul[G1.inv[a1]][t1_AB];
+          if (second.orbitSet.has(b1)) {
+            validTriples.push([
+              { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
+              { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] },
+              { species: C, c1: c1_C, tuple: [c1_C, C.c2, C.c3, C.c4] }
+            ]);
+            if (validTriples.length >= 12) break;
+          }
+        }
+        if (validTriples.length >= 12) break;
+      }
+      if (validTriples.length > 0) {
+        seenTripleKeys.add(tripleKey);
+        factorizations.push({
+          label: T.p3(first.symbol, second.symbol, C.symbol, validTriples.length),
+          labelTex: T.p3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
+          rays: validTriples
+        });
+      }
+    };
+    const gBase = PARTICLE_DICTIONARY.gluon_10;
     for (const C of candidateBosons) {
       // Solve h_AB * h_C = hTot  <==>  h_AB = hTot * h_C^-1 in G_*
       const t2_AB = G2.mul[t2][G2.inv[C.c2]];
       const t3_AB = G3.mul[t3][G3.inv[C.c3]];
       const t4_AB = G4.mul[t4][G4.inv[C.c4]];
-      for (let i = 0; i < ALL_SPECIES_LIST.length; i++) {
-        const A = ALL_SPECIES_LIST[i];
+      // Non-gluon + Non-gluon + C
+      for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
+        const A = NON_GLUON_SPECIES_LIST[i];
         if (!incomingHasGraviton && A.id === "graviton") continue;
-        for (let j = i; j < ALL_SPECIES_LIST.length; j++) {
-          const B = ALL_SPECIES_LIST[j];
+        for (let j = i; j < NON_GLUON_SPECIES_LIST.length; j++) {
+          const B = NON_GLUON_SPECIES_LIST[j];
           if (!incomingHasGraviton && B.id === "graviton") continue;
           if (!conservesAdditiveCharges([A, B, C])) continue;
           const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
           const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
-          if (!matchAB && !matchBA) {
-            continue;
-          }
-          const first = matchAB ? A : B;
-          const second = matchAB ? B : A;
-          const tripleKey = [first.id, second.id, C.id].sort().join("+");
-          if (seenTripleKeys.has(tripleKey)) continue;
-          const validTriples = [];
-          for (let k = 0; k < Math.min(6, C.orbitG1.length); k++) {
-            const c1_C = C.orbitG1[k];
-            const t1_AB = G1.mul[t1][G1.inv[c1_C]];
-            for (const a1 of first.orbitG1) {
-              const b1 = G1.mul[G1.inv[a1]][t1_AB];
-              if (second.orbitSet.has(b1)) {
-                validTriples.push([
-                  { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
-                  { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] },
-                  { species: C, c1: c1_C, tuple: [c1_C, C.c2, C.c3, C.c4] }
-                ]);
-                if (validTriples.length >= 12) break;
-              }
-            }
-            if (validTriples.length >= 12) break;
-          }
-          if (validTriples.length > 0) {
-            seenTripleKeys.add(tripleKey);
-            factorizations.push({
-              label: T.p3(first.symbol, second.symbol, C.symbol, validTriples.length),
-              labelTex: T.p3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
-              rays: validTriples
-            });
-          }
+          if (!matchAB && !matchBA) continue;
+          emitTriple(matchAB ? A : B, matchAB ? B : A, C);
         }
+      }
+      // Gluon (full 24-element H_c \ Z(G_2)) + Non-gluon Q + C
+      for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
+        const Q = NON_GLUON_SPECIES_LIST[i];
+        if (!incomingHasGraviton && Q.id === "graviton") continue;
+        if (Q.c3 !== t3_AB || Q.c4 !== t4_AB) continue;
+        if (!conservesAdditiveCharges([gBase, Q, C])) continue;
+        const gLeftC2 = G2.mul[t2_AB][G2.inv[Q.c2]];
+        const gRightC2 = G2.mul[G2.inv[Q.c2]][t2_AB];
+        const gLeftSp = GLUON_OCTET_BY_C2.get(gLeftC2);
+        const gRightSp = GLUON_OCTET_BY_C2.get(gRightC2);
+        if (gLeftSp) emitTriple(gLeftSp, Q, C, `${gLeftSp.id}*${Q.id}*${C.id}`);
+        if (gRightSp && gRightC2 !== gLeftC2) emitTriple(Q, gRightSp, C, `${Q.id}*${gRightSp.id}*${C.id}`);
       }
     }
   }

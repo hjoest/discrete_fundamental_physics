@@ -1,0 +1,456 @@
+/*
+MIT License
+
+Copyright (c) 2026 Holger Joest
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+"use strict";
+
+// Zero-dependency unit tests for the G_* Todd-Coxeter physics engine, kinematics,
+// presets, and UI dictionary integrity.
+// Run with: node --test visualizer/discrete_fundamental_physics.test.js
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const VIS_DIR = __dirname;
+
+function loadEngineContext() {
+  const ctx = vm.createContext({
+    console,
+    Math
+  });
+  for (const file of [
+    "i18n_en.js",
+    "discrete_fundamental_physics.js",
+    "presets.js"
+  ]) {
+    const fullPath = path.join(VIS_DIR, file);
+    vm.runInContext(fs.readFileSync(fullPath, "utf8"), ctx, { filename: fullPath });
+  }
+  return ctx;
+}
+
+const eng = loadEngineContext();
+const evalIn = (code) => {
+  const val = vm.runInContext(code, eng);
+  return val === undefined ? undefined : JSON.parse(JSON.stringify(val));
+};
+
+function buildIncomingForPreset(presetKey) {
+  return evalIn(`(() => {
+    const p = PRESETS[${JSON.stringify(presetKey)}];
+    return p.slots.slice(0, p.count).map(sl => {
+      const sp = getSpeciesById(sl.species);
+      if (!sp) throw new Error("Unknown preset species: " + sl.species);
+      const c1 = sp.orbitG1[sl.orbitIdx] ?? sp.c1;
+      const eSlider = sl.energySlider !== undefined ? sl.energySlider : 34;
+      return { species: sp, tuple: [c1, sp.c2, sp.c3, sp.c4], kin: computeBeamKinematics(sp, eSlider) };
+    });
+  })()`);
+}
+
+function applyPresetToState(presetKey, selectedBranch = null) {
+  evalIn(`(() => {
+    const p = PRESETS[${JSON.stringify(presetKey)}];
+    state.activePreset = ${JSON.stringify(presetKey)};
+    state.particleCount = p.count;
+    state.selectedBranch = ${JSON.stringify(selectedBranch)};
+    state.secondaryDecayChannel = "";
+    for (let i = 0; i < 3; i++) {
+      state.slots[i].species = p.slots[i].species;
+      state.slots[i].orbitIdx = p.slots[i].orbitIdx;
+      state.slots[i].energySlider = p.slots[i].energySlider !== undefined ? p.slots[i].energySlider : 34;
+    }
+  })()`);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Todd-Coxeter group construction & exact G_* axioms
+// ---------------------------------------------------------------------------
+test("Todd-Coxeter finite group orders and defining relations of G_*", () => {
+  const res = evalIn(`(() => {
+    const pow = (G, x, n) => {
+      let acc = 0;
+      for (let i = 0; i < n; i++) acc = G.mul[acc][x];
+      return acc;
+    };
+    const comm = (G, a, b) => G.mul[G.mul[a][b]][G.mul[G.inv[a]][G.inv[b]]];
+    const isCentral = (G, z) => {
+      for (let x = 0; x < G.order; x++) {
+        if (G.mul[x][z] !== G.mul[z][x]) return false;
+      }
+      return true;
+    };
+    const checkInverses = (G) => {
+      for (let x = 0; x < G.order; x++) {
+        if (G.mul[x][G.inv[x]] !== 0 || G.mul[G.inv[x]][x] !== 0) return false;
+        if (G.mul[0][x] !== x || G.mul[x][0] !== x) return false;
+      }
+      return true;
+    };
+    const hcCount = G2_IS_IN_HC.reduce((s, v) => s + (v ? 1 : 0), 0);
+    return {
+      orders: [G1.order, G2.order, G3.order, G4.order],
+      totalOrder: G1.order * G2.order * G3.order * G4.order,
+      inversesOk: [checkInverses(G1), checkInverses(G2), checkInverses(G3), checkInverses(G4)],
+      g1Rel: {
+        r4: pow(G1, id_r, 4),
+        t10: pow(G1, id_t, 10),
+        rt6: pow(G1, G1.mul[id_r][id_t], 6),
+        r2_eq_z1: pow(G1, id_r, 2) === id_z1,
+        t5_eq_z1: pow(G1, id_t, 5) === id_z1,
+        z1_central: isCentral(G1, id_z1)
+      },
+      g2Rel: {
+        F4: pow(G2, id_F, 4),
+        P3_eq_z2: pow(G2, id_P, 3) === id_z2,
+        z2_central: isCentral(G2, id_z2),
+        comm_uc_vc_eq_z2: comm(G2, id_uc, id_vc) === id_z2,
+        hcCount,
+        gluonConjSize: G2.conjClass(id_uc).length
+      },
+      g3Rel: {
+        uf3: pow(G3, id_uf, 3),
+        vf3: pow(G3, id_vf, 3),
+        wf_central: isCentral(G3, comm(G3, id_uf, id_vf)),
+        wf_non_trivial: comm(G3, id_uf, id_vf) !== 0
+      },
+      g4Rel: {
+        q3: pow(G4, id_q, 3)
+      }
+    };
+  })()`);
+
+  assert.deepEqual(res.orders, [120, 648, 27, 3]);
+  assert.equal(res.totalOrder, 6298560);
+  assert.deepEqual(res.inversesOk, [true, true, true, true]);
+
+  assert.equal(res.g1Rel.r4, 0);
+  assert.equal(res.g1Rel.t10, 0);
+  assert.equal(res.g1Rel.rt6, 0);
+  assert.equal(res.g1Rel.r2_eq_z1, true);
+  assert.equal(res.g1Rel.t5_eq_z1, true);
+  assert.equal(res.g1Rel.z1_central, true);
+
+  assert.equal(res.g2Rel.F4, 0);
+  assert.equal(res.g2Rel.P3_eq_z2, true);
+  assert.equal(res.g2Rel.z2_central, true);
+  assert.equal(res.g2Rel.comm_uc_vc_eq_z2, true);
+  assert.equal(res.g2Rel.hcCount, 27);
+  assert.equal(res.g2Rel.gluonConjSize, 24);
+
+  assert.equal(res.g3Rel.uf3, 0);
+  assert.equal(res.g3Rel.vf3, 0);
+  assert.equal(res.g3Rel.wf_central, true);
+  assert.equal(res.g3Rel.wf_non_trivial, true);
+  assert.equal(res.g4Rel.q3, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 2. Species dictionary, 24-element gluon orbit, and derived mass hierarchy
+// ---------------------------------------------------------------------------
+test("Species dictionary integrity, 24-gluon color octet, and mass hierarchy", () => {
+  const res = evalIn(`(() => {
+    const gluonMasses = Array.from(GLUON_OCTET_BY_C2.values()).map(g => g.restMassGeV);
+    const badMeta = ALL_SPECIES_LIST.filter(sp =>
+      !sp.name || !sp.symbol || !sp.symbolTex ||
+      !sp.orbitSet.has(sp.c1) ||
+      sp.qEm3 !== Math.round((sp.t3L + sp.yCharge) * 3)
+    ).map(sp => sp.id);
+    const M = (id) => PARTICLE_DICTIONARY[id].restMassGeV;
+    return {
+      total: ALL_SPECIES_LIST.length,
+      nonGluon: NON_GLUON_SPECIES_LIST.length,
+      gluonOctet: GLUON_OCTET_BY_C2.size,
+      badMeta,
+      masslessOk: M("photon") === 0 && M("graviton") === 0 && gluonMasses.every(m => m === 0),
+      neutronExothermic: M("neutron") > M("proton") + M("electron") + M("anti_nu_e"),
+      hierarchy: [
+        M("nu_e"), M("electron"), M("quark_uB"), M("quark_dR"), M("muon"),
+        M("pion_0"), M("kaon_0"), M("proton"), M("neutron"), M("tau"),
+        M("quark_b"), M("w_plus"), M("z_boson"), M("higgs_00"), M("quark_t"), M("heavy_higgs_A0")
+      ]
+    };
+  })()`);
+
+  assert.equal(res.total, 54);
+  assert.equal(res.nonGluon, 51);
+  assert.equal(res.gluonOctet, 24);
+  assert.deepEqual(res.badMeta, []);
+  assert.equal(res.masslessOk, true);
+  assert.equal(res.neutronExothermic, true);
+  for (let i = 1; i < res.hierarchy.length; i++) {
+    assert.ok(
+      res.hierarchy[i] > res.hierarchy[i - 1],
+      `Expected mass[${i}] (${res.hierarchy[i]}) > mass[${i - 1}] (${res.hierarchy[i - 1]})`
+    );
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 3. Relativistic kinematics, on-shell checks, and recoil beta <= 1
+// ---------------------------------------------------------------------------
+test("Relativistic 4-momentum kinematics and on-shell threshold checks", () => {
+  const res = evalIn(`(() => {
+    const h0 = PARTICLE_DICTIONARY.higgs_00;
+    const n0 = PARTICLE_DICTIONARY.neutron;
+    const gam = PARTICLE_DICTIONARY.photon;
+    const mu = PARTICLE_DICTIONARY.muon;
+    const mup = PARTICLE_DICTIONARY.muon_plus;
+    const hRay = [{ species: h0 }];
+    const gRay = [{ species: gam }];
+    const muPair = [{ species: mu }, { species: mup }];
+    return {
+      poleOk: checkChannelKinematics(hRay, h0.restMassGeV, false),
+      excess1Body: checkChannelKinematics(hRay, h0.restMassGeV * 1.5, false),
+      sub1Body: checkChannelKinematics(hRay, h0.restMassGeV * 0.5, false),
+      massless1Body: checkChannelKinematics(gRay, 1.0, false),
+      muPairOn: checkChannelKinematics(muPair, 2 * mu.restMassGeV + 0.1, false),
+      muPairSub: checkChannelKinematics(muPair, 2 * mu.restMassGeV - 0.01, false),
+      neutronBeta: computeBeamKinematics(n0, 0).beta,
+      photonBeta: computeBeamKinematics(gam, 0).beta
+    };
+  })()`);
+
+  assert.equal(res.poleOk.isOnShell, true);
+  assert.equal(res.poleOk.reason, "resonance_pole");
+  assert.equal(res.excess1Body.isOnShell, false);
+  assert.equal(res.excess1Body.reason, "off_shell_1body");
+  assert.equal(res.sub1Body.isOnShell, false);
+  assert.equal(res.sub1Body.reason, "sub_threshold");
+  assert.equal(res.massless1Body.isOnShell, false);
+  assert.equal(res.massless1Body.reason, "off_shell_1body");
+  assert.equal(res.muPairOn.isOnShell, true);
+  assert.equal(res.muPairSub.isOnShell, false);
+  assert.equal(res.muPairSub.reason, "sub_threshold");
+  assert.equal(res.neutronBeta, 0);
+  assert.equal(res.photonBeta, 1);
+});
+
+test("End-to-end simulation preserves subluminal relativistic recoil speeds (0 <= beta <= 1)", () => {
+  for (const presetKey of ["annihilation", "qcd_quark_gluon", "baryon_confinement", "neutron_beta_decay", "lhc_pp_collider"]) {
+    applyPresetToState(presetKey, null);
+    const check = evalIn(`(() => {
+      const sim = runCayleySimulation();
+      let maxBeta = 0, minBeta = Infinity, trackCount = 0;
+      for (const sl of sim.posetHistory) {
+        for (const oc of sl.outgoing) {
+          trackCount++;
+          if (oc.beta > maxBeta) maxBeta = oc.beta;
+          if (oc.beta < minBeta) minBeta = oc.beta;
+        }
+      }
+      return {
+        slices: sim.posetHistory.length,
+        trackCount,
+        maxBeta,
+        minBeta,
+        sqrtSGeV: sim.solved.sqrtSGeV
+      };
+    })()`);
+    assert.ok(check.slices > 5, `${presetKey}: expected > 5 slices`);
+    assert.ok(check.trackCount > 0, `${presetKey}: expected on-shell outgoing tracks`);
+    assert.ok(check.minBeta >= 0 && check.maxBeta <= 1.0 + 1e-12, `${presetKey}: invalid beta range [${check.minBeta}, ${check.maxBeta}]`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 4. Axiom 1.3 vertex conservation across ALL 17 curated presets
+// ---------------------------------------------------------------------------
+test("All 17 presets satisfy exact Axiom 1.3 mulGStar, additive charges, and Kirchhoff currents", () => {
+  const presetKeys = evalIn("Object.keys(PRESETS)");
+  assert.equal(presetKeys.length, 17);
+
+  let totalRaysVerified = 0;
+  for (const key of presetKeys) {
+    const incoming = buildIncomingForPreset(key);
+    assert.ok(incoming.length >= 1 && incoming.length <= 3);
+
+    const res = evalIn(`(() => {
+      const p = PRESETS[${JSON.stringify(key)}];
+      const incoming = p.slots.slice(0, p.count).map(sl => {
+        const sp = getSpeciesById(sl.species);
+        const c1 = sp.orbitG1[sl.orbitIdx] ?? sp.c1;
+        return { species: sp, tuple: [c1, sp.c2, sp.c3, sp.c4], kin: computeBeamKinematics(sp, sl.energySlider ?? 34) };
+      });
+      const solved = solveCayleyVertexFactorizations(incoming);
+      const inQ3 = incoming.reduce((s, st) => s + (st.species.qEm3 || 0), 0);
+      const inBL3 = incoming.reduce((s, st) => s + (st.species.bl3 || 0), 0);
+      const inJ = [0, 0, 0, 0];
+      for (const st of incoming) {
+        const j = kirchhoffCurrent(st.tuple);
+        for (let k = 0; k < 4; k++) inJ[k] = (inJ[k] + j[k]) % 3;
+      }
+      const incomingHasGraviton = incoming.some(s => s.species.id === "graviton");
+      let rays = 0, mulBad = 0, chargeBad = 0, kirchBad = 0, gravBad = 0;
+      for (const f of solved.factorizations) {
+        for (const ray of f.rays) {
+          rays++;
+          let prod = ray[0].tuple.slice();
+          for (let k = 1; k < ray.length; k++) prod = mulGStar(prod, ray[k].tuple);
+          if (!eqGStar(prod, solved.hTot)) mulBad++;
+
+          const outQ3 = ray.reduce((s, r) => s + (r.species.qEm3 || 0), 0);
+          const outBL3 = ray.reduce((s, r) => s + (r.species.bl3 || 0), 0);
+          if (outQ3 !== inQ3 || outBL3 !== inBL3) chargeBad++;
+
+          const outJ = [0, 0, 0, 0];
+          for (const r of ray) {
+            const j = kirchhoffCurrent(r.tuple);
+            for (let k = 0; k < 4; k++) outJ[k] = (outJ[k] + j[k]) % 3;
+          }
+          if (outJ.some((v, k) => v !== inJ[k])) kirchBad++;
+
+          if (!incomingHasGraviton && ray.some(r => r.species.id === "graviton")) gravBad++;
+        }
+      }
+      return { numFacts: solved.factorizations.length, rays, mulBad, chargeBad, kirchBad, gravBad };
+    })()`);
+
+    assert.ok(res.numFacts > 0, `${key}: expected >= 1 factorization`);
+    assert.equal(res.mulBad, 0, `${key}: mulGStar mismatch`);
+    assert.equal(res.chargeBad, 0, `${key}: additive charge mismatch`);
+    assert.equal(res.kirchBad, 0, `${key}: Kirchhoff current mismatch`);
+    assert.equal(res.gravBad, 0, `${key}: spurious graviton emission in pure SM collision`);
+    totalRaysVerified += res.rays;
+  }
+
+  assert.ok(totalRaysVerified > 2000, `Expected > 2000 total verified rays, got ${totalRaysVerified}`);
+});
+
+// ---------------------------------------------------------------------------
+// 5. Key physical reaction benchmarks (QCD color triplets, baryon fusion, Higgs & beta decay)
+// ---------------------------------------------------------------------------
+test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-body channels", () => {
+  const downChannels = evalIn(`(() => {
+    const p = PRESETS.qcd_quark_gluon;
+    const incoming = p.slots.slice(0, p.count).map(sl => {
+      const sp = getSpeciesById(sl.species);
+      return { species: sp, tuple: [sp.orbitG1[sl.orbitIdx], sp.c2, sp.c3, sp.c4], kin: computeBeamKinematics(sp, 34) };
+    });
+    return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
+  })()`);
+
+  assert.equal(downChannels.length, 6);
+  const downColors = new Set(downChannels.flat().filter(id => id.startsWith("quark_d")));
+  assert.deepEqual([...downColors].sort(), ["quark_dB", "quark_dG", "quark_dR"]);
+
+  const upChannels = evalIn(`(() => {
+    const g = PARTICLE_DICTIONARY.gluon_01;
+    const u = PARTICLE_DICTIONARY.quark_uB;
+    const incoming = [
+      { species: g, tuple: [g.orbitG1[0], g.c2, g.c3, g.c4], kin: computeBeamKinematics(g, 34) },
+      { species: u, tuple: [u.orbitG1[0], u.c2, u.c3, u.c4], kin: computeBeamKinematics(u, 34) }
+    ];
+    return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
+  })()`);
+
+  assert.equal(upChannels.length, 6);
+  const upColors = new Set(upChannels.flat().filter(id => id.startsWith("quark_u")));
+  assert.deepEqual([...upColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
+});
+
+test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 Higgs decays", () => {
+  applyPresetToState("baryon_confinement", null);
+  const res = evalIn(`(() => {
+    // 1. Baryon confinement: d_R + d_G + u_B -> n on-shell resonance pole at default slider 36
+    const simBar = runCayleySimulation();
+    const nFusion = simBar.solved.factorizations.find(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "neutron");
+    const nKin = checkChannelKinematics(nFusion.rays[0], simBar.solved.sqrtSGeV, false);
+
+    // 2. Neutron beta decay: n -> e- + p + anti_nu_e
+    const pBeta = PRESETS.neutron_beta_decay;
+    const spN = getSpeciesById(pBeta.slots[0].species);
+    const solBeta = solveCayleyVertexFactorizations([{
+      species: spN, tuple: [spN.orbitG1[0], spN.c2, spN.c3, spN.c4], kin: computeBeamKinematics(spN, 0)
+    }]);
+    const betaIds = solBeta.factorizations[0].rays[0].map(r => r.species.id).sort();
+
+    // 3. Non-Abelian 3-gluon: g(1,0) + g(0,1) -> g(1,1) fusion + g + g channel starting with incoming pair
+    const p3g = PRESETS.qcd_3gluon;
+    const in3g = p3g.slots.slice(0, p3g.count).map(sl => {
+      const sp = getSpeciesById(sl.species);
+      return { species: sp, tuple: [sp.orbitG1[sl.orbitIdx], sp.c2, sp.c3, sp.c4], kin: computeBeamKinematics(sp, 34) };
+    });
+    const sol3g = solveCayleyVertexFactorizations(in3g);
+    const hasG11Fusion = sol3g.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "gluon_11");
+    const ggChan = sol3g.factorizations.find(f => f.key === "gluon+gluon");
+    const ggFirstIds = ggChan ? ggChan.rays[0].map(r => r.species.id) : [];
+
+    // 4. Shell-0 Higgs secondary decays: must include gamma+gamma and g+g with exact antipodal mulGStar
+    const h0 = PARTICLE_DICTIONARY.higgs_00;
+    const hDec = findExactShell0DecayChannels(h0, [0, 0, 0, 0]);
+    const hKeys = hDec.map(d => d.key);
+    let hBad = 0;
+    for (const d of hDec) {
+      for (const ray of d.rays) {
+        if (!eqGStar(mulGStar(ray[0].tuple, ray[1].tuple), [0, 0, 0, 0])) hBad++;
+      }
+    }
+
+    return {
+      hasNeutronFusion: Boolean(nFusion),
+      nKinReason: nKin.reason,
+      betaIds,
+      hasG11Fusion,
+      ggFirstIds,
+      hasHGammaGamma: hKeys.includes("photon+photon"),
+      hasHGluonGluon: hKeys.includes("gluon+gluon"),
+      hBad
+    };
+  })()`);
+
+  assert.equal(res.hasNeutronFusion, true);
+  assert.equal(res.nKinReason, "resonance_pole");
+  assert.deepEqual(res.betaIds, ["anti_nu_e", "electron", "proton"]);
+  assert.equal(res.hasG11Fusion, true);
+  assert.deepEqual(res.ggFirstIds, ["gluon_10", "gluon_01"]);
+  assert.equal(res.hasHGammaGamma, true);
+  assert.equal(res.hasHGluonGluon, true);
+  assert.equal(res.hBad, 0);
+});
+
+// ---------------------------------------------------------------------------
+// 6. HTML/UI consistency
+// ---------------------------------------------------------------------------
+test("visualizer/index.html inline scripts compile cleanly and SM tiles match PARTICLE_DICTIONARY", () => {
+  const html = fs.readFileSync(path.join(VIS_DIR, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 1, "Expected at least one inline <script> block");
+  scripts.forEach((m, idx) => {
+    assert.doesNotThrow(() => new vm.Script(m[1], { filename: `index-inline-${idx}.js` }));
+  });
+
+  const start = html.indexOf("const SM_MAIN_TILES");
+  const end = html.indexOf("function fmtPlainMass");
+  assert.ok(start > 0 && end > start, "Could not locate SM_MAIN_TILES / SM_HADRON_TILES block");
+  const tilesBlock = html.slice(start, end);
+  const tileIds = [...tilesBlock.matchAll(/\["([a-z0-9_A-Z]+)",\s*"[^"]+"\]/g)].map(m => m[1]);
+  const dictIds = evalIn("Object.keys(PARTICLE_DICTIONARY)");
+
+  assert.equal(tileIds.length, dictIds.length, "Every cataloged species should appear once in SM tiles");
+  for (const id of tileIds) {
+    assert.ok(dictIds.includes(id), `SM tile references unknown species ID: ${id}`);
+  }
+});

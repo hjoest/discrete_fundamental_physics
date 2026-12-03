@@ -51,7 +51,7 @@
         "operatingSystem": "Any (Web Browser)",
         "license": "https://mit-license.org/",
         "inLanguage": "en",
-        "description": "Interactive 4D causal-poset particle collider simulator executing exact Todd–Coxeter Cayley-table multiplication and relativistic kinematics on the finite group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ (order 6,298,560) across 51 particle states and 17 curated collider experiments.",
+        "description": "Interactive 4D causal-poset particle collider simulator executing exact Todd–Coxeter Cayley-table multiplication and relativistic kinematics on the finite group G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ (order 6,298,560) across 54 particle states and 17 curated collider experiments.",
         "author": { "@type": "Person", "name": "Holger Joest", "url": "https://joest.org/physics/overview.html" },
         "codeRepository": "https://github.com/hjoest/discrete_fundamental_physics",
         "mainEntityOfPage": "https://joest.org/physics/overview.html"
@@ -765,6 +765,9 @@
   <script>
     "use strict";
 
+    // UI toggle: whether the active Reaction Channel tile's Cayley Solutions list is expanded
+    let activeBranchExpanded = true;
+
     // Helper to render any LaTeX string via KaTeX (with graceful fallback if KaTeX CDN is offline)
     function tex(latexStr, displayMode = false) {
       if (typeof window !== "undefined" && window.katex) {
@@ -947,13 +950,13 @@
     // Standard Model periodic-table layout (all masses, charges, words & arena colors read live from PARTICLE_DICTIONARY)
     const SM_MAIN_TILES = [
       // Row 1: Up-type Quarks (I, II, III) | Gluon | Higgs
-      { row: 3, col: 2, sym: "u", title: "up", spin: "½", variants: [["quark_B", "u_B"], ["antiquark_u", "ū_B"]] },
+      { row: 3, col: 2, sym: "u", title: "up", spin: "½", variants: [["quark_uR", "u_R"], ["quark_uG", "u_G"], ["quark_uB", "u_B"], ["antiquark_uB", "ū_B"]] },
       { row: 3, col: 3, sym: "c", title: "charm", spin: "½", variants: [["quark_c", "c_R"], ["antiquark_c", "c̄_R"]] },
       { row: 3, col: 4, sym: "t", title: "top", spin: "½", variants: [["quark_t", "t_R"], ["antiquark_t", "t̄_R"]] },
       { row: 3, col: 5, sym: "g", title: "gluon", spin: "1", variants: [["gluon_10", "g(1,0)"], ["gluon_01", "g(0,1)"], ["gluon_11", "g(1,1)"]] },
       { row: 3, col: 6, sym: "H", title: "higgs", spin: "0", variants: [["higgs_00", "h⁰"], ["higgs_01", "H_e"], ["heavy_higgs_A0", "A⁰"]] },
       // Row 2: Down-type Quarks (I, II, III) | Photon | Graviton
-      { row: 4, col: 2, sym: "d", title: "down", spin: "½", variants: [["quark_R", "d_R"], ["quark_G", "d_G"], ["antiquark_R", "d̄_R"]] },
+      { row: 4, col: 2, sym: "d", title: "down", spin: "½", variants: [["quark_dR", "d_R"], ["quark_dG", "d_G"], ["quark_dB", "d_B"], ["antiquark_dR", "d̄_R"]] },
       { row: 4, col: 3, sym: "s", title: "strange", spin: "½", variants: [["quark_s", "s_R"], ["antiquark_s", "s̄_R"]] },
       { row: 4, col: 4, sym: "b", title: "bottom", spin: "½", variants: [["quark_b", "b_R"], ["antiquark_b", "b̄_R"]] },
       { row: 4, col: 5, sym: "γ", title: "photon", spin: "1", variants: [["photon", "γ"]] },
@@ -1799,41 +1802,45 @@
         row.appendChild(topDiv);
 
         if (isSelected) {
+          row.setAttribute("aria-expanded", activeBranchExpanded ? "true" : "false");
           const hdr = document.createElement("div");
           hdr.className = "branch-rays-hdr";
           hdr.innerHTML = `
-            <span>Cayley Solutions (${fact.rays.length})</span>
+            <span>${activeBranchExpanded ? "▾" : "▸"} Cayley Solutions (${fact.rays.length})</span>
             <span style="color:var(--warn)">Active: #${activeRayIdx + 1} of ${fact.rays.length}</span>
           `;
           row.appendChild(hdr);
 
-          const raysList = document.createElement("div");
-          raysList.className = "branch-rays-list";
-          let activeBtn = null;
-          fact.rays.forEach((ray, rIdx) => {
-            const { prod: rProd, exact: rExact } = evalRayProd(ray);
-            const rTupleTex = ray.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "branch-ray-item" + (rIdx === activeRayIdx ? " active-ray" : "");
-            btn.setAttribute("aria-pressed", rIdx === activeRayIdx ? "true" : "false");
-            btn.innerHTML = `
-              <span class="branch-ray-idx">#${rIdx + 1}</span>
-              <span>${tex(`${rTupleTex} = ${formatGStarTupleLatex(rProd)}${rExact ? "" : " \\times"}`)}</span>
-            `;
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              state.selectedBranch = { factIdx: fIdx, rayIdx: rIdx };
-              updateCayleySimulationAndUI();
+          if (activeBranchExpanded) {
+            const raysList = document.createElement("div");
+            raysList.className = "branch-rays-list";
+            raysList.addEventListener("click", (e) => e.stopPropagation());
+            let activeBtn = null;
+            fact.rays.forEach((ray, rIdx) => {
+              const { prod: rProd, exact: rExact } = evalRayProd(ray);
+              const rTupleTex = ray.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "branch-ray-item" + (rIdx === activeRayIdx ? " active-ray" : "");
+              btn.setAttribute("aria-pressed", rIdx === activeRayIdx ? "true" : "false");
+              btn.innerHTML = `
+                <span class="branch-ray-idx">#${rIdx + 1}</span>
+                <span>${tex(`${rTupleTex} = ${formatGStarTupleLatex(rProd)}${rExact ? "" : " \\times"}`)}</span>
+              `;
+              btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                state.selectedBranch = { factIdx: fIdx, rayIdx: rIdx };
+                updateCayleySimulationAndUI();
+              });
+              if (rIdx === activeRayIdx) activeBtn = btn;
+              raysList.appendChild(btn);
             });
-            if (rIdx === activeRayIdx) activeBtn = btn;
-            raysList.appendChild(btn);
-          });
-          row.appendChild(raysList);
-          if (activeBtn) {
-            requestAnimationFrame(() => {
-              if (activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: "nearest" });
-            });
+            row.appendChild(raysList);
+            if (activeBtn) {
+              requestAnimationFrame(() => {
+                if (activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: "nearest" });
+              });
+            }
           }
         } else {
           const tupleListTex = sampleRay.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
@@ -1845,10 +1852,12 @@
         }
 
         row.addEventListener("click", () => {
-          const curRay = (isSelected && state.selectedBranch)
-            ? (state.selectedBranch.rayIdx + 1) % fact.rays.length
-            : 0;
-          state.selectedBranch = { factIdx: fIdx, rayIdx: curRay };
+          if (isSelected) {
+            activeBranchExpanded = !activeBranchExpanded;
+          } else {
+            state.selectedBranch = { factIdx: fIdx, rayIdx: 0 };
+            activeBranchExpanded = true;
+          }
           updateCayleySimulationAndUI();
         });
         factListEl.appendChild(row);
@@ -1864,7 +1873,7 @@
         const plainTitle = st.species.name
           .replace(/\s*\([^)]*\)/g, "")
           .replace(/\s*\[[^\]]*\]/g, "")
-          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|u_B|ū_B|d̄_R|c_R|c̄_R|s_R|s̄_R|t_R|t̄_R|b_R|b̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|π⁺|π⁻|π⁰|K⁰|K̄⁰|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
+          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|d_B|u_R|u_G|u_B|ū_B|d̄_R|c_R|c̄_R|s_R|s̄_R|t_R|t̄_R|b_R|b̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|π⁺|π⁻|π⁰|K⁰|K̄⁰|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
           .trim();
         const div = document.createElement("div");
         div.className = "inspect-item";
@@ -2143,11 +2152,13 @@
           state.selectedBranch.rayIdx = 0;
         }
       }
+      activeBranchExpanded = true;
       updateCayleySimulationAndUI();
     });
 
     document.getElementById("btn-all-branches").addEventListener("click", () => {
       state.selectedBranch = null;
+      activeBranchExpanded = true;
       updateCayleySimulationAndUI();
     });
 

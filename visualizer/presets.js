@@ -53,7 +53,7 @@ const PRESETS = {
     count: 2,
     slots: [
       { species: "gluon_01", orbitIdx: 0 },
-      { species: "quark_R", orbitIdx: 0 },
+      { species: "quark_dR", orbitIdx: 0 },
       { species: "photon", orbitIdx: 0 }
     ]
   },
@@ -92,8 +92,8 @@ const PRESETS = {
   three_particle_qcd: {
     count: 3,
     slots: [
-      { species: "quark_R", orbitIdx: 0 },
-      { species: "antiquark_R", orbitIdx: 0 },
+      { species: "quark_dR", orbitIdx: 0 },
+      { species: "antiquark_dR", orbitIdx: 0 },
       { species: "gluon_10", orbitIdx: 0 }
     ]
   },
@@ -116,9 +116,9 @@ const PRESETS = {
   baryon_confinement: {
     count: 3,
     slots: [
-      { species: "quark_R", orbitIdx: 0, energySlider: 36 },
-      { species: "quark_G", orbitIdx: 0, energySlider: 36 },
-      { species: "quark_B", orbitIdx: 0, energySlider: 36 }
+      { species: "quark_dR", orbitIdx: 0, energySlider: 36 },
+      { species: "quark_dG", orbitIdx: 0, energySlider: 36 },
+      { species: "quark_uB", orbitIdx: 0, energySlider: 36 }
     ]
   },
   lhc_pp_collider: {

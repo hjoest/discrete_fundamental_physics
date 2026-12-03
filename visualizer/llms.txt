@@ -4,7 +4,7 @@
 
 ## Primary Links
 
-- [Interactive 4D Todd-Coxeter Cayley Simulator](https://joest.org/physics/): Browser-based 4D hypercube arena `[0, L]^4` executing exact Todd-Coxeter Cayley-table multiplication, relativistic 4-momentum kinematics, and 17 Standard Model / BSM collider experiments across 51 particle states plus custom `G*` profiles.
+- [Interactive 4D Todd-Coxeter Cayley Simulator](https://joest.org/physics/): Browser-based 4D hypercube arena `[0, L]^4` executing exact Todd-Coxeter Cayley-table multiplication, relativistic 4-momentum kinematics, and 17 Standard Model / BSM collider experiments across 54 particle states plus custom `G*` profiles.
 - [Research Overview, Abstracts & BibTeX](https://joest.org/physics/overview.html): Static HTML overview of the axioms, four-factor group structure, all four preprints, curated interactive experiment deeplinks, and open problems.
 - [Source Code & Verification Suite (GitHub)](https://github.com/hjoest/discrete_fundamental_physics): MIT-licensed LaTeX manuscripts, zero-dependency Python 3 verification scripts (`run_analysis.py`, `run_falsification.py`, `run_scrutiny.py`, `run_simulation.py`, `run_paper3_verification.py`, `run_paper4_verification.py`), and simulator source.
 
