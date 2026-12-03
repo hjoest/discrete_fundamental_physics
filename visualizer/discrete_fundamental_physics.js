@@ -1814,13 +1814,21 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       }
       const rad = Math.max(0.0, 1.0 - (threshGeV * threshGeV) / (sqrtSGeV * sqrtSGeV));
       const Q = Math.max(0.0, sqrtSGeV - threshGeV);
-      const invMassWeights = ray.map(r => 1.0 / Math.max(mElecFloor, r.species.restMassGeV || 0));
+      const sVal = sqrtSGeV * sqrtSGeV;
+      const eChar = Math.max(mElecFloor, sqrtSGeV / Math.max(1, ray.length));
+      const invMassWeights = ray.map(r => 1.0 / Math.max(eChar, r.species.restMassGeV || 0));
       const invSum = invMassWeights.reduce((s, w) => s + w, 0) || 1.0;
       const itemBetas = ray.map((r, idx) => {
         if (G1_CAYLEY_KERNEL[r.c1].rawSpeed <= 1e-4) return 0.0;
         const m0 = r.species.restMassGeV || 0;
         if (m0 <= 0) return 1.0;
-        const eOut = m0 + Q * (invMassWeights[idx] / invSum);
+        let eOut;
+        if (ray.length === 2) {
+          const mOther = ray[1 - idx].species.restMassGeV || 0;
+          eOut = Math.max(m0, (sVal + m0 * m0 - mOther * mOther) / (2.0 * sqrtSGeV));
+        } else {
+          eOut = m0 + Q * (invMassWeights[idx] / invSum);
+        }
         const gamma = Math.max(1.0, eOut / m0);
         return Math.sqrt(Math.max(0.0, 1.0 - 1.0 / (gamma * gamma)));
       });

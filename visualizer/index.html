@@ -1884,6 +1884,15 @@
           phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{Sub-Threshold Channel Closed: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(blk.threshGeV)}\\;(1 - M_{\\mathrm{thresh}}^2/s < 0)`);
         }
         phaseEl.style.color = "#fbbf24";
+      } else if (
+        currentSimulation && currentSimulation.solved &&
+        currentSimulation.solved.factorizations.length > 0 &&
+        currentSimulation.solved.factorizations.every(f => f.isOnShell === false)
+      ) {
+        const sqrtS = currentSimulation.solved.sqrtSGeV || 0;
+        const minThresh = Math.min(...currentSimulation.solved.factorizations.map(f => f.threshGeV || Infinity));
+        phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{All ${currentSimulation.solved.factorizations.length} Channels Sub-Threshold: } \\sqrt{s} = ${formatEnergyTex(sqrtS)} < ${formatEnergyTex(minThresh)}\\;(\\text{raise beam energy})`);
+        phaseEl.style.color = "#fbbf24";
       } else if (curSlice && curSlice.overlapVertices.length > 0) {
         phaseEl.innerHTML = tex(`\\Sigma_{${stepIdx}}\\;(t = ${t.toFixed(2)}\\;\\ell_\\Lambda) \\;\\cdot\\; \\text{3D Cloud Overlap Reaction } \\mathrm{mul}_{G_\\star}(h_{\\mathrm{in}}) = ${formatGStarTupleLatex(currentSimulation.solved.hTot)}`);
         phaseEl.style.color = "#fbbf24";
