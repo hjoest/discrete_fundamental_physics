@@ -289,7 +289,7 @@
 
       <div class="canvas-legend">
         <div class="legend-box">
-          <span class="legend-item"><strong>Every link &amp; diamond is an exact solution in <span class="math-tex" data-tex="\mathrm{mul}_{G_1} \times \mathrm{mul}_{G_2} \times \mathrm{mul}_{G_3} \times \mathrm{mul}_{G_4}"></span></strong></span>
+          <span class="legend-item" id="canvas-reaction-summary"></span>
         </div>
         <div class="legend-box">
           <span class="legend-item"><span class="legend-swatch" style="background:#fde047"></span></span>
@@ -1938,6 +1938,35 @@
         <td>${tex(`${fmtZ3(jTot[3])}`)}</td>
       `;
       tbody.appendChild(trTot);
+
+      // Live Reaction & Kinematics summary pill in the bottom-left canvas HUD
+      const rxSummaryEl = document.getElementById("canvas-reaction-summary");
+      if (rxSummaryEl) {
+        const inSymTex = incomingStates.map(st => st.species.symbolTex).join(" + ");
+        const chargesTex = `Q = ${fmtThirdTex(sumQ3)},\\; B - L = ${fmtThirdTex(sumBL3)}`;
+        const energyTex = incomingStates.length === 1
+          ? `E = ${formatEnergyTex(incomingStates[0].kinematics.energyGeV)}`
+          : `\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)}`;
+        if (solved.isFreePropagation) {
+          rxSummaryEl.innerHTML = `<strong>${tex(`${inSymTex} \\to ${inSymTex}`)}</strong> &nbsp;·&nbsp; ${tex(`${energyTex} \\;\\cdot\\; ${chargesTex}`)}`;
+        } else if (state.selectedBranch && activeFact && activeFact.rays.length > 0) {
+          const rIdx = state.selectedBranch.rayIdx % activeFact.rays.length;
+          const outSymTex = activeFact.rays[rIdx].map(r => r.species.symbolTex).join(" + ");
+          const statusTag = activeFact.isOnShell
+            ? `<span style="color:var(--success)">${activeFact.kinReason === "resonance_pole" ? "Pole ✓" : "On-Shell ✓"}</span>`
+            : `<span style="color:var(--warn)">${activeFact.kinReason === "off_shell_1body" ? "Off-Shell" : "Sub-Threshold"}</span>`;
+          rxSummaryEl.innerHTML =
+            `<strong>${tex(`${inSymTex} \\to ${outSymTex}`)}</strong> ${statusTag} &nbsp;·&nbsp; ${tex(`${energyTex} \\;\\cdot\\; ${chargesTex}`)} &nbsp;·&nbsp; Sol #${rIdx + 1}/${activeFact.rays.length}`;
+        } else {
+          const onShellFacts = solved.factorizations.filter(f => f.isOnShell);
+          const onShellRays = onShellFacts.reduce((s, f) => s + f.rays.length, 0);
+          const chCountHtml = onShellFacts.length > 0
+            ? `${onShellFacts.length}/${solved.factorizations.length} on-shell (${onShellRays} rays)`
+            : `<span style="color:var(--warn)">0/${solved.factorizations.length} on-shell</span>`;
+          rxSummaryEl.innerHTML =
+            `<strong>${tex(`${inSymTex} \\to`)}</strong> ${chCountHtml} &nbsp;·&nbsp; ${tex(`${energyTex} \\;\\cdot\\; ${chargesTex}`)}`;
+        }
+      }
 
       updateTimeLabels();
       syncStateToUrl();
