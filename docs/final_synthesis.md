@@ -35,9 +35,9 @@ The theory explores how spacetime geometry, quantum matter, gauge interactions, 
 
 ---
 
-## 2. The Four-Factor Design Theorem and the Minimal Viable Group $G_\star$
+## 2. Minimality and Uniqueness of the Viable Group $G_\star$
 
-Through 40 Popperian falsification tests across Phases 1–10 (formalized in Paper I as the **Four-Factor Design Theorem**), we proved that earlier candidate groups—**Option A** ($\Sigma(216 \times 3)$, order $648$), **Option B** ($2I \times \Sigma(216 \times 3)$, order $77,760$), and **bare Option C** ($2I \times \Sigma(216 \times 3) \times \Delta(27)_f$, order $2,099,520$)—are ruled out by exact representation-theoretic no-go theorems that establish **five structural conditions** ([`docs/design_theorem.md`](design_theorem.md)):
+Through 40 Popperian falsification tests across Phases 1–10 (formalized in Paper I as **Theorem 2.12, Minimality and Uniqueness of $G_\star$**), we proved that earlier candidate groups—**Option A** ($\Sigma(216 \times 3)$, order $648$), **Option B** ($2I \times \Sigma(216 \times 3)$, order $77,760$), and **bare Option C** ($2I \times \Sigma(216 \times 3) \times \Delta(27)_f$, order $2,099,520$)—are ruled out by exact representation-theoretic no-go theorems that establish **five structural conditions** ([`docs/design_theorem.md`](design_theorem.md)):
 
 | Design Condition | Physical Requirement | Representation-Theoretic Mandate | Minimal Finite Group Factor |
 | :--- | :--- | :--- | :--- |

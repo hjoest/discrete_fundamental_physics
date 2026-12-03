@@ -1,6 +1,6 @@
-# Deductive Dependency Graph: From Axioms 1.1–1.3 and Axiom 2.1 to the Four-Factor Design Theorem (Theorem 2.12) and Companion Papers II–IV
+# Deductive Dependency Graph: From Axioms 1.1–1.3 and Axiom 2.1 to Minimality and Uniqueness of $G_\star$ (Theorem 2.12) and Companion Papers II–IV
 
-This document traces the complete deductive dependency graph of Paper I ([`paper.tex`](paper.tex#L93-L426)) from the four foundational axioms (**Axioms 1.1–1.3** in Section 1 and **Axiom 2.1**, *Optimal Unitary Design Approximation*, in Section 2) through the intermediate definitions, propositions, and no-go theorems to the **Four-Factor Design Theorem** (**Theorem 2.12**, `\label{thm:design}`) and **Proposition 2.13** (`\label{prop:anomaly_cancellation}`), which in turn provide the algebraic input $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ for the 4D Poset Collider simulations in Paper II ([`paper2.tex`](paper2.tex)), the Quaternionic Cartan Soldering / Causal Set Inverse Problem theorems in Paper III ([`paper3.tex`](paper3.tex)), and the 7-letter generator-and-relation word calculus $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$ in Paper IV ([`paper4.tex`](paper4.tex)).
+This document traces the complete deductive dependency graph of Paper I ([`paper.tex`](paper.tex#L93-L426)) from the four foundational axioms (**Axioms 1.1–1.3** in Section 1 and **Axiom 2.1**, *Optimal Unitary Design Approximation*, in Section 2) through the intermediate definitions, propositions, and no-go theorems to the **Minimality and Uniqueness Theorem** (**Theorem 2.12**, `\label{thm:design}`) and **Proposition 2.13** (`\label{prop:anomaly_cancellation}`), which in turn provide the algebraic input $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ for the 4D Poset Collider simulations in Paper II ([`paper2.tex`](paper2.tex)), the Quaternionic Cartan Soldering / Causal Set Inverse Problem theorems in Paper III ([`paper3.tex`](paper3.tex)), and the 7-letter generator-and-relation word calculus $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$ in Paper IV ([`paper4.tex`](paper4.tex)).
 
 ---
 
@@ -34,12 +34,12 @@ flowchart TD
         T27["Thm 2.7: Elimination of Solvable C_n, 2D_2n, 2T, 2O; Selection of Unique Maximal Perfect 5-Design 2I"]
     end
 
-    subgraph S22["Section 2.2: Design-Level Unfolding No-Go Theorems & Four-Factor Design Theorem"]
+    subgraph S22["Section 2.2: Design-Level Unfolding No-Go Theorems & Minimality/Uniqueness of G*"]
         T28["Thm 2.8 (No-Go 1): Omitting Sigma(216x3) -> No 2-Design M_8(R) Octet & No Solvable Quaternionic Factor"]
         T29["Thm 2.9 (No-Go 2): Omitting 2I -> Solvable Group, No Perfect 5-Design & 4D Crystal"]
         T210["Thm 2.10 (No-Go 3): Omitting H = Delta(27) -> Quotient-Kernel Collapse 3->2 & Circulant Triviality"]
         T211["Thm 2.11 (No-Go 4): Omitting Z(H) = Z_3 -> Conjugate-Pair Fusion Lock & Single-Abelianization Obstruction"]
-        T212["Thm 2.12 (Four-Factor Design Theorem): Unique Group G* = 2I x Sigma(216x3) x Delta(27) x Z_3"]
+        T212["Thm 2.12 (Minimality and Uniqueness of G*): Unique Group G* = 2I x Sigma(216x3) x Delta(27) x Z_3"]
         P213["Prop 2.13: 3-Generation Discrete Ibanez-Ross Anomaly Cancellation (3 | N_gen)"]
     end
 
@@ -142,5 +142,5 @@ flowchart TD
 | **[Thm 2.9](paper.tex#L333-L336)** | No-Go 2: Eliminating All Subsets Omitting $2I$ | Axiom 2.1, Prop 2.6, Thm 2.7 | Violates Axiom 2.1: without $2I$, $G$ is solvable and all $d_\R \le 4$ irreps have $\Delta(27)$ in their kernel with crystallographic traces |
 | **[Thm 2.10](paper.tex#L342-L345)** | No-Go 3: Eliminating All Subsets Omitting $H \cong \Delta(27)$ | Axiom 2.1, Def 1.2, Prop 1.6, Thm 2.5 | Violates Axiom 2.1: on $\Delta(27)$-trivial quotient representations, abelian $\Z_3$ triplets collapse $3 \to 2$ simple Wedderburn components and force $\Z_3$-circulant matrices ($|U_1^\dagger U_2| = I_3$) |
 | **[Thm 2.11](paper.tex#L351-L359)** | No-Go 4: Eliminating Ungraded $G_3$ (Omitting $Z(H) \cong \Z_3$) | Axiom 2.1, Def 1.1, Prop 1.6, Prop 2.4 | Violates Axiom 2.1: conjugate quotient doublets $\Sigma[4],\Sigma[3]$ fuse into one $M_2(\C)$ component locking $\Tr(M^{(1)}M^{(1)\dagger}) = \Tr(M^{(2)}M^{(2)\dagger})$ unless separated by $Z(H) \cong \Z_3$ |
-| **[Thm 2.12](paper.tex#L365-L373)** | **Minimality and Uniqueness of $\Gstar$ (Four-Factor Design Theorem)** | Axiom 2.1, Prop 1.6, Prop 2.3(1), Thms 2.5, 2.7, Thms 2.8–2.11 | Uniquely selects $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27) \times \Z_3$ (order $6{,}298{,}560$) from the $1 + 3 = 4$ design levels |
+| **[Thm 2.12](paper.tex#L365-L373)** | **Minimality and Uniqueness of $\Gstar$** | Axiom 2.1, Prop 1.6, Prop 2.3(1), Thms 2.5, 2.7, Thms 2.8–2.11 | Uniquely selects $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27) \times \Z_3$ (order $6{,}298{,}560$) from the $1 + 3 = 4$ design levels |
 | **[Prop 2.13](paper.tex#L423-L426)** | 3-Generation Discrete Ibáñez–Ross Anomaly Cancellation | Thm 2.12, Table 1 | Single-generation discrete anomalies $\equiv (1,1,1) \pmod 3$ cancel iff $3 \mid N_{\mathrm{gen}}$ ($N_{\mathrm{gen}} = \dim\mathbf{3}_f = 3$) |
