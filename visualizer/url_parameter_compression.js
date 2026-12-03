@@ -229,7 +229,7 @@ function encodeStateToCompactToken(opts = {}) {
     payload.push(state.speed <= 0.6 ? 0 : 2);
   }
 
-  // Bit 10: 6-bit boolean flags [help|labels|shells|trails|diamonds|play], default = 0b010011 = 0x13
+  // Bit 10: 6-bit boolean flags [help|labels|shells|trails|diamonds|play], default = 0b010001 = 0x11
   const flags =
     (state.playing ? 1 : 0) |
     (state.showDiamonds ? 2 : 0) |
@@ -237,7 +237,7 @@ function encodeStateToCompactToken(opts = {}) {
     (state.showShells ? 8 : 0) |
     (state.showLabels ? 16 : 0) |
     (!opts.stripHelp && state.helpOpen ? 32 : 0);
-  if (flags !== 0x13) {
+  if (flags !== 0x11) {
     mask |= (1 << 10);
     payload.push(flags);
   }
@@ -285,7 +285,7 @@ function decodeCompactTokenToState(token) {
   state.secondaryDecayChannel = "";
   state.playing = true;
   state.speed = 1.0;
-  state.showDiamonds = true;
+  state.showDiamonds = false;
   state.showTrails = false;
   state.showShells = false;
   state.showLabels = true;

@@ -113,16 +113,21 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.slots[1].species = "quark_dB";
     state.slots[1].orbitIdx = 5;
     state.slots[1].energySlider = 48;
+    const defaultDiamonds = state.showDiamonds;
+    state.showDiamonds = true;
     const tok = encodeStateToCompactToken();
     const expectedSlots = JSON.parse(JSON.stringify(state.slots));
     state.activePreset = "annihilation";
     state.selectedBranch = null;
+    state.showDiamonds = false;
     const viaQuery = applyUrlQueryToState("?z=" + tok);
     return {
       ok: Boolean(viaQuery),
       preset: state.activePreset,
       slotsMatch: JSON.stringify(state.slots) === JSON.stringify(expectedSlots),
       selectedBranch: state.selectedBranch,
+      defaultDiamonds,
+      restoredDiamonds: state.showDiamonds,
       rejectsGarbage: decodeCompactTokenToState("!!!invalid!!!") === null
     };
   })()`);
@@ -131,5 +136,7 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
   assert.equal(res.preset, "qcd_quark_gluon");
   assert.equal(res.slotsMatch, true);
   assert.deepEqual(res.selectedBranch, { factIdx: 2, rayIdx: 3 });
+  assert.equal(res.defaultDiamonds, false);
+  assert.equal(res.restoredDiamonds, true);
   assert.equal(res.rejectsGarbage, true);
 });

@@ -1342,7 +1342,7 @@ const state = {
   ],
   // null = show all Cayley solutions; { factIdx, rayIdx } = highlight single Cayley solution
   selectedBranch: null,
-  showDiamonds: true,
+  showDiamonds: false,
   showTrails: false,
   showShells: false,
   showLabels: true,
