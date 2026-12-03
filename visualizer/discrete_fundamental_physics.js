@@ -1440,7 +1440,7 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
   let totalInsideBoxProb = 0;
 
   const addNextSite = (nx, ny, nz, prevPos, midPos, p, aEff, bEff) => {
-    if (nx < 0.25 || nx > ARENA_L - 0.25 || ny < 0.25 || ny > ARENA_L - 0.25 || nz < 0.25 || nz > ARENA_L - 0.25) {
+    if (nx < 0 || nx > ARENA_L || ny < 0 || ny > ARENA_L || nz < 0 || nz > ARENA_L) {
       return;
     }
     totalInsideBoxProb += p;

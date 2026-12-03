@@ -431,6 +431,24 @@ test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 H
   assert.equal(res.hBad, 0);
 });
 
+test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall before exiting", () => {
+  applyPresetToState("qcd_3gluon", { factIdx: 2, rayIdx: 1 });
+  const exitInfo = evalIn(`(() => {
+    state.slots[0].energySlider = 85;
+    state.slots[1].energySlider = 88;
+    const sim = runCayleySimulation();
+    let lastVisible = null;
+    for (const sl of sim.posetHistory) {
+      const g = sl.outgoing.find(oc => oc.trackId === 1 && oc.sites.length > 0 && oc.stats.totalProb >= 1e-4);
+      if (g) lastVisible = { step: sl.step, y: g.stats.centroid[1], prob: g.stats.totalProb };
+    }
+    return lastVisible;
+  })()`);
+
+  assert.ok(exitInfo !== null, "Expected outgoing g(1,1) track to be visible");
+  assert.ok(exitInfo.y < 0.15, `Expected g(1,1) to reach the y=0 arena wall before exiting, stopped at y=${exitInfo.y}`);
+});
+
 // ---------------------------------------------------------------------------
 // 6. HTML/UI consistency
 // ---------------------------------------------------------------------------
