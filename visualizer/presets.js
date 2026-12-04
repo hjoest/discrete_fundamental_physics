@@ -109,23 +109,23 @@ const PRESETS = {
     count: 2,
     slots: [
       { species: "electron", orbitIdx: 0 },
-      { species: "proton", orbitIdx: 0 },
+      { species: "proton", orbitIdx: 11 },
       { species: "photon", orbitIdx: 0 }
     ]
   },
   baryon_confinement: {
     count: 3,
     slots: [
-      { species: "quark_dR", orbitIdx: 0, energySlider: 36 },
-      { species: "quark_dG", orbitIdx: 0, energySlider: 36 },
-      { species: "quark_uB", orbitIdx: 0, energySlider: 36 }
+      { species: "quark_dR", orbitIdx: 0, energySlider: 35 },
+      { species: "quark_dG", orbitIdx: 1, energySlider: 35 },
+      { species: "quark_uB", orbitIdx: 7, energySlider: 35 }
     ]
   },
   lhc_pp_collider: {
     count: 2,
     slots: [
       { species: "proton", orbitIdx: 0, energySlider: 86 },
-      { species: "proton", orbitIdx: 19, energySlider: 86 },
+      { species: "proton", orbitIdx: 11, energySlider: 86 },
       { species: "photon", orbitIdx: 0 }
     ]
   },
@@ -148,8 +148,8 @@ const PRESETS = {
   comoving_pp_exchange: {
     count: 2,
     slots: [
-      { species: "proton", orbitIdx: 18, energySlider: 1 },
-      { species: "proton", orbitIdx: 18, energySlider: 1 },
+      { species: "proton", orbitIdx: 0, energySlider: 1 },
+      { species: "proton", orbitIdx: 0, energySlider: 1 },
       { species: "photon", orbitIdx: 0, energySlider: 34 }
     ]
   },

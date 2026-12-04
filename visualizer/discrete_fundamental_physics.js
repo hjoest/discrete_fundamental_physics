@@ -795,11 +795,8 @@ function computeBeamKinematics(sp, sliderVal) {
   };
 }
 
-// 84 cataloged species defined purely by (c1, c2, c3, c4) in G_* and Wedderburn Cartan charges (T3L, Y, B, L).
-const QUARK_ORBIT_20B_12A = G1.conjClass(G1.mul[id_z1][id_s]).concat(G1.conjClass(id_ti));
-const QUARK_ORBIT_20BI_12A = G1.conjClass(G1.inv[G1.mul[id_z1][id_s]]).concat(G1.conjClass(id_ti));
-const QUARK_ORBIT_12AI_20B = G1.conjClass(id_ti).concat(G1.conjClass(G1.mul[id_z1][id_s]));
-const QUARK_ORBIT_12A_20B = G1.conjClass(id_t).concat(G1.conjClass(G1.mul[id_z1][id_s]));
+// 84 cataloged species defined purely by (c1, c2, c3, c4) in G_* (each with a single pure G_1 conjugacy class)
+// and Wedderburn Cartan charges (T3L, Y, B, L).
 const C2_D_R = G2.mul[id_P][id_uc];
 const C2_D_G = id_P;
 const C2_D_B = G2.mul[id_P][G2.mul[id_uc][id_uc]];
@@ -815,20 +812,17 @@ const C3_GEN3_INV = G3.inv[C3_GEN3];
 const C2_UC2 = G2.mul[id_uc][id_uc];
 const C2_VC2 = G2.mul[id_vc][id_vc];
 
-function quarkFlavor(flav, c3, t3L, redC1 = id_t) {
+function quarkFlavor(flav, c3, t3L) {
   const c3i = G3.inv[c3];
   const qi = G4.inv[id_q];
-  const redC1i = G1.inv[redC1];
-  const redOrb = redC1 === id_t ? QUARK_ORBIT_12A_20B : QUARK_ORBIT_20B_12A;
-  const redOrbi = redC1 === id_t ? QUARK_ORBIT_12AI_20B : QUARK_ORBIT_20BI_12A;
   const [cR, cG, cB] = t3L > 0 ? [C2_U_R, C2_U_G, C2_U_B] : [C2_D_R, C2_D_G, C2_D_B];
   return {
-    [`quark_${flav}R`]: spDef(`quark_${flav}R`, redC1, cR, c3, id_q, t3L, 1 / 6, 1 / 3, 0, redOrb),
-    [`quark_${flav}G`]: spDef(`quark_${flav}G`, id_ti, cG, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12AI_20B),
-    [`quark_${flav}B`]: spDef(`quark_${flav}B`, id_t, cB, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
-    [`antiquark_${flav}R`]: spDef(`antiquark_${flav}R`, redC1i, G2.inv[cR], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, redOrbi),
-    [`antiquark_${flav}G`]: spDef(`antiquark_${flav}G`, id_t, G2.inv[cG], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12A_20B),
-    [`antiquark_${flav}B`]: spDef(`antiquark_${flav}B`, id_ti, G2.inv[cB], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12AI_20B)
+    [`quark_${flav}R`]: spDef(`quark_${flav}R`, id_t, cR, c3, id_q, t3L, 1 / 6, 1 / 3, 0),
+    [`quark_${flav}G`]: spDef(`quark_${flav}G`, id_ti, cG, c3, id_q, t3L, 1 / 6, 1 / 3, 0),
+    [`quark_${flav}B`]: spDef(`quark_${flav}B`, id_t, cB, c3, id_q, t3L, 1 / 6, 1 / 3, 0),
+    [`antiquark_${flav}R`]: spDef(`antiquark_${flav}R`, id_ti, G2.inv[cR], c3i, qi, -t3L, -1 / 6, -1 / 3, 0),
+    [`antiquark_${flav}G`]: spDef(`antiquark_${flav}G`, id_t, G2.inv[cG], c3i, qi, -t3L, -1 / 6, -1 / 3, 0),
+    [`antiquark_${flav}B`]: spDef(`antiquark_${flav}B`, id_ti, G2.inv[cB], c3i, qi, -t3L, -1 / 6, -1 / 3, 0)
   };
 }
 
@@ -864,17 +858,17 @@ const PARTICLE_DICTIONARY = {
   nu_tau: spDef("nu_tau", id_t, 0, C3_GEN3, id_q, 0.5, -0.5, 0, 1),
   anti_nu_tau: spDef("anti_nu_tau", id_ti, 0, C3_GEN3_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
   // Quarks & antiquarks (all 6 flavors x 6 color/antiparticle variants = 36 states; u_C = F * d_C)
-  ...quarkFlavor("u", C3_GEN1, 0.5, G1.mul[id_z1][id_s]),
-  ...quarkFlavor("d", C3_GEN1, -0.5, G1.mul[id_z1][id_s]),
+  ...quarkFlavor("u", C3_GEN1, 0.5),
+  ...quarkFlavor("d", C3_GEN1, -0.5),
   ...quarkFlavor("c", C3_GEN2, 0.5),
   ...quarkFlavor("s", C3_GEN2, -0.5),
   ...quarkFlavor("t", C3_GEN3, 0.5),
   ...quarkFlavor("b", C3_GEN3, -0.5),
-  // Composite hadrons (nucleons: n = d_R d_G u_B, p = u_R d_G u_B = F * n; pions & kaons)
-  proton: spDef("proton", G1.mul[id_z1][id_s], id_p_c2, 0, 0, 0.5, 0.5, 1, 0),
-  antiproton: spDef("antiproton", G1.inv[G1.mul[id_z1][id_s]], id_pbar_c2, 0, 0, -0.5, -0.5, -1, 0),
-  neutron: spDef("neutron", G1.mul[id_z1][id_s], id_n_c2, 0, 0, -0.5, 0.5, 1, 0),
-  antineutron: spDef("antineutron", G1.inv[G1.mul[id_z1][id_s]], id_nbar_c2, 0, 0, 0.5, -0.5, -1, 0),
+  // Composite hadrons (nucleons: n = d_R d_G u_B, p = u_R d_G u_B = F * n on pure Shell 1 12_a; pions & kaons)
+  proton: spDef("proton", id_t, id_p_c2, 0, 0, 0.5, 0.5, 1, 0),
+  antiproton: spDef("antiproton", id_ti, id_pbar_c2, 0, 0, -0.5, -0.5, -1, 0),
+  neutron: spDef("neutron", id_t, id_n_c2, 0, 0, -0.5, 0.5, 1, 0),
+  antineutron: spDef("antineutron", id_ti, id_nbar_c2, 0, 0, 0.5, -0.5, -1, 0),
   pion_plus: spDef("pion_plus", G1.mul[id_z1][id_s], id_F1, 0, 0, 1, 0, 0, 0),
   pion_minus: spDef("pion_minus", G1.inv[G1.mul[id_z1][id_s]], id_F1i, 0, 0, -1, 0, 0, 0),
   pion_0: spDef("pion_0", G1.mul[id_z1][id_s], 0, 0, 0, 0, 0, 0, 0),
@@ -882,8 +876,8 @@ const PARTICLE_DICTIONARY = {
   kaon_minus: spDef("kaon_minus", G1.inv[G1.mul[id_z1][id_s]], id_F1i, G3.mul[C3_GEN2][C3_GEN1_INV], 0, -1, 0, 0, 0),
   kaon_0: spDef("kaon_0", G1.mul[id_z1][id_s], 0, G3.mul[C3_GEN1][C3_GEN2_INV], 0, 0, 0, 0, 0),
   antikaon_0: spDef("antikaon_0", G1.inv[G1.mul[id_z1][id_s]], 0, G3.mul[C3_GEN2][C3_GEN1_INV], 0, 0, 0, 0, 0),
-  // Higgs / Type-II 2HDM sector
-  higgs_00: spDef("higgs_00", id_z1, 0, 0, 0, 0, 0, 0, 0, [id_z1, 0]),
+  // Higgs / Type-II 2HDM sector (pure Shell 0 identity class 1_a for h^0)
+  higgs_00: spDef("higgs_00", 0, 0, 0, 0, 0, 0, 0, 0),
   higgs_01: spDef("higgs_01", id_z1, id_He_c2, id_vf, id_q, 0.5, -0.5, 0, 0),
   heavy_higgs_A0: spDef("heavy_higgs_A0", id_z1, 0, C3_GEN1, id_q, 0, 0, 0, 0),
   heavy_higgs_H0: spDef("heavy_higgs_H0", id_z1, 0, C3_GEN1_INV, G4.inv[id_q], 0, 0, 0, 0),

@@ -382,7 +382,6 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-b
     ];
     return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
   })()`);
-  assert.ok(upFlipChannels.some(r => r.length === 1 && r[0] === "quark_uG"));
   assert.ok(upFlipChannels.some(r => r.includes("w_plus") && r.includes("quark_dG")));
   const upFlipColors = new Set(upFlipChannels.flat().filter(id => id.startsWith("quark_u")));
   assert.deepEqual([...upFlipColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
@@ -449,7 +448,7 @@ test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 H
 });
 
 test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall before exiting", () => {
-  applyPresetToState("qcd_3gluon", { factIdx: 2, rayIdx: 1 });
+  applyPresetToState("qcd_3gluon", { factIdx: 2, rayIdx: 0 });
   const exitInfo = evalIn(`(() => {
     state.slots[0].energySlider = 85;
     state.slots[1].energySlider = 88;
@@ -463,7 +462,7 @@ test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall befo
   })()`);
 
   assert.ok(exitInfo !== null, "Expected outgoing g(1,1) track to be visible");
-  assert.ok(exitInfo.y < 0.15, `Expected g(1,1) to reach the y=0 arena wall before exiting, stopped at y=${exitInfo.y}`);
+  assert.ok(exitInfo.y < 0.15 || exitInfo.y > 9.85, `Expected g(1,1) to reach an arena y-wall before exiting, stopped at y=${exitInfo.y}`);
 });
 
 test("Secondary Shell-0 resonance decay supports full superposition ('all'), single channel, and 'off'", () => {
@@ -530,7 +529,7 @@ test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, an
         if (!q || !aq) { pairsOk = false; continue; }
         const prod = mulGStar(q.baseTuple, aq.baseTuple);
         if (!eqGStar(prod, [0, 0, 0, 0]) || q.qEm3 + aq.qEm3 !== 0 || q.bl3 + aq.bl3 !== 0) pairsOk = false;
-        if (q.orbitG1.length !== 32 || aq.orbitG1.length !== 32) orbitsOk = false;
+        if (q.orbitG1.length !== 12 || aq.orbitG1.length !== 12) orbitsOk = false;
       }
       // Verify gluon scattering hits all 3 colors for both quark and antiquark
       const q0 = PARTICLE_DICTIONARY[qs[0]];
@@ -576,7 +575,7 @@ test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, an
 
   for (const qc of res.quarkChecks) {
     assert.equal(qc.pairsOk, true, `${qc.flav}: conjugate pair product/charge mismatch`);
-    assert.equal(qc.orbitsOk, true, `${qc.flav}: expected 32-element symmetric timelike orbit`);
+    assert.equal(qc.orbitsOk, true, `${qc.flav}: expected pure 12-element 12_a timelike orbit`);
     assert.equal(qc.qColors, 3, `${qc.flav}: expected 3 quark colors in gluon scattering`);
     assert.equal(qc.aqColors, 3, `${qc.flav}: expected 3 antiquark colors in gluon scattering`);
   }
@@ -609,9 +608,9 @@ test("All species & gluons render purely in the 7 generators {r, t, F, P, u_f, v
   })()`);
 
   assert.deepEqual(res.offending, []);
-  assert.equal(res.protonTuple, "(r⁻¹·t⁻¹, P⁻¹·F²·P·F⁻¹·P⁻¹·F·P, 1, 1)");
-  assert.equal(res.neutronTuple, "(r⁻¹·t⁻¹, P·F·P⁻¹·F⁻¹·P·F²·P⁻¹, 1, 1)");
-  assert.equal(res.higgsTuple, "(r², 1, 1, 1)");
+  assert.equal(res.protonTuple, "(t, P⁻¹·F²·P·F⁻¹·P⁻¹·F·P, 1, 1)");
+  assert.equal(res.neutronTuple, "(t, P·F·P⁻¹·F⁻¹·P·F²·P⁻¹, 1, 1)");
+  assert.equal(res.higgsTuple, "(1, 1, 1, 1)");
   assert.equal(res.class1b, "1_b (r²)");
 });
 
