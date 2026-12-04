@@ -449,6 +449,54 @@ test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall befo
   assert.ok(exitInfo.y < 0.15, `Expected g(1,1) to reach the y=0 arena wall before exiting, stopped at y=${exitInfo.y}`);
 });
 
+test("Secondary Shell-0 resonance decay supports full superposition ('all'), single channel, and 'off'", () => {
+  applyPresetToState("qcd_3gluon", { factIdx: 2, rayIdx: 0 });
+  const res = evalIn(`(() => {
+    state.slots[0].energySlider = 85;
+    state.slots[1].energySlider = 88;
+    state.posetDecayTime = 5.0;
+
+    // 1. Default / 'all' superposition emits daughters across all 13 h^0 decay channels
+    state.secondaryDecayChannel = "all";
+    const simAll = runCayleySimulation();
+    const afterDecayAll = simAll.posetHistory[20].outgoing.filter(oc => oc.trackId > 2);
+    const allSpecies = [...new Set(afterDecayAll.map(oc => oc.species.id))];
+    const betasOk = afterDecayAll.every(oc => oc.beta > 0 && oc.beta <= 1.0 + 1e-12);
+
+    // 2. Specific channel ('photon+photon') emits only photons
+    state.secondaryDecayChannel = "photon+photon";
+    const simGam = runCayleySimulation();
+    const afterDecayGam = simGam.posetHistory[20].outgoing.filter(oc => oc.trackId > 2);
+    const gamSpecies = [...new Set(afterDecayGam.map(oc => oc.species.id))];
+
+    // 3. 'off' keeps h^0 stable with no secondary decay tracks
+    state.secondaryDecayChannel = "off";
+    const simOff = runCayleySimulation();
+    const afterDecayOff = simOff.posetHistory[20].outgoing.filter(oc => oc.trackId > 2);
+    const hStillPresent = simOff.posetHistory[20].outgoing.some(oc => oc.species.id === "higgs_00" && oc.sites.length > 0);
+
+    return {
+      allTrackCount: afterDecayAll.length,
+      allSpeciesCount: allSpecies.length,
+      hasPhotonInAll: allSpecies.includes("photon"),
+      hasElectronInAll: allSpecies.includes("electron"),
+      betasOk,
+      gamSpecies,
+      offTrackCount: afterDecayOff.length,
+      hStillPresent
+    };
+  })()`);
+
+  assert.ok(res.allTrackCount >= 20, `Expected daughters across all 13 channels, got ${res.allTrackCount}`);
+  assert.ok(res.allSpeciesCount >= 10, `Expected diverse daughter species in 'all' mode, got ${res.allSpeciesCount}`);
+  assert.equal(res.hasPhotonInAll, true);
+  assert.equal(res.hasElectronInAll, true);
+  assert.equal(res.betasOk, true);
+  assert.deepEqual(res.gamSpecies, ["photon"]);
+  assert.equal(res.offTrackCount, 0);
+  assert.equal(res.hStillPresent, true);
+});
+
 // ---------------------------------------------------------------------------
 // 6. HTML/UI consistency
 // ---------------------------------------------------------------------------

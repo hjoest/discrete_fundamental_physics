@@ -2134,18 +2134,28 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         (step - (oc.birthStep ?? 0)) >= secondaryDecaySteps;
 
       if (quarkTurnedInward || resonanceLifetimeReached) {
-        let decayRay = null;
+        const emittedDecayRays = [];
+        let isSuperpositionDecay = false;
         if (isUnstableShell0Resonance) {
-          // Solve ALL exact 2-body CM-antipodal mulGStar decays A * B === oc.tuple (enforcing exact
+          // Solve ALL exact 2-body CM-antipodal mulGStar decays A * B === oc.tuple
           const exactChannels = findExactShell0DecayChannels(oc.species, oc.tuple);
-          const chosenChan =
-            exactChannels.find(c => c.key === state.secondaryDecayChannel) ||
-            exactChannels[0] ||
-            null;
-          if (chosenChan && chosenChan.rays.length > 0) {
-            const baseRayIdx = selectedBranch ? selectedBranch.rayIdx : 0;
-            const rIdx = (baseRayIdx + ((oc.trackId || 1) - 1)) % chosenChan.rays.length;
-            decayRay = chosenChan.rays[rIdx];
+          const baseRayIdx = selectedBranch ? selectedBranch.rayIdx : 0;
+          if (state.secondaryDecayChannel === "all" && exactChannels.length > 0) {
+            isSuperpositionDecay = true;
+            exactChannels.forEach((ch, chIdx) => {
+              if (!ch.rays || ch.rays.length === 0) return;
+              const rIdx = (baseRayIdx + chIdx + ((oc.trackId || 1) - 1)) % ch.rays.length;
+              emittedDecayRays.push(ch.rays[rIdx]);
+            });
+          } else {
+            const chosenChan =
+              exactChannels.find(c => c.key === state.secondaryDecayChannel) ||
+              exactChannels[0] ||
+              null;
+            if (chosenChan && chosenChan.rays.length > 0) {
+              const rIdx = (baseRayIdx + ((oc.trackId || 1) - 1)) % chosenChan.rays.length;
+              emittedDecayRays.push(chosenChan.rays[rIdx]);
+            }
           }
         } else {
           // Confined quark pair re-overlap: find an on-shell multi-body self-closing
@@ -2157,32 +2167,48 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
           );
           if (selfClosingFact) {
             const rayIdx = selectedBranch ? (selectedBranch.rayIdx % selfClosingFact.rays.length) : 0;
-            decayRay = selfClosingFact.rays[rayIdx];
+            emittedDecayRays.push(selfClosingFact.rays[rayIdx]);
           }
         }
 
-        if (decayRay) {
+        if (emittedDecayRays.length > 0) {
           const decayProb = st.totalProb;
           const decPos = isUnstableShell0Resonance ? st.centroid.slice() : [halfL, halfL, halfL];
+          const mParent = oc.species.restMassGeV || 0;
           oc.sites = [];
           stepOverlapVertices.push({ pos: decPos, reactedProb: decayProb * (isUnstableShell0Resonance ? 1.0 : 0.5) });
-          const share = isUnstableShell0Resonance ? decayProb : (decayProb / decayRay.length);
-          for (const dSt of decayRay) {
-            const kDec = G1_CAYLEY_KERNEL[dSt.c1];
-            const effDecScale = kDec.unitStepScale;
-            const decSites = seedG1Cloud(decPos, kDec.transitions.slice(0, 10), effDecScale, 0.35, 0.18, share);
-            newDecayClouds.push({
-              trackId: nextOutTrackId++,
-              birthStep: step,
-              originPos: decPos.slice(),
-              species: dSt.species,
-              c1: dSt.c1,
-              tuple: dSt.tuple,
-              beta: 1.0,
-              kinWeight: 1.0,
-              isOnShell: true,
-              isCollapsedBranch: Boolean(selectedBranch),
-              sites: decSites
+          for (const decayRay of emittedDecayRays) {
+            const share = isUnstableShell0Resonance
+              ? (decayProb / emittedDecayRays.length)
+              : (decayProb / decayRay.length);
+            const m0_a = decayRay[0]?.species?.restMassGeV || 0;
+            const m0_b = decayRay[1]?.species?.restMassGeV || 0;
+            decayRay.forEach((dSt, dIdx) => {
+              let dBeta = 1.0;
+              if (isUnstableShell0Resonance && decayRay.length === 2 && mParent > 0) {
+                const mSelf = dIdx === 0 ? m0_a : m0_b;
+                const mOther = dIdx === 0 ? m0_b : m0_a;
+                if (mSelf > 0) {
+                  const eSelf = (mParent * mParent + mSelf * mSelf - mOther * mOther) / (2 * mParent);
+                  dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
+                }
+              }
+              const kDec = G1_CAYLEY_KERNEL[dSt.c1];
+              const effDecScale = kDec.unitStepScale * Math.max(0.38, dBeta);
+              const decSites = seedG1Cloud(decPos, kDec.transitions.slice(0, isSuperpositionDecay ? 6 : 10), effDecScale, 0.35, 0.18, share);
+              newDecayClouds.push({
+                trackId: nextOutTrackId++,
+                birthStep: step,
+                originPos: decPos.slice(),
+                species: dSt.species,
+                c1: dSt.c1,
+                tuple: dSt.tuple,
+                beta: dBeta,
+                kinWeight: 1.0 / emittedDecayRays.length,
+                isOnShell: true,
+                isCollapsedBranch: Boolean(selectedBranch) && !isSuperpositionDecay,
+                sites: decSites
+              });
             });
           }
         }
@@ -2680,12 +2706,12 @@ function runCayleySimulation() {
   }
 
   lastDefaultSecondaryChannel = secondaryResInfo && secondaryResInfo.channels.length > 0
-    ? secondaryResInfo.channels[0].key
+    ? "all"
     : "";
-  if (secondaryResInfo && state.secondaryDecayChannel !== "off") {
+  if (secondaryResInfo && state.secondaryDecayChannel !== "off" && state.secondaryDecayChannel !== "all") {
     const validKeys = new Set(secondaryResInfo.channels.map(c => c.key));
     if (!validKeys.has(state.secondaryDecayChannel)) {
-      state.secondaryDecayChannel = secondaryResInfo.channels[0].key;
+      state.secondaryDecayChannel = "all";
     }
   }
 
