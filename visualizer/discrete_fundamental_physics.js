@@ -1574,10 +1574,10 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
 });
 
 // Advance a 3D probability cloud by one discrete causal step Sigma_n -> Sigma_{n+1}
-function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72) {
+function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72, anchorPos = null) {
   const k = G1_CAYLEY_KERNEL[c1];
   const kRest = G1_CAYLEY_KERNEL[id_z1];
-  const trialityLen = G2_IS_COLOR_TRIPLET[c2] ? 3 : 0;
+  const trialityLen = (G2_IS_COLOR_TRIPLET[c2] && anchorPos) ? 3 : 0;
   const nextMap = new Map();
   const prevTotalProb = sites.reduce((s, x) => s + x.prob, 0);
   if (prevTotalProb < 1e-8) return [];
@@ -1652,8 +1652,10 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
       continue;
     }
 
-    const halfL = ARENA_L * 0.5;
-    const rx = s.pos[0] - halfL, ry = s.pos[1] - halfL, rz = s.pos[2] - halfL;
+    const ax = anchorPos ? anchorPos[0] : s.pos[0];
+    const ay = anchorPos ? anchorPos[1] : s.pos[1];
+    const az = anchorPos ? anchorPos[2] : s.pos[2];
+    const rx = s.pos[0] - ax, ry = s.pos[1] - ay, rz = s.pos[2] - az;
     const rOld = Math.hypot(rx, ry, rz);
     const movingOutward = (rx * k.meanDrift[0] + ry * k.meanDrift[1] + rz * k.meanDrift[2]) > 0;
 
@@ -2273,6 +2275,23 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       }
     }
 
+    // Compute dynamic color-partner center-of-mass anchor for active outgoing colored quarks (no box-center hardcoding)
+    const activeColorOut = activeOut.filter(o => o.sites.length > 0 && G2_IS_COLOR_TRIPLET[o.tuple[1]]);
+    let outColorAnchor = null;
+    if (activeColorOut.length > 0) {
+      let cx = 0, cy = 0, cz = 0, wTot = 0;
+      for (const co of activeColorOut) {
+        const cst = computeCloudStats(co.sites);
+        cx += cst.centroid[0] * cst.totalProb;
+        cy += cst.centroid[1] * cst.totalProb;
+        cz += cst.centroid[2] * cst.totalProb;
+        wTot += cst.totalProb;
+      }
+      if (wTot > 1e-6) {
+        outColorAnchor = [cx / wTot, cy / wTot, cz / wTot];
+      }
+    }
+
     // Secondary re-overlap and unstable-resonance decay check on activeOut:
     const newDecayClouds = [];
     for (const oc of activeOut) {
@@ -2282,8 +2301,8 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       if (!isConfinedQuark && !isUnstableShell0Resonance) continue;
 
       const st = computeCloudStats(oc.sites);
-      const curR = Math.hypot(st.centroid[0] - halfL, st.centroid[1] - halfL, st.centroid[2] - halfL);
-      const prevR = oc.prevR ?? 0;
+      const refAnchor = (activeColorOut.length >= 2 && outColorAnchor) ? outColorAnchor : (oc.originPos || [halfL, halfL, halfL]);
+      const curR = Math.hypot(st.centroid[0] - refAnchor[0], st.centroid[1] - refAnchor[1], st.centroid[2] - refAnchor[2]);
       oc.maxR = Math.max(oc.maxR ?? 0, curR);
       oc.prevR = curR;
 
@@ -2320,7 +2339,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
             }
           }
         } else {
-          // Confined quark pair re-overlap: find an on-shell multi-body self-closing
+          // Confined quark pair re-overlap: find an on-shell multi-body self-closing color-singlet channel
           const selfClosingFact = solved.factorizations.find(
             f => f.rays.length > 0 &&
               f.rays[0].length >= 2 &&
@@ -2335,8 +2354,8 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
 
         if (emittedDecayRays.length > 0) {
           const decayProb = st.totalProb;
-          const decPos = isUnstableShell0Resonance ? st.centroid.slice() : [halfL, halfL, halfL];
-          const mParent = oc.species.restMassGeV || 0;
+          const decPos = isUnstableShell0Resonance ? st.centroid.slice() : refAnchor.slice();
+          const mSys = isUnstableShell0Resonance ? (oc.species.restMassGeV || 0) : sqrtSGeV;
           oc.sites = [];
           stepOverlapVertices.push({ pos: decPos, reactedProb: decayProb * (isUnstableShell0Resonance ? 1.0 : 0.5) });
           for (const decayRay of emittedDecayRays) {
@@ -2345,13 +2364,20 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
               : (decayProb / decayRay.length);
             const m0_a = decayRay[0]?.species?.restMassGeV || 0;
             const m0_b = decayRay[1]?.species?.restMassGeV || 0;
+            const mSumAll = decayRay.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
             decayRay.forEach((dSt, dIdx) => {
               let dBeta = 1.0;
-              if (isUnstableShell0Resonance && decayRay.length === 2 && mParent > 0) {
-                const mSelf = dIdx === 0 ? m0_a : m0_b;
-                const mOther = dIdx === 0 ? m0_b : m0_a;
-                if (mSelf > 0) {
-                  const eSelf = (mParent * mParent + mSelf * mSelf - mOther * mOther) / (2 * mParent);
+              const mSelf = dSt.species.restMassGeV || 0;
+              if (G1_CAYLEY_KERNEL[dSt.c1].rawSpeed <= 1e-4) {
+                dBeta = 0.0;
+              } else if (mSelf > 0 && mSys > 0) {
+                if (decayRay.length === 2) {
+                  const mOther = dIdx === 0 ? m0_b : m0_a;
+                  const eSelf = (mSys * mSys + mSelf * mSelf - mOther * mOther) / (2 * mSys);
+                  dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
+                } else {
+                  const qExcess = Math.max(0, mSys - mSumAll);
+                  const eSelf = mSelf + qExcess / decayRay.length;
                   dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
                 }
               }
@@ -2391,14 +2417,30 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
 
     // Advance all active clouds to the next discrete causal slice Sigma_{step + 1} via G1.mul x G2.mul
     if (step < N_CAUSAL_STEPS) {
+      const activeColorIn = activeIn.filter(ic => ic.sites.length > 0 && G2_IS_COLOR_TRIPLET[ic.state.tuple[1]]);
+      let inColorAnchor = null;
+      if (activeColorIn.length >= 2) {
+        let cx = 0, cy = 0, cz = 0, wTot = 0;
+        for (const ci of activeColorIn) {
+          const cst = computeCloudStats(ci.sites);
+          cx += cst.centroid[0] * cst.totalProb;
+          cy += cst.centroid[1] * cst.totalProb;
+          cz += cst.centroid[2] * cst.totalProb;
+          wTot += cst.totalProb;
+        }
+        if (wTot > 1e-6) inColorAnchor = [cx / wTot, cy / wTot, cz / wTot];
+      }
       for (const ic of activeIn) {
-        ic.sites = propagateCloudOneStep(ic.sites, ic.effC1, ic.state.tuple[1], ic.beta, 0.25, 68);
+        ic.sites = propagateCloudOneStep(ic.sites, ic.effC1, ic.state.tuple[1], ic.beta, 0.25, 68, inColorAnchor);
       }
       const outGridRes = selectedBranch ? 0.25 : 0.34;
       const outMaxSites = selectedBranch ? 64 : 14;
       for (const oc of activeOut) {
         if (oc.sites.length > 0) {
-          oc.sites = propagateCloudOneStep(oc.sites, oc.c1, oc.tuple[1], oc.beta, outGridRes, outMaxSites);
+          const anchor = G2_IS_COLOR_TRIPLET[oc.tuple[1]]
+            ? ((activeColorOut.length >= 2 && outColorAnchor) ? outColorAnchor : oc.originPos)
+            : null;
+          oc.sites = propagateCloudOneStep(oc.sites, oc.c1, oc.tuple[1], oc.beta, outGridRes, outMaxSites, anchor);
         }
       }
     }
