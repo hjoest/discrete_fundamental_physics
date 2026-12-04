@@ -568,6 +568,36 @@ test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, an
   assert.equal(res.kaonsOk, true, "Charged kaons (K+, K-) failed conjugate/mass/decay checks");
 });
 
+test("All species & gluons render purely in the 7 generators {r, t, F, P, u_f, v_f, q} with zero shorthand symbols", () => {
+  const res = evalIn(`(() => {
+    const all = ALL_SPECIES_LIST.concat(Array.from(GLUON_OCTET_BY_C2.values()));
+    const badRe = /(z₁|z_1|z₂|z_2|F₁|F_1|F₂|F_2|F₃|F_3|P̄|\\\\bar\\{P\\}|u_c|v_c|w_f)/;
+    const badWordRe = /(z₁|z_1|z₂|z_2|F₁|F_1|F₂|F_2|F₃|F_3|P̄|\\\\bar\\{P\\}|u_c|v_c|w_f|\\bs\\b)/;
+    const offending = [];
+    for (const sp of all) {
+      for (const field of ["name", "symbol", "symbolTex"]) {
+        if (badRe.test(String(sp[field] || ""))) offending.push(sp.id + "." + field + "=" + sp[field]);
+      }
+      for (const field of ["word", "wordTex", "tupleStr"]) {
+        if (badWordRe.test(String(sp[field] || ""))) offending.push(sp.id + "." + field + "=" + sp[field]);
+      }
+    }
+    return {
+      offending,
+      protonTuple: PARTICLE_DICTIONARY.proton.tupleStr,
+      neutronTuple: PARTICLE_DICTIONARY.neutron.tupleStr,
+      higgsTuple: PARTICLE_DICTIONARY.higgs_00.tupleStr,
+      class1b: G1_CLASS_NAME[id_z1]
+    };
+  })()`);
+
+  assert.deepEqual(res.offending, []);
+  assert.equal(res.protonTuple, "(r⁻¹·t⁻¹, F·P³, 1, 1)");
+  assert.equal(res.neutronTuple, "(r⁻¹·t⁻¹, P³, 1, 1)");
+  assert.equal(res.higgsTuple, "(r², 1, 1, 1)");
+  assert.equal(res.class1b, "1_b (r²)");
+});
+
 // ---------------------------------------------------------------------------
 // 6. HTML/UI consistency
 // ---------------------------------------------------------------------------

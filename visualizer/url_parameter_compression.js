@@ -35,8 +35,8 @@ function buildCustomSpecies(prof) {
   const tuple = [c1, c2, c3, c4];
   const rawOrbit = G1.conjClass(c1);
   const orbitG1 = [c1, ...rawOrbit.filter(x => x !== c1)];
-  const word = `${formatWordOf(G1, c1)} ${formatWordOf(G2, c2)} ${formatWordOf(G3, c3)} ${formatWordOf(G4, c4)}`;
-  const wordTex = `${formatWordLatexOf(G1, c1)}\\,${formatWordLatexOf(G2, c2)}\\,${formatWordLatexOf(G3, c3)}\\,${formatWordLatexOf(G4, c4)}`;
+  const word = formatGStarTuple(tuple);
+  const wordTex = formatGStarTupleLatex(tuple);
   const sym = String(prof.symbol || "X").trim() || "X";
   const safeName = String(prof.name || "Custom State").trim() || "Custom State";
   const useCustomPos = Boolean(prof.useCustomPos);

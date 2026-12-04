@@ -272,7 +272,7 @@ function registerG1ConjugacyClass(rep, cosVal, clsName, shellNum) {
   }
 }
 registerG1ConjugacyClass(0, 1.0, "1_a", 0);
-registerG1ConjugacyClass(id_z1, -1.0, "1_b (z₁)", 0);
+registerG1ConjugacyClass(id_z1, -1.0, "1_b (r²)", 0);
 registerG1ConjugacyClass(id_t, 0.5 * PHI, "12_a", 1);
 registerG1ConjugacyClass(G1.mul[id_z1][id_t], -0.5 * PHI, "12_c", 1);
 registerG1ConjugacyClass(id_s, 0.5, "20_a", 2);
@@ -858,11 +858,6 @@ const NON_GLUON_SPECIES_LIST = ALL_SPECIES_LIST.filter(sp => !sp.isGluon);
 const GLUON_OCTET_BY_C2 = new Map();
 const GLUON_OCTET_C2_LIST = [];
 (function buildGluonOctetOrbit() {
-  const powTerm = (base, baseTex, e) => {
-    if (e === 0) return ["", ""];
-    if (e === 1) return [base, baseTex];
-    return [`${base}²`, `${baseTex}^2`];
-  };
   for (let a = 0; a < 3; a++) {
     for (let b = 0; b < 3; b++) {
       if (a === 0 && b === 0) continue;
@@ -873,23 +868,15 @@ const GLUON_OCTET_C2_LIST = [];
         for (let i = 0; i < c; i++) e = G2.mul[e][id_z2];
         let sp = c === 0 ? (PARTICLE_DICTIONARY[`gluon_${a}${b}`] || null) : null;
         if (!sp) {
-          const zPlain = c === 0 ? "" : (c === 1 ? "; z₂" : "; z₂²");
-          const zTex = c === 0 ? "" : (c === 1 ? ";\\,z_2" : ";\\,z_2^2");
-          const [ua, uaT] = powTerm("u_c", "u_c", a);
-          const [vb, vbT] = powTerm("v_c", "v_c", b);
-          const [zc, zcT] = powTerm("z₂", "z_2", c);
-          const g2Word = [ua, vb, zc].filter(Boolean).join(" ");
-          const g2WordTex = [uaT, vbT, zcT].filter(Boolean).join("\\,");
-          const sym = `g(${a},${b}${zPlain})`;
-          const symTex = `g(${a},${b}${zTex})`;
+          const pPlain = c === 1 ? "; P³" : "; P⁻³";
+          const pTex = c === 1 ? ";\\,P^3" : ";\\,P^{-3}";
+          const sym = `g(${a},${b}${pPlain})`;
+          const symTex = `g(${a},${b}${pTex})`;
           sp = makeParticleSpecies({
-            id: `gluon_${a}${b}${c === 0 ? "" : `_z${c}`}`,
-            name: `Gluon ${sym} [${g2Word}]`,
+            id: `gluon_${a}${b}_z${c}`,
+            name: `Gluon ${sym}`,
             symbol: sym,
             symbolTex: symTex,
-            word: `r ${g2Word}`,
-            wordTex: `r\\,${g2WordTex}`,
-            tupleStr: `(r, ${g2Word}, 1, 1)`,
             c1: id_r, c2: e, c3: 0, c4: 0,
             t3L: 0, yCharge: 0, baryon: 0, lepton: 0,
             color: "#f97316"

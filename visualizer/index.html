@@ -746,22 +746,23 @@
           </div>
         </div>
         <div class="cd-field">
-          <label for="cp-g2-filter"><span class="math-tex" data-tex="G_2 = \Sigma(216 \times 3)"></span> (648 elements — filter or type word like <code>F*P^3</code>, <code>P*u_c</code>, <code>u_c*v_c</code>, <code>F^2</code>)</label>
+          <label for="cp-g2-filter"><span class="math-tex" data-tex="G_2 = \Sigma(216 \times 3)"></span> (648 elements — filter or type word like <code>F*P^3</code>, <code>F^2*P*F^2</code>, <code>F^2</code>, <code>P^3</code>)</label>
           <div class="cd-grid-2">
-            <input type="search" id="cp-g2-filter" placeholder="Filter or type word (e.g. F*P^3, P*u_c)…" />
+            <input type="search" id="cp-g2-filter" placeholder="Filter or type word (e.g. F*P^3, F^2*P*F^2)…" />
             <select id="cp-g2-select" aria-label="G2 element"></select>
           </div>
           <div class="cd-quick-row" id="cp-g2-quick">
             <button type="button" class="cd-quick-btn" data-g2="1">1</button>
             <button type="button" class="cd-quick-btn" data-g2="F^2">F² (γ)</button>
-            <button type="button" class="cd-quick-btn" data-g2="F1">F₁ (W⁺)</button>
-            <button type="button" class="cd-quick-btn" data-g2="F3">F₃ (Z⁰)</button>
-            <button type="button" class="cd-quick-btn" data-g2="Pbar">P̄ (e⁻)</button>
-            <button type="button" class="cd-quick-btn" data-g2="u_c">u_c (g)</button>
-            <button type="button" class="cd-quick-btn" data-g2="v_c">v_c (g)</button>
-            <button type="button" class="cd-quick-btn" data-g2="P*u_c">P·u_c (q)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F">F (W⁺)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F^-1">F⁻¹ (W⁻ / e⁻)</button>
+            <button type="button" class="cd-quick-btn" data-g2="P*F^2*P*F*P^-1*F^2*P^-1">Z⁰</button>
+            <button type="button" class="cd-quick-btn" data-g2="F^2*P*F^2*P^-1">F²PF²P⁻¹ (g)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F*P^-1*F^2*P*F">FP⁻¹F²PF (g)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F^2*P*F^2">F²PF² (q_R)</button>
+            <button type="button" class="cd-quick-btn" data-g2="P">P (q_G)</button>
             <button type="button" class="cd-quick-btn" data-g2="P^3">P³ (n)</button>
-            <button type="button" class="cd-quick-btn" data-g2="F1*P^3">F₁·P³ (p)</button>
+            <button type="button" class="cd-quick-btn" data-g2="F*P^3">F·P³ (p)</button>
           </div>
         </div>
         <div class="cd-grid-2">
@@ -1115,13 +1116,13 @@
       if (!btn || !sp) return;
       btn.dataset.speciesId = sp.id;
       const posTag = sp.customPos ? ` @(${sp.customPos.map(v => v.toFixed(1)).join(",")})` : "";
-      btn.title = `${sp.name} [${sp.word}] ${sp.tupleStr}${posTag}`;
+      btn.title = `${sp.name} ${sp.tupleStr}${posTag}`;
       const shortSym = (sp.symbol || "?").slice(0, 3);
       btn.innerHTML = `
         <span class="sp-trig-badge" style="background:${sp.color || "#38bdf8"}">${shortSym}</span>
         <span class="sp-trig-text">
           <span class="sp-trig-name">${sp.isCustom ? "★ " : ""}${sp.name}</span>
-          <span class="sp-trig-word">[${sp.word}]${posTag}</span>
+          <span class="sp-trig-word">${sp.tupleStr}${posTag}</span>
         </span>
         <span class="sp-trig-caret">▾</span>
       `;
@@ -1145,7 +1146,7 @@
       const posTag = sp.customPos ? ` · pos=(${sp.customPos.map(v => v.toFixed(1)).join(", ")})` : "";
       const spinTag = spinStr ? ` · spin=${spinStr}` : "";
       bar.innerHTML = `
-        <span><strong>${sp.isCustom ? "★ " : ""}${sp.name}</strong> · [${sp.word}] · ${sp.tupleStr}${posTag}</span>
+        <span><strong>${sp.isCustom ? "★ " : ""}${sp.name}</strong> · ${sp.tupleStr}${posTag}</span>
         <span>m=${fmtPlainMass(sp.restMassGeV)} · Q=${fmtPlainThird(sp.qEm3)} · B−L=${fmtPlainThird(sp.bl3)}${spinTag}</span>
       `;
     }
@@ -1176,7 +1177,7 @@
       }
       tile.setAttribute("role", "button");
       tile.setAttribute("tabindex", "0");
-      tile.title = `${primarySp.name} [${primarySp.word}]`;
+      tile.title = `${primarySp.name} ${primarySp.tupleStr}`;
 
       const chargeDisp = tileDef.variants.length >= 2 && tileDef.sym === "W"
         ? "±1"
@@ -1189,7 +1190,7 @@
         </div>
         <div class="sm-circle">${tileDef.sym}</div>
         <div class="sm-tile-name">${tileDef.title}</div>
-        <div class="sm-tile-word">[${activeSp.word}]</div>
+        <div class="sm-tile-word">${activeSp.tupleStr}</div>
       `;
 
       if (tileDef.variants.length > 1) {
@@ -1203,7 +1204,7 @@
           vb.type = "button";
           vb.className = "sm-var-btn" + (spId === curSpeciesId ? " active" : "");
           vb.innerHTML = `<span class="sm-var-dot" style="background:${vSp.color}"></span>${pillLbl}`;
-          vb.title = `${vSp.name} [${vSp.word}]`;
+          vb.title = `${vSp.name} ${vSp.tupleStr}`;
           const previewVariant = () => {
             tile.style.setProperty("--tile-col", vSp.color);
             showSpeciesDetailInBar(vSp, tileDef.spin);
@@ -1411,7 +1412,7 @@
         num: 3,
         cat: "QED",
         name: "Compton Scattering",
-        eq: "γ + e⁻_boosted → γ' + e⁻ [r·(z₁s) = t⁻¹ in G₁, F²·(F²F₁⁻¹) = F₁⁻¹ in G₂]",
+        eq: "γ + e⁻_boosted → γ' + e⁻ [r·(r⁻¹t⁻¹) = t⁻¹ in G₁, F²·F = F⁻¹ in G₂]",
         history: "<strong>First observed (1922–1923):</strong> Discovered and explained by Arthur Holly Compton (Washington University in St. Louis) via X-ray scattering off graphite electrons; independently explained by Peter Debye (1923, ETH Zurich).",
         wiki: [
           ["Compton scattering", "https://en.wikipedia.org/wiki/Compton_scattering"],
@@ -1422,7 +1423,7 @@
         num: 4,
         cat: "QCD",
         name: "Quark–Gluon Color Scattering",
-        eq: "g(0,1) + d_R(z₁s) → g' + d_G [v_c = F u_c F⁻¹ in G₂, r·(z₁s) = t⁻¹]",
+        eq: "g(0,1) + d_R(r⁻¹t⁻¹) → g' + d_G [r·(r⁻¹t⁻¹) = t⁻¹ in G₁, color flip in G₂]",
         history: "<strong>First observed (1968 / 1979):</strong> Pointlike quark scattering was first observed by the SLAC–MIT collaboration (Friedman, Kendall, Taylor, 1968, Stanford); gluons were directly observed in three-jet events by TASSO, MARK-J, PLUTO &amp; JADE at PETRA (1979, DESY, Hamburg).",
         wiki: [
           ["Gluon", "https://en.wikipedia.org/wiki/Gluon"],
@@ -1434,7 +1435,7 @@
         num: 5,
         cat: "QCD",
         name: "Non-Abelian Gluon Self-Interaction",
-        eq: "g(1,0) + g(0,1) → g' + g' / g + π⁰ [[u_c, v_c] = P³ = z₂ in G₂]",
+        eq: "g(1,0) + g(0,1) → g' + g' / g + π⁰ [non-abelian gluon commutator = P³ in G₂]",
         history: "<strong>First observed (1990–1992):</strong> Predicted by Yang–Mills / QCD (Gross, Politzer, Wilczek, 1973); direct evidence for the non-abelian triple-gluon vertex was first measured in 4-jet angular correlations by OPAL, DELPHI, ALEPH &amp; L3 at LEP (CERN, Geneva).",
         wiki: [
           ["Gluon", "https://en.wikipedia.org/wiki/Gluon"],
@@ -1446,7 +1447,7 @@
         num: 6,
         cat: "BSM / Gravity",
         name: "Flavon–Higgs Lepton Flavor Transition",
-        eq: "H_e(0,1) + e⁻_L → μ⁻_R + h⁰ [u_f v_f = w_f v_f u_f in G₃, (P̄F₁)·F₁⁻¹ = P̄]",
+        eq: "H_e(0,1) + e⁻_L → μ⁻_R + h⁰ [non-abelian flavor step u_f·v_f ≠ v_f·u_f in G₃]",
         history: "<strong>BSM prediction (unobserved):</strong> Flavor-changing Yukawa / flavon-Higgs couplings (Froggatt–Nielsen 1979; 2HDM) have not yet been observed; upper limits on h → μe and h → τμ are set by ATLAS and CMS at the LHC (2015–present, CERN, Geneva).",
         wiki: [
           ["Yukawa interaction", "https://en.wikipedia.org/wiki/Yukawa_interaction"],
@@ -1458,7 +1459,7 @@
         num: 7,
         cat: "BSM / Gravity",
         name: "WIMP Dark Matter Triplet Annihilation",
-        eq: "Φ⁺_DM + Φ⁻_DM → (1,1,1,1) [WIMP Q₈ Triplet F₁·F₁⁻¹ = 1 in G₂]",
+        eq: "Φ⁺_DM + Φ⁻_DM → (1,1,1,1) [WIMP Triplet F·F⁻¹ = 1 in G₂]",
         history: "<strong>BSM search (unobserved):</strong> Dark matter was inferred by Fritz Zwicky (1933, Caltech) and Vera Rubin &amp; Kent Ford (1970s, Carnegie); thermal WIMP annihilation is actively searched for by Fermi-LAT, H.E.S.S. (Namibia), LZ (South Dakota), and future CTA.",
         wiki: [
           ["Weakly interacting massive particle", "https://en.wikipedia.org/wiki/Weakly_interacting_massive_particle"],
@@ -1491,7 +1492,7 @@
         num: 10,
         cat: "BSM / Gravity",
         name: "Graviton–Neutrino Scattering",
-        eq: "G(r) + ν_e(t⁻¹) → G' + ν_e* [r·t⁻¹ = s in G₁]",
+        eq: "G(r) + ν_e(t⁻¹) → G' + ν_e* [r·t⁻¹ in 20_a of G₁]",
         history: "<strong>Theoretical prediction (unobserved):</strong> Single gravitons were proposed by D. Blokhintsev &amp; F. M. Gal'perin (1934). Classical gravitational waves were first detected by LIGO (2015, Hanford &amp; Livingston, USA), while individual quantum graviton scattering remains unobserved.",
         wiki: [
           ["Graviton", "https://en.wikipedia.org/wiki/Graviton"],
@@ -1502,7 +1503,7 @@
         num: 11,
         cat: "Electroweak",
         name: "Weak Electron Capture",
-        eq: "e⁻ + p → n + ν_e [F₁⁻¹·(F₁P³) = P³ = z₂ in G₂]",
+        eq: "e⁻ + p → n + ν_e [F⁻¹·(F P³) = P³ in G₂]",
         history: "<strong>First observed (1937):</strong> Predicted by Gian-Carlo Wick (1934) and Hideki Yukawa &amp; Shoichi Sakata (1935); first detected experimentally by Luis Alvarez (1937, Radiation Laboratory, UC Berkeley) in vanadium-48 K-shell capture.",
         wiki: [
           ["Electron capture", "https://en.wikipedia.org/wiki/Electron_capture"],
@@ -1513,7 +1514,7 @@
         num: 12,
         cat: "QCD",
         name: "Three-Quark Baryon Confinement",
-        eq: "d_R + d_G + u_B → n [(Pu_c)·P·(Pu_c²) = P³ = z₂ in G₂]",
+        eq: "d_R + d_G + u_B → n [(F²PF²)·P·(F²P²F²P⁻¹) = P³ in G₂]",
         history: "<strong>Proposed 1964 / Confirmed 1968:</strong> Quark composition of baryons proposed independently by Murray Gell-Mann (Caltech) and George Zweig (CERN) in 1964; color charge introduced by Oscar Greenberg (1964) and Han–Nambu (1965); parton substructure confirmed at SLAC (1968, Stanford).",
         wiki: [
           ["Color confinement", "https://en.wikipedia.org/wiki/Color_confinement"],
@@ -1571,7 +1572,7 @@
         num: 17,
         cat: "Flavor / CP",
         name: "Neutral Kaon Pair Production & CP Violation",
-        eq: "e⁻ + e⁺ → K⁰ + K̄⁰ (φ-Factory, 1.33 GeV) [K⁰(w_f⁻¹v_f⁻¹) & K̄⁰(w_f v_f)]",
+        eq: "e⁻ + e⁺ → K⁰ + K̄⁰ (φ-Factory, 1.33 GeV) [K⁰(u_f v_f⁻¹ u_f⁻¹) & K̄⁰(u_f v_f u_f⁻¹)]",
         history: "<strong>First observed (1947 / 1964 / 1999):</strong> Neutral kaons discovered by George Rochester &amp; Clifford Butler (1947, Manchester); CP violation discovered by James Cronin &amp; Val Fitch (1964, Brookhaven, NY); entangled φ → K⁰K̄⁰ pairs studied by KLOE at DAΦNE (1999–, Frascati, Italy).",
         wiki: [
           ["Kaon", "https://en.wikipedia.org/wiki/Kaon"],
@@ -1747,7 +1748,7 @@
         const tuple = [c1, sp.c2, sp.c3, sp.c4];
         const kin = computeBeamKinematics(sp, state.slots[i].energySlider);
 
-        const c1ClassTex = G1_CLASS_NAME[c1].replace("(z₁)", "(z_1)");
+        const c1ClassTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
         document.getElementById(`slot-coset-${i}`).innerHTML =
           tex(`G_1\\text{ class } ${c1ClassTex}`);
         document.getElementById(`slot-word-${i}`).innerHTML =
@@ -1788,7 +1789,7 @@
       const hTot = solved.hTot;
       const wTotTex = formatGStarTupleLatex(hTot);
       const inWordsTex = incomingStates.map(s => formatGStarTupleLatex(s.tuple)).join(" \\cdot ");
-      const clsTex = G1_CLASS_NAME[hTot[0]].replace("(z₁)", "(z_1)");
+      const clsTex = G1_CLASS_NAME[hTot[0]].replace("(r²)", "(r^2)");
       const eqBox = document.getElementById("vertex-equation-display");
       const isTChannelMoller = state.activePreset === "t_channel_moller" && incomingStates.length === 2 && incomingStates[0].species.id === "electron" && incomingStates[1].species.id === "electron";
       const isCoMovingChargedExchange =
@@ -1820,11 +1821,11 @@
       });
       const cpCommNoteHtml = g3CommId !== 0
         ? `<div style="color:#c4b5fd;margin-top:3px;font-size:0.67rem">${tex(
-          `\\Delta(27)_f \\text{ CP Commutator: } [g_{3,1}, g_{3,2}] = ${g3CommId === id_wf ? "w_f \\mapsto e^{+2\\pi i/3}" : "w_f^{-1} \\mapsto e^{-2\\pi i/3}"} \\in Z(G_3)\\;\\text{(flips under CP)}.\\; \\text{Decay-rate } \\Delta\\Gamma \\text{ requires } \\mathbb{C}[G_\\star].`
+          `\\Delta(27)_f \\text{ CP Commutator: } [g_{3,1}, g_{3,2}] = ${g3CommId === id_wf ? "[u_f, v_f] \\mapsto e^{+2\\pi i/3}" : "[u_f, v_f]^{-1} \\mapsto e^{-2\\pi i/3}"} \\in Z(G_3)\\;\\text{(flips under CP)}.\\; \\text{Decay-rate } \\Delta\\Gamma \\text{ requires } \\mathbb{C}[G_\\star].`
         )}</div>`
         : (hasKaonPairOnShell
           ? `<div style="color:#c4b5fd;margin-top:3px;font-size:0.67rem">${tex(
-            `K^0 = d\\bar{s}\\;(w_f^{-1}v_f^{-1}) \\text{ and } \\bar{K}^0 = s\\bar{d}\\;(w_f v_f) \\text{ carry conjugate } \\Delta(27)_f \\text{ CP phases } e^{\\mp 2\\pi i/3}.\\; K_L^0 \\to \\pi^+\\pi^- \\text{ requires broken } \\Delta(27)_f \\text{ (CKM) and } \\mathbb{C}[G_\\star].`
+            `K^0 = d\\bar{s}\\;(u_f v_f^{-1} u_f^{-1}) \\text{ and } \\bar{K}^0 = s\\bar{d}\\;(u_f v_f u_f^{-1}) \\text{ carry conjugate } \\Delta(27)_f \\text{ CP phases } e^{\\mp 2\\pi i/3}.\\; K_L^0 \\to \\pi^+\\pi^- \\text{ requires broken } \\Delta(27)_f \\text{ (CKM) and } \\mathbb{C}[G_\\star].`
           )}</div>`
           : "");
       eqBox.innerHTML = `
@@ -2077,11 +2078,11 @@
       const addInspectCard = (st, roleLabel) => {
         const [c1, c2, c3, c4] = st.tuple;
         const jAb = kirchhoffCurrent(st.tuple);
-        const c1ClsTex = G1_CLASS_NAME[c1].replace("(z₁)", "(z_1)");
+        const c1ClsTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
         const plainTitle = st.species.name
           .replace(/\s*\([^)]*\)/g, "")
           .replace(/\s*\[[^\]]*\]/g, "")
-          .replace(/\s+(?:g|q_R|q_G|q_B|q̄_R|d_R|d_G|d_B|u_R|u_G|u_B|ū_B|d̄_R|c_R|c̄_R|s_R|s̄_R|t_R|t̄_R|b_R|b̄_R|W⁺|W⁻|Z⁰|p|p̄|n|n̄|π⁺|π⁻|π⁰|K⁰|K̄⁰|h⁰|H|H_e|A⁰\s*\/\s*H⁰|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
+          .replace(/\s+(?:g|[qudcstb]̄?_[RGB]|ū_[RGB]|W⁺|W⁻|Z⁰|p|p̄|n|n̄|π⁺|π⁻|π⁰|K⁺|K⁻|K⁰|K̄⁰|h⁰|H|H_e|A⁰|H⁰|H⁺|H⁻|Φ⁰_DM|Φ⁺_DM|Φ⁻_DM)$/u, "")
           .trim();
         const div = document.createElement("div");
         div.className = "inspect-item";
@@ -2505,7 +2506,7 @@
       if (legItems.length === 3) {
         legItems[0].innerHTML = `<span class="legend-swatch" style="background:#fde047"></span>${tex("[r] \\in 30_a\\;(v = 1)")}`;
         legItems[1].innerHTML = `<span class="legend-swatch" style="background:#38bdf8"></span>${tex("[t] \\in 12_a\\;(v = \\sin\\tfrac{\\pi}{5})")}`;
-        legItems[2].innerHTML = `<span class="legend-swatch" style="background:#a78bfa"></span>${tex("[s] \\in 20_a\\;(v = \\tfrac{\\sqrt{3}}{2})")}`;
+        legItems[2].innerHTML = `<span class="legend-swatch" style="background:#a78bfa"></span>${tex("[r t^{-1}] \\in 20_a\\;(v = \\tfrac{\\sqrt{3}}{2})")}`;
       }
 
       // Footer time slider boundary labels & buttons
@@ -2585,7 +2586,7 @@
       const ord = orderGStar(tuple);
       const massGeV = deriveMassGeVFromGStarTuple(tuple, Math.abs(qEm3) === 2);
       const jAb = kirchhoffCurrent(tuple);
-      const clsTex = G1_CLASS_NAME[c1].replace("(z₁)", "(z_1)");
+      const clsTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
       const k1 = G1_CAYLEY_KERNEL[c1];
       const massTex = massGeV <= 0 ? "0\\text{ (massless)}" : formatEnergyTex(massGeV);
       previewEl.innerHTML =
@@ -2779,17 +2780,18 @@
       // 2. Index all 648 elements of G_2 = Sigma(216 x 3)
       const g2SpecialTags = new Map([
         [0, "singlet 1"],
-        [id_C, "photon F^2 C"],
-        [id_F1, "W+ F1"],
-        [id_F1i, "W- F1^-1"],
-        [id_F3, "Z0 F3"],
-        [id_Pbar, "lepton Pbar"],
-        [G2.inv[id_Pbar], "antilepton Pbar^-1"],
-        [id_uc, "gluon u_c"],
-        [id_vc, "gluon v_c"],
-        [id_z2, "baryon z2 P^3"],
-        [id_p_c2, "proton F1 P^3"],
-        [G2.mul[id_P][id_uc], "quark P u_c"]
+        [id_C, "photon F^2"],
+        [id_F1, "W+ F"],
+        [id_F1i, "W- / e- F^-1"],
+        [id_F3, "Z0"],
+        [id_Pbar, "mu_R"],
+        [G2.inv[id_Pbar], "anti-mu_R"],
+        [id_uc, "gluon g(1,0)"],
+        [id_vc, "gluon g(0,1)"],
+        [id_z2, "neutron P^3"],
+        [id_p_c2, "proton F P^3"],
+        [G2.mul[id_P][id_uc], "quark_R"],
+        [id_P, "quark_G"]
       ]);
       customDialogState.g2AllEntries = [];
       for (let id = 0; id < G2.order; id++) {
@@ -2811,7 +2813,7 @@
         const opt = document.createElement("option");
         opt.value = String(id);
         const w = formatWordOf(G3, id);
-        const centerTag = id === id_wf ? " [w_f = [u_f,v_f] ∈ Z]" : (id === G3.inv[id_wf] ? " [w_f⁻¹ ∈ Z]" : "");
+        const centerTag = id === id_wf ? " [[u_f, v_f] ∈ Z]" : (id === G3.inv[id_wf] ? " [[u_f, v_f]⁻¹ ∈ Z]" : "");
         opt.textContent = `${w}${centerTag}`;
         g3Sel.appendChild(opt);
       }
