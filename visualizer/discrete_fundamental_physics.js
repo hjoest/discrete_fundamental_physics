@@ -1162,6 +1162,20 @@ function findExactShell0DecayChannels(resSpecies, resTuple) {
   });
 }
 
+// Paper V physical Breit-Wigner total widths Gamma_X (GeV) for unstable resonances:
+const RESONANCE_WIDTH_GEV = {
+  z_boson: 2.523,
+  w_plus: 2.115,
+  w_minus: 2.115,
+  higgs_00: 0.00435,
+  heavy_higgs_A0: 185.0,
+  heavy_higgs_H0: 185.0,
+  heavy_higgs_plus: 185.0,
+  heavy_higgs_minus: 185.0,
+  quark_tR: 1.38, quark_tG: 1.38, quark_tB: 1.38,
+  antiquark_tR: 1.38, antiquark_tG: 1.38, antiquark_tB: 1.38
+};
+
 // Relativistic 4-momentum (energy-momentum) on-shell check for an outgoing ray:
 function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
   const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
@@ -1181,10 +1195,14 @@ function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
     if (sqrtSGeV + 1e-4 < mA) {
       return { isOnShell: false, reason: "sub_threshold", threshGeV: mA };
     }
-    if (Math.abs(sqrtSGeV - mA) <= 0.05 * mA) {
-      return { isOnShell: true, reason: "resonance_pole", threshGeV: mA };
+    // Physical Breit-Wigner window 2 * Gamma_X, floored by the finite logarithmic energy-slider bin resolution
+    const gammaGeV = RESONANCE_WIDTH_GEV[ray[0].species.id] || 0.0;
+    const sliderBinResGeV = 0.05 * mA;
+    const poleWindowGeV = Math.max(2.0 * gammaGeV, sliderBinResGeV);
+    if (Math.abs(sqrtSGeV - mA) <= poleWindowGeV) {
+      return { isOnShell: true, reason: "resonance_pole", threshGeV: mA, gammaGeV, poleWindowGeV };
     }
-    return { isOnShell: false, reason: "off_shell_1body", threshGeV: mA };
+    return { isOnShell: false, reason: "off_shell_1body", threshGeV: mA, gammaGeV, poleWindowGeV };
   }
   if (sqrtSGeV + 1e-4 < threshGeV) {
     return { isOnShell: false, reason: "sub_threshold", threshGeV };
@@ -1568,8 +1586,8 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
     mz += item.prob * item.dx[2];
   }
   const rawSpeed = Math.hypot(mx, my, mz);
-  // 4D Minkowski soldering scale: 1 causal step of coordinate time STEP_DT on the null light cone
-  const unitStepScale = rawSpeed > 1e-4 ? ((STEP_DT * 0.80) / rawSpeed) : (STEP_DT * 0.68);
+  // 4D Minkowski soldering scale: 1 causal step of coordinate time STEP_DT moves a null ray by exact c * STEP_DT = STEP_DT
+  const unitStepScale = rawSpeed > 1e-4 ? (STEP_DT / rawSpeed) : (STEP_DT * 0.68);
   return { transitions: list, meanDrift: [mx, my, mz], rawSpeed, unitStepScale };
 });
 
@@ -1789,7 +1807,7 @@ function snapshotSlice(step, reactedProb, verts, inList, outList, halfL, subThre
 function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
   const sqrtSGeV = solved.sqrtSGeV || 10.0;
   const halfL = ARENA_L * 0.5;
-  const baseRefSteps = 9.5 * (ARENA_L / 10.0);
+  const baseRefSteps = 8.0 * (ARENA_L / 10.0);
 
   // Pure Axiom 1.3 two-vertex t-channel virtual-photon exchange:
   let tChannelPlan = null;
