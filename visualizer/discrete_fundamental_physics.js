@@ -688,6 +688,48 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   return GSTAR_DERIVED_SCALES.leptonGenMassGeV[genIdx];
 }
 
+// Exact 2I = G_1 irreducible spin characters (Paper V Theorem 2.3):
+//   spin 0 (2I[0], 1_+1): chi_0(g) = 1
+//   spin 1/2 (2I[1], 2_-1): chi_1(g) = 2 * cos(theta/2)
+//   spin 1 (2I[3], 3_+1): chi_3(g) = chi_1(g)^2 - 1
+//   spin 2 (2I[7], 5_+1): chi_7(g) = chi_3(g)^2 - chi_3(g) - 1
+const CHI_2I = {
+  0: Float64Array.from({ length: G1.order }, () => 1.0),
+  1: Float64Array.from({ length: G1.order }, (_, g) => 2.0 * G1_COS_HALF[g]),
+  2: Float64Array.from({ length: G1.order }, (_, g) => {
+    const c = 2.0 * G1_COS_HALF[g];
+    return c * c - 1.0;
+  }),
+  4: Float64Array.from({ length: G1.order }, (_, g) => {
+    const c = 2.0 * G1_COS_HALF[g];
+    const v = c * c - 1.0;
+    return v * v - v - 1.0;
+  })
+};
+
+// Exact Paper V Frobenius vertex intertwiner multiplicity N_{2I}(in -> out) in Z_{>= 0}:
+function intertwiner2I(inSpins2, outSpins2) {
+  let sum = 0.0;
+  for (let g = 0; g < G1.order; g++) {
+    let prod = 1.0;
+    for (let i = 0; i < inSpins2.length; i++) prod *= CHI_2I[inSpins2[i]][g];
+    for (let j = 0; j < outSpins2.length; j++) prod *= CHI_2I[outSpins2[j]][g];
+    sum += prod;
+  }
+  return Math.round(sum / G1.order);
+}
+
+function deriveSpin2FromGStarTuple(tuple, baryon, lepton) {
+  const [c1, c2, c3, c4] = tuple;
+  if (G1_SHELL[c1] === 4) {
+    return (c2 === 0 && c3 === 0 && c4 === 0) ? 4 : 2;
+  }
+  if ((Math.round(Math.abs(baryon * 3 + lepton)) % 2) === 1) {
+    return 1;
+  }
+  return 0;
+}
+
 function makeParticleSpecies(spec) {
   const baseTuple = [spec.c1, spec.c2, spec.c3, spec.c4];
   const orbitG1 = spec.orbitG1 || G1.conjClass(spec.c1);
@@ -695,13 +737,14 @@ function makeParticleSpecies(spec) {
   const baryon = spec.baryon ?? 0, lepton = spec.lepton ?? 0;
   const qEm = t3L + yCharge, qEm3 = Math.round(qEm * 3);
   const bl3 = Math.round((baryon - lepton) * 3);
+  const spin2 = spec.spin2 ?? deriveSpin2FromGStarTuple(baseTuple, baryon, lepton);
   const sp = {
     id: spec.id,
     c1: spec.c1, c2: spec.c2, c3: spec.c3, c4: spec.c4,
     isCustom: Boolean(spec.isCustom),
     isUncataloged: Boolean(spec.isUncataloged),
     customPos: spec.customPos || null,
-    t3L, yCharge, qEm, qEm3, baryon, lepton, bl3,
+    t3L, yCharge, qEm, qEm3, baryon, lepton, bl3, spin2,
     restMassGeV: deriveMassGeVFromGStarTuple(baseTuple, Math.abs(qEm3) === 2),
     baseTuple, orbitG1, orbitSet: new Set(orbitG1),
     order: orderGStar(baseTuple)
@@ -910,9 +953,9 @@ function getSpeciesById(id) {
 function findExactTwoBodyPairs({
   t1, t2, t3, t4,
   totalQEm3, totalBL3,
+  inSpins2 = null,
   nonGluonList = NON_GLUON_SPECIES_LIST,
   allowGluon = true,
-  allowGraviton = true,
   excludeId = null,
   maxMassSum = Infinity,
   requireColorSinglet = false,
@@ -925,9 +968,9 @@ function findExactTwoBodyPairs({
   const seenKeys = new Set();
   const isOkMass = (a, b) => (a.restMassGeV + b.restMassGeV) < maxMassSum;
   const isOkCharges = (a, b) => ((a.qEm3 + b.qEm3) === totalQEm3) && ((a.bl3 + b.bl3) === totalBL3);
+  const isOkSpin = (a, b) => !inSpins2 || intertwiner2I(inSpins2, [a.spin2 ?? 0, b.spin2 ?? 0]) > 0;
   const isAllowed = (sp) => {
     if (excludeId && sp.id === excludeId) return false;
-    if (!allowGraviton && sp.id === "graviton") return false;
     if (requireColorSinglet && G2_IS_COLOR_TRIPLET[sp.c2]) return false;
     return true;
   };
@@ -968,7 +1011,7 @@ function findExactTwoBodyPairs({
     for (let j = i; j < nonGluonList.length; j++) {
       const B = nonGluonList[j];
       if (!isAllowed(B)) continue;
-      if (!isOkMass(A, B) || !isOkCharges(A, B)) continue;
+      if (!isOkMass(A, B) || !isOkCharges(A, B) || !isOkSpin(A, B)) continue;
       const matchAB = G2.mul[A.c2][B.c2] === t2 && G3.mul[A.c3][B.c3] === t3 && G4.mul[A.c4][B.c4] === t4;
       const matchBA = G2.mul[B.c2][A.c2] === t2 && G3.mul[B.c3][A.c3] === t3 && G4.mul[B.c4][A.c4] === t4;
       if (!matchAB && !matchBA) continue;
@@ -983,7 +1026,7 @@ function findExactTwoBodyPairs({
       const Q = nonGluonList[i];
       if (!isAllowed(Q)) continue;
       if (Q.c3 !== t3 || Q.c4 !== t4) continue;
-      if (!isOkMass(gBase, Q) || !isOkCharges(gBase, Q)) continue;
+      if (!isOkMass(gBase, Q) || !isOkCharges(gBase, Q) || !isOkSpin(gBase, Q)) continue;
       const gLeftC2 = G2.mul[t2][G2.inv[Q.c2]];
       const gRightC2 = G2.mul[G2.inv[Q.c2]][t2];
       const gLeftSp = GLUON_OCTET_BY_C2.get(gLeftC2);
@@ -993,7 +1036,7 @@ function findExactTwoBodyPairs({
     }
 
     // 3. Gluon + Gluon across the full 24-element color-octet conjugacy class H_c \ Z(G_2)
-    if (t3 === 0 && t4 === 0 && G2_IS_IN_HC[t2] && isOkMass(gBase, gBase) && isOkCharges(gBase, gBase)) {
+    if (t3 === 0 && t4 === 0 && G2_IS_IN_HC[t2] && isOkMass(gBase, gBase) && isOkCharges(gBase, gBase) && isOkSpin(gBase, gBase)) {
       const g1Pairs = [];
       for (const a1 of gBase.orbitG1) {
         const b1 = G1.mul[G1.inv[a1]][t1];
@@ -1054,8 +1097,8 @@ function findExactShell0DecayChannels(resSpecies, resTuple) {
     t1: rt1, t2: rt2, t3: rt3, t4: rt4,
     totalQEm3: resSpecies.qEm3 || 0,
     totalBL3: resSpecies.bl3 || 0,
+    inSpins2: [resSpecies.spin2 ?? 0],
     allowGluon: true,
-    allowGraviton: false,
     excludeId: resSpecies.id,
     maxMassSum: mRes,
     requireColorSinglet: true,
@@ -1105,6 +1148,9 @@ function solveCayleyVertexFactorizations(incomingStates) {
     return q3 === totalQEm3 && bl3 === totalBL3;
   };
 
+  const inSpins2 = incomingStates.map(st => st.species.spin2 ?? 0);
+  const conservesSpin2I = (speciesList) => intertwiner2I(inSpins2, speciesList.map(sp => sp.spin2 ?? 0)) > 0;
+
   // Single particle in [0, L]^4: check if an exothermic 3-body decay factorization A * B * C === h_in
   if (incomingStates.length === 1) {
     const st = incomingStates[0];
@@ -1117,8 +1163,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
       decayFactorizations.push(...findExactTwoBodyPairs({
         t1, t2, t3, t4,
         totalQEm3, totalBL3,
+        inSpins2,
         allowGluon: !st.species.isGluon,
-        allowGraviton: false,
         excludeId: st.species.id,
         maxMassSum: mIn,
         formatLabel: T.d2,
@@ -1133,12 +1179,12 @@ function solveCayleyVertexFactorizations(incomingStates) {
       const t4_AB = G4.mul[t4][G4.inv[C.c4]];
       for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
         const A = NON_GLUON_SPECIES_LIST[i];
-        if (A.id === st.species.id || A.id === "graviton") continue;
+        if (A.id === st.species.id) continue;
         for (let j = i; j < NON_GLUON_SPECIES_LIST.length; j++) {
           const B = NON_GLUON_SPECIES_LIST[j];
-          if (B.id === st.species.id || B.id === "graviton") continue;
+          if (B.id === st.species.id) continue;
           if ((A.restMassGeV + B.restMassGeV + C.restMassGeV) >= mIn) continue;
-          if (!conservesAdditiveCharges([A, B, C])) continue;
+          if (!conservesAdditiveCharges([A, B, C]) || !conservesSpin2I([A, B, C])) continue;
           const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
           const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
           if (!matchAB && !matchBA) continue;
@@ -1206,7 +1252,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
   // A. Search all 1-particle dictionary states A such that [a1, A.c2, A.c3, A.c4] === hTot
   // (including the full 24-element G_2 gluon color-octet conjugacy class H_c \ Z(G_2))
   for (const A of NON_GLUON_SPECIES_LIST) {
-    if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1) && conservesAdditiveCharges([A])) {
+    if (A.c2 === t2 && A.c3 === t3 && A.c4 === t4 && A.orbitSet.has(t1) && conservesAdditiveCharges([A]) && conservesSpin2I([A])) {
       factorizations.push({
         label: T.fus(A.symbol, A.word),
         labelTex: T.fusTex(A.symbolTex, A.wordTex),
@@ -1215,7 +1261,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
     }
   }
   const fusionGluon = (t3 === 0 && t4 === 0) ? GLUON_OCTET_BY_C2.get(t2) : null;
-  if (fusionGluon && fusionGluon.orbitSet.has(t1) && conservesAdditiveCharges([fusionGluon])) {
+  if (fusionGluon && fusionGluon.orbitSet.has(t1) && conservesAdditiveCharges([fusionGluon]) && conservesSpin2I([fusionGluon])) {
     factorizations.push({
       label: T.fus(fusionGluon.symbol, fusionGluon.word),
       labelTex: T.fusTex(fusionGluon.symbolTex, fusionGluon.wordTex),
@@ -1224,7 +1270,6 @@ function solveCayleyVertexFactorizations(incomingStates) {
   }
 
   // B. Search all 2-particle dictionary pairs (A, B) such that h_A * h_B === hTot in G_*
-  const incomingHasGraviton = incomingStates.some(s => s.species.id === "graviton");
   // Keep NON_GLUON_SPECIES_LIST strictly physical; include only incoming custom particles here so elastic
   const incomingCustomList = [];
   const seenIncomingCustom = new Set();
@@ -1243,9 +1288,9 @@ function solveCayleyVertexFactorizations(incomingStates) {
   factorizations.push(...findExactTwoBodyPairs({
     t1, t2, t3, t4,
     totalQEm3, totalBL3,
+    inSpins2,
     nonGluonList: pairNonGluonList,
     allowGluon: true,
-    allowGraviton: incomingHasGraviton,
     inGluonPair,
     formatLabel: T.p2,
     formatLabelTex: T.p2Tex
@@ -1299,11 +1344,9 @@ function solveCayleyVertexFactorizations(incomingStates) {
       // Non-gluon + Non-gluon + C
       for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
         const A = NON_GLUON_SPECIES_LIST[i];
-        if (!incomingHasGraviton && A.id === "graviton") continue;
         for (let j = i; j < NON_GLUON_SPECIES_LIST.length; j++) {
           const B = NON_GLUON_SPECIES_LIST[j];
-          if (!incomingHasGraviton && B.id === "graviton") continue;
-          if (!conservesAdditiveCharges([A, B, C])) continue;
+          if (!conservesAdditiveCharges([A, B, C]) || !conservesSpin2I([A, B, C])) continue;
           const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
           const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
           if (!matchAB && !matchBA) continue;
@@ -1313,9 +1356,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
       // Gluon (full 24-element H_c \ Z(G_2)) + Non-gluon Q + C
       for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
         const Q = NON_GLUON_SPECIES_LIST[i];
-        if (!incomingHasGraviton && Q.id === "graviton") continue;
         if (Q.c3 !== t3_AB || Q.c4 !== t4_AB) continue;
-        if (!conservesAdditiveCharges([gBase, Q, C])) continue;
+        if (!conservesAdditiveCharges([gBase, Q, C]) || !conservesSpin2I([gBase, Q, C])) continue;
         const gLeftC2 = G2.mul[t2_AB][G2.inv[Q.c2]];
         const gRightC2 = G2.mul[G2.inv[Q.c2]][t2_AB];
         const gLeftSp = GLUON_OCTET_BY_C2.get(gLeftC2);

@@ -302,8 +302,8 @@ test("All 17 presets satisfy exact Axiom 1.3 mulGStar, additive charges, and Kir
         const j = kirchhoffCurrent(st.tuple);
         for (let k = 0; k < 4; k++) inJ[k] = (inJ[k] + j[k]) % 3;
       }
-      const incomingHasGraviton = incoming.some(s => s.species.id === "graviton");
-      let rays = 0, mulBad = 0, chargeBad = 0, kirchBad = 0, gravBad = 0;
+      const inSpins2 = incoming.map(s => s.species.spin2 ?? 0);
+      let rays = 0, mulBad = 0, chargeBad = 0, kirchBad = 0, spinBad = 0;
       for (const f of solved.factorizations) {
         for (const ray of f.rays) {
           rays++;
@@ -322,17 +322,17 @@ test("All 17 presets satisfy exact Axiom 1.3 mulGStar, additive charges, and Kir
           }
           if (outJ.some((v, k) => v !== inJ[k])) kirchBad++;
 
-          if (!incomingHasGraviton && ray.some(r => r.species.id === "graviton")) gravBad++;
+          if (intertwiner2I(inSpins2, ray.map(r => r.species.spin2 ?? 0)) <= 0) spinBad++;
         }
       }
-      return { numFacts: solved.factorizations.length, rays, mulBad, chargeBad, kirchBad, gravBad };
+      return { numFacts: solved.factorizations.length, rays, mulBad, chargeBad, kirchBad, spinBad };
     })()`);
 
     assert.ok(res.numFacts > 0, `${key}: expected >= 1 factorization`);
     assert.equal(res.mulBad, 0, `${key}: mulGStar mismatch`);
     assert.equal(res.chargeBad, 0, `${key}: additive charge mismatch`);
     assert.equal(res.kirchBad, 0, `${key}: Kirchhoff current mismatch`);
-    assert.equal(res.gravBad, 0, `${key}: spurious graviton emission in pure SM collision`);
+    assert.equal(res.spinBad, 0, `${key}: 2I spin intertwiner N_2I === 0 violation`);
     totalRaysVerified += res.rays;
   }
 
