@@ -658,16 +658,15 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
     return c3 === 0 ? GSTAR_DERIVED_SCALES.m_pion : GSTAR_DERIVED_SCALES.m_kaon;
   }
 
-  // 2c. Flavor & PQ singlet weak triplet scalar WIMP Phi_DM (c3 = 0, c4 = 0, c2 != 0): M_DM = 27 * M_Z
-  if (c3 === 0 && c4 === 0 && c2 !== 0) {
-    return GSTAR_DERIVED_SCALES.M_DM;
-  }
-
-  // 3. Rest-frame Shell 0 (c1 in {1, z_1} = Z(G_1)):
+  // 3. Rest-frame Shell 0 scalars (c1 in {1, z_1} = Z(G_1)):
   if (sh1 === 0) {
-    if (c3 === 0) return GSTAR_DERIVED_SCALES.m_h0;
-    if (c2 === id_F1 || c2 === id_F1i) return GSTAR_DERIVED_SCALES.M_Hpm;
-    if (c2 === 0 && c3 === G3.inv[id_uf] && c4 === G4.inv[id_q]) return GSTAR_DERIVED_SCALES.M_H0;
+    if (c1 === 0 && c2 === 0 && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.m_h0;
+    if (c1 === id_z1 && c2 === 0 && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_H0;
+    if (c1 === id_z1 && c2 === id_C && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_A0;
+    if (c1 === 0 && (c2 === id_F1 || c2 === id_F1i) && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_Hpm;
+    if (c1 === id_z1 && (c2 === id_F3 || c2 === G2.inv[id_F3] || c2 === id_F1 || c2 === id_F1i) && c3 === 0 && c4 === 0) {
+      return GSTAR_DERIVED_SCALES.M_DM;
+    }
     return GSTAR_DERIVED_SCALES.M_A0;
   }
 
@@ -876,17 +875,17 @@ const PARTICLE_DICTIONARY = {
   kaon_minus: spDef("kaon_minus", G1.inv[G1.mul[id_z1][id_s]], id_F1i, G3.mul[C3_GEN2][C3_GEN1_INV], 0, -1, 0, 0, 0),
   kaon_0: spDef("kaon_0", G1.mul[id_z1][id_s], 0, G3.mul[C3_GEN1][C3_GEN2_INV], 0, 0, 0, 0, 0),
   antikaon_0: spDef("antikaon_0", G1.inv[G1.mul[id_z1][id_s]], 0, G3.mul[C3_GEN2][C3_GEN1_INV], 0, 0, 0, 0, 0),
-  // Higgs / Type-II 2HDM sector (pure Shell 0 identity class 1_a for h^0)
+  // Higgs / Type-II 2HDM sector (all flavor-diagonal c3 = 0 on Shell 0; A^0 carries CP involution F^2)
   higgs_00: spDef("higgs_00", 0, 0, 0, 0, 0, 0, 0, 0),
   higgs_01: spDef("higgs_01", id_z1, id_He_c2, id_vf, id_q, 0.5, -0.5, 0, 0),
-  heavy_higgs_A0: spDef("heavy_higgs_A0", id_z1, 0, C3_GEN1, id_q, 0, 0, 0, 0),
-  heavy_higgs_H0: spDef("heavy_higgs_H0", id_z1, 0, C3_GEN1_INV, G4.inv[id_q], 0, 0, 0, 0),
-  heavy_higgs_plus: spDef("heavy_higgs_plus", id_z1, id_F1, C3_GEN1, id_q, 0.5, 0.5, 0, 0),
-  heavy_higgs_minus: spDef("heavy_higgs_minus", id_z1, id_F1i, C3_GEN1_INV, G4.inv[id_q], -0.5, -0.5, 0, 0),
-  // WIMP dark matter weak triplet & graviton
+  heavy_higgs_A0: spDef("heavy_higgs_A0", id_z1, id_C, 0, 0, 0, 0, 0, 0),
+  heavy_higgs_H0: spDef("heavy_higgs_H0", id_z1, 0, 0, 0, 0, 0, 0, 0),
+  heavy_higgs_plus: spDef("heavy_higgs_plus", 0, id_F1, 0, 0, 0.5, 0.5, 0, 0),
+  heavy_higgs_minus: spDef("heavy_higgs_minus", 0, id_F1i, 0, 0, -0.5, -0.5, 0, 0),
+  // WIMP dark matter real weak triplet (all 3 spin-0 scalars on Shell 0) & graviton
   wimp_0: spDef("wimp_0", id_z1, id_F3, 0, 0, 0, 0, 0, 0),
-  wimp_plus: spDef("wimp_plus", id_t, id_F1, 0, 0, 1, 0, 0, 0),
-  wimp_minus: spDef("wimp_minus", id_ti, id_F1i, 0, 0, -1, 0, 0, 0),
+  wimp_plus: spDef("wimp_plus", id_z1, id_F1, 0, 0, 1, 0, 0, 0),
+  wimp_minus: spDef("wimp_minus", id_z1, id_F1i, 0, 0, -1, 0, 0, 0),
   graviton: spDef("graviton", id_r, 0, 0, 0, 0, 0, 0, 0)
 };
 

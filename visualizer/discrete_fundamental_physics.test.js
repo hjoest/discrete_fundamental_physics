@@ -556,10 +556,15 @@ test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, an
     const Hp = PARTICLE_DICTIONARY.heavy_higgs_plus;
     const Hm = PARTICLE_DICTIONARY.heavy_higgs_minus;
     const h2hdmOk =
-      eqGStar(mulGStar(A0.baseTuple, H0.baseTuple), [0, 0, 0, 0]) &&
+      A0.c3 === 0 && H0.c3 === 0 && Hp.c3 === 0 && Hm.c3 === 0 &&
+      eqGStar(mulGStar(A0.baseTuple, A0.baseTuple), [0, 0, 0, 0]) &&
+      eqGStar(mulGStar(H0.baseTuple, H0.baseTuple), [0, 0, 0, 0]) &&
       eqGStar(mulGStar(Hp.baseTuple, Hm.baseTuple), [0, 0, 0, 0]) &&
       Hp.qEm3 === 3 && Hm.qEm3 === -3 &&
-      A0.restMassGeV < Hp.restMassGeV && Hp.restMassGeV < H0.restMassGeV;
+      A0.restMassGeV < Hp.restMassGeV && Hp.restMassGeV < H0.restMassGeV &&
+      G1_SHELL[PARTICLE_DICTIONARY.wimp_0.c1] === 0 &&
+      G1_SHELL[PARTICLE_DICTIONARY.wimp_plus.c1] === 0 &&
+      G1_SHELL[PARTICLE_DICTIONARY.wimp_minus.c1] === 0;
 
     const Kp = PARTICLE_DICTIONARY.kaon_plus;
     const Km = PARTICLE_DICTIONARY.kaon_minus;
