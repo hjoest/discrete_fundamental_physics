@@ -2661,7 +2661,9 @@ function runCayleySimulation() {
       ? [solved.factorizations[state.selectedBranch.factIdx]]
       : solved.factorizations;
     for (const fact of activeFacts) {
-      const sampleRay = fact.rays && fact.rays[0];
+      const sampleRay = (state.selectedBranch && fact.rays && fact.rays.length > 0)
+        ? fact.rays[state.selectedBranch.rayIdx % fact.rays.length]
+        : (fact.rays && fact.rays[0]);
       if (!sampleRay) continue;
       if (!checkChannelKinematics(sampleRay, sqrtSGeV, solved.isFreePropagation).isOnShell) continue;
       for (const r of sampleRay) {
