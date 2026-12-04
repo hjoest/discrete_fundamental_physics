@@ -1,11 +1,11 @@
 LATEX_IMAGE ?= docker.io/pandoc/latex:latest
 PODMAN_RUN  := podman run --rm --userns=keep-id -e HOME=/tmp --entrypoint sh -v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE)
 
-.PHONY: all pdf paper paper2 paper3 paper4 anonymous simulation test test-js scrutiny analysis clean
+.PHONY: all pdf paper paper2 paper3 paper4 paper5 anonymous simulation test test-js scrutiny analysis clean
 
 all: pdf
 
-pdf: docs/paper.pdf docs/paper2.pdf docs/paper3.pdf docs/paper4.pdf
+pdf: docs/paper.pdf docs/paper2.pdf docs/paper3.pdf docs/paper4.pdf docs/paper5.pdf
 
 paper: docs/paper.pdf
 
@@ -15,7 +15,9 @@ paper3: docs/paper3.pdf
 
 paper4: docs/paper4.pdf
 
-anonymous: docs/paper2_anonymous.pdf docs/paper3_anonymous.pdf docs/paper4_anonymous.pdf
+paper5: docs/paper5.pdf
+
+anonymous: docs/paper2_anonymous.pdf docs/paper3_anonymous.pdf docs/paper4_anonymous.pdf docs/paper5_anonymous.pdf
 
 docs/paper.pdf: docs/paper.tex
 	$(PODMAN_RUN) \
@@ -36,6 +38,11 @@ docs/paper4.pdf: docs/paper4.tex
 	$(PODMAN_RUN) \
 		-c "cp /work/paper4.tex /tmp/ && pdflatex -interaction=nonstopmode paper4.tex && pdflatex -interaction=nonstopmode paper4.tex && pdflatex -interaction=nonstopmode paper4.tex && cat /tmp/paper4.pdf > /work/paper4.pdf"
 	rm -f docs/paper4.aux docs/paper4.log docs/paper4.out docs/paper4.toc
+
+docs/paper5.pdf: docs/paper5.tex
+	$(PODMAN_RUN) \
+		-c "cp /work/paper5.tex /tmp/ && pdflatex -interaction=nonstopmode paper5.tex && pdflatex -interaction=nonstopmode paper5.tex && pdflatex -interaction=nonstopmode paper5.tex && cat /tmp/paper5.pdf > /work/paper5.pdf"
+	rm -f docs/paper5.aux docs/paper5.log docs/paper5.out docs/paper5.toc
 
 docs/paper2_anonymous.pdf: docs/paper2.tex
 	$(PODMAN_RUN) \
@@ -84,6 +91,24 @@ docs/paper4_anonymous.pdf: docs/paper4.tex
 		    pdflatex -interaction=nonstopmode paper4_anonymous.tex && \
 		    cat /tmp/paper4_anonymous.tex > /work/paper4_anonymous.tex && \
 		    cat /tmp/paper4_anonymous.pdf > /work/paper4_anonymous.pdf"
+
+docs/paper5_anonymous.pdf: docs/paper5.tex
+	$(PODMAN_RUN) \
+		-c "sed -e 's/pdfauthor={Holger Joest}/pdfauthor={}/g' \
+		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}\\\\thanks{Zero-dependency verification suite provided as supplementary material (repository URL anonymized for double-anonymous peer review).}}|g' \
+		        -e 's|available at \\\\url{https://github.com/hjoest/discrete_fundamental_physics}\\.|provided as supplementary material (repository URL anonymized for double-anonymous peer review).|g' \
+		        -e 's|\\\\url{https://github.com/hjoest/discrete_fundamental_physics}|[repository URL anonymized for double-anonymous review]|g' \
+		        -e 's|H.~Joest, \`\`Discrete|[Author(s) anonymized], \`\`Discrete|g' \
+		        -e 's|H.~Joest, \`\`Numerical|[Author(s) anonymized], \`\`Numerical|g' \
+		        -e 's|H.~Joest, \`\`The Causal|[Author(s) anonymized], \`\`The Causal|g' \
+		        -e 's|H.~Joest, \`\`The Seven|[Author(s) anonymized], \`\`The Seven|g' \
+		        -e 's|, \\\\href{https://doi.org/10.5281/zenodo.[0-9]*}{doi:10.5281/zenodo.[0-9]*}| [DOI anonymized for double-anonymous review]|g' \
+		        /work/paper5.tex > /tmp/paper5_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper5_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper5_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper5_anonymous.tex && \
+		    cat /tmp/paper5_anonymous.tex > /work/paper5_anonymous.tex && \
+		    cat /tmp/paper5_anonymous.pdf > /work/paper5_anonymous.pdf"
 
 simulation:
 	python3 run_simulation.py

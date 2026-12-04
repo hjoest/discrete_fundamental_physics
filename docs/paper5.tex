@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=1.5em
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!70!black,
+    pdftitle={Causal-Diamond Spin-Foam Amplitudes, Unitary t-Design Equivalence, and Branching Ratios on (P, G*, Z, <Z)},
+    pdfauthor={Holger Joest},
+    pdfcreationdate={D:20261203235500}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hbb}{\mathbb{H}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Fbb}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\BR}{\operatorname{BR}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\SU}{\operatorname{SU}}
+\newcommand{\U}{\operatorname{U}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Gstar}{G_\star}
+\newcommand{\ab}{\operatorname{ab}}
+
+\title{\textbf{Causal-Diamond Spin-Foam Amplitudes, Exact Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, G_\star, Z, \prec_Z)$}}
+\author{Holger Joest\thanks{Developed in collaboration with Gemini 4 (Google DeepMind) and independently verified by a zero-dependency Python~3 computational suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
+\date{December 3, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ based on the minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$), the local ordered product conservation law $\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}$ acts as a kinematic selection rule: it determines which reaction channels are algebraically permitted, but it does not assign dynamical transition amplitudes or quantitative branching ratios. In this fifth paper, we show that adjoining a single dynamical postulate---a local complex amplitude weight $w : G \to \C$ evaluated on the $2$-step causal diamonds of $Z$---promotes $(P, G, Z, \prec_Z)$ to a finite-group spin-foam path integral in which transition amplitudes and Born branching ratios are mathematically well-defined. On the formal side, we establish four theorems: (i)~the exact Peter--Weyl character expansion of the causal-diamond amplitude measure into vertex intertwiner projections (Theorem~\ref{thm:pw_intertwiner}) and the closed-form Frobenius character multiplicity $N_G(\vec{\rho}\to\vec{\sigma})$ (Theorem~\ref{thm:vertex_mult}); (ii)~exact unitarity, semigroup composition, and local fiber gauge invariance of the Cayley-Laplacian diamond transfer operator $w_\gamma(g) = \frac{1}{|G|}\sum_{\chi} d_\chi e^{-i\gamma\lambda_\chi}\chi(g)$ (Theorem~\ref{thm:unitary_diamond}); (iii)~exact $2$-vertex $s$- and $t$-channel amplitude factorization via $6j$ recoupling (Theorem~\ref{thm:two_vertex}); and (iv)~the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}), proving that because $\Sigma(216\times 3) \subset \SU(3)$ is an exact unitary $2$-design and $2I \subset \SU(2)$ is an exact unitary $5$-design, finite-group color and spin-helicity averaging of degree-$(2,2)$ tree-level squared amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2$ reproduces the continuous $\SU(3) \times \SU(2)$ Weingarten Haar integrals, Casimir invariants ($C_F = 4/3$, $T_F = 1/2$), and $e^-e^+ \to f\bar{f}$ angular quadrature ($\int_{-1}^1(1+\cos^2\theta)\,d\cos\theta = 8/3$) identically to machine precision ($< 10^{-14}$). On the physical side, we verify exact $\Gstar$ intertwiner multiplicities across all Standard Model vertices and four forbidden $B$/$L$/color-violating vertices ($N_{\Gstar} = 0$), perform exact sign-problem-free diamond path sums on $2I$ and $\Delta(27)_f$ (exhibiting non-abelian commutator CP interference $A_{\mathrm{CP}} = -0.683111$), and evaluate the resulting electroweak, top, Higgs, and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived parameters of Paper~I against PDG~2024 measurements: $Z^0$ branching ratios agree to $0.00\%\text{--}0.54\%$, $W^\pm$ hadronic branching to $0.19\%$, $\BR(t \to W^+ b) = 99.83\%$ (PDG~$99.8\%$), and SM Higgs decays reproduce all eight channels (with the $+6.0\%$ shift in $h^0 \to b\bar{b}$ traced transparently to Paper~I's quenched $m_b$ input), while yielding sharp HL-LHC/FCC-hh branching predictions for the $2.462\text{ TeV}$ Type-II 2HDM quartet ($\BR(A^0/H^0 \to b\bar{b}) = 87.24\%$, $\BR(\tau^+\tau^-) = 12.74\%$). Finally, we delineate explicitly what remains open: non-perturbative renormalization of a single bare UV diamond weight from $\Lambda$ to $M_Z$, the macroscopic real-time sign problem, and non-perturbative QCD hadronization.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%=============================================================================
+
+A fundamental distinction separates \emph{kinematic selection rules} from \emph{dynamical transition probabilities} in quantum physics. Selection rules derived from symmetry groups and conservation laws dictate which scattering and decay channels are strictly forbidden and which are algebraically permitted, but predicting \emph{quantitative branching ratios}---why the $Z^0$ boson decays $69.91\%$ of the time into hadrons and $3.366\%$ into $\mu^+\mu^-$, or why the $125\text{ GeV}$ Higgs boson decays $58.2\%$ into $b\bar{b}$ and only $0.227\%$ into $\gamma\gamma$---requires a complex amplitude measure over histories, unitary evolution, and phase-space integration.
+
+In the preceding papers of this series~\cite{PaperI,PaperII,PaperIII,PaperIV}, a strictly finitist synthesis of Causal Set Theory and Noncommutative Geometry was constructed on a locally finite causal poset $(P, \le_P)$ decorated by a finite group $G$. Requiring faithful real group-algebra representations $\R[G]$ obeying local ordered product conservation $\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}$ at every vertex and optimal unitary $t$-design approximation uniquely selected the four-factor finite group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ of order $6{,}298{,}560$~\cite{PaperI}. Subsequent studies analyzed $4\text{D}$ aperiodic $600$-cell quasicrystal arenas and Kadanoff renormalization~\cite{PaperII}, discrete Cartan soldering and the causal set inverse problem~\cite{PaperIII}, and the seven-letter generator-and-relation word calculus $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$~\cite{PaperIV}. Yet as explicitly acknowledged in the open-problem ledger of Paper~I and in the interactive Todd--Coxeter Cayley-table simulator, the local conservation law $\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}$ by itself determines only the set of exact group-theoretic factorizations (and their directional ray multiplicities), not the relative complex amplitudes or quantitative branching ratios of competing open channels.
+
+This paper asks and answers a direct question: \emph{what minimal dynamical postulate must be adjoined to the three kinematic axioms of $(P, G, Z, \prec_Z)$ so that transition amplitudes, quantum interference, and quantitative branching ratios become well-defined and computable?} Our construction draws upon and synthesizes five established pillars of peer-reviewed mathematical physics:
+\begin{enumerate}
+    \item \emph{Sum-over-histories quantum mechanics and causal-set quantum measure theory:} Feynman's path-integral formulation~\cite{Feynman1948,FeynmanHibbs1965} assigns a complex amplitude $\exp(iS)$ to every admissible spacetime history, while Sorkin's histories-based quantum measure theory~\cite{Sorkin1994,Sorkin2005,Dowker2010} adapts the sum-over-histories formalism directly to discrete causal sets $(P, \le_P)$~\cite{Bombelli1987,Surya2019}.
+    \item \emph{Lattice gauge theory and finite-group spin-foam models:} Wilson's lattice gauge theory~\cite{Wilson1974} defines gauge-invariant local plaquette actions in terms of class functions of loop holonomies, and Dijkgraaf--Witten theory~\cite{DijkgraafWitten1990} formulates exact topological amplitudes for finite groups $G$. In discrete quantum gravity, Ponzano--Regge~\cite{PonzanoRegge1968}, Ooguri~\cite{Ooguri1992}, Baez~\cite{Baez1998,Baez2000}, Barrett--Crane~\cite{BarrettCrane1998}, and Engle--Livine--Pereira--Rovelli (EPRL)~\cite{EPRL2008} expand face weights via Peter--Weyl harmonic analysis~\cite{PeterWeyl1927,Serre1977,FultonHarris1991}, converting local holonomy conservation into exact vertex intertwiners and $6j$ recoupling symbols (see also Rovelli~\cite{Rovelli2004} and Perez~\cite{Perez2013}).
+    \item \emph{Unitary $t$-designs and Weingarten Haar calculus:} In quantum information theory and harmonic analysis, finite subgroups forming exact spherical and unitary $t$-designs~\cite{DelsarteGoethalsSeidel1977,GrossAudenaertEisert2007,Dankert2009,RoyScott2009} match continuous Haar group integrals over $\SU(d)$~\cite{Weingarten1978,Collins2003} on all balanced polynomials of degree at most $(t, t)$. Crucially, tree-level squared scattering amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2 = \mathcal{M}_{\mathrm{tree}}\mathcal{M}_{\mathrm{tree}}^*$ are degree-$(2, 2)$ in gauge transformation matrices, placing them precisely within the exact $2$-design threshold of $\Sigma(216 \times 3) \subset \SU(3)$ and far below the $5$-design threshold of $2I \subset \SU(2)$.
+    \item \emph{Spectral action and continuum electroweak/Higgs decay phenomenology:} Connes and Chamseddine~\cite{Connes1996,ChamseddineConnes1997,ChamseddineConnesMarcolli2007} link discrete algebraic spectra to effective low-energy Yang--Mills--Higgs actions, whose tree-level, off-shell, and $1$-loop partial widths ($Z^0, W^\pm, t, h^0$, and Type-II 2HDM scalars) are benchmarked against precision collider formulas~\cite{KeungMarciano1984,Cahn1988,Djouadi2008,LHCHWG2013} and the 2024 Particle Data Group (PDG) review~\cite{PDG2024}.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:math_foundations} states the three kinematic axioms together with the single new dynamical postulate---Axiom~\ref{ax:diamond_amplitude} (\emph{Local Causal-Diamond Amplitude Measure})---and proves the Peter--Weyl intertwiner factorization (Theorem~\ref{thm:pw_intertwiner}), the Frobenius vertex multiplicity formula (Theorem~\ref{thm:vertex_mult}), exact unitarity and local gauge invariance of the Cayley-Laplacian diamond transfer operator (Theorem~\ref{thm:unitary_diamond}), and $2$-vertex $6j$ recoupling factorization (Theorem~\ref{thm:two_vertex}), together with the modular selection rules (Proposition~\ref{prop:selection_rules}). Section~\ref{sec:design_equivalence} proves the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}) and its spherical angular quadrature corollary (Corollary~\ref{cor:angular_quadrature}). Section~\ref{sec:discrete_computations} executes exact zero-dependency Python computations on $\Gstar$: vertex intertwiner multiplicities across all Standard Model and forbidden vertices, machine-precision Weingarten and Casimir verifications on $\Sigma(216\times 3)$ and $2I$, and exact sign-problem-free spin-foam path integrals on causal diamonds over $2I$ and $\Delta(27)_f$ (including non-abelian commutator CP interference). Section~\ref{sec:branching_ratios} computes the quantitative Standard Model and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived couplings and masses of Paper~I and compares them directly with PDG~2024 measurements. Section~\ref{sec:open_problems} provides a transparent audit of what Axiom~\ref{ax:diamond_amplitude} resolves and what remains genuinely open.
+
+%=============================================================================
+\section{Mathematical Foundations: The Local Causal-Diamond Amplitude Axiom and Intertwiner Calculus}
+\label{sec:math_foundations}
+%=============================================================================
+
+To maintain strict deductive self-containedness and structural purity, no physical terminology or continuum assumptions are introduced in Sections~\ref{sec:math_foundations}--\ref{sec:design_equivalence}. Every definition, axiom, theorem, and proof depends exclusively on finite partially ordered sets, finite groups, and finite-dimensional representation theory.
+
+\subsection{Kinematic Axioms and the Local Causal-Diamond Amplitude Axiom}
+
+\begin{axiom}[Causal Poset Projection]
+\label{ax:poset}
+Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+\end{axiom}
+
+An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $x \prec_Z y$ and $e \in E(Z)$, if $x <_Z y$ and there exists no $u \in Z$ with $x <_Z u <_Z y$. Each covering link $e = (x \prec_Z y) \in E(Z)$ carries the \emph{link holonomy}
+\begin{equation}
+\label{eq:holonomy}
+h(e) \;=\; \pi_G(x)^{-1}\pi_G(y) \;\in\; G.
+\end{equation}
+For each event $v \in Z$, denote its incoming and outgoing covering links by $U(v) = \{(x \prec_Z v) \in E(Z)\}$ and $V(v) = \{(v \prec_Z y) \in E(Z)\}$. The \emph{past boundary}, \emph{future boundary}, and \emph{interior} of a finite convex subposet $Z$ are $\partial_- Z = \{v \in Z \mid U(v) = \emptyset\}$, $\partial_+ Z = \{v \in Z \mid V(v) = \emptyset\}$, and $Z^\circ = Z \setminus (\partial_- Z \cup \partial_+ Z)$.
+
+\begin{axiom}[Faithful Regular Action on the Real Group Algebra]
+\label{ax:algebra}
+Let $\R[G] = \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \R\bigr\}$ be the real group algebra of $G$ equipped with the inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$ and the left regular representation $L : G \to \GL(\R[G])$ defined by $L_g(x) = gx$.
+\end{axiom}
+
+\begin{axiom}[Local Ordered Product Conservation]
+\label{ax:conservation}
+At every interior event $v \in Z^\circ$ with $U(v) = \{u_1, \dots, u_m\}$ ($m \ge 1$) and $V(v) = \{v_1, \dots, v_n\}$ ($n \ge 1$), there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+\begin{equation}
+\label{eq:vertex_conservation}
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \qquad \text{in } G.
+\end{equation}
+\end{axiom}
+
+To assign dynamical amplitudes to histories obeying Axioms~\ref{ax:poset}--\ref{ax:conservation}, we first define the elementary $2$-step closed loops of a causal poset.
+
+\begin{definition}[$2$-Step Causal Diamond and Boundary Holonomy]
+\label{def:causal_diamond}
+A \emph{$2$-step causal diamond} in $Z$ is a $4$-tuple $\square = (x; y_1, y_2; w)$ of distinct elements of $Z$ such that $(x \prec_Z y_1)$, $(y_1 \prec_Z w)$, $(x \prec_Z y_2)$, and $(y_2 \prec_Z w)$ are covering links in $E(Z)$. Let $\mathcal{D}_2(Z)$ denote the set of $2$-step causal diamonds of $Z$. For any link-holonomy assignment $h : E(Z) \to G$, the \emph{boundary holonomy} of $\square = (x; y_1, y_2; w)$ is
+\begin{equation}
+\label{eq:diamond_holonomy}
+h(\partial\square) \;\equiv\; h(x, y_1)\,h(y_1, w)\,h(y_2, w)^{-1}\,h(x, y_2)^{-1} \;\in\; G.
+\end{equation}
+\end{definition}
+
+Note that when $h(e) = \pi_G(x)^{-1}\pi_G(y)$ is exact on a single global section $\pi_G : Z \to G$,~\eqref{eq:diamond_holonomy} evaluates to $e_G$ identically; allowing independent link holonomies $h : E(Z) \to G$ subject to Axiom~\ref{ax:conservation} (a discrete $G$-connection on the Hasse diagram of $Z$, reducing to exact projections on flat histories $h(\partial\square) = e_G$) introduces non-trivial diamond curvature $h(\partial\square) \neq e_G$.
+
+\begin{definition}[Hermitian Class Weight]
+\label{def:class_weight}
+A function $w : G \to \C$ is a \emph{Hermitian class weight} if $w(k g k^{-1}) = w(g)$ and $w(g^{-1}) = \overline{w(g)}$ for all $g, k \in G$.
+\end{definition}
+
+We now adjoin the single dynamical postulate enabling transition amplitudes and branching ratios.
+
+\begin{axiom}[Local Causal-Diamond Amplitude Measure]
+\label{ax:diamond_amplitude}
+Fix a finite convex poset $Z$ with boundary links $E_- = \{e \in E(Z) \mid \operatorname{src}(e) \in \partial_- Z\}$, $E_+ = \{e \in E(Z) \mid \operatorname{tgt}(e) \in \partial_+ Z\}$, interior links $E^\circ = E(Z) \setminus (E_- \cup E_+)$, and a Hermitian class weight $w : G \to \C$. Every holonomy configuration $h : E(Z) \to G$ carries the complex amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right),
+\end{equation}
+where $\delta_G(g) = 1$ if $g = e_G$ and $0$ otherwise (summed over admissible vertex orderings when non-abelian links meet). Given boundary states $\Psi_{\mathrm{in}} \in \C[G]^{\otimes |E_-|}$ and $\Psi_{\mathrm{out}} \in \C[G]^{\otimes |E_+|}$, the transition amplitude is
+\begin{equation}
+\label{eq:transition_amp}
+\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}}) \;=\; \sum_{h : E(Z) \to G} \overline{\Psi_{\mathrm{out}}(h|_{E_+})}\;\mathcal{A}_w(Z, h)\;\Psi_{\mathrm{in}}(h|_{E_-}),
+\end{equation}
+and the branching ratio into an orthogonal final-state subspace $\mathcal{H}_f \subseteq \C[G]^{\otimes |E_+|}$ with orthonormal basis $\{e_{f,r}\}$ is
+\begin{equation}
+\label{eq:born_br}
+\BR(\Psi_{\mathrm{in}} \to \mathcal{H}_f) \;=\; \frac{\sum_r \bigl|\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f,r})\bigr|^2}{\sum_{f'} \sum_{r'} \bigl|\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f',r'})\bigr|^2}.
+\end{equation}
+\end{axiom}
+
+\subsection{Peter--Weyl Intertwiner Factorization, Unitarity, and \texorpdfstring{$6j$}{6j} Recoupling}
+
+Let $\Irr(G)$ denote a complete set of pairwise non-isomorphic irreducible unitary representations $(\rho, V_\rho)$ of $G$ over $\C$, with degrees $d_\rho = \dim_{\C} V_\rho$ and characters $\chi_\rho(g) = \Tr(\rho(g))$.
+
+\begin{theorem}[Peter--Weyl Character Expansion and Vertex Intertwiner Factorization]
+\label{thm:pw_intertwiner}
+Let $G$ be a finite group and let $w : G \to \C$ be a Hermitian class weight (Definition~\ref{def:class_weight}).
+\begin{enumerate}
+    \item The class weight $w$ admits the unique character expansion
+    \begin{equation}
+    \label{eq:pw_weight}
+    w(g) \;=\; \sum_{\chi \in \Irr(G)} \hat{w}_\chi\, d_\chi\,\chi(g), \qquad \hat{w}_\chi \;=\; \frac{1}{|G|\,d_\chi} \sum_{g \in G} w(g)\,\overline{\chi(g)} \in \R.
+    \end{equation}
+    \item The vertex delta function of Axiom~\ref{ax:diamond_amplitude} expands as
+    \begin{equation}
+    \label{eq:vertex_delta_pw}
+    \delta_G(h_{\mathrm{in}} h_{\mathrm{out}}^{-1}) \;=\; \frac{1}{|G|} \sum_{\rho \in \Irr(G)} d_\rho\,\Tr\!\bigl(\rho(h_{\mathrm{in}})\,\rho(h_{\mathrm{out}})^\dagger\bigr).
+    \end{equation}
+    \item Summing $\mathcal{A}_w(Z, h)$ over an internal link holonomy $h(e) \in G$ shared by representations $\rho_1, \dots, \rho_p$ (oriented with $e$) and $\sigma_1, \dots, \sigma_q$ (oriented against $e$) yields the orthogonal projection operator
+    \begin{equation}
+    \label{eq:intertwiner_projector}
+    \mathcal{P}_G \;=\; \frac{1}{|G|} \sum_{g \in G} \left(\bigotimes_{a=1}^p \rho_a(g)\right) \otimes \left(\bigotimes_{b=1}^q \overline{\sigma_b(g)}\right) \;=\; \sum_{\iota} |\iota\rangle\langle \iota|
+    \end{equation}
+    onto the invariant intertwiner subspace $\Inv_G\bigl(\bigotimes_{a=1}^p V_{\rho_a} \otimes \bigotimes_{b=1}^q V_{\sigma_b}^*\bigr)$, where $\{|\iota\rangle\}$ is any orthonormal basis of $G$-invariant tensors.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), by the orthogonality of irreducible characters of a finite group, $\{\chi_\rho \mid \rho \in \Irr(G)\}$ is an orthonormal basis of the space of class functions on $G$ with inner product $\langle f_1, f_2\rangle = \frac{1}{|G|}\sum_{g \in G} f_1(g)\overline{f_2(g)}$. Expanding $w$ in this basis gives~\eqref{eq:pw_weight}. Because $w(g^{-1}) = \overline{w(g)}$ and $\chi(g^{-1}) = \overline{\chi(g)}$ for unitary representations, substituting $g \mapsto g^{-1}$ in the sum for $\hat{w}_\chi$ shows $\overline{\hat{w}_\chi} = \hat{w}_\chi \in \R$.
+
+For (2), applying the regular character identity $\chi_{\mathrm{reg}}(g) = \sum_{\rho \in \Irr(G)} d_\rho \chi_\rho(g) = |G|\,\delta_G(g)$ to $g = h_{\mathrm{in}} h_{\mathrm{out}}^{-1}$ and using unitarity $\rho(h_{\mathrm{out}}^{-1}) = \rho(h_{\mathrm{out}})^\dagger$ immediately yields~\eqref{eq:vertex_delta_pw}.
+
+For (3), let $W = \bigotimes_{a=1}^p V_{\rho_a} \otimes \bigotimes_{b=1}^q V_{\sigma_b}^*$ with the diagonal unitary $G$-action $\Pi(g) = \bigotimes_a \rho_a(g) \otimes \bigotimes_b \overline{\sigma_b(g)}$. Then $\mathcal{P}_G = \frac{1}{|G|}\sum_{g \in G} \Pi(g)$ satisfies $\mathcal{P}_G^2 = \mathcal{P}_G$, $\mathcal{P}_G^\dagger = \mathcal{P}_G$, and $\Pi(k)\mathcal{P}_G = \mathcal{P}_G\Pi(k) = \mathcal{P}_G$ for all $k \in G$. Hence $\mathcal{P}_G$ is the orthogonal projection onto $\Inv_G(W) = \{v \in W \mid \Pi(k)v = v\;\forall k \in G\}$, admitting the spectral resolution $\sum_\iota |\iota\rangle\langle \iota|$ in any orthonormal basis of $\Inv_G(W)$.
+\end{proof}
+
+\begin{theorem}[Exact Vertex Intertwiner Multiplicity and Direct-Product Factorization]
+\label{thm:vertex_mult}
+Let $G$ be a finite group and let $\vec{\rho} = (\rho_1, \dots, \rho_m)$ and $\vec{\sigma} = (\sigma_1, \dots, \sigma_n)$ be tuples in $\Irr(G)$.
+\begin{enumerate}
+    \item The squared Hilbert--Schmidt norm of the vertex intertwiner projector $\mathcal{P}_G$ equals the non-negative integer dimension of the $G$-equivariant vertex space:
+    \begin{equation}
+    \label{eq:frobenius_mult}
+    \begin{aligned}
+    N_G(\vec{\rho} \to \vec{\sigma}) \;\equiv\; \Tr(\mathcal{P}_G) &\;=\; \dim_{\C}\Hom_G\!\left(\bigotimes_{i=1}^m V_{\rho_i},\, \bigotimes_{j=1}^n V_{\sigma_j}\right) \\
+    &\;=\; \frac{1}{|G|} \sum_{g \in G} \left(\prod_{i=1}^m \overline{\chi_{\rho_i}(g)}\right) \left(\prod_{j=1}^n \chi_{\sigma_j}(g)\right) \;\in\; \Z_{\ge 0}.
+    \end{aligned}
+    \end{equation}
+    \item If $G = G_1 \times G_2 \times \cdots \times G_r$ is a finite direct product and each irrep decomposes as an outer tensor product $\rho_i = \boxtimes_{k=1}^r \rho_i^{(k)}$, $\sigma_j = \boxtimes_{k=1}^r \sigma_j^{(k)}$, then the vertex multiplicity factorizes identically:
+    \begin{equation}
+    \label{eq:direct_product_mult}
+    N_G(\vec{\rho} \to \vec{\sigma}) \;=\; \prod_{k=1}^r N_{G_k}\bigl(\vec{\rho}^{(k)} \to \vec{\sigma}^{(k)}\bigr).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), because $\mathcal{P}_G$ is an orthogonal projection onto $\Inv_G\bigl(\bigotimes_i V_{\rho_i}^* \otimes \bigotimes_j V_{\sigma_j}\bigr) \cong \Hom_G\bigl(\bigotimes_i V_{\rho_i}, \bigotimes_j V_{\sigma_j}\bigr)$, its trace equals both $\|\mathcal{P}_G\|_{\mathrm{HS}}^2 = \Tr(\mathcal{P}_G^\dagger \mathcal{P}_G) = \Tr(\mathcal{P}_G)$ and the integer dimension of its image. Taking the trace of~\eqref{eq:intertwiner_projector} term-by-term using $\Tr(A \otimes B) = \Tr(A)\Tr(B)$ and $\Tr(\overline{\rho_i(g)}) = \overline{\chi_{\rho_i}(g)}$ gives~\eqref{eq:frobenius_mult}.
+
+For (2), every element $g \in G_1 \times \cdots \times G_r$ has the unique tuple form $g = (g_1, \dots, g_r)$ with $|G| = \prod_{k=1}^r |G_k|$, and outer tensor product characters satisfy $\chi_{\boxtimes_k \rho^{(k)}}(g_1, \dots, g_r) = \prod_{k=1}^r \chi_{\rho^{(k)}}(g_k)$. Substituting this product into~\eqref{eq:frobenius_mult} splits the sum over $g \in G$ into the product of $r$ independent character sums over $g_k \in G_k$, yielding~\eqref{eq:direct_product_mult}.
+\end{proof}
+
+We next construct the canonical unitary diamond transfer weight generated directly by the Cayley Laplacian of $G$ (extending the directed-link generator $\mathcal{A}(g) = \frac{1}{2}(L_g - L_{g^{-1}})$ of Paper~I).
+
+\begin{definition}[Normalized Cayley Laplacian and Oscillatory Diamond Weight]
+\label{def:cayley_diamond_weight}
+Let $S = S^{-1} \subseteq G \setminus \{e_G\}$ be a symmetric generating set of $G$. For each $\chi \in \Irr(G)$, the \emph{normalized Cayley Laplacian eigenvalue} is
+\begin{equation}
+\label{eq:cayley_lap_eig}
+\lambda_\chi(S) \;\equiv\; 1 - \frac{1}{|S|} \sum_{s \in S} \frac{\operatorname{Re}\chi(s)}{d_\chi} \;\in\; [0, 2].
+\end{equation}
+For any real parameter $\gamma \in \R$, define the \emph{oscillatory causal-diamond transfer weight} $w_\gamma : G \to \C$ by
+\begin{equation}
+\label{eq:oscillatory_weight}
+w_\gamma(g) \;\equiv\; \frac{1}{|G|} \sum_{\chi \in \Irr(G)} d_\chi\, e^{-i\gamma \lambda_\chi(S)}\,\chi(g).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Exact Unitarity, Semigroup Composition, and Local Fiber Gauge Invariance]
+\label{thm:unitary_diamond}
+Let $G$ be a finite group with symmetric generating set $S = S^{-1}$ and oscillatory diamond weight $w_\gamma$ (Definition~\ref{def:cayley_diamond_weight}). Let $U_\gamma : \C[G] \to \C[G]$ be the convolution operator $(U_\gamma \psi)(g) = \sum_{y \in G} w_\gamma(y)\,\psi(y^{-1} g)$. Then:
+\begin{enumerate}
+    \item \emph{Exact unitarity and Born conservation:} For every $\gamma \in \R$ and every normalized state $\psi \in \C[G]$ ($\|\psi\|_2 = 1$), $\|U_\gamma \psi\|_2 = 1$; in particular, $\sum_{g \in G} |w_\gamma(g)|^2 = 1$.
+    \item \emph{Exact causal semigroup composition:} For all $\gamma_1, \gamma_2 \in \R$ and $g \in G$, the direct $2$-step history sum satisfies $(w_{\gamma_1} * w_{\gamma_2})(g) \equiv \sum_{y \in G} w_{\gamma_1}(y)\,w_{\gamma_2}(y^{-1} g) = w_{\gamma_1 + \gamma_2}(g)$, so $U_{\gamma_1} U_{\gamma_2} = U_{\gamma_1 + \gamma_2}$ and $U_\gamma^\dagger = U_{-\gamma}$.
+    \item \emph{Exact local fiber gauge invariance:} Under any local fiber automorphism $k : Z \to G$ transforming link holonomies by $h'(x, y) = k(x)^{-1} h(x, y) k(y)$ for all $(x \prec_Z y) \in E(Z)$, every $2$-step diamond boundary holonomy transforms by conjugation $h'(\partial\square) = k(x)^{-1} h(\partial\square) k(x)$ and every diamond weight $w_\gamma(h(\partial\square))$ is strictly invariant.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1) and (2), recall the character convolution identity for irreducible characters of a finite group: for $\chi, \chi' \in \Irr(G)$,
+\[
+\frac{1}{|G|} \sum_{y \in G} \chi(y)\,\chi'(y^{-1} g) \;=\; \frac{\delta_{\chi, \chi'}}{d_\chi}\,\chi(g).
+\]
+Applying this identity to $(w_{\gamma_1} * w_{\gamma_2})(g)$ immediately gives
+\[
+\sum_{y \in G} w_{\gamma_1}(y)\,w_{\gamma_2}(y^{-1} g) \;=\; \frac{1}{|G|} \sum_{\chi \in \Irr(G)} d_\chi\,e^{-i(\gamma_1 + \gamma_2)\lambda_\chi}\,\chi(g) \;=\; w_{\gamma_1 + \gamma_2}(g),
+\]
+proving $U_{\gamma_1} U_{\gamma_2} = U_{\gamma_1 + \gamma_2}$. Because $\lambda_\chi \in \R$ and $\overline{\chi(g)} = \chi(g^{-1})$, we have $\overline{w_\gamma(g^{-1})} = w_{-\gamma}(g)$, so $U_\gamma^\dagger = U_{-\gamma}$. Therefore $U_\gamma^\dagger U_\gamma = U_{-\gamma} U_\gamma = U_0$, where $w_0(g) = \frac{1}{|G|}\sum_\chi d_\chi \chi(g) = \delta_G(g)$ is the identity kernel ($U_0 = I$). Hence $U_\gamma$ is unitary on $\C[G]$ and $\sum_{g \in G} |w_\gamma(g)|^2 = (w_{-\gamma} * w_\gamma)(e_G) = w_0(e_G) = 1$.
+
+For (3), substituting $h'(a, b) = k(a)^{-1} h(a, b) k(b)$ into~\eqref{eq:diamond_holonomy} for $\square = (x; y_1, y_2; w)$ gives
+\[
+\begin{aligned}
+h'(\partial\square) &\;=\; \bigl(k(x)^{-1} h(x,y_1) k(y_1)\bigr)\bigl(k(y_1)^{-1} h(y_1,w) k(w)\bigr) \\
+&\qquad \times \bigl(k(w)^{-1} h(y_2,w)^{-1} k(y_2)\bigr)\bigl(k(y_2)^{-1} h(x,y_2)^{-1} k(x)\bigr) \\
+&\;=\; k(x)^{-1} h(\partial\square) k(x).
+\end{aligned}
+\]
+Since $w_\gamma$ is a class function on $G$, $w_\gamma(h'(\partial\square)) = w_\gamma(h(\partial\square))$ identically.
+\end{proof}
+
+\begin{theorem}[$2$-Vertex Channel Factorization and Wigner $6j$ Crossing]
+\label{thm:two_vertex}
+Consider a $2$-vertex interior poset subgraph connecting two incoming boundary representations $(\rho_1, \rho_2)$ to two outgoing boundary representations $(\sigma_1, \sigma_2)$ via an internal link $e_{\mathrm{int}}$ weighted by a class propagator $G(h) = \frac{1}{|G|}\sum_{\mu \in \Irr(G)} d_\mu\,\hat{G}_\mu\,\chi_\mu(h)$.
+\begin{enumerate}
+    \item In the $s$-channel topology ($\rho_1 \otimes \rho_2 \xrightarrow{\mu} \sigma_1 \otimes \sigma_2$), the transition operator from $V_{\rho_1} \otimes V_{\rho_2}$ to $V_{\sigma_1} \otimes V_{\sigma_2}$ decomposes over intermediate channels $\mu \in \Irr(G)$ as
+    \begin{equation}
+    \label{eq:s_channel_factorization}
+    \mathcal{M}^{(s)}_{\rho_1\rho_2 \to \sigma_1\sigma_2} \;=\; \sum_{\mu \in \Irr(G)} \hat{G}_\mu \sum_{\alpha = 1}^{N_G(\rho_1\rho_2 \to \mu)} \sum_{\beta = 1}^{N_G(\mu \to \sigma_1\sigma_2)} C^{(\sigma_1\sigma_2;\mu)}_\beta \circ C^{(\mu;\rho_1\rho_2)}_\alpha,
+    \end{equation}
+    where $\{C^{(\mu;\rho_1\rho_2)}_\alpha\}$ and $\{C^{(\sigma_1\sigma_2;\mu)}_\beta\}$ are orthonormal bases of $\Hom_G(V_{\rho_1}\otimes V_{\rho_2}, V_\mu)$ and $\Hom_G(V_\mu, V_{\sigma_1}\otimes V_{\sigma_2})$.
+    \item In the $t$-channel topology ($\rho_1 \otimes \sigma_1^* \xrightarrow{\nu} \sigma_2 \otimes \rho_2^*$), the corresponding amplitude $\mathcal{M}^{(t)}$ relates to the $s$-channel intertwiner basis via the unitary $6j$ recoupling transformation of $G$:
+    \begin{equation}
+    \label{eq:6j_crossing}
+    \left\langle C^{(\mu;\rho_1\rho_2)}_\alpha,\, C^{(\sigma_1\sigma_2;\mu)}_\beta \,\middle|\, \mathcal{M}^{(t)} \right\rangle \;=\; \sum_{\nu \in \Irr(G)} \hat{G}_\nu \sum_{\gamma,\delta} \left\{\begin{matrix} \rho_1 & \rho_2 & \mu \\ \sigma_2 & \sigma_1 & \nu \end{matrix}\right\}^{\alpha\beta}_{\gamma\delta},
+    \end{equation}
+    where the $6j$ symbol is the canonical overlap matrix between the $(\rho_1\rho_2)\to(\sigma_1\sigma_2)$ and $(\rho_1\sigma_1^*)\to(\sigma_2\rho_2^*)$ orthonormal intertwiner bases of $\Inv_G(V_{\rho_1}^* \otimes V_{\rho_2}^* \otimes V_{\sigma_1} \otimes V_{\sigma_2})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), inserting the Peter--Weyl expansion of $G(h(e_{\mathrm{int}}))$ into~\eqref{eq:transition_amp} and applying Theorem~\ref{thm:pw_intertwiner}(3) at each of the two vertices projects the first vertex onto $\Hom_G(V_{\rho_1}\otimes V_{\rho_2}, V_\mu)$ and the second onto $\Hom_G(V_\mu, V_{\sigma_1}\otimes V_{\sigma_2})$. Contracting along the $V_\mu$ index via Schur orthogonality yields~\eqref{eq:s_channel_factorization}.
+
+For (2), both the $s$-channel pairs $\{C^{(\mu;\rho_1\rho_2)}_\alpha \otimes C^{(\sigma_1\sigma_2;\mu)}_\beta\}$ and the $t$-channel pairs $\{C^{(\nu;\rho_1\sigma_1^*)}_\gamma \otimes C^{(\sigma_2\rho_2^*;\nu)}_\delta\}$ form complete orthonormal bases of the finite-dimensional Hilbert space $\Inv_G(V_{\rho_1}^* \otimes V_{\rho_2}^* \otimes V_{\sigma_1} \otimes V_{\sigma_2})$. Expressing the $t$-channel sum in the $s$-channel basis inserts the unitary change-of-basis matrix (the $6j$ recoupling symbol of $G$), giving~\eqref{eq:6j_crossing}.
+\end{proof}
+
+\begin{proposition}[Exact Central and Abelian Selection Rules]
+\label{prop:selection_rules}
+Let $Z(G)$ be the center of $G$ and $G^{\ab} = G/[G, G]$ its abelianization. For every $\rho \in \Irr(G)$, by Schur's Lemma there exists a unique central character $\omega_\rho : Z(G) \to \U(1)$ such that $\rho(z) = \omega_\rho(z)\,I_{d_\rho}$ for all $z \in Z(G)$. If $N_G(\vec{\rho} \to \vec{\sigma}) > 0$, then:
+\begin{enumerate}
+    \item $\prod_{i=1}^m \omega_{\rho_i}(z) = \prod_{j=1}^n \omega_{\sigma_j}(z)$ for all $z \in Z(G)$;
+    \item whenever every $\rho_i$ and $\sigma_j$ factors through $G^{\ab}$, $\prod_{i=1}^m \chi_{\rho_i}(g) = \prod_{j=1}^n \chi_{\sigma_j}(g)$ for all $g \in G$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), if $T \in \Hom_G\bigl(\bigotimes_i V_{\rho_i}, \bigotimes_j V_{\sigma_j}\bigr)$ is non-zero, equivariance at $z \in Z(G)$ gives $\bigl(\prod_j \omega_{\sigma_j}(z)\bigr) T = \bigl(\prod_i \omega_{\rho_i}(z)\bigr) T$, whence the central characters match for all $z \in Z(G)$. For (2), $1$-dimensional characters factoring through $G^{\ab}$ act by scalars on every $g \in G$, so equivariance directly forces $\prod_i \chi_{\rho_i}(g) = \prod_j \chi_{\sigma_j}(g)$.
+\end{proof}
+
+%=============================================================================
+\section{The Unitary \texorpdfstring{$t$}{t}-Design Amplitude Equivalence Theorem}
+\label{sec:design_equivalence}
+%=============================================================================
+
+A central theoretical question is how a \emph{finite} group $G$ inside a compact Lie group $K$ (such as $\Sigma(216 \times 3) \subset \SU(3)$ or $2I \subset \SU(2)$) can reproduce continuous Lie-group color factors, Casimir invariants, and angular cross sections without discrete anisotropy artifacts. We prove that the unitary $t$-design condition of Paper~I guarantees \emph{exact equality} between finite-group and continuous Haar averages for all tree-level squared amplitudes.
+
+\begin{definition}[Unitary $t$-Design and Spherical $t$-Design]
+\label{def:designs}
+\begin{enumerate}
+    \item A finite subgroup $G \subset \U(d)$ is a \emph{unitary $t$-design} if for every homogeneous polynomial $P(U, U^*)$ of degree at most $t$ in the entries of $U$ and at most $t$ in the entries of $U^*$,
+    \begin{equation}
+    \label{eq:unitary_tdesign}
+    \frac{1}{|G|} \sum_{U \in G} P(U, U^*) \;=\; \int_{\U(d)\text{ or }\SU(d)} P(U, U^*)\,d\mu_{\mathrm{Haar}}(U).
+    \end{equation}
+    Equivalently, the $t$-th frame potential $F_t(G) \equiv \frac{1}{|G|} \sum_{U \in G} |\Tr(U)|^{2t}$ attains its continuous Haar lower bound $\int |\Tr(U)|^{2t}\,d\mu_{\mathrm{Haar}}(U)$ (which equals $t!$ for $\U(d)$ with $d \ge t$, and the $t$-th Catalan number $C_t = \frac{1}{t+1}\binom{2t}{t}$ for $\SU(2)$).
+    \item A finite set of unit vectors $\mathcal{X} \subset S^2$ is a \emph{spherical $t$-design} on $S^2$ if $\frac{1}{|\mathcal{X}|}\sum_{\hat{n} \in \mathcal{X}} f(\hat{n}) = \frac{1}{4\pi}\int_{S^2} f(\hat{n})\,d\Omega$ for every polynomial $f : \R^3 \to \R$ of total degree $\le t$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Unitary $t$-Design Amplitude Equivalence Theorem]
+\label{thm:design_equivalence}
+Let $G \subset \SU(d)$ ($d \ge 2$) be a finite subgroup that is a unitary $2$-design in $\SU(d)$.
+\begin{enumerate}
+    \item \emph{Exact degree-$(2,2)$ Weingarten equality:} For all matrix indices $i, j, k, l, m, n, p, q \in \{1, \dots, d\}$,
+    \begin{equation}
+    \label{eq:weingarten_exact}
+    \begin{aligned}
+    \frac{1}{|G|} \sum_{U \in G} U_{ij} U_{kl} U^*_{mn} U^*_{pq} \;=\; \frac{1}{d^2 - 1}\Bigl[&\bigl(\delta_{im}\delta_{kp}\delta_{jn}\delta_{lq} + \delta_{ip}\delta_{km}\delta_{jq}\delta_{ln}\bigr) \\
+    &- \frac{1}{d}\bigl(\delta_{im}\delta_{kp}\delta_{jq}\delta_{ln} + \delta_{ip}\delta_{km}\delta_{jn}\delta_{lq}\bigr)\Bigr].
+    \end{aligned}
+    \end{equation}
+    \item \emph{Exact quadratic Casimir invariance:} Let $A \in \mathfrak{su}(d)$ be any traceless Hermitian matrix normalized to $\Tr(A^2) = T_F > 0$. Then the finite-group orbit average of the squared transition element over $G$ reproduces the exact continuous $\SU(d)$ Dynkin index $T_F$ and fundamental quadratic Casimir $C_F = T_F(d^2 - 1)/d$:
+    \begin{equation}
+    \label{eq:discrete_casimir}
+    \frac{d^2 - 1}{|G|} \sum_{U \in G} \bigl|(U A U^\dagger)_{ij}\bigr|^2 \;=\; T_F\left(1 - \frac{\delta_{ij}}{d}\right), \qquad \frac{d^2 - 1}{|G|} \sum_{j=1}^d \sum_{U \in G} \bigl|(U A U^\dagger)_{ij}\bigr|^2 \;=\; C_F.
+    \end{equation}
+    \item \emph{Exact tree-level squared amplitude averaging:} Any tree-level transition amplitude $\mathcal{M}_{\mathrm{tree}}(U)$ that is multilinear of degree at most $2$ in the gauge or spinor rotation matrix $U$ has an exact squared modulus $|\mathcal{M}_{\mathrm{tree}}(U)|^2$ of degree at most $(2,2)$ in $(U, U^*)$; consequently, its finite-group average over $G$ is identically equal to its continuous $\SU(d)$ Haar average.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), the right-hand side of~\eqref{eq:weingarten_exact} is the exact degree-$(2,2)$ Weingarten formula for $\int_{\SU(d)} U_{ij} U_{kl} U^*_{mn} U^*_{pq}\,d\mu_{\mathrm{Haar}}(U)$~\cite{Weingarten1978,Collins2003}. Because $U_{ij} U_{kl} U^*_{mn} U^*_{pq}$ has degree $(2,2)$ in $(U, U^*)$ and $G$ is a unitary $2$-design (Definition~\ref{def:designs}(1)), the finite average over $G$ equals the Haar integral identically.
+
+For (2), expand $|(U A U^\dagger)_{ij}|^2 = \sum_{a,b,c,e} U_{ia} U^*_{jb} U^*_{ic} U_{je}\, A_{ab} A^*_{ce}$ and apply~\eqref{eq:weingarten_exact} together with $\Tr(A) = 0$ and $\Tr(A A^\dagger) = \Tr(A^2) = T_F$:
+\[
+\begin{aligned}
+\frac{1}{|G|} \sum_{U \in G} \bigl|(U A U^\dagger)_{ij}\bigr|^2 &\;=\; \frac{1}{d^2 - 1}\!\left[\bigl(\delta_{ij}^2 |\Tr A|^2 + \Tr(A^2)\bigr) - \frac{1}{d}\bigl(\delta_{ij} \Tr(A^2) + \delta_{ij} |\Tr A|^2\bigr)\right] \\
+&\;=\; \frac{T_F}{d^2 - 1}\!\left(1 - \frac{\delta_{ij}}{d}\right).
+\end{aligned}
+\]
+Multiplying by $d^2 - 1$ yields the first identity of~\eqref{eq:discrete_casimir}; summing over $j = 1, \dots, d$ gives $T_F(d - 1/d) = T_F(d^2 - 1)/d = C_F$.
+
+For (3), if $\mathcal{M}_{\mathrm{tree}}(U)$ is polynomial of degree $\le 2$ in $U$, then $|\mathcal{M}_{\mathrm{tree}}(U)|^2 = \mathcal{M}_{\mathrm{tree}}(U)\overline{\mathcal{M}_{\mathrm{tree}}(U)}$ is a polynomial of degree $\le (2,2)$ in $(U, U^*)$, so equality with the continuous $\SU(d)$ Haar average follows directly from Definition~\ref{def:designs}(1).
+\end{proof}
+
+\begin{corollary}[Exact Spherical $5$-Design Angular Quadrature]
+\label{cor:angular_quadrature}
+Let $\mathcal{X} \subset S^2$ be a spherical $5$-design. For any unit vector $\hat{n}_b \in S^2$ and any polynomial $P(u)$ of degree at most $5$, the discrete sum over $\mathcal{X}$ reproduces the exact continuum angular integral:
+\begin{equation}
+\label{eq:angular_quad}
+\frac{2}{|\mathcal{X}|} \sum_{\hat{n} \in \mathcal{X}} P(\hat{n} \cdot \hat{n}_b) \;=\; \int_{-1}^{1} P(u)\,du, \qquad \frac{2}{|\mathcal{X}|} \sum_{\hat{n} \in \mathcal{X}} \bigl(1 + (\hat{n}\cdot\hat{n}_b)^2\bigr) \;=\; \frac{8}{3}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For fixed $\hat{n}_b \in S^2$, $\hat{n} \mapsto P(\hat{n}\cdot\hat{n}_b)$ is a polynomial on $\R^3$ of degree $\le 5$. By Definition~\ref{def:designs}(2), its average over $\mathcal{X}$ equals $\frac{1}{4\pi}\int_{S^2} P(\hat{n}\cdot\hat{n}_b)\,d\Omega = \frac{1}{2}\int_{-1}^{1} P(u)\,du$. Multiplying by $2$ gives~\eqref{eq:angular_quad}, and $\int_{-1}^1 (1+u^2)\,du = 8/3$.
+\end{proof}
+
+%=============================================================================
+\section{Exact Discrete Computations on \texorpdfstring{$\Gstar$}{G*}: Intertwiners, Design Averages, and Diamond Path Integrals}
+\label{sec:discrete_computations}
+%=============================================================================
+
+We now specialize the mathematical results of Sections~\ref{sec:math_foundations}--\ref{sec:design_equivalence} to the four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ of order $6{,}298{,}560$. All numerical results in Sections~\ref{sec:discrete_computations} and~\ref{sec:branching_ratios} are reproduced from scratch by the zero-dependency Python~3 verification script \texttt{run\_paper5\_verification.py}.
+
+\subsection{Exact Intertwiner Multiplicities and Forbidden Vertices in \texorpdfstring{$\R[\Gstar]$}{R[G*]}}
+
+Evaluating the exact character tables of all four factors verifies the Plancherel identities $\sum_{\chi \in \Irr(G_k)} d_\chi^2 = |G_k|$ identically ($120$ across $9$ irreps of $2I$; $648$ across $24$ irreps of $\Sigma(216\times 3)$; $27$ across $11$ irreps of $\Delta(27)_f$; and $3$ across $3$ irreps of $\Z_3^{\mathrm{PQ}}$). In the spacetime double cover $2I \subset \SU(2)$, the two faithful $2\text{D}$ quaternionic spinor doublets $\mathbf{2}_L, \mathbf{2}_R$ satisfy the exact Clebsch--Gordan decompositions
+\begin{equation}
+\mathbf{2}_L \otimes \mathbf{2}_L = \mathbf{1} \oplus \mathbf{3}_L, \qquad \mathbf{2}_R \otimes \mathbf{2}_R = \mathbf{1} \oplus \mathbf{3}_R, \qquad \mathbf{2}_L \otimes \mathbf{2}_R = \mathbf{4}, \qquad \mathbf{3}_L \otimes \mathbf{3}_L \supset \mathbf{5}_{\mathrm{grav}},
+\end{equation}
+where $\mathbf{3}_L$ and $\mathbf{3}_R$ are the Galois-conjugate self-dual and anti-self-dual vector/field-strength triplets ($\phi \leftrightarrow -\phi^{-1}$) and $\mathbf{5}_{\mathrm{grav}} = 2I[7](\mathbf{5}_{+1}) \in M_5(\R)$ is the spin-$2$ graviton irrep.
+
+Applying Theorem~\ref{thm:vertex_mult} to the Paper~I Standard Model irrep assignments yields the exact internal ($G_2 \times G_3 \times G_4$) and full ($\Gstar$) vertex intertwiner multiplicities compiled in Table~\ref{tab:intertwiners}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact vertex intertwiner multiplicities $N_{\mathrm{int}} = N_{G_2 \times G_3 \times G_4}$ and $N_{\mathrm{full}} = N_{\Gstar}$ computed directly via Theorem~\ref{thm:vertex_mult} in \texttt{run\_paper5\_verification.py}.}
+\label{tab:intertwiners}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{Vertex Process} & $N_{\mathrm{int}}$ & $N_{\mathrm{full}}$ & \textbf{Algebraic Origin} \\
+\midrule
+QED lepton--photon ($L_L \to L_L + \gamma_L$) & $1$ & $1$ & Unique $\mathbf{2}_L\otimes\mathbf{2}_L\to\mathbf{3}_L$ \& $\bar{\mathbf{2}}_W\otimes\mathbf{2}_W\to\mathbf{1}$ \\
+Weak gauge--lepton ($L_L \to L_L + W/Z$) & $1$ & $1$ & Unique $\bar{\mathbf{2}}_W\otimes\mathbf{2}_W\to\mathbf{3}_W$ \\
+QCD singlet quark--gluon ($u_R \to u_R + g_R$) & $1$ & $1$ & Unique $\bar{\mathbf{3}}_c\otimes\mathbf{3}_c\to\mathbf{8}$ ($0$ for $g_L$, $1$ for $g_R$) \\
+QCD doublet quark--gluon ($Q_L \to Q_L + g_L$) & $2$ & $2$ & $\mathbf{8}$ in $(\bar{\mathbf{3}}_c\otimes\mathbf{3}_c)\otimes(\mathbf{1}\oplus\mathbf{3}_W)$ \\
+QCD $3$-gluon ($g + g \to g$) & $3$ & $3$ & $f^{abc}, d^{abc}$ plus finite-group $\mathbf{27}\supset\mathbf{8}$ branch \\
+Electroweak $3$-boson ($W + W \to W/Z$) & $2$ & $2$ & Antisymmetric $\epsilon_{abc}$ \& symmetric $d_{abc}$ in $A_4$ \\
+Gauge--Higgs ($W/Z \to W/Z + h^0$) & $1$ & $1$ & Unique $\mathbf{3}_W\otimes\mathbf{3}_W\to\mathbf{1}$ \\
+Gravity--photon ($\gamma + \gamma \to G$) & $1$ & $1$ & Unique $\mathbf{3}_L\otimes\mathbf{3}_L\to\mathbf{5}_{\mathrm{grav}}$ \\
+Up-quark Yukawa ($Q_L \to u_R + H_u$) & $1$ & $1^*$ & Unique internal; $2I$ scalar via $\mathbf{2}_L\otimes\mathbf{2}_L\to\mathbf{1}$ ($u_R^c$) \\
+Down-quark Yukawa ($Q_L \to d_R + H_d$) & $1$ & $1^*$ & Unique internal ($\Z_3^{\mathrm{PQ}}$ $q=+1-1=0$) \\
+Charged-lepton Yukawa ($L_L \to e_R + H_d$) & $1$ & $1^*$ & Unique internal ($\Z_3^{\mathrm{PQ}}$ $q=+1-1=0$) \\
+\midrule
+$\Delta B = 1$ proton decay ($Q_L^3 \to L_L$) & $0$ & $0$ & Forbidden by $Z(\Delta(27)_f) \cong \Z_3$ (Prop.~\ref{prop:selection_rules}) \\
+$\Delta L = 2$ Majorana ($L_L + L_L \to H_u + H_u$) & $0$ & $0$ & Forbidden by $Z(\Delta(27)_f) \cong \Z_3$ ($0\nu\beta\beta = 0$) \\
+Color-violating ($Q_L \to L_L + \gamma$) & $0$ & $0$ & Forbidden by $Z(\Sigma(216\times 3)) \cong \Z_3$ \\
+Wrong-Higgs Yukawa ($Q_L \to d_R + H_u$) & $0$ & $0$ & Forbidden by $\Z_3^{\mathrm{PQ}}$ Type-II grading \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Two structural features emerge immediately from Table~\ref{tab:intertwiners}. First, every forbidden baryon-, lepton-, color-, and Type-II-PQ-violating process has $N_{\Gstar} = 0$ identically, confirming Proposition~\ref{prop:selection_rules}. Second, in the finite gauge group $\Sigma(216\times 3)$, the $3$-gluon multiplicity is $N_{\mathrm{int}}(g+g\to g) = 3$ (one more than the continuum $\SU(3)$ pair $f^{abc}, d^{abc}$ because the continuum $\mathbf{27}$ representation branches under $\Sigma(216\times 3)$ to include a third copy of $\mathbf{8}$), while the antisymmetric spin-$1$ Lorentz tensor selects the unique totally antisymmetric $f^{abc}$ coupling at low energies.
+
+\subsection{Machine-Precision Verification of Unitary \texorpdfstring{$t$}{t}-Design Equivalence}
+
+Evaluating the explicit double-precision $648$ matrices of $\Sigma(216 \times 3) \subset \SU(3)$ and the $120$ unit quaternions of $2I \subset \SU(2)$ confirms Theorem~\ref{thm:design_equivalence} and Corollary~\ref{cor:angular_quadrature} to machine precision:
+\begin{itemize}
+    \item \emph{$\Sigma(216\times 3) \subset \SU(3)$ unitary $2$-design:} The frame potential equals $F_2 = 2.000000000000$ (exact $\SU(3)$ Haar value $2$), the maximum error across degree-$(2,2)$ Weingarten tensor components~\eqref{eq:weingarten_exact} is $9.52 \times 10^{-15}$, and the discrete orbit averages~\eqref{eq:discrete_casimir} recover the exact QCD Casimirs $C_F = 1.333333333333 = 4/3$ and $T_F = 0.500000000000 = 1/2$.
+    \item \emph{$2I \subset \SU(2)$ unitary $5$-design:} The frame potentials match the exact $\SU(2)$ Catalan numbers $C_1 = 1$, $C_2 = 2$, $C_3 = 5$, $C_4 = 14$, $C_5 = 42$ to $< 10^{-11}$. On the $12$-vertex $12_a$ icosahedral shell with an arbitrary non-aligned beam axis $\hat{n}_b = (1, 2, 3)/\sqrt{14}$, discrete angular quadrature reproduces $\langle\cos^2\theta\rangle = 1/3$, $\langle\cos^4\theta\rangle = 1/5$, and $2\langle 1 + \cos^2\theta\rangle = 8/3 = 2.66666666666667$ to $< 10^{-13}$.
+\end{itemize}
+Thus, replacing continuous $\SU(3) \times \SU(2)$ color and spin-helicity integrals by finite sums over $\Sigma(216\times 3) \times 2I$ introduces \emph{strictly zero error} in all tree-level squared amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2$ and $e^-e^+ \to f\bar{f}$ angular integrals.
+
+\subsection{Exact Sign-Problem-Free Causal-Diamond Path Integrals and CP Interference}
+
+For the normalized Cayley Laplacians~\eqref{eq:cayley_lap_eig} on minimal symmetric generating sets, we obtain spectral gaps $\lambda_{\min} = 0.595492$ ($\lambda_{\max} = 1.269672$) on $2I$, $\lambda_{\min} = 0.750000$ ($\lambda_{\max} = 1.500000$) on $\Delta(27)_f$, and $\{0, 1.5, 1.5\}$ on $\Z_3^{\mathrm{PQ}}$. Directly executing the full group-element $2$-step diamond path sum $\sum_{y \in G} w_{\gamma_1}(y) w_{\gamma_2}(y^{-1} g)$ (at $\gamma_1 = 1.37$, $\gamma_2 = 2.15$) and comparing against Theorem~\ref{thm:unitary_diamond} yields:
+\begin{itemize}
+    \item \emph{On $\Delta(27)_f$:} $\sum_{g}|w_{\gamma_1}(g)|^2 = 1.00000000000000$, $\max_g |(w_{\gamma_1}*w_{\gamma_2})(g) - w_{\gamma_1+\gamma_2}(g)| = 9.69 \times 10^{-16}$, and local fiber gauge error $0.00 \times 10^0$.
+    \item \emph{On $2I$:} $\sum_{g}|w_{\gamma_1}(g)|^2 = 1.00000000000000$, $\max_g |(w_{\gamma_1}*w_{\gamma_2})(g) - w_{\gamma_1+\gamma_2}(g)| = 1.13 \times 10^{-15}$, and local fiber gauge error $0.00 \times 10^0$.
+\end{itemize}
+Moreover, on a $2$-path causal diamond in $\Delta(27)_f$ whose two interior trajectories traverse $u_f v_f$ and $v_f u_f = w_f^{-1}(u_f v_f)$, the non-abelian central commutator $w_f = [u_f, v_f] \in Z(\Delta(27)_f)$ acts as $\omega = e^{+2\pi i/3}$ on the faithful flavor triplet $\mathbf{3}_f$ and $\omega^* = e^{-2\pi i/3}$ on its CP conjugate $\bar{\mathbf{3}}_f$. Combining this algebraic phase with a relative strong/kinematic phase $\delta_s = \pi/4$ and amplitude ratio $r = 0.5$ produces constructive vs.\ destructive interference directly in Axiom~\ref{ax:diamond_amplitude}: $|\mathcal{M}(\mathbf{3}_f)|^2 = 0.284074$, $|\mathcal{M}(\bar{\mathbf{3}}_f)|^2 = 1.508819$, and an exact CP asymmetry
+\begin{equation}
+A_{\mathrm{CP}} \;=\; \frac{|\mathcal{M}(\mathbf{3}_f)|^2 - |\mathcal{M}(\bar{\mathbf{3}}_f)|^2}{|\mathcal{M}(\mathbf{3}_f)|^2 + |\mathcal{M}(\bar{\mathbf{3}}_f)|^2} \;=\; -0.683111,
+\end{equation}
+matching the analytical interference formula to $10^{-14}$. This explicitly resolves the real-probability limitation of the browser visualizer: once complex diamond amplitudes (Axiom~\ref{ax:diamond_amplitude}) replace non-negative probability clouds, CP-violating interference emerges directly from the non-abelian commutator of $\Delta(27)_f$.
+
+%=============================================================================
+\section{Quantitative Standard Model and BSM Branching Ratios from \texorpdfstring{$\Gstar$}{G*} Parameters}
+\label{sec:branching_ratios}
+%=============================================================================
+
+Assuming that the bare UV causal-diamond action of Axiom~\ref{ax:diamond_amplitude} flows under Kadanoff renormalization from $\Lambda = M_Z |G_3|^2 / 8 \approx 5.02 \times 10^{13}\text{ GeV}$ down to the electroweak scale $M_Z = 91.1876\text{ GeV}$ into the low-energy Standard Model / Type-II 2HDM effective action (an explicit open problem discussed in Section~\ref{sec:open_problems}), Theorem~\ref{thm:design_equivalence} ensures that the tree-level color, weak-isospin, and spin-helicity sums on $\Gstar$ coincide identically with the continuum electroweak and QCD matrix elements. We can therefore compute all primary collider branching ratios using \emph{exclusively} the $\Gstar$-derived couplings and masses of Paper~I~\cite{PaperI} ($\sin^2\theta_W(M_Z) = 0.23111$, $\alpha_{\mathrm{em}}^{-1}(M_Z) = 127.941$, $\alpha_{\mathrm{em}}^{-1}(0) = 137.0261$, $\alpha_s(M_Z) = 0.1170$, $m_W = 80.379\text{ GeV}$, $m_{h^0} = 125.10\text{ GeV}$, $m_t = 173.46\text{ GeV}$, $m_b(M_Z) = 3.02\text{ GeV}$, $m_c(M_Z) = 0.594\text{ GeV}$, $m_\mu = 105.652\text{ MeV}$, $m_e = 0.51096\text{ MeV}$, $\Delta(27)_f$ CKM elements $|V_{us}| = 0.2234$, $|V_{cb}| = 0.0416$, $|V_{ub}| = 0.00354$, and $M_{A^0} = 27 M_Z = 2462.1\text{ GeV}$ at $\tan\beta = |A_5| = 60$, anchored to $M_Z$ and $m_\tau = 1.77686\text{ GeV}$), which yield the tree-level electroweak scale $v_{\mathrm{ew}} = 245.31\text{ GeV}$ ($G_F = 1.1751 \times 10^{-5}\text{ GeV}^{-2}$).
+
+\subsection{\texorpdfstring{$Z^0$, $W^\pm$}{Z0, W+/-}, and Top-Quark Branching Ratios}
+
+Including the standard $1$-loop top-quark $\rho_t = 1 + 3 G_F m_t^2 / (8\pi^2\sqrt{2})$ and $Z b\bar{b}$ vertex corrections and perturbative QCD final-state factor $R_{\mathrm{QCD}} = 1 + \alpha_s/\pi + 1.409(\alpha_s/\pi)^2$~\cite{PDG2024}, Table~\ref{tab:zw_top} compares the resulting $Z^0$, $W^\pm$, and top-quark widths and branching ratios against PDG~2024 measurements.
+
+\begin{table}[!htbp]
+\centering
+\caption{Electroweak ($Z^0, W^+$) and top-quark total widths and branching ratios computed from Paper~I's $\Gstar$-derived parameters in \texttt{run\_paper5\_verification.py} vs.\ PDG~2024~\cite{PDG2024}.}
+\label{tab:zw_top}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Decay Channel / Observable} & \textbf{$\Gstar$ Prediction} & \textbf{PDG 2024} & \textbf{Rel.\ Diff.} \\
+\midrule
+$\Gamma(Z^0)$ (total width) & $2.5231\text{ GeV}$ & $2.4955\text{ GeV}$ & $+1.11\%$ \\
+$\BR(Z^0 \to e^+ e^-)$ & $3.369\%$ & $3.363\%$ & $+0.16\%$ \\
+$\BR(Z^0 \to \mu^+ \mu^-)$ & $3.369\%$ & $3.366\%$ & $+0.07\%$ \\
+$\BR(Z^0 \to \tau^+ \tau^-)$ & $3.361\%$ & $3.370\%$ & $-0.25\%$ \\
+$\BR(Z^0 \to \text{invisible},\; 3\nu\bar{\nu})$ & $20.060\%$ & $20.000\%$ & $+0.30\%$ \\
+$\BR(Z^0 \to \text{hadrons})$ & $69.842\%$ & $69.911\%$ & $-0.10\%$ \\
+$R_b = \Gamma(Z^0 \to b\bar{b}) / \Gamma(Z^0 \to \text{had})$ & $21.628\%$ & $21.629\%$ & $-0.00\%$ \\
+$R_c = \Gamma(Z^0 \to c\bar{c}) / \Gamma(Z^0 \to \text{had})$ & $17.117\%$ & $17.210\%$ & $-0.54\%$ \\
+\midrule
+$\Gamma(W^+)$ (total width) & $2.1150\text{ GeV}$ & $2.085\text{ GeV}$ & $+1.44\%$ \\
+$\BR(W^+ \to e^+ \nu_e)$ & $10.824\%$ & $10.710\%$ & $+1.06\%$ \\
+$\BR(W^+ \to \mu^+ \nu_\mu)$ & $10.824\%$ & $10.630\%$ & $+1.82\%$ \\
+$\BR(W^+ \to \tau^+ \nu_\tau)$ & $10.816\%$ & $11.380\%$ & $-4.96\%$ \\
+$\BR(W^+ \to \text{hadrons})$ & $67.537\%$ & $67.410\%$ & $+0.19\%$ \\
+\midrule
+$\Gamma(t)$ (total width) & $1.3799\text{ GeV}$ & $1.42\text{ GeV}$ & $-2.83\%$ \\
+$\BR(t \to W^+ b)$ & $99.826\%$ & $99.8\%$ & $+0.03\%$ \\
+$\BR(t \to W^+ s)$ & $0.1731\%$ & --- & $\Delta(27)_f$ CKM \\
+$\BR(t \to W^+ d)$ & $0.00125\%$ & --- & $\Delta(27)_f$ CKM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every $Z^0$ branching ratio agrees with PDG~2024 to within $0.00\%\text{--}0.54\%$, and $\BR(W^+ \to \text{hadrons})$ agrees to $0.19\%$. The small $+1.1\%\text{--}1.4\%$ upward shift in the total widths $\Gamma_Z, \Gamma_W$ arises solely from using the tree-level $G_F = \pi\alpha_{\mathrm{em}}(M_Z)/(\sqrt{2}M_Z^2 s_W^2 c_W^2) = 1.1751 \times 10^{-5}\text{ GeV}^{-2}$ ($+0.74\%$ above PDG $1.1664 \times 10^{-5}\text{ GeV}^{-2}$ prior to full 2-loop $\Delta r$ electroweak matching), which cancels out completely in all branching ratios.
+
+\subsection{Standard Model Higgs Boson (\texorpdfstring{$m_{h^0} = 125.10\text{ GeV}$}{mh0 = 125.10 GeV}) Branching Ratios}
+
+For the light Higgs boson $h^0$, we run Paper~I's quark masses $m_b(M_Z) = 3.02\text{ GeV}$ and $m_c(M_Z) = 0.594\text{ GeV}$ to $\mu = m_{h^0} = 125.10\text{ GeV}$ via $1$-loop $5$-flavor QCD ($m_b(m_h) = 2.95\text{ GeV}$, $m_c(m_h) = 0.581\text{ GeV}$), evaluate the exact double-off-shell Cahn/Djouadi Breit--Wigner $2\text{D}$ integral~\cite{Cahn1988,Djouadi2008} for $h^0 \to W^* W^*$ and $h^0 \to Z^* Z^*$ using our own $\Gstar$-derived widths $\Gamma_W = 2.115\text{ GeV}$ and $\Gamma_Z = 2.523\text{ GeV}$, and include the exact $1$-loop fermion/vector functions $A_{1/2}(\tau), A_1(\tau)$ for $h^0 \to gg$ (with NLO QCD $K$-factor) and $h^0 \to \gamma\gamma$. The results appear in Table~\ref{tab:higgs_br}.
+
+\begin{table}[!htbp]
+\centering
+\caption{SM Higgs boson ($m_{h^0} = 125.10\text{ GeV}$) total width and branching ratios computed from Paper~I's $\Gstar$ parameters vs.\ LHCHWG/PDG~2024 SM reference values~\cite{LHCHWG2013,PDG2024}.}
+\label{tab:higgs_br}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Higgs Decay Channel} & \textbf{$\Gstar$ Prediction} & \textbf{PDG / LHCHWG} & \textbf{Rel.\ Diff.} \\
+\midrule
+$\Gamma(h^0)$ (total width) & $4.32\text{ MeV}$ & $4.07\text{ MeV}$ & $+6.1\%$ \\
+$\BR(h^0 \to b\bar{b})$ & $61.71\%$ & $58.20\%$ & $+6.0\%$ \\
+$\BR(h^0 \to W^+ W^*)$ (double off-shell) & $20.21\%$ & $21.40\%$ & $-5.6\%$ \\
+$\BR(h^0 \to g g)$ ($1$-loop, NLO) & $6.89\%$ & $8.19\%$ & $-15.9\%$ \\
+$\BR(h^0 \to \tau^+ \tau^-)$ & $6.03\%$ & $6.27\%$ & $-3.8\%$ \\
+$\BR(h^0 \to c\bar{c})$ & $2.40\%$ & $2.89\%$ & $-17.1\%$ \\
+$\BR(h^0 \to Z^0 Z^*)$ (double off-shell) & $2.53\%$ & $2.62\%$ & $-3.6\%$ \\
+$\BR(h^0 \to \gamma\gamma)$ ($1$-loop) & $0.214\%$ & $0.227\%$ & $-5.8\%$ \\
+$\BR(h^0 \to \mu^+ \mu^-)$ & $0.021\%$ & $0.022\%$ & $-2.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:higgs_br} exhibits both a striking overall ordering match across four orders of magnitude ($61.7\%$ down to $0.021\%$) and a transparent diagnostic of Paper~I's leading-order quark-mass truncation: Paper~I's quenched $4/11$ bottom mass $m_b(M_Z) = 3.02\text{ GeV}$ lies $+6.0\%$ above PDG ($2.85\text{ GeV}$), which amplifies $\Gamma(h^0 \to b\bar{b}) \propto m_b^2$ by $+12.3\%$ and inflates $\Gamma_{\mathrm{tot}}(h^0)$ by $+6.1\%$, pulling all non-$b\bar{b}$ branching ratios uniformly downward by $\sim 4\%\text{--}6\%$ (while $h^0 \to gg$ lacks the additional NNLO/N$^3$LO QCD $K$-factor $\sim 1.15$, and $m_c(M_Z) = 0.594\text{ GeV}$ sits $-4\%$ below PDG $0.619\text{ GeV}$).
+
+\subsection{\texorpdfstring{$e^- e^+ \to f\bar{f}$ Electroweak $R$}{e- e+ -> f fbar Electroweak R}-Ratio and Sharp Heavy 2HDM Branching Predictions}
+
+For $e^- e^+ \to f\bar{f}$ annihilation, combining exact $\gamma$--$Z^0$ interference with Theorem~\ref{thm:design_equivalence} (color factor $N_c = 3$ from $\Sigma(216\times 3)$ and angular integral $8/3$ from $2I$) yields the hadronic-to-muon ratio $\sigma(e^-e^+ \to \text{had})/\sigma(e^-e^+ \to \mu^+\mu^-) = 3.801$ at $\sqrt{s} = 10\text{ GeV}$ (continuum $5$-flavor QED + $\alpha_s/\pi$: $11/3 \times 1.037 = 3.80$), $20.721$ on the $Z^0$ pole $\sqrt{s} = M_Z$ (PDG $R_\ell^0 = \Gamma_{\mathrm{had}}/\Gamma_{\ell\ell} = 20.767$, $-0.22\%$ error!), and $7.644$ at $\sqrt{s} = 500\text{ GeV}$ (above the $t\bar{t}$ threshold).
+
+Finally, Paper~I predicts a heavy Type-II 2HDM quartet $(A^0, H^0, H^\pm)$ at $M_{A^0} = 27 M_Z = 2462.1\text{ GeV}$ with $\tan\beta = |A_5| = 60$. Evaluating the alignment-limit partial widths in \texttt{run\_paper5\_verification.py} yields \textbf{Experimental Falsifier~8} (quantitative branching ratios directly testable at the HL-LHC and FCC-hh):
+\begin{equation}
+\begin{aligned}
+\Gamma(A^0/H^0) &= 145.3\text{ GeV}\;(\Gamma/M = 5.90\%): \\
+&\qquad \BR(b\bar{b}) = 87.24\%,\quad \BR(\tau^+\tau^-) = 12.74\%,\quad \BR(t\bar{t}) = 0.021\%, \\
+\Gamma(H^+) &= 144.0\text{ GeV}\;(\Gamma/M = 5.85\%): \\
+&\qquad \BR(t\bar{b}) = 87.15\%,\quad \BR(\tau^+\nu_\tau) = 12.85\%.
+\end{aligned}
+\end{equation}
+Because $\tan\beta = 60$ strongly enhances down-type couplings ($y_b \tan\beta$, $y_\tau \tan\beta$) while suppressing $t\bar{t}$ by $\cot^2\beta = 1/3600$, the heavy neutral states appear as moderately narrow ($\Gamma/M \approx 5.9\%$) resonances decaying almost exclusively in the clean $\sim 7{:}1$ ratio $b\bar{b} : \tau^+\tau^-$.
+
+%=============================================================================
+\section{Honest Assessment, Limitations, and Open Problems}
+\label{sec:open_problems}
+%=============================================================================
+
+To maintain strict scientific clarity, we separate what Paper~V has rigorously proved from what remains open:
+\begin{enumerate}
+    \item \emph{What is rigorously established:} Adjoining Axiom~\ref{ax:diamond_amplitude} makes complex transition amplitudes, unitary evolution, quantum interference, and Born branching ratios mathematically well-defined on $(P, \Gstar, Z, \prec_Z)$ (Theorems~\ref{thm:pw_intertwiner}--\ref{thm:two_vertex}). Theorem~\ref{thm:design_equivalence} proves to machine precision ($< 10^{-14}$) that finite-group color and spin-helicity averaging on $\Sigma(216\times 3) \times 2I$ reproduces exact continuous $\SU(3) \times \SU(2)$ tree-level Casimirs and angular cross sections without discrete anisotropy. Exact sign-problem-free diamond sums on $2I$ and $\Delta(27)_f$ confirm unitarity, Peter--Weyl equivalence, and non-abelian CP interference, and Paper~I's $\Gstar$ parameters yield $Z^0, W^\pm, t$, and $h^0$ branching ratios in strong quantitative agreement with PDG~2024.
+    \item \emph{Open Problem~1 (UV-to-IR Renormalization of the Bare Diamond Weight):} Section~\ref{sec:branching_ratios} evaluates low-energy branching ratios using the continuum Standard Model / Type-II 2HDM effective action populated by Paper~I's $\Gstar$-derived parameters. Deriving that continuum effective action---including $1$-loop effective vertices such as $h^0 \to gg, \gamma\gamma$ and the running quark masses $m_b(\mu), m_c(\mu)$---directly by Kadanoff coarse-graining a single bare UV diamond weight $w_\gamma(g)$ on $(P, \Gstar, Z, \prec_Z)$ from $\Lambda \approx 5 \times 10^{13}\text{ GeV}$ down to $M_Z$ without extra counterterms remains an open non-perturbative problem.
+    \item \emph{Open Problem~2 (Real-Time Sign Problem at Macroscopic $N$):} While exact summation over $2$-step and $3$-step causal diamonds is instantaneous and exact (Section~\ref{sec:discrete_computations}), evaluating oscillatory amplitudes $\sum \exp(iS)$ numerically on large $4\text{D}$ posets ($N \gg 10^4$ events) encounters the real-time Monte Carlo sign problem, requiring tensor-network contraction or Lefschetz-thimble methods.
+    \item \emph{Open Problem~3 (Non-Perturbative Hadronization):} Exclusive hadronic branching ratios (such as $d_R + d_G + u_B \to n + \pi^0$ vs.\ $p + \pi^-$ in the browser simulator) depend on non-perturbative bound-state wavefunctions in $\R[\Sigma(216\times 3)]$ rather than perturbative parton-level widths alone.
+\end{enumerate}
+
+%=============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Feynman1948} R.~P.~Feynman, ``Space-Time Approach to Non-Relativistic Quantum Mechanics,'' \emph{Rev.\ Mod.\ Phys.}\ \textbf{20}, 367--387 (1948).
+\bibitem{FeynmanHibbs1965} R.~P.~Feynman and A.~R.~Hibbs, \emph{Quantum Mechanics and Path Integrals} (McGraw--Hill, New York, 1965).
+\bibitem{Bombelli1987} L.~Bombelli, J.~Lee, D.~Meyer, and R.~D.~Sorkin, ``Space-Time as a Causal Set,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{59}, 521--524 (1987).
+\bibitem{Sorkin1994} R.~D.~Sorkin, ``Quantum Mechanics as Quantum Measure Theory,'' \emph{Mod.\ Phys.\ Lett.\ A}\ \textbf{9}, 3119--3127 (1994).
+\bibitem{Sorkin2005} R.~D.~Sorkin, ``Causal Sets: Discrete Gravity,'' in \emph{Lectures on Quantum Gravity}, ed.\ A.~Gomberoff and D.~Marolf (Springer, 2005), pp.~305--327.
+\bibitem{Dowker2010} F.~Dowker, S.~Johnston, and R.~D.~Sorkin, ``Hilbert Spaces from Path Integrals,'' \emph{J.\ Phys.\ A}\ \textbf{43}, 275302 (2010).
+\bibitem{Surya2019} S.~Surya, ``The Causal Set Approach to Quantum Gravity,'' \emph{Living Rev.\ Relativ.}\ \textbf{22}, 5 (2019).
+\bibitem{Wilson1974} K.~G.~Wilson, ``Confinement of Quarks,'' \emph{Phys.\ Rev.\ D}\ \textbf{10}, 2445--2459 (1974).
+\bibitem{DijkgraafWitten1990} R.~Dijkgraaf and E.~Witten, ``Topological Gauge Theories and Group Cohomology,'' \emph{Commun.\ Math.\ Phys.}\ \textbf{129}, 393--429 (1990).
+\bibitem{PonzanoRegge1968} G.~Ponzano and T.~Regge, ``Semiclassical Limit of Racah Coefficients,'' in \emph{Spectroscopic and Group Theoretical Methods in Physics}, ed.\ F.~Bloch (North-Holland, Amsterdam, 1968), pp.~1--58.
+\bibitem{Ooguri1992} H.~Ooguri, ``Topological Lattice Models in Four Dimensions,'' \emph{Mod.\ Phys.\ Lett.\ A}\ \textbf{7}, 2799--2810 (1992).
+\bibitem{Baez1998} J.~C.~Baez, ``Spin Foam Models,'' \emph{Class.\ Quantum Grav.}\ \textbf{15}, 1827--1858 (1998).
+\bibitem{Baez2000} J.~C.~Baez, ``An Introduction to Spin Foam Models of $BF$ Theory and Quantum Gravity,'' \emph{Lect.\ Notes Phys.}\ \textbf{543}, 25--93 (2000).
+\bibitem{BarrettCrane1998} J.~W.~Barrett and L.~Crane, ``Relativistic Spin Networks and Quantum Gravity,'' \emph{J.\ Math.\ Phys.}\ \textbf{39}, 3296--3302 (1998).
+\bibitem{EPRL2008} J.~Engle, E.~Livine, R.~Pereira, and C.~Rovelli, ``LQG Vertex with Finite Immirzi Parameter,'' \emph{Nucl.\ Phys.\ B}\ \textbf{799}, 136--149 (2008).
+\bibitem{Rovelli2004} C.~Rovelli, \emph{Quantum Gravity} (Cambridge University Press, Cambridge, 2004).
+\bibitem{Perez2013} A.~Perez, ``The Spin-Foam Approach to Quantum Gravity,'' \emph{Living Rev.\ Relativ.}\ \textbf{16}, 3 (2013).
+\bibitem{PeterWeyl1927} F.~Peter and H.~Weyl, ``Die Vollst\"andigkeit der primitiven Darstellungen einer geschlossenen kontinuierlichen Gruppe,'' \emph{Math.\ Ann.}\ \textbf{97}, 737--755 (1927).
+\bibitem{Serre1977} J.-P.~Serre, \emph{Linear Representations of Finite Groups} (Springer, New York, 1977).
+\bibitem{FultonHarris1991} W.~Fulton and J.~Harris, \emph{Representation Theory: A First Course} (Springer, New York, 1991).
+\bibitem{DelsarteGoethalsSeidel1977} P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel, ``Spherical Codes and Designs,'' \emph{Geom.\ Dedicata}\ \textbf{6}, 363--388 (1977).
+\bibitem{GrossAudenaertEisert2007} D.~Gross, K.~Audenaert, and J.~Eisert, ``Evenly Distributed Unitaries: On the Structure of Unitary Designs,'' \emph{J.\ Math.\ Phys.}\ \textbf{48}, 052104 (2007).
+\bibitem{Dankert2009} C.~Dankert, R.~Cleve, J.~Emerson, and E.~Livine, ``Exact and Approximate Unitary $2$-Designs and Their Application to Fidelity Estimation,'' \emph{Phys.\ Rev.\ A}\ \textbf{80}, 012304 (2009).
+\bibitem{RoyScott2009} A.~Roy and A.~J.~Scott, ``Unitary Designs and Codes,'' \emph{Des.\ Codes Cryptogr.}\ \textbf{53}, 13--31 (2009).
+\bibitem{Weingarten1978} D.~Weingarten, ``Asymptotic Behavior of Group Integrals in the Limit of Infinite Rank,'' \emph{J.\ Math.\ Phys.}\ \textbf{19}, 999--1001 (1978).
+\bibitem{Collins2003} B.~Collins, ``Moments and Cumulants of Polynomial Random Variables on Unitary Groups, the Itzykson--Zuber Integral, and Free Probability,'' \emph{Int.\ Math.\ Res.\ Not.}\ \textbf{2003}, 953--982 (2003).
+\bibitem{Connes1996} A.~Connes, ``Gravity Coupled with Matter and the Foundation of Non-Commutative Geometry,'' \emph{Commun.\ Math.\ Phys.}\ \textbf{182}, 155--176 (1996).
+\bibitem{ChamseddineConnes1997} A.~H.~Chamseddine and A.~Connes, ``The Spectral Action Principle,'' \emph{Commun.\ Math.\ Phys.}\ \textbf{186}, 731--750 (1997).
+\bibitem{ChamseddineConnesMarcolli2007} A.~H.~Chamseddine, A.~Connes, and M.~Marcolli, ``Gravity and the Standard Model with Neutrino Mixing,'' \emph{Adv.\ Theor.\ Math.\ Phys.}\ \textbf{11}, 991--1089 (2007).
+\bibitem{KeungMarciano1984} W.-Y.~Keung and W.~J.~Marciano, ``Higgs-Scalar Decays: $H \to W^\pm + X$,'' \emph{Phys.\ Rev.\ D}\ \textbf{30}, 248--250 (1984).
+\bibitem{Cahn1988} R.~N.~Cahn, ``The Higgs Boson,'' \emph{Rep.\ Prog.\ Phys.}\ \textbf{52}, 389--439 (1989).
+\bibitem{Djouadi2008} A.~Djouadi, ``The Anatomy of Electro-Weak Symmetry Breaking. I: The Higgs Boson in the Standard Model,'' \emph{Phys.\ Rep.}\ \textbf{457}, 1--216 (2008).
+\bibitem{LHCHWG2013} LHC Higgs Cross Section Working Group (S.~Heinemeyer \emph{et al.}), ``Handbook of LHC Higgs Cross Sections: 3. Higgs Properties,'' CERN-2013-004 (2013).
+\bibitem{PDG2024} Particle Data Group (S.~Navas \emph{et al.}), ``Review of Particle Physics,'' \emph{Phys.\ Rev.\ D}\ \textbf{110}, 030001 (2024).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24639033}{doi:10.5281/zenodo.24639033}.
+\bibitem{PaperII} H.~Joest, ``Numerical Poset Collider Simulations, 4D Aperiodic $600$-Cell Quasicrystals, and Kadanoff Renormalization on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24515067}{doi:10.5281/zenodo.24515067}.
+\bibitem{PaperIII} H.~Joest, ``The Causal Set Inverse Problem on $(P, \Gstar, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24544608}{doi:10.5281/zenodo.24544608}.
+\bibitem{PaperIV} H.~Joest, ``The Seven-Letter Word Calculus of the Standard Model on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+
+\end{thebibliography}
+
+\end{document}
