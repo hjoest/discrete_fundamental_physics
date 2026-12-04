@@ -72,16 +72,64 @@ const TH = {
   defCol: "#38bdf8"
 };
 
+function chargedLeptonMeta(baseId, plusId, sym, tex, name, antiName, genTag, baseCol) {
+  return {
+    [baseId]: [`Left-Handed ${name} (${sym}⁻_L, ${genTag})`, `${sym}⁻_L`, `${tex}^-_L`, baseCol],
+    [plusId]: [`Right-Handed ${antiName} (${sym}⁺_R, ${genTag})`, `${sym}⁺_R`, `${tex}^+_R`, "#f472b6"],
+    [`${baseId}_R`]: [`Right-Handed ${name} (${sym}⁻_R, ${genTag})`, `${sym}⁻_R`, `${tex}^-_R`, "#818cf8"],
+    [`${plusId}_L`]: [`Left-Handed ${antiName} (${sym}⁺_L, ${genTag})`, `${sym}⁺_L`, `${tex}^+_L`, "#fb7185"],
+    [`${baseId}_boosted`]: [`Boosted Left-Handed ${name} (${sym}⁻*_L, Shell 2)`, `${sym}⁻*_L`, `${tex}^{-*}_L`, "#a78bfa"],
+    [`${plusId}_boosted`]: [`Boosted Right-Handed ${antiName} (${sym}⁺*_R, Shell 2)`, `${sym}⁺*_R`, `${tex}^{+*}_R`, "#f9a8d4"],
+    [`${baseId}_R_boosted`]: [`Boosted Right-Handed ${name} (${sym}⁻*_R, Shell 2)`, `${sym}⁻*_R`, `${tex}^{-*}_R`, "#6366f1"],
+    [`${plusId}_L_boosted`]: [`Boosted Left-Handed ${antiName} (${sym}⁺*_L, Shell 2)`, `${sym}⁺*_L`, `${tex}^{+*}_L`, "#fda4af"]
+  };
+}
+
+function neutrinoMeta(baseId, sym, tex, name, baseCol, antiCol, boostCol, antiBoostCol) {
+  return {
+    [baseId]: [`Left-Handed ${name} Neutrino (ν_${sym}_L)`, `ν_${sym}_L`, `\\nu_{${tex},L}`, baseCol],
+    [`anti_${baseId}`]: [`Right-Handed ${name} Antineutrino (ν̄_${sym}_R)`, `ν̄_${sym}_R`, `\\bar{\\nu}_{${tex},R}`, antiCol],
+    [`${baseId}_R`]: [`Right-Handed ${name} Neutrino (ν_${sym}_R)`, `ν_${sym}_R`, `\\nu_{${tex},R}`, "#818cf8"],
+    [`anti_${baseId}_L`]: [`Left-Handed ${name} Antineutrino (ν̄_${sym}_L)`, `ν̄_${sym}_L`, `\\bar{\\nu}_{${tex},L}`, "#c4b5fd"],
+    [`${baseId}_boosted`]: [`Boosted Left-Handed ${name} Neutrino (ν_${sym}*_L, Shell 2)`, `ν_${sym}*_L`, `\\nu^*_{${tex},L}`, boostCol],
+    [`anti_${baseId}_boosted`]: [`Boosted Right-Handed ${name} Antineutrino (ν̄_${sym}*_R, Shell 2)`, `ν̄_${sym}*_R`, `\\bar{\\nu}^*_{${tex},R}`, antiBoostCol],
+    [`${baseId}_R_boosted`]: [`Boosted Right-Handed ${name} Neutrino (ν_${sym}*_R, Shell 2)`, `ν_${sym}*_R`, `\\nu^*_{${tex},R}`, "#6366f1"],
+    [`anti_${baseId}_L_boosted`]: [`Boosted Left-Handed ${name} Antineutrino (ν̄_${sym}*_L, Shell 2)`, `ν̄_${sym}*_L`, `\\bar{\\nu}^*_{${tex},L}`, "#a5b4fc"]
+  };
+}
+
 function quarkFlavorMeta(flav, symBar, name, antiName, genTag, qPos, qNeg) {
   const gTag = genTag ? `, ${genTag}` : "";
-  return {
-    [`quark_${flav}R`]: [`${name} Quark ${flav}_R (Color Red${gTag}, Q = ${qPos})`, `${flav}_R`, `${flav}_R`, "#f87171"],
-    [`quark_${flav}G`]: [`${name} Quark ${flav}_G (Color Green${gTag}, Q = ${qPos})`, `${flav}_G`, `${flav}_G`, "#4ade80"],
-    [`quark_${flav}B`]: [`${name} Quark ${flav}_B (Color Blue${gTag}, Q = ${qPos})`, `${flav}_B`, `${flav}_B`, "#60a5fa"],
-    [`antiquark_${flav}R`]: [`${antiName} Quark ${symBar}_R (Anti-Red${gTag}, Q = ${qNeg})`, `${symBar}_R`, `\\bar{${flav}}_R`, "#fb7185"],
-    [`antiquark_${flav}G`]: [`${antiName} Quark ${symBar}_G (Anti-Green${gTag}, Q = ${qNeg})`, `${symBar}_G`, `\\bar{${flav}}_G`, "#86efac"],
-    [`antiquark_${flav}B`]: [`${antiName} Quark ${symBar}_B (Anti-Blue${gTag}, Q = ${qNeg})`, `${symBar}_B`, `\\bar{${flav}}_B`, "#93c5fd"]
-  };
+  const colors = [
+    ["R", "Red", "#f87171", "#fb7185"],
+    ["G", "Green", "#4ade80", "#86efac"],
+    ["B", "Blue", "#60a5fa", "#93c5fd"]
+  ];
+  const modes = [
+    ["", "", "L", "R", "", "", ""],
+    ["_R", "_L", "R", "L", "Right-Handed ", "Left-Handed ", ""],
+    ["_boosted", "_boosted", "L", "R", "Boosted ", "Boosted ", "*"],
+    ["_R_boosted", "_L_boosted", "R", "L", "Boosted Right-Handed ", "Boosted Left-Handed ", "*"]
+  ];
+  const out = {};
+  for (const [qSuf, aqSuf, qCh, aqCh, qPre, aqPre, star] of modes) {
+    const shTag = star ? ", Shell 2" : "";
+    for (const [c, cName, qCol, aqCol] of colors) {
+      out[`quark_${flav}${c}${qSuf}`] = [
+        `${qPre}${name} Quark ${flav}${star}_${c}${qCh} (Color ${cName}${gTag}${shTag}, Q = ${qPos})`,
+        `${flav}${star}_${c}${qCh}`,
+        `${flav}${star ? "^*" : ""}_{${c},${qCh}}`,
+        qCol
+      ];
+      out[`antiquark_${flav}${c}${aqSuf}`] = [
+        `${aqPre}${antiName} Quark ${symBar}${star}_${c}${aqCh} (Anti-${cName}${gTag}${shTag}, Q = ${qNeg})`,
+        `${symBar}${star}_${c}${aqCh}`,
+        `\\bar{${flav}}${star ? "^*" : ""}_{${c},${aqCh}}`,
+        aqCol
+      ];
+    }
+  }
+  return out;
 }
 
 // Particle display metadata: [name, symbol, symbolTex, color]
@@ -99,27 +147,12 @@ const SP_EN = {
   w_plus: ["Weak Boson W⁺ (Q = +1, Y = 0)", "W⁺", "W^+", "#2dd4bf"],
   w_minus: ["Weak Boson W⁻ (Q = −1, Y = 0)", "W⁻", "W^-", "#a855f7"],
   z_boson: ["Weak Boson Z⁰ (Q = 0, Y = 0)", "Z⁰", "Z^0", "#e879f9"],
-  electron: ["Electron (e⁻, Gen 1)", "e⁻", "e^-", "#38bdf8"],
-  positron: ["Positron (e⁺, Gen 1)", "e⁺", "e^+", "#f472b6"],
-  electron_boosted: ["Boosted Electron (e⁻, Shell 2)", "e⁻*", "e^-_{\\mathrm{boost}}", "#a78bfa"],
-  electron_R: ["Right-Handed Electron (e⁻_R)", "e⁻_R", "e^-_R", "#818cf8"],
-  muon: ["Muon (μ⁻, Gen 2)", "μ⁻", "\\mu^-", "#60a5fa"],
-  muon_plus: ["Antimuon (μ⁺, Gen 2)", "μ⁺", "\\mu^+", "#f472b6"],
-  muon_boosted: ["Boosted Muon (μ⁻, Shell 2)", "μ⁻*", "\\mu^-_{\\mathrm{boost}}", "#a78bfa"],
-  muon_R: ["Right-Handed Muon (μ⁻_R)", "μ⁻_R", "\\mu^-_R", "#818cf8"],
-  tau: ["Tau Lepton (τ⁻, Gen 3)", "τ⁻", "\\tau^-", "#3b82f6"],
-  tau_plus: ["Antitau Lepton (τ⁺, Gen 3)", "τ⁺", "\\tau^+", "#f472b6"],
-  tau_boosted: ["Boosted Tau (τ⁻, Shell 2)", "τ⁻*", "\\tau^-_{\\mathrm{boost}}", "#a78bfa"],
-  tau_R: ["Right-Handed Tau (τ⁻_R)", "τ⁻_R", "\\tau^-_R", "#818cf8"],
-  nu_e: ["Electron Neutrino (ν_e)", "ν_e", "\\nu_e", "#67e8f9"],
-  anti_nu_e: ["Electron Antineutrino (ν̄_e)", "ν̄_e", "\\bar{\\nu}_e", "#a5f3fc"],
-  nu_e_boosted: ["Boosted Electron Neutrino (ν_e, Shell 2)", "ν_e*", "\\nu_{e,\\mathrm{boost}}", "#22d3ee"],
-  nu_mu: ["Muon Neutrino (ν_μ)", "ν_μ", "\\nu_\\mu", "#22d3ee"],
-  anti_nu_mu: ["Muon Antineutrino (ν̄_μ)", "ν̄_μ", "\\bar{\\nu}_\\mu", "#a5f3fc"],
-  nu_mu_boosted: ["Boosted Muon Neutrino (ν_μ, Shell 2)", "ν_μ*", "\\nu_{\\mu,\\mathrm{boost}}", "#0ea5e9"],
-  nu_tau: ["Tau Neutrino (ν_τ)", "ν_τ", "\\nu_\\tau", "#06b6d4"],
-  anti_nu_tau: ["Tau Antineutrino (ν̄_τ)", "ν̄_τ", "\\bar{\\nu}_\\tau", "#cffafe"],
-  nu_tau_boosted: ["Boosted Tau Neutrino (ν_τ, Shell 2)", "ν_τ*", "\\nu_{\\tau,\\mathrm{boost}}", "#0284c7"],
+  ...chargedLeptonMeta("electron", "positron", "e", "e", "Electron", "Positron", "Gen 1", "#38bdf8"),
+  ...chargedLeptonMeta("muon", "muon_plus", "μ", "\\mu", "Muon", "Antimuon", "Gen 2", "#60a5fa"),
+  ...chargedLeptonMeta("tau", "tau_plus", "τ", "\\tau", "Tau Lepton", "Antitau Lepton", "Gen 3", "#3b82f6"),
+  ...neutrinoMeta("nu_e", "e", "e", "Electron", "#67e8f9", "#a5f3fc", "#22d3ee", "#bae6fd"),
+  ...neutrinoMeta("nu_mu", "μ", "\\mu", "Muon", "#22d3ee", "#a5f3fc", "#0ea5e9", "#7dd3fc"),
+  ...neutrinoMeta("nu_tau", "τ", "\\tau", "Tau", "#06b6d4", "#cffafe", "#0284c7", "#67e8f9"),
   ...quarkFlavorMeta("u", "ū", "Up", "Antiup", "", "+2/3", "−2/3"),
   ...quarkFlavorMeta("d", "d̄", "Down", "Antidown", "", "−1/3", "+1/3"),
   ...quarkFlavorMeta("c", "c̄", "Charm", "Anticharm", "Gen 2", "+2/3", "−2/3"),
@@ -128,8 +161,12 @@ const SP_EN = {
   ...quarkFlavorMeta("b", "b̄", "Bottom", "Antibottom", "Gen 3", "−1/3", "+1/3"),
   proton: ["Proton p (uud Baryon, Q = +1)", "p", "p", "#ef4444"],
   antiproton: ["Antiproton p̄ (ūūd̄, Q = −1)", "p̄", "\\bar{p}", "#fca5a5"],
+  proton_boosted: ["Boosted Proton p* (Shell 2, Q = +1)", "p*", "p^*", "#f87171"],
+  antiproton_boosted: ["Boosted Antiproton p̄* (Shell 2, Q = −1)", "p̄*", "\\bar{p}^*", "#fecaca"],
   neutron: ["Neutron n (udd Baryon, Q = 0)", "n", "n", "#94a3b8"],
   antineutron: ["Antineutron n̄ (ūd̄d̄, Q = 0)", "n̄", "\\bar{n}", "#cbd5e1"],
+  neutron_boosted: ["Boosted Neutron n* (Shell 2, Q = 0)", "n*", "n^*", "#64748b"],
+  antineutron_boosted: ["Boosted Antineutron n̄* (Shell 2, Q = 0)", "n̄*", "\\bar{n}^*", "#e2e8f0"],
   pion_plus: ["Charged Pion π⁺ (ud̄ Meson, Q = +1)", "π⁺", "\\pi^+", "#fb7185"],
   pion_minus: ["Charged Pion π⁻ (dū Meson, Q = −1)", "π⁻", "\\pi^-", "#38bdf8"],
   pion_0: ["Neutral Pion π⁰ (uū/dd̄ Meson, Q = 0)", "π⁰", "\\pi^0", "#e2e8f0"],
@@ -138,7 +175,8 @@ const SP_EN = {
   kaon_0: ["Neutral Kaon K⁰ (ds̄ Meson, Q = 0)", "K⁰", "K^0", "#2dd4bf"],
   antikaon_0: ["Neutral Antikaon K̄⁰ (sd̄ Meson, Q = 0)", "K̄⁰", "\\bar{K}^0", "#c084fc"],
   higgs_00: ["Light SM Higgs h⁰ (125.7 GeV)", "h⁰", "h^0", "#34d399"],
-  higgs_01: ["Chiral Flavon-Higgs H_e(0,1)", "H_e(0,1)", "H_e(0,1)", "#10b981"],
+  higgs_01: ["Chiral Flavon-Higgs H_e(0,1)", "H_e", "H_e", "#10b981"],
+  higgs_01_bar: ["Conjugate Flavon-Higgs H_e†", "H_e†", "H_e^\\dagger", "#059669"],
   heavy_higgs_A0: ["Heavy 2HDM Pseudoscalar Higgs A⁰ (2.46 TeV)", "A⁰", "A^0", "#059669"],
   heavy_higgs_H0: ["Heavy 2HDM Scalar Higgs H⁰ (2.46 TeV)", "H⁰", "H^0", "#14b8a6"],
   heavy_higgs_plus: ["Charged 2HDM Higgs H⁺ (2.46 TeV)", "H⁺", "H^+", "#2dd4bf"],

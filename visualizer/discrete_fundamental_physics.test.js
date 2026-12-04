@@ -194,8 +194,8 @@ test("Species dictionary integrity, 24-gluon color octet, and mass hierarchy", (
     };
   })()`);
 
-  assert.equal(res.total, 90);
-  assert.equal(res.nonGluon, 82);
+  assert.equal(res.total, 230);
+  assert.equal(res.nonGluon, 222);
   assert.equal(res.gluonOctet, 24);
   assert.deepEqual(res.badMeta, []);
   assert.equal(res.masslessOk, true);
@@ -383,7 +383,7 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-b
     return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
   })()`);
   assert.ok(upFlipChannels.some(r => r.includes("w_plus") && r.includes("quark_dG")));
-  const upFlipColors = new Set(upFlipChannels.flat().filter(id => id.startsWith("quark_u")));
+  const upFlipColors = new Set(upFlipChannels.flat().filter(id => /^quark_u[RGB]$/.test(id)));
   assert.deepEqual([...upFlipColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
 });
 
@@ -659,47 +659,105 @@ test("Exact quark weak-isospin rule u_C = F*d_C yields p = u_R*d_G*u_B != n = d_
   assert.equal(res.pFusion, true);
 });
 
-test("Uniform 3-generation lepton symmetry: [l-, l+, l-*, l-_R] and [nu, anti_nu, nu*] across e, mu, tau", () => {
+test("Full CPT x chirality x Shell-2 closure across leptons, neutrinos, quarks, nucleons, and H_e", () => {
   const res = evalIn(`(() => {
     const D = PARTICLE_DICTIONARY;
     const uniqueTuples = new Set(ALL_SPECIES_LIST.map(sp => sp.baseTuple.join(","))).size;
     const gens = [
-      { l: "electron", lp: "positron", lb: "electron_boosted", lr: "electron_R", nu: "nu_e", an: "anti_nu_e", nub: "nu_e_boosted", prevL: "tau" },
-      { l: "muon", lp: "muon_plus", lb: "muon_boosted", lr: "muon_R", nu: "nu_mu", an: "anti_nu_mu", nub: "nu_mu_boosted", prevL: "electron" },
-      { l: "tau", lp: "tau_plus", lb: "tau_boosted", lr: "tau_R", nu: "nu_tau", an: "anti_nu_tau", nub: "nu_tau_boosted", prevL: "muon" }
+      { l: "electron", lp: "positron", nu: "nu_e", prevL: "tau" },
+      { l: "muon", lp: "muon_plus", nu: "nu_mu", prevL: "electron" },
+      { l: "tau", lp: "tau_plus", nu: "nu_tau", prevL: "muon" }
     ];
-    const checks = gens.map(g => {
-      const l = D[g.l], lp = D[g.lp], lb = D[g.lb], lr = D[g.lr];
-      const nu = D[g.nu], an = D[g.an], nub = D[g.nub], prevL = D[g.prevL];
-      const yukawaExact = eqGStar(mulGStar(D.higgs_01.baseTuple, prevL.baseTuple), lr.baseTuple);
-      const comptonProd = mulGStar(D.photon.baseTuple, lb.baseTuple);
-      const comptonExact = l.orbitSet.has(comptonProd[0]) &&
-        comptonProd[1] === l.c2 && comptonProd[2] === l.c3 && comptonProd[3] === l.c4;
+    const hasBoostAbsorb = (boson, boosted, target, rightBoson) => boson.orbitG1.some(r => {
+      const b = [r, boson.c2, 0, 0];
+      const prod = rightBoson ? mulGStar(boosted.baseTuple, b) : mulGStar(b, boosted.baseTuple);
+      return target.orbitSet.has(prod[0]) && prod[1] === target.c2 && prod[2] === target.c3 && prod[3] === target.c4;
+    });
+    const isCptPair = (a, b) =>
+      eqGStar(mulGStar(a.baseTuple, b.baseTuple), [0, 0, 0, 0]) &&
+      a.qEm3 + b.qEm3 === 0 && a.bl3 + b.bl3 === 0 &&
+      Math.abs(a.t3L + b.t3L) < 1e-12 && Math.abs(a.yCharge + b.yCharge) < 1e-12;
+
+    const leptonChecks = gens.map(g => {
+      const lL = D[g.l], pR = D[g.lp];
+      const lR = D[g.l + "_R"], pL = D[g.lp + "_L"];
+      const lLb = D[g.l + "_boosted"], pRb = D[g.lp + "_boosted"];
+      const lRb = D[g.l + "_R_boosted"], pLb = D[g.lp + "_L_boosted"];
+      const nuL = D[g.nu], anR = D["anti_" + g.nu];
+      const nuR = D[g.nu + "_R"], anL = D["anti_" + g.nu + "_L"];
+      const nuLb = D[g.nu + "_boosted"], anRb = D["anti_" + g.nu + "_boosted"];
+      const nuRb = D[g.nu + "_R_boosted"], anLb = D["anti_" + g.nu + "_L_boosted"];
+      const prevL = D[g.prevL];
+
+      const cptOk =
+        isCptPair(lL, pR) && isCptPair(lR, pL) && isCptPair(lLb, pRb) && isCptPair(lRb, pLb) &&
+        isCptPair(nuL, anR) && isCptPair(nuR, anL) && isCptPair(nuLb, anRb) && isCptPair(nuRb, anLb);
+      const yukawaExact =
+        eqGStar(mulGStar(D.higgs_01.baseTuple, prevL.baseTuple), lR.baseTuple) &&
+        eqGStar(mulGStar(D.higgs_01_bar.baseTuple, lR.baseTuple), prevL.baseTuple);
+      const comptonOk =
+        hasBoostAbsorb(D.photon, lLb, lL, false) && hasBoostAbsorb(D.photon, pRb, pR, true) &&
+        hasBoostAbsorb(D.photon, lRb, lR, false) && hasBoostAbsorb(D.photon, pLb, pL, true) &&
+        hasBoostAbsorb(D.graviton, nuLb, nuL, false) && hasBoostAbsorb(D.graviton, anRb, anR, true) &&
+        hasBoostAbsorb(D.graviton, nuRb, nuR, false) && hasBoostAbsorb(D.graviton, anLb, anL, true);
       const comptonWeak = solveCayleyVertexFactorizations([
         { species: D.photon, tuple: D.photon.baseTuple, kin: computeBeamKinematics(D.photon, 60) },
-        { species: lb, tuple: lb.baseTuple, kin: computeBeamKinematics(lb, 60) }
+        { species: lLb, tuple: lLb.baseTuple, kin: computeBeamKinematics(lLb, 60) }
       ]).factorizations.some(f => {
         const ids = f.rays[0].map(r => r.species.id);
-        return ids.includes("w_minus") && ids.includes(g.nub);
+        return ids.includes("w_minus") && ids.includes(g.nu + "_boosted");
       });
-      const massesEqual =
-        Math.abs(l.restMassGeV - lp.restMassGeV) < 1e-12 &&
-        Math.abs(l.restMassGeV - lb.restMassGeV) < 1e-12 &&
-        Math.abs(l.restMassGeV - lr.restMassGeV) < 1e-12 &&
-        Math.abs(nu.restMassGeV - an.restMassGeV) < 1e-18 &&
-        Math.abs(nu.restMassGeV - nub.restMassGeV) < 1e-18;
-      return { l: g.l, yukawaExact, comptonExact, comptonWeak, massesEqual };
+      const chargedMassesOk = [pR, lR, pL, lLb, pRb, lRb, pLb].every(sp => Math.abs(sp.restMassGeV - lL.restMassGeV) < 1e-12);
+      const nuMassesOk = [anR, nuR, anL, nuLb, anRb, nuRb, anLb].every(sp => Math.abs(sp.restMassGeV - nuL.restMassGeV) < 1e-18);
+      return { l: g.l, cptOk, yukawaExact, comptonOk, comptonWeak, chargedMassesOk, nuMassesOk };
     });
-    return { uniqueTuples, total: ALL_SPECIES_LIST.length, checks };
+
+    const quarkChecks = ["u", "d", "c", "s", "t", "b"].map(f => {
+      const mRef = D["quark_" + f + "R"].restMassGeV;
+      let cptOk = true, comptonOk = true, massesOk = true;
+      for (const col of ["R", "G", "B"]) {
+        const qL = D["quark_" + f + col], aqR = D["antiquark_" + f + col];
+        const qR = D["quark_" + f + col + "_R"], aqL = D["antiquark_" + f + col + "_L"];
+        const qLb = D["quark_" + f + col + "_boosted"], aqRb = D["antiquark_" + f + col + "_boosted"];
+        const qRb = D["quark_" + f + col + "_R_boosted"], aqLb = D["antiquark_" + f + col + "_L_boosted"];
+        if (!(isCptPair(qL, aqR) && isCptPair(qR, aqL) && isCptPair(qLb, aqRb) && isCptPair(qRb, aqLb))) cptOk = false;
+        if (!(hasBoostAbsorb(D.photon, qLb, qL, false) && hasBoostAbsorb(D.photon, aqRb, aqR, true) &&
+              hasBoostAbsorb(D.photon, qRb, qR, false) && hasBoostAbsorb(D.photon, aqLb, aqL, true))) comptonOk = false;
+        if (![qL, aqR, qR, aqL, qLb, aqRb, qRb, aqLb].every(sp => Math.abs(sp.restMassGeV - mRef) < 1e-12)) massesOk = false;
+      }
+      return { f, cptOk, comptonOk, massesOk };
+    });
+
+    const nucleonHiggsOk =
+      isCptPair(D.proton, D.antiproton) && isCptPair(D.proton_boosted, D.antiproton_boosted) &&
+      isCptPair(D.neutron, D.antineutron) && isCptPair(D.neutron_boosted, D.antineutron_boosted) &&
+      isCptPair(D.higgs_01, D.higgs_01_bar) &&
+      hasBoostAbsorb(D.photon, D.proton_boosted, D.proton, false) &&
+      hasBoostAbsorb(D.photon, D.antiproton_boosted, D.antiproton, true) &&
+      hasBoostAbsorb(D.graviton, D.neutron_boosted, D.neutron, false) &&
+      hasBoostAbsorb(D.graviton, D.antineutron_boosted, D.antineutron, true) &&
+      Math.abs(D.proton_boosted.restMassGeV - D.proton.restMassGeV) < 1e-12 &&
+      Math.abs(D.neutron_boosted.restMassGeV - D.neutron.restMassGeV) < 1e-12 &&
+      Math.abs(D.higgs_01_bar.restMassGeV - D.higgs_01.restMassGeV) < 1e-12;
+
+    return { uniqueTuples, total: ALL_SPECIES_LIST.length, leptonChecks, quarkChecks, nucleonHiggsOk };
   })()`);
 
   assert.equal(res.uniqueTuples, res.total);
-  for (const c of res.checks) {
-    assert.equal(c.yukawaExact, true, `${c.l}: H_e * prevL must equal l_R`);
-    assert.equal(c.comptonExact, true, `${c.l}: photon * l_boosted must lie in l orbit`);
-    assert.equal(c.comptonWeak, true, `${c.l}: photon + l_boosted must open W^- + nu_boosted`);
-    assert.equal(c.massesEqual, true, `${c.l}: all generation variants must share exact rest mass`);
+  for (const c of res.leptonChecks) {
+    assert.equal(c.cptOk, true, `${c.l}: all 8 lepton/neutrino pairs must satisfy exact CPT inversion`);
+    assert.equal(c.yukawaExact, true, `${c.l}: H_e and H_e_bar must invert Yukawa chirality flips`);
+    assert.equal(c.comptonOk, true, `${c.l}: all boosted leptons/neutrinos must absorb photon/graviton to Shell 1`);
+    assert.equal(c.comptonWeak, true, `${c.l}: photon + l-_L* must open W^- + nu*`);
+    assert.equal(c.chargedMassesOk, true, `${c.l}: all 8 charged lepton states must share exact rest mass`);
+    assert.equal(c.nuMassesOk, true, `${c.l}: all 8 neutrino states must share exact rest mass`);
   }
+  for (const q of res.quarkChecks) {
+    assert.equal(q.cptOk, true, `quark ${q.f}: all 12 CPT pairs must satisfy exact inversion`);
+    assert.equal(q.comptonOk, true, `quark ${q.f}: all 12 boosted quark/antiquark states must absorb photon to Shell 1`);
+    assert.equal(q.massesOk, true, `quark ${q.f}: all 24 states must share exact rest mass`);
+  }
+  assert.equal(res.nucleonHiggsOk, true, "Boosted nucleons and H_e_bar failed CPT/boost/mass checks");
 });
 
 // ---------------------------------------------------------------------------
@@ -713,14 +771,17 @@ test("visualizer/index.html inline scripts compile cleanly and SM tiles match PA
     assert.doesNotThrow(() => new vm.Script(m[1], { filename: `index-inline-${idx}.js` }));
   });
 
-  const start = html.indexOf("const SM_MAIN_TILES");
+  const start = html.indexOf("function quarkTileGroups");
   const end = html.indexOf("function fmtPlainMass");
   assert.ok(start > 0 && end > start, "Could not locate SM_MAIN_TILES / SM_HADRON_TILES block");
   const tilesBlock = html.slice(start, end);
-  const tileIds = [...tilesBlock.matchAll(/\["([a-z0-9_A-Z]+)",\s*"[^"]+"\]/g)].map(m => m[1]);
+  const tileIds = vm.runInNewContext(
+    `${tilesBlock}\n[...SM_MAIN_TILES, ...SM_HADRON_TILES].flatMap(t => (t.groups ? t.groups.flatMap(g => g.variants) : t.variants).map(v => v[0]))`
+  );
   const dictIds = evalIn("Object.keys(PARTICLE_DICTIONARY)");
 
   assert.equal(tileIds.length, dictIds.length, "Every cataloged species should appear once in SM tiles");
+  assert.equal(new Set(tileIds).size, dictIds.length, "SM tiles should have no duplicate species IDs");
   for (const id of tileIds) {
     assert.ok(dictIds.includes(id), `SM tile references unknown species ID: ${id}`);
   }
