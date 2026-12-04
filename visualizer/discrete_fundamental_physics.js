@@ -1226,47 +1226,60 @@ function solveCayleyVertexFactorizations(incomingStates) {
       }));
     }
 
-    if (mIn > 0 && PARTICLE_DICTIONARY.anti_nu_e) {
-      const C = PARTICLE_DICTIONARY.anti_nu_e;
-      const t2_AB = G2.mul[t2][G2.inv[C.c2]];
-      const t3_AB = G3.mul[t3][G3.inv[C.c3]];
-      const t4_AB = G4.mul[t4][G4.inv[C.c4]];
-      for (let i = 0; i < NON_GLUON_SPECIES_LIST.length; i++) {
-        const A = NON_GLUON_SPECIES_LIST[i];
-        if (A.id === st.species.id) continue;
-        for (let j = i; j < NON_GLUON_SPECIES_LIST.length; j++) {
-          const B = NON_GLUON_SPECIES_LIST[j];
-          if (B.id === st.species.id) continue;
-          if ((A.restMassGeV + B.restMassGeV + C.restMassGeV) >= mIn) continue;
-          if (!conservesAdditiveCharges([A, B, C]) || !conservesSpin2I([A, B, C])) continue;
-          const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
-          const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
-          if (!matchAB && !matchBA) continue;
-          const first = matchAB ? A : B;
-          const second = matchAB ? B : A;
-          const validTriples = [];
-          for (let k = 0; k < Math.min(6, C.orbitG1.length); k++) {
-            const c1_C = C.orbitG1[k];
-            const t1_AB = G1.mul[t1][G1.inv[c1_C]];
-            for (const a1 of first.orbitG1) {
-              const b1 = G1.mul[G1.inv[a1]][t1_AB];
-              if (second.orbitSet.has(b1)) {
-                validTriples.push([
-                  { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
-                  { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] },
-                  { species: C, c1: c1_C, tuple: [c1_C, C.c2, C.c3, C.c4] }
-                ]);
-                if (validTriples.length >= 12) break;
+    if (mIn > 0) {
+      // 1b. General exothermic 3-body decays A * B * C === h_in across all lighter species
+      // (automatically finds n -> e- p anti_nu_e, nbar -> e+ pbar nu_e, mu- -> e- anti_nu_e nu_mu, tau decays, etc.)
+      const parentIsColorSinglet = !G2_IS_COLOR_TRIPLET[t2];
+      const lightList = NON_GLUON_SPECIES_LIST.filter(sp =>
+        sp.id !== st.species.id &&
+        sp.restMassGeV < mIn &&
+        (!parentIsColorSinglet || !G2_IS_COLOR_TRIPLET[sp.c2])
+      );
+      const seenDecay3 = new Set();
+      for (let kIdx = 0; kIdx < lightList.length; kIdx++) {
+        const C = lightList[kIdx];
+        const mRem = mIn - C.restMassGeV;
+        const t2_AB = G2.mul[t2][G2.inv[C.c2]];
+        const t3_AB = G3.mul[t3][G3.inv[C.c3]];
+        const t4_AB = G4.mul[t4][G4.inv[C.c4]];
+        for (let i = 0; i < lightList.length; i++) {
+          const A = lightList[i];
+          if (A.restMassGeV >= mRem) continue;
+          for (let j = i; j < lightList.length; j++) {
+            const B = lightList[j];
+            if ((A.restMassGeV + B.restMassGeV) >= mRem) continue;
+            const dKey = [A.id, B.id, C.id].sort().join("+");
+            if (seenDecay3.has(dKey)) continue;
+            if (!conservesAdditiveCharges([A, B, C]) || !conservesSpin2I([A, B, C])) continue;
+            const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
+            const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
+            if (!matchAB && !matchBA) continue;
+            const first = matchAB ? A : B;
+            const second = matchAB ? B : A;
+            const validTriples = [];
+            for (const c1_C of C.orbitG1) {
+              const t1_AB = G1.mul[t1][G1.inv[c1_C]];
+              for (const a1 of first.orbitG1) {
+                const b1 = G1.mul[G1.inv[a1]][t1_AB];
+                if (second.orbitSet.has(b1)) {
+                  validTriples.push([
+                    { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
+                    { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] },
+                    { species: C, c1: c1_C, tuple: [c1_C, C.c2, C.c3, C.c4] }
+                  ]);
+                  if (validTriples.length >= 12) break;
+                }
               }
+              if (validTriples.length >= 12) break;
             }
-            if (validTriples.length >= 12) break;
-          }
-          if (validTriples.length > 0) {
-            decayFactorizations.push({
-              label: T.d3(first.symbol, second.symbol, C.symbol, validTriples.length),
-              labelTex: T.d3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
-              rays: validTriples
-            });
+            if (validTriples.length > 0) {
+              seenDecay3.add(dKey);
+              decayFactorizations.push({
+                label: T.d3(first.symbol, second.symbol, C.symbol, validTriples.length),
+                labelTex: T.d3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
+                rays: validTriples
+              });
+            }
           }
         }
       }
@@ -1350,14 +1363,18 @@ function solveCayleyVertexFactorizations(incomingStates) {
     formatLabelTex: T.p2Tex
   }));
 
-  // C. If 3 incoming particles (or if <= 2 two-body factorizations were found, e.g. p + p collisions)
-  if (incomingStates.length === 3 || factorizations.length <= 2) {
+  // C. If 3 incoming particles (or if <= 4 two-body factorizations were found, e.g. p + p or n + n collisions)
+  if (incomingStates.length === 3 || factorizations.length <= 4) {
     const candidateBosons = [
       PARTICLE_DICTIONARY.higgs_00,
       PARTICLE_DICTIONARY.w_plus,
+      PARTICLE_DICTIONARY.w_minus,
       PARTICLE_DICTIONARY.z_boson,
       PARTICLE_DICTIONARY.photon,
-      PARTICLE_DICTIONARY.gluon_10
+      PARTICLE_DICTIONARY.gluon_10,
+      PARTICLE_DICTIONARY.pion_0,
+      PARTICLE_DICTIONARY.pion_plus,
+      PARTICLE_DICTIONARY.pion_minus
     ].filter(Boolean);
     const seenTripleKeys = new Set();
     const emitTriple = (first, second, C, keyOverride) => {
