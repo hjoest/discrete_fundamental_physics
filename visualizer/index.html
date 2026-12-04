@@ -2589,7 +2589,7 @@
       const bl3 = Math.round((baryon - lepton) * 3);
       const tuple = [c1, c2, c3, c4];
       const ord = orderGStar(tuple);
-      const massGeV = deriveMassGeVFromGStarTuple(tuple, Math.abs(qEm3) === 2);
+      const massGeV = deriveMassGeVFromGStarTuple(tuple);
       const jAb = kirchhoffCurrent(tuple);
       const clsTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
       const k1 = G1_CAYLEY_KERNEL[c1];

@@ -519,8 +519,9 @@ function kirchhoffCurrent(g) {
 // 3. SINGLE-ANCHOR MASS DERIVATION FROM M_Z = 91.1876 GeV & G_* GROUP ORDERS
 const M_Z_ANCHOR_GEV = 91.1876;
 
-// Build the normal color Heisenberg subgroup H_c = <u_c, v_c> in G_2 purely from G2.mul
+// Build the normal color Heisenberg subgroup H_c = <u_c, v_c> and up-type quark cosets F*P*H_c U (F*P*H_c)^-1
 const G2_IS_IN_HC = new Uint8Array(G2.order);
+const G2_IS_UP_QUARK = new Uint8Array(G2.order);
 (function buildColorHeisenbergSubgroupFromCayley() {
   const q = [0];
   G2_IS_IN_HC[0] = 1;
@@ -530,6 +531,13 @@ const G2_IS_IN_HC = new Uint8Array(G2.order);
       const nxt = G2.mul[cur][gen];
       if (!G2_IS_IN_HC[nxt]) { G2_IS_IN_HC[nxt] = 1; q.push(nxt); }
     }
+  }
+  const fp = G2.mul[id_F][id_P];
+  for (let h = 0; h < G2.order; h++) {
+    if (!G2_IS_IN_HC[h]) continue;
+    const x = G2.mul[fp][h];
+    G2_IS_UP_QUARK[x] = 1;
+    G2_IS_UP_QUARK[G2.inv[x]] = 1;
   }
 })();
 
@@ -569,7 +577,7 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const sin2_tw_MZ = a2_inv_MZ / alpha_em_inv_MZ;
   const cos2_tw_MZ = 1.0 - sin2_tw_MZ;
 
-  // 3. Electroweak VEV v_ew, W mass M_W, Top mass m_t, light Higgs m_h0, Bottom mass m_b
+  // 3. Electroweak VEV v_ew, W mass M_W, Top mass m_t, Bottom mass m_b, 1-loop WIMP splitting
   const e_sq = (4.0 * Math.PI) / alpha_em_inv_MZ;
   const g2_sq = e_sq / sin2_tw_MZ;
   const gy_sq = e_sq / cos2_tw_MZ;
@@ -579,16 +587,60 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const cos2Beta = (1.0 - tanBeta * tanBeta) / (1.0 + tanBeta * tanBeta);
   const M_Hpm = Math.hypot(M_A0, M_W);
   const M_H0 = Math.hypot(M_A0, M_Z_ANCHOR_GEV * cos2Beta);
+  const alpha_2 = 1.0 / a2_inv_MZ;
+  const deltaM_DM = 0.5 * alpha_2 * (M_W - cos2_tw_MZ * M_Z_ANCHOR_GEV)
+    - (alpha_2 * M_W * M_W / (4.0 * Math.PI * M_A0)) * (1.0 - (cos2_tw_MZ * cos2_tw_MZ) / Math.pow(M_W / M_Z_ANCHOR_GEV, 2));
+  const M_DM_pm = M_A0 + deltaM_DM;
   const m_t = v_ew / Math.sqrt(ordZG1);
-  const m_h0 = m_t * Math.sqrt(1.0 - 2.0 * sin2_tw_MZ);
   const m_b = m_t / ordA5;
+
+  // 3b. Light SM Higgs mass m_h0 from Paper I 2-loop quartic criticality lambda(M_fl) = 0
+  const b3_abs = 7.0;
+  const a3_inv_mt = a3_inv_MZ + (b3_abs * Math.log(m_t / M_Z_ANCHOR_GEV)) / twoPi;
+  const m_h0 = (() => {
+    const c1 = 1.0 / (16.0 * Math.PI * Math.PI);
+    const c2r = c1 * c1;
+    const gY_mz = Math.sqrt(gy_sq), g2_mz = Math.sqrt(g2_sq);
+    const g3_mt = Math.sqrt((4.0 * Math.PI) / a3_inv_mt);
+    const dt0 = Math.log(m_t / M_Z_ANCHOR_GEV);
+    const gY0 = gY_mz + c1 * (41.0 / 6.0) * Math.pow(gY_mz, 3) * dt0;
+    const g20 = g2_mz + c1 * (-19.0 / 6.0) * Math.pow(g2_mz, 3) * dt0;
+    const yt0 = (Math.sqrt(2.0) * m_t / v_ew) * (1.0 - 4.0 / (3.0 * Math.PI * a3_inv_mt));
+    const tMax = Math.log(M_fl / m_t);
+    const nSteps = 400, dt = tMax / nSteps;
+    const evalLambdaAtMfl = (mH) => {
+      let lam = (mH * mH) / (2.0 * v_ew * v_ew);
+      let yt = yt0, g3 = g3_mt, g2 = g20, gY = gY0;
+      for (let s = 0; s < nSteps; s++) {
+        const b_gY = c1 * (41.0 / 6.0) * gY * gY * gY;
+        const b_g2 = c1 * (-19.0 / 6.0) * g2 * g2 * g2;
+        const b_g3 = c1 * (-7.0) * g3 * g3 * g3 + c2r * (-26.0 * Math.pow(g3, 5));
+        const b_yt = c1 * yt * (4.5 * yt * yt - 8.0 * g3 * g3 - 2.25 * g2 * g2 - (17.0 / 12.0) * gY * gY)
+          + c2r * yt * (-12.0 * Math.pow(yt, 4) + 36.0 * g3 * g3 * yt * yt - 108.0 * Math.pow(g3, 4));
+        const b_lam1 = 24.0 * lam * lam + 12.0 * lam * yt * yt - 6.0 * Math.pow(yt, 4)
+          - 3.0 * lam * (3.0 * g2 * g2 + gY * gY)
+          + (3.0 / 8.0) * (2.0 * Math.pow(g2, 4) + Math.pow(g2 * g2 + gY * gY, 2));
+        const b_lam2 = 30.0 * Math.pow(yt, 6) - 32.0 * g3 * g3 * Math.pow(yt, 4)
+          - 3.0 * lam * Math.pow(yt, 4) + 80.0 * g3 * g3 * lam * yt * yt;
+        gY += b_gY * dt; g2 += b_g2 * dt; g3 += b_g3 * dt; yt += b_yt * dt;
+        lam += (c1 * b_lam1 + c2r * b_lam2) * dt;
+      }
+      return lam;
+    };
+    let lo = 100.0, hi = 150.0;
+    for (let i = 0; i < 40; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (evalLambdaAtMfl(mid) > 0.0) hi = mid; else lo = mid;
+    }
+    return 0.5 * (lo + hi);
+  })();
 
   // 4. 2-step diamond b/tau ratio R_{d/e} = (alpha_U^-1 / alpha_3^-1(M_Z))^(4/11) and Koide/Brannen
   const R_de = Math.pow(alpha_U_inv / a3_inv_MZ, 4.0 / 11.0);
   const m_tau = m_b / R_de;
   const delta_e = 2.0 / ordG3ab;
   const koideVals = [0, 1, 2]
-    .map(k => Math.pow(1.0 + Math.sqrt(2.0) * Math.cos(delta_e + (2.0 * Math.PI * k) / 3.0), 2))
+    .map(k => Math.pow(1.0 + Math.sqrt(2.0) * Math.cos(delta_e + (twoPi * k) / 3.0), 2))
     .sort((a, b) => a - b);
   const m_mu = m_tau * (koideVals[1] / koideVals[2]);
   const m_e = m_tau * (koideVals[0] / koideVals[2]);
@@ -598,16 +650,21 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
   const m_c = m_t * Math.pow(koideVals[1] / koideVals[2], 2);
   const m_u = (m_c / ordG4) * (koideVals[0] / koideVals[1]);
   const m_nu3 = (v_ew * v_ew) / (M_Z_ANCHOR_GEV * ordGcore * ordGstar);
+  // Paper I Eq. (6): Brannen/Koide neutrino masses shifted by one 2T_W phase quantum delta_nu = 2/9 + 2*pi/|2T_W|
+  const delta_nu = delta_e + twoPi / ord2TW;
+  const nuVals = [0, 1, 2]
+    .map(k => Math.pow(1.0 + Math.sqrt(2.0) * Math.cos(delta_nu + (twoPi * k) / 3.0), 2))
+    .sort((a, b) => a - b);
+  const m_nu1 = m_nu3 * (nuVals[0] / nuVals[2]);
+  const m_nu2 = m_nu3 * (nuVals[1] / nuVals[2]);
 
-  // 5. 1-loop QCD dimensional transmutation Lambda_QCD and color-singlet 3-quark nucleon masses
-  const b3_abs = 7.0;
-  const a3_inv_mt = a3_inv_MZ + (b3_abs * Math.log(m_t / M_Z_ANCHOR_GEV)) / twoPi;
+  // 5. 1-loop QCD dimensional transmutation Lambda_QCD and leading-order constituent hadron mass estimates
+  // (Paper I Section 7.1 marks first-principles non-perturbative QCD m_p / M_Z as an open problem.)
   const a3_inv_mb = a3_inv_mt - ((23.0 / 3.0) * Math.log(m_t / m_b)) / twoPi;
   const a3_inv_mc = a3_inv_mb - ((25.0 / 3.0) * Math.log(m_b / m_c)) / twoPi;
   const Lambda_QCD = m_c * Math.exp(-(twoPi / ordG3ab) * a3_inv_mc);
   const m_proton = b3_abs * Lambda_QCD + (2.0 * m_u + m_d);
   const m_neutron = b3_abs * Lambda_QCD + (m_u + 2.0 * m_d);
-  // Color-singlet pseudoscalar meson scales from Lambda_QCD and the GMOR chiral relation m_K / m_pi =
   const m_pion = Lambda_QCD + (m_u + m_d);
   const m_kaon = m_pion * Math.sqrt((m_s + m_d) / (m_u + m_d));
 
@@ -619,6 +676,7 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
     M_Hpm,
     M_H0,
     M_DM: M_A0,
+    M_DM_pm,
     Lambda_QCD,
     m_proton,
     m_neutron,
@@ -627,12 +685,12 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
     leptonGenMassGeV: [m_e, m_mu, m_tau],
     upQuarkGenMassGeV: [m_u, m_c, m_t],
     downQuarkGenMassGeV: [m_d, m_s, m_b],
-    neutrinoGenMassGeV: [m_nu3 * 0.008, m_nu3 * 0.175, m_nu3]
+    neutrinoGenMassGeV: [m_nu1, m_nu2, m_nu3]
   };
 })();
 
-// Derive rest mass m(h) in GeV of any state purely from its 4-tuple h = [c1, c2, c3, c4] in G_*!
-function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
+// Derive rest mass m(h) in GeV of any state strictly from its 4-tuple h = [c1, c2, c3, c4] in G_*.
+function deriveMassGeVFromGStarTuple(tuple) {
   const [c1, c2, c3, c4] = tuple;
   const sh1 = G1_SHELL[c1];
 
@@ -645,16 +703,16 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
     return GSTAR_DERIVED_SCALES.M_W;
   }
 
-  // 2. Color-singlet 3-quark baryons (n = F_3 * P^3, p = F_2 * P^3, plus central P^3 fallback):
-  if (c3 === 0 && c4 === 0 && (c2 === id_n_c2 || c2 === id_nbar_c2 || c2 === id_z2 || c2 === id_z2i)) {
+  // 2. Color-singlet 3-quark baryons (n = d_R d_G u_B = F_3 * P^3, p = u_R d_G u_B = F_2 * P^3):
+  if (c3 === 0 && c4 === 0 && (c2 === id_n_c2 || c2 === id_nbar_c2)) {
     return GSTAR_DERIVED_SCALES.m_neutron;
   }
   if (c3 === 0 && c4 === 0 && (c2 === id_p_c2 || c2 === id_pbar_c2)) {
     return GSTAR_DERIVED_SCALES.m_proton;
   }
 
-  // 2b. Color-singlet quark-antiquark pseudoscalar mesons on Shell 2 (c4 = q*q^-1 = 1, non-baryon):
-  if (sh1 === 2 && c4 === 0) {
+  // 2b. Color-singlet quark-antiquark pseudoscalar mesons on Shell 2 (c2 in {1, F, F^-1}, c4 = 0):
+  if (sh1 === 2 && c4 === 0 && (c2 === 0 || c2 === id_F1 || c2 === id_F1i)) {
     return c3 === 0 ? GSTAR_DERIVED_SCALES.m_pion : GSTAR_DERIVED_SCALES.m_kaon;
   }
 
@@ -664,8 +722,11 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
     if (c1 === id_z1 && c2 === 0 && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_H0;
     if (c1 === id_z1 && c2 === id_C && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_A0;
     if (c1 === 0 && (c2 === id_F1 || c2 === id_F1i) && c3 === 0 && c4 === 0) return GSTAR_DERIVED_SCALES.M_Hpm;
-    if (c1 === id_z1 && (c2 === id_F3 || c2 === G2.inv[id_F3] || c2 === id_F1 || c2 === id_F1i) && c3 === 0 && c4 === 0) {
+    if (c1 === id_z1 && (c2 === id_F3 || c2 === G2.inv[id_F3]) && c3 === 0 && c4 === 0) {
       return GSTAR_DERIVED_SCALES.M_DM;
+    }
+    if (c1 === id_z1 && (c2 === id_F1 || c2 === id_F1i) && c3 === 0 && c4 === 0) {
+      return GSTAR_DERIVED_SCALES.M_DM_pm;
     }
     return GSTAR_DERIVED_SCALES.M_A0;
   }
@@ -673,14 +734,14 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   // 4. Timelike Spin-1/2 Fermions on Shells 1 & 2:
   const uExp = G3_AB_U[c3];
   const vExp = G3_AB_V[c3];
-  // Distinguish Gen 2 (u_f v_f or (u_f v_f)^-1, where uExp === vExp) from Gen 3 (u_f v_f^2, where uExp
+  // Distinguish Gen 2 (u_f v_f or (u_f v_f)^-1, where uExp === vExp) from Gen 3 (u_f v_f^2, where uExp != vExp)
   const genIdx = vExp === 0 ? 0 : (uExp === vExp ? 1 : 2);
 
   if (c2 === 0) {
     return GSTAR_DERIVED_SCALES.neutrinoGenMassGeV[genIdx];
   }
   if (G2_IS_COLOR_TRIPLET[c2]) {
-    return isUpTypeQuark
+    return G2_IS_UP_QUARK[c2]
       ? GSTAR_DERIVED_SCALES.upQuarkGenMassGeV[genIdx]
       : GSTAR_DERIVED_SCALES.downQuarkGenMassGeV[genIdx];
   }
@@ -744,7 +805,7 @@ function makeParticleSpecies(spec) {
     isUncataloged: Boolean(spec.isUncataloged),
     customPos: spec.customPos || null,
     t3L, yCharge, qEm, qEm3, baryon, lepton, bl3, spin2,
-    restMassGeV: deriveMassGeVFromGStarTuple(baseTuple, Math.abs(qEm3) === 2),
+    restMassGeV: deriveMassGeVFromGStarTuple(baseTuple),
     baseTuple, orbitG1, orbitSet: new Set(orbitG1),
     order: orderGStar(baseTuple)
   };
