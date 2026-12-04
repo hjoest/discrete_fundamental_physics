@@ -2784,9 +2784,18 @@
       backdrop.addEventListener("click", () => setHelpDrawerOpen(false));
       const tipStack = [];
       let closeTipTimer = null;
+      let openTipTimer = null;
+      const TIP_HOVER_OPEN_DELAY_MS = 750;
+
+      const cancelPendingOpenTip = () => {
+        if (openTipTimer) { clearTimeout(openTipTimer); openTipTimer = null; }
+      };
 
       const closeTipsFrom = (startIdx = 0) => {
-        if (closeTipTimer && startIdx === 0) { clearTimeout(closeTipTimer); closeTipTimer = null; }
+        if (startIdx === 0) {
+          cancelPendingOpenTip();
+          if (closeTipTimer) { clearTimeout(closeTipTimer); closeTipTimer = null; }
+        }
         while (tipStack.length > startIdx) {
           const item = tipStack.pop();
           if (typeof item.tip.hidePopover === "function") {
@@ -2804,7 +2813,24 @@
         closeTipTimer = setTimeout(closeActiveTip, delayMs);
       };
 
+      const scheduleOpenTip = (trigger, delayMs = TIP_HOVER_OPEN_DELAY_MS) => {
+        cancelPendingOpenTip();
+        const tipId = trigger.dataset && trigger.dataset.tip;
+        const tip = tipId ? document.getElementById(tipId) : null;
+        if (!tip) return;
+        // If hovering back onto an already-open trigger or a trigger inside an open tooltip, keep the stack alive
+        if (tipStack.some(item => item.tip === tip || item.tip.contains(trigger))) {
+          if (closeTipTimer) { clearTimeout(closeTipTimer); closeTipTimer = null; }
+          if (tipStack.some(item => item.tip === tip)) return;
+        }
+        openTipTimer = setTimeout(() => {
+          openTipTimer = null;
+          openTipFor(trigger);
+        }, delayMs);
+      };
+
       const openTipFor = (trigger) => {
+        cancelPendingOpenTip();
         const tipId = trigger.dataset && trigger.dataset.tip;
         const tip = tipId ? document.getElementById(tipId) : null;
         if (!tip) return;
@@ -2854,8 +2880,11 @@
       };
 
       drawer.querySelectorAll(".axiom-term").forEach(trigger => {
-        trigger.addEventListener("mouseenter", () => openTipFor(trigger));
-        trigger.addEventListener("mouseleave", () => scheduleCloseTip(220));
+        trigger.addEventListener("mouseenter", () => scheduleOpenTip(trigger));
+        trigger.addEventListener("mouseleave", () => {
+          cancelPendingOpenTip();
+          scheduleCloseTip(220);
+        });
         trigger.addEventListener("focus", () => openTipFor(trigger));
         trigger.addEventListener("blur", (e) => {
           if (isInsideTipStack(e.relatedTarget)) return;
@@ -2879,6 +2908,7 @@
 
       drawer.querySelectorAll(".axiom-tooltip").forEach(tip => {
         tip.addEventListener("mouseenter", () => {
+          cancelPendingOpenTip();
           if (closeTipTimer) { clearTimeout(closeTipTimer); closeTipTimer = null; }
         });
         tip.addEventListener("mouseleave", () => scheduleCloseTip(180));
