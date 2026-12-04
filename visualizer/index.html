@@ -146,10 +146,10 @@
 
         <div class="cayley-actions">
           <button type="button" class="btn-branch" id="btn-pick-branch" title="Cycle through individual exact solutions found in the Todd-Coxeter Cayley table">
-            🔍 Step Cayley Solution
+            🔍 Step Cayley Solutions
           </button>
-          <button type="button" class="btn-all-branches" id="btn-all-branches" title="Display all exact G1xG2xG3xG4 Cayley-table factorizations simultaneously">
-            🌐 All Cayley Solutions
+          <button type="button" class="btn-all-branches" id="btn-all-branches" title="Display all exact G1xG2xG3xG4 Cayley-table factorizations simultaneously (superposition)">
+            🌐 Superposition (All)
           </button>
         </div>
       </div>
@@ -646,7 +646,7 @@
         <h3>3. Brief User Manual</h3>
         <ul class="drawer-list">
           <li><strong>Presets &amp; Particle Setup (Left Panel):</strong> Choose one of the 17 preset reactions or configure 1, 2, or 3 incoming particles, their species (including <strong>Custom <span class="math-tex" data-tex="G_\star"></span> Profiles</strong> with any <span class="math-tex" data-tex="(g_1, g_2, g_3, g_4) \in G_\star"></span> and optional initial position <span class="math-tex" data-tex="(x_0, y_0, z_0) \in [0, L]^3"></span>), their <span class="math-tex" data-tex="G_1"></span> propagation direction coset, and their beam energy <span class="math-tex" data-tex="E_i"></span> (plus the external poset decay delay <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> for 1-particle decays).</li>
-          <li><strong>Reaction Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, additive Paper I charges (<span class="math-tex" data-tex="Q_{\mathrm{em}}, B - L"></span>), and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any Reaction Channel tile to expand/collapse its Cayley solutions and pick any ray (and, when a Shell-0 resonance like <span class="math-tex" data-tex="h^0"></span> is produced, pick its secondary decay channel and <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> right inside the Reaction Channels card); click <strong>🌐 All Cayley Solutions</strong> to view all open channels together.</li>
+          <li><strong>Reaction Channels &amp; Inspector (Right Panel):</strong> Inspect the exact Todd–Coxeter product <span class="math-tex" data-tex="h_{\mathrm{tot}}"></span>, active generators of <span class="math-tex" data-tex="G_\star"></span>, additive Paper I charges (<span class="math-tex" data-tex="Q_{\mathrm{em}}, B - L"></span>), and <span class="math-tex" data-tex="\mathbb{Z}_3^4"></span> Kirchhoff currents. Click any Reaction Channel tile to expand/collapse its Cayley solutions and pick any ray (and, when a Shell-0 resonance like <span class="math-tex" data-tex="h^0"></span> is produced, pick its secondary decay channel and <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> right inside the Reaction Channels card); click <strong>🌐 Superposition (All)</strong> to view all open primary and secondary channels together.</li>
           <li><strong>3D Arena &amp; Transport Bar (Center &amp; Footer):</strong> Drag to rotate the 3D spatial cube <span class="math-tex" data-tex="[0, L]^3"></span>, scroll to zoom, or double-click to reset the camera. Use the footer controls to Play/Pause, jump to collision (<strong>⚡ <span class="math-tex" data-tex="t = t_c"></span></strong>), adjust cube size <span class="math-tex" data-tex="L"></span> and time horizon <span class="math-tex" data-tex="T_{\max}/L"></span>, or toggle 2-Step <span class="math-tex" data-tex="G_1"></span> Diamonds, Worldline Trails, <span class="math-tex" data-tex="G_1"></span> Conjugacy Orbits, and Generator Word Labels.</li>
           <li><strong>Shareable Deeplinks:</strong> Every setting is automatically reflected in the readable URL query string; click <strong>🔗 Share</strong> in the top-right header to copy a compact compressed link (<code>?z=…</code>) encoding the exact simulation state (including any custom <span class="math-tex" data-tex="G_\star"></span> profiles).</li>
         </ul>
