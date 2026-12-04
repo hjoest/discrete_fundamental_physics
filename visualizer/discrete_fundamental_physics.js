@@ -1804,111 +1804,141 @@ function snapshotSlice(step, reactedProb, verts, inList, outList, halfL, subThre
   };
 }
 
-function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
+// General Axiom 1.3 two-vertex t-channel virtual-photon exchange solver for all charged fermions / co-moving charged pairs.
+// Emission timing is controlled by the same user-chosen poset delay parameter `state.posetDecayTime` as (1 -> N) decays.
+function findExactTChannelExchangePlan(incomingStates, solved, selectedBranch) {
+  if (incomingStates.length !== 2 || selectedBranch) return null;
+  const st0 = incomingStates[0], st1 = incomingStates[1];
+  const h1 = st0.tuple, h2 = st1.tuple;
+  const b1 = st0.kinematics ? st0.kinematics.beta : 0.99;
+  const b2 = st1.kinematics ? st1.kinematics.beta : 0.99;
+  const g1 = st0.kinematics ? st0.kinematics.gamma : 1.0;
+  const g2 = st1.kinematics ? st1.kinematics.gamma : 1.0;
+  const q1 = (st0.species.qEm3 || 0) / 3.0;
+  const q2 = (st1.species.qEm3 || 0) / 3.0;
+  if (Math.abs(q1 * q2) <= 1e-6) return null;
+
+  const sqrtSGeV = solved.sqrtSGeV || 10.0;
+  const hasOnShellEWProduction = solved.factorizations.some(f => {
+    const ray = f.rays && f.rays[0];
+    return Boolean(
+      ray && ray.length > 2 &&
+      ray.some(r => (r.species.restMassGeV || 0) >= GSTAR_DERIVED_SCALES.M_W) &&
+      checkChannelKinematics(ray, sqrtSGeV, false).isOnShell
+    );
+  });
+
+  const matchCatalogedOut = (tuple, fallbackSp) =>
+    NON_GLUON_SPECIES_LIST.find(sp =>
+      sp.c2 === tuple[1] && sp.c3 === tuple[2] && sp.c4 === tuple[3] && sp.orbitSet.has(tuple[0])
+    ) || fallbackSp;
+
+  const userEmitStep = (flightSteps) =>
+    Math.max(2, Math.min(N_CAUSAL_STEPS - flightSteps - 2, Math.round(state.posetDecayTime / STEP_DT)));
+
+  // 1. Head-on antipodal same-charge fermions (e-e-, e+e+, mu-mu-, tau-tau-, low-energy pp, qq, ...):
+  //    exact single null-photon exchange h1 = h1' * w_gamma, w_gamma * h2 = h2', h1' * h2' = h1 * h2
+  if (
+    !hasOnShellEWProduction &&
+    (st0.species.spin2 ?? 0) === 1 &&
+    (st1.species.spin2 ?? 0) === 1 &&
+    q1 * q2 > 0 &&
+    h1[0] === G1.inv[h2[0]]
+  ) {
+    let fallbackSol = null;
+    for (const ra of G1.conjClass(id_r)) {
+      const wGam = [ra, id_C, 0, 0];
+      const h1p = mulGStar(h1, invGStar(wGam));
+      const h2p = mulGStar(wGam, h2);
+      if (
+        G1_SHELL[h1p[0]] !== 2 || G1_SHELL[h2p[0]] !== 2 ||
+        !eqGStar(mulGStar(h1p, wGam), h1) ||
+        !eqGStar(mulGStar(wGam, h2), h2p) ||
+        !eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))
+      ) continue;
+      const outSp1 = matchCatalogedOut(h1p, st0.species);
+      const outSp2 = matchCatalogedOut(h2p, st1.species);
+      const flightSteps = Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)));
+      const sol = {
+        mode: "single_photon",
+        h1, h2, h1p, h2p, wGam, gamFlightC1: ra,
+        outSp1, outSp2, b1, b2,
+        emitStep: userEmitStep(flightSteps),
+        flightSteps
+      };
+      // Prefer rays that match a cataloged boosted state when one exists (e.g. electron_boosted on 20_b)
+      if (outSp1 !== st0.species && outSp2 !== st1.species) return sol;
+      if (!fallbackSol) fallbackSol = sol;
+    }
+    if (fallbackSol) return fallbackSol;
+  }
+
+  // 2. Co-moving slow charged pair: exact 2-step null-photon product w_V = (r_a, F^2, 1, 1)*(r_b, F^2, 1, 1) = (t_a, 1, 1, 1)
+  if (
+    h1[0] === h2[0] &&
+    G1_CAYLEY_KERNEL[h1[0]].rawSpeed > 1e-4 &&
+    Math.abs(b1 - b2) < 0.05 &&
+    Number.isFinite(g1) && Number.isFinite(g2) &&
+    g1 < 10.0 && g2 < 10.0
+  ) {
+    const vp = G1_VEC[h1[0]];
+    const np = Math.hypot(vp[0], vp[1], vp[2]) || 1;
+    const up = [vp[0] / np, vp[1] / np, vp[2] / np];
+    let bestSol = null, bestScore = -1e9;
+    for (const ta of G1.conjClass(id_t)) {
+      const wV = [ta, 0, 0, 0];
+      const h1p = mulGStar(h1, invGStar(wV));
+      const h2p = mulGStar(wV, h2);
+      const sh1 = G1_SHELL[h1p[0]], sh2 = G1_SHELL[h2p[0]];
+      if (sh1 === 0 || sh1 === 4 || sh2 === 0 || sh2 === 4) continue;
+      if (
+        !eqGStar(mulGStar(h1p, wV), h1) ||
+        !eqGStar(mulGStar(wV, h2), h2p) ||
+        !eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))
+      ) continue;
+      const v1p = G1_VEC[h1p[0]], v2p = G1_VEC[h2p[0]];
+      const n1p = Math.hypot(v1p[0], v1p[1], v1p[2]) || 1;
+      const n2p = Math.hypot(v2p[0], v2p[1], v2p[2]) || 1;
+      const u1p = [v1p[0] / n1p, v1p[1] / n1p, v1p[2] / n1p];
+      const u2p = [v2p[0] / n2p, v2p[1] / n2p, v2p[2] / n2p];
+      const fwd1 = u1p[0] * up[0] + u1p[1] * up[1] + u1p[2] * up[2];
+      const fwd2 = u2p[0] * up[0] + u2p[1] * up[1] + u2p[2] * up[2];
+      if (fwd1 < 0.3 || fwd2 < 0.3) continue;
+      const diff = [u2p[0] - u1p[0], u2p[1] - u1p[1], u2p[2] - u1p[2]];
+      const diffN = Math.hypot(diff[0], diff[1], diff[2]);
+      if (diffN < 0.25) continue;
+      const vt = G1_VEC[ta];
+      const nt = Math.hypot(vt[0], vt[1], vt[2]) || 1;
+      const ut = [vt[0] / nt, vt[1] / nt, vt[2] / nt];
+      const alignGam = (ut[0] * diff[0] + ut[1] * diff[1] + ut[2] * diff[2]) / diffN;
+      if (Math.abs(alignGam) < 0.25) continue;
+      const score = diffN + 0.5 * (fwd1 + fwd2);
+      if (score > bestScore) {
+        bestScore = score;
+        bestSol = { h1, h2, h1p, h2p, wGam: wV, gamFlightC1: ta };
+      }
+    }
+    if (bestSol) {
+      const flightSteps = Math.max(4, Math.round(4.5 * (ARENA_L / 10.0)));
+      return {
+        mode: "two_step_photon",
+        ...bestSol,
+        outSp1: st0.species, outSp2: st1.species, b1, b2,
+        emitStep: userEmitStep(flightSteps),
+        flightSteps
+      };
+    }
+  }
+  return null;
+}
+
+function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannelPlan = null) {
   const sqrtSGeV = solved.sqrtSGeV || 10.0;
   const halfL = ARENA_L * 0.5;
   const baseRefSteps = 8.0 * (ARENA_L / 10.0);
 
-  // Pure Axiom 1.3 two-vertex t-channel virtual-photon exchange:
-  let tChannelPlan = null;
-  if (incomingStates.length === 2) {
-    const st0 = incomingStates[0], st1 = incomingStates[1];
-    const h1 = st0.tuple, h2 = st1.tuple;
-    const b1 = st0.kinematics ? st0.kinematics.beta : 0.99;
-    const b2 = st1.kinematics ? st1.kinematics.beta : 0.99;
-    const g1 = st0.kinematics ? st0.kinematics.gamma : 1.0;
-    const g2 = st1.kinematics ? st1.kinematics.gamma : 1.0;
-    const q1 = (st0.species.qEm3 || 0) / 3.0;
-    const q2 = (st1.species.qEm3 || 0) / 3.0;
-
-    if (
-      st0.species.id === "electron" &&
-      st1.species.id === "electron" &&
-      h1[0] === G1.inv[h2[0]]
-    ) {
-      // Exact single null-photon t-channel Moller exchange: h1 = h1' * w_gamma, w_gamma * h2 = h2'
-      // Search all 30 null rays r_a in 30_a with w_gamma = (r_a, F^2, 1, 1) (no preset-name hardcoding).
-      const ebSp = PARTICLE_DICTIONARY.electron_boosted;
-      for (const ra of G1.conjClass(id_r)) {
-        const wGam = [ra, id_C, 0, 0];
-        const h1p = mulGStar(h1, invGStar(wGam));
-        const h2p = mulGStar(wGam, h2);
-        if (
-          eqGStar(mulGStar(h1p, wGam), h1) &&
-          eqGStar(mulGStar(wGam, h2), h2p) &&
-          eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2)) &&
-          ebSp.orbitSet.has(h1p[0]) &&
-          ebSp.orbitSet.has(h2p[0])
-        ) {
-          tChannelPlan = {
-            h1, h2, h1p, h2p, wGam, gamFlightC1: ra,
-            outSp1: ebSp, outSp2: ebSp, b1, b2,
-            emitStep: Math.max(4, Math.round(6.0 * (ARENA_L / 10.0))),
-            flightSteps: Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)))
-          };
-          break;
-        }
-      }
-    } else if (
-      Math.abs(q1 * q2) > 1e-6 &&
-      h1[0] === h2[0] &&
-      G1_CAYLEY_KERNEL[h1[0]].rawSpeed > 1e-4 &&
-      Math.abs(b1 - b2) < 0.05 &&
-      Number.isFinite(g1) && Number.isFinite(g2) &&
-      g1 < 10.0 && g2 < 10.0
-    ) {
-      // General co-moving charged pair: exact 2-step null-photon product w_V = (r_a, F^2, 1, 1)*(r_b, F^2, 1, 1) = (t_a, 1, 1, 1)
-      // Strictly enforces Axiom 1.3 at BOTH vertices and globally: h1' * w_V === h1, w_V * h2 === h2', h1' * h2' === h1 * h2.
-      const vp = G1_VEC[h1[0]];
-      const np = Math.hypot(vp[0], vp[1], vp[2]) || 1;
-      const up = [vp[0] / np, vp[1] / np, vp[2] / np];
-      let bestSol = null, bestScore = -1e9;
-      for (const ta of G1.conjClass(id_t)) {
-        const wV = [ta, 0, 0, 0];
-        const h1p = mulGStar(h1, invGStar(wV));
-        const h2p = mulGStar(wV, h2);
-        const sh1 = G1_SHELL[h1p[0]], sh2 = G1_SHELL[h2p[0]];
-        if (sh1 === 0 || sh1 === 4 || sh2 === 0 || sh2 === 4) continue;
-        if (
-          !eqGStar(mulGStar(h1p, wV), h1) ||
-          !eqGStar(mulGStar(wV, h2), h2p) ||
-          !eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))
-        ) continue;
-        const v1p = G1_VEC[h1p[0]], v2p = G1_VEC[h2p[0]];
-        const n1p = Math.hypot(v1p[0], v1p[1], v1p[2]) || 1;
-        const n2p = Math.hypot(v2p[0], v2p[1], v2p[2]) || 1;
-        const u1p = [v1p[0] / n1p, v1p[1] / n1p, v1p[2] / n1p];
-        const u2p = [v2p[0] / n2p, v2p[1] / n2p, v2p[2] / n2p];
-        const fwd1 = u1p[0] * up[0] + u1p[1] * up[1] + u1p[2] * up[2];
-        const fwd2 = u2p[0] * up[0] + u2p[1] * up[1] + u2p[2] * up[2];
-        if (fwd1 < 0.3 || fwd2 < 0.3) continue;
-        const diff = [u2p[0] - u1p[0], u2p[1] - u1p[1], u2p[2] - u1p[2]];
-        const diffN = Math.hypot(diff[0], diff[1], diff[2]);
-        if (diffN < 0.25) continue;
-        const vt = G1_VEC[ta];
-        const nt = Math.hypot(vt[0], vt[1], vt[2]) || 1;
-        const ut = [vt[0] / nt, vt[1] / nt, vt[2] / nt];
-        const alignGam = (ut[0] * diff[0] + ut[1] * diff[1] + ut[2] * diff[2]) / diffN;
-        if (Math.abs(alignGam) < 0.25) continue;
-        const score = diffN + 0.5 * (fwd1 + fwd2);
-        if (score > bestScore) {
-          bestScore = score;
-          // Keep exact 2-step photon tuple wV = [ta, 0, 0, 0] unmodified (no fake F^2 or unverified inversion).
-          bestSol = { h1, h2, h1p, h2p, wGam: wV, gamFlightC1: ta };
-        }
-      }
-      if (bestSol) {
-        const kIn = G1_CAYLEY_KERNEL[h1[0]];
-        const stepLen = kIn.rawSpeed * kIn.unitStepScale * Math.max(0.12, b1);
-        const emitStep = Math.max(4, Math.min(12, Math.round((0.30 * ARENA_L) / Math.max(0.15, stepLen))));
-        const flightSteps = Math.max(4, Math.round(4.5 * (ARENA_L / 10.0)));
-        tChannelPlan = {
-          ...bestSol,
-          outSp1: st0.species, outSp2: st1.species, b1, b2,
-          emitStep, flightSteps
-        };
-      }
-    }
+  if (tChannelPlan === null) {
+    tChannelPlan = findExactTChannelExchangePlan(incomingStates, solved, selectedBranch);
   }
 
   if (tChannelPlan) {
@@ -2937,8 +2967,9 @@ function runCayleySimulation() {
     }
   }
 
-  const posetHistory = evolveCausalPosetArena(incomingStates, solved, state.selectedBranch);
-  currentSimulation = { incomingStates, solved, posetHistory, secondaryResInfo };
+  const tChannelPlan = findExactTChannelExchangePlan(incomingStates, solved, state.selectedBranch);
+  const posetHistory = evolveCausalPosetArena(incomingStates, solved, state.selectedBranch, tChannelPlan);
+  currentSimulation = { incomingStates, solved, posetHistory, secondaryResInfo, tChannelPlan };
   return currentSimulation;
 }
 
