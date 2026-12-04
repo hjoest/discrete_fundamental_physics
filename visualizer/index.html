@@ -240,7 +240,7 @@
             <span id="poset-decay-label"></span>
             <span style="font-size:0.62rem;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);padding:1px 5px;border-radius:4px">External <span class="math-tex" data-tex="P"></span> Input · Not from Axioms</span>
           </div>
-          <input type="range" class="slot-energy-slider" id="poset-decay-slider" min="0.5" max="24.0" step="0.5" value="5.0" style="accent-color:#fbbf24" aria-label="External poset decay delay Δt_decay" />
+          <input type="range" class="slot-energy-slider" id="poset-decay-slider" min="0.5" max="24.0" step="0.5" value="5.0" style="accent-color:#fbbf24;--slider-fill-color:#fbbf24" aria-label="External poset decay delay Δt_decay" />
         </div>
       </div>
 
@@ -1922,10 +1922,13 @@
             slider.step = "0.5";
             slider.value = String(state.posetDecayTime);
             slider.style.accentColor = "#fbbf24";
+            slider.style.setProperty("--slider-fill-color", "#fbbf24");
+            syncRangeInputCSS(slider);
             slider.setAttribute("aria-label", "Secondary resonance decay delay Δt_decay");
             slider.addEventListener("input", (e) => {
               e.stopPropagation();
               state.posetDecayTime = Number(slider.value);
+              syncRangeInputCSS(slider);
               const valSpan = delayTop.querySelector("span:first-child");
               if (valSpan) valSpan.innerHTML = tex(`\\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda`);
               runCayleySimulation();
@@ -2157,6 +2160,7 @@
         }
       }
 
+      syncSliderCSS();
       updateTimeLabels();
       syncStateToUrl();
     }
@@ -2168,22 +2172,18 @@
     const arenaLSlider = document.getElementById("arena-l-slider");
     const arenaTMaxRatioSlider = document.getElementById("arena-tmax-ratio-slider");
 
+    function syncRangeInputCSS(el) {
+      if (!el) return;
+      el.style.setProperty("--attr-min", el.min !== "" ? el.min : "0");
+      el.style.setProperty("--attr-max", el.max !== "" ? el.max : "100");
+      el.style.setProperty("--control-value", el.value !== "" ? el.value : "0");
+    }
+
     function syncSliderCSS() {
       timeSlider.max = ARENA_T_MAX.toFixed(2);
-      timeSlider.style.setProperty("--attr-min", timeSlider.min || 0);
-      timeSlider.style.setProperty("--attr-max", ARENA_T_MAX.toFixed(2));
-      timeSlider.style.setProperty("--control-value", state.arenaTime.toFixed(2));
+      timeSlider.value = state.arenaTime.toFixed(2);
       timeSlider.setAttribute("aria-valuetext", `t = ${state.arenaTime.toFixed(2)} out of ${ARENA_T_MAX.toFixed(2)}`);
-      if (arenaLSlider) {
-        arenaLSlider.style.setProperty("--attr-min", arenaLSlider.min || 6);
-        arenaLSlider.style.setProperty("--attr-max", arenaLSlider.max || 24);
-        arenaLSlider.style.setProperty("--control-value", ARENA_L.toFixed(0));
-      }
-      if (arenaTMaxRatioSlider) {
-        arenaTMaxRatioSlider.style.setProperty("--attr-min", arenaTMaxRatioSlider.min || 1);
-        arenaTMaxRatioSlider.style.setProperty("--attr-max", arenaTMaxRatioSlider.max || 10);
-        arenaTMaxRatioSlider.style.setProperty("--control-value", TIME_HORIZON_FACTOR.toFixed(1));
-      }
+      document.querySelectorAll('input[type="range"]').forEach(syncRangeInputCSS);
     }
 
     function setArenaTime(t) {
