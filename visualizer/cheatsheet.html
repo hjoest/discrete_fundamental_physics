@@ -493,7 +493,7 @@ SOFTWARE.
         <ul class="id-list">
           <li><strong>In <span class="math-tex" data-tex="G_1"></span>:</strong> <span class="math-tex" data-tex="r^4 = t^{10} = 1"></span>; <span class="math-tex" data-tex="r^2 = t^5"></span> is central (rest frame, <span class="math-tex" data-tex="v=0"></span>); <span class="math-tex" data-tex="r^2(rt^{-1}) = r^{-1}t^{-1}"></span>; <span class="math-tex" data-tex="(r^{-1}t^{-1})^{-1} = t r"></span>.</li>
           <li><strong>In <span class="math-tex" data-tex="G_2"></span>:</strong> <span class="math-tex" data-tex="F^{-1} = F^3,\; F^{-2} = F^2"></span>; <span class="math-tex" data-tex="P^3"></span> is central (color-singlet baryon center, <span class="math-tex" data-tex="(P^3)^3 = 1"></span>); <span class="math-tex" data-tex="F^2 P^3 = P^3 F^2"></span>.</li>
-          <li><strong>Color-singlet cancellation:</strong> <span class="math-tex" data-tex="(F^2 P F^2)\cdot P \cdot (F^2 P^2 F^2 P^{-1}) = P^3"></span> (proved in 3 lines on Page 2).</li>
+          <li><strong>Color &amp; weak quark rule:</strong> Down-type colors multiply to <span class="math-tex" data-tex="(F^2 P F^2) P (F^2 P^2 F^2 P^{-1}) = P^3"></span>; up-type quarks carry <span class="math-tex" data-tex="F"></span> on the left (<span class="math-tex" data-tex="g_2(u_C) = F \cdot g_2(d_C)"></span>), making <span class="math-tex" data-tex="p \neq n"></span> automatic.</li>
           <li><strong>In <span class="math-tex" data-tex="G_3"></span>:</strong> <span class="math-tex" data-tex="u^{-1} = u^2,\; v^{-1} = v^2"></span>; <span class="math-tex" data-tex="[u,v] = u v u^{-1} v^{-1}"></span> is central of order 3 (CP phase).</li>
           <li><strong>Axiom 1.3 (Local Vertex Law):</strong> <span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span> in <span class="math-tex" data-tex="G_\star"></span> (up to ordering), plus conserved <span class="math-tex" data-tex="Q_{\mathrm{em}} = T_{3L} + Y"></span> and <span class="math-tex" data-tex="B - L"></span>.</li>
           <li><strong>Conjugation = direction:</strong> Replacing <span class="math-tex" data-tex="g_1 \mapsto x g_1 x^{-1}"></span> in <span class="math-tex" data-tex="G_1"></span> rotates a particle's 3D flight direction without changing species.</li>
@@ -628,53 +628,44 @@ SOFTWARE.
           <td class="desc">Color &amp; weak singlet (<span class="math-tex" data-tex="g_2 = 1"></span>); <span class="math-tex" data-tex="\nu_e^*"></span> has <span class="math-tex" data-tex="g_1 = r t^{-1}"></span></td>
         </tr>
 
-        <tr class="sec-row"><td colspan="7">Quarks &amp; Antiquarks — All 6 Flavors <span class="math-tex" data-tex="\times"></span> 6 Color/Anticolor States (36 total; Gen <span class="math-tex" data-tex="f_1=u,\, f_2=uv,\, f_3=uv^{-1}"></span>)</td></tr>
+        <tr class="sec-row"><td colspan="7">Quarks &amp; Antiquarks — All 6 Flavors <span class="math-tex" data-tex="\times"></span> 6 States (36 total; Gen <span class="math-tex" data-tex="f_1=u,\, f_2=uv,\, f_3=uv^{-1}"></span>; antiparticle = exact inverse)</td></tr>
         <tr>
-          <td>Color Red / Anti-Red</td>
-          <td class="sym"><span class="math-tex" data-tex="q_R / \bar{q}_R"></span></td>
-          <td class="tup"><span class="math-tex" data-tex="(t,\; F^2 P F^2,\; f_g,\; q) \;\;/\;\; (t^{-1},\; F^2 P^{-1} F^2,\; f_g^{-1},\; q^{-1})"></span></td>
-          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
+          <td>Down-type (<span class="math-tex" data-tex="d, s, b"></span>) R, G, B</td>
+          <td class="sym"><span class="math-tex" data-tex="d_C / \bar{d}_C"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="g_2:\; R = F^2 P F^2,\;\; G = P,\;\; B = F^2 P^2 F^2 P^{-1}"></span><br /><span class="math-tex" data-tex="(g_1,\; g_2,\; f_g,\; q),\;\; g_1 \in \{t, t^{-1}, r^{-1}t^{-1}\}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\mp\tfrac{1}{3}"></span></td>
           <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
           <td class="num"><span class="math-tex" data-tex="0"></span></td>
-          <td class="desc">Up-type (<span class="math-tex" data-tex="u,c,t"></span>): <span class="math-tex" data-tex="Q=+\tfrac{2}{3}"></span>; down-type (<span class="math-tex" data-tex="d,s,b"></span>): <span class="math-tex" data-tex="Q=-\tfrac{1}{3}"></span></td>
+          <td class="desc">Base color triplet (<span class="math-tex" data-tex="d_R"></span> base <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>; all span <span class="math-tex" data-tex="12_a \cup 20_b"></span>)</td>
         </tr>
         <tr>
-          <td>Color Green / Anti-Green</td>
-          <td class="sym"><span class="math-tex" data-tex="q_G / \bar{q}_G"></span></td>
-          <td class="tup"><span class="math-tex" data-tex="(t^{-1},\; P,\; f_g,\; q) \;\;/\;\; (t,\; P^{-1},\; f_g^{-1},\; q^{-1})"></span></td>
-          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
+          <td>Up-type (<span class="math-tex" data-tex="u, c, t"></span>) R, G, B</td>
+          <td class="sym"><span class="math-tex" data-tex="u_C / \bar{u}_C"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="g_2 = F \cdot g_2(d_C):\; R = F^{-1} P F^2,\;\; G = F P,\;\; B = P F P F^{-1} P^2"></span><br /><span class="math-tex" data-tex="(g_1,\; F \cdot g_2(d_C),\; f_g,\; q),\;\; u_C \cdot \bar{d}_C = F = \pi^+"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3}"></span></td>
           <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
           <td class="num"><span class="math-tex" data-tex="0"></span></td>
-          <td class="desc">Simplest color word (<span class="math-tex" data-tex="g_2 = P"></span>)</td>
-        </tr>
-        <tr>
-          <td>Color Blue / Anti-Blue</td>
-          <td class="sym"><span class="math-tex" data-tex="q_B / \bar{q}_B"></span></td>
-          <td class="tup"><span class="math-tex" data-tex="(t,\; F^2 P^2 F^2 P^{-1},\; f_g,\; q)"></span><br /><span class="math-tex" data-tex="(t^{-1},\; F^2 P F^2 P^{-2},\; f_g^{-1},\; q^{-1})"></span></td>
-          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
-          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
-          <td class="num"><span class="math-tex" data-tex="0"></span></td>
-          <td class="desc">All 36 quarks span <span class="math-tex" data-tex="12_a \cup 20_b"></span> (e.g. <span class="math-tex" data-tex="d_R"></span> base <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>)</td>
+          <td class="desc">Weak-isospin raised (<span class="math-tex" data-tex="u_R"></span> base <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>; <span class="math-tex" data-tex="F^{-1} u_C = d_C"></span>)</td>
         </tr>
 
         <tr class="sec-row"><td colspan="7">Composite Hadrons (Color Singlets on Shell 2: <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>, antiparticle <span class="math-tex" data-tex="t r"></span>)</td></tr>
         <tr>
           <td>Proton / Antiproton</td>
           <td class="sym"><span class="math-tex" data-tex="p / \bar{p}"></span></td>
-          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; F P^3,\; 1,\; 1) \;\;/\;\; (t r,\; F^{-1} P^{-3},\; 1,\; 1)"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; P^{-1} F^2 P F^{-1} P^{-1} F P,\; 1,\; 1)"></span><br /><span class="math-tex" data-tex="(t r,\; P^{-1} F^{-1} P F P^{-1} F^2 P,\; 1,\; 1)"></span></td>
           <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
           <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
           <td class="num"><span class="math-tex" data-tex="0"></span></td>
-          <td class="desc"><span class="math-tex" data-tex="uud"></span> baryon core <span class="math-tex" data-tex="P^3"></span> dressed by weak <span class="math-tex" data-tex="F"></span></td>
+          <td class="desc">Exact <span class="math-tex" data-tex="u_R d_G u_B = F \cdot n"></span> (order 12 in <span class="math-tex" data-tex="G_2"></span>)</td>
         </tr>
         <tr>
           <td>Neutron / Antineutron</td>
           <td class="sym"><span class="math-tex" data-tex="n / \bar{n}"></span></td>
-          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; P^3,\; 1,\; 1) \;\;/\;\; (t r,\; P^{-3},\; 1,\; 1)"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; P F P^{-1} F^{-1} P F^2 P^{-1},\; 1,\; 1)"></span><br /><span class="math-tex" data-tex="(t r,\; P F^2 P^{-1} F P F^{-1} P^{-1},\; 1,\; 1)"></span></td>
           <td class="num"><span class="math-tex" data-tex="0"></span></td>
           <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
           <td class="num"><span class="math-tex" data-tex="0"></span></td>
-          <td class="desc">Exact <span class="math-tex" data-tex="udd"></span> product on central baryon <span class="math-tex" data-tex="P^3"></span></td>
+          <td class="desc">Exact <span class="math-tex" data-tex="d_R d_G u_B"></span> (order 12 in <span class="math-tex" data-tex="G_2"></span>, <span class="math-tex" data-tex="n^4 = p^4 = P^3"></span>)</td>
         </tr>
         <tr>
           <td>Pions</td>
@@ -768,14 +759,11 @@ SOFTWARE.
           <span class="calc-badge">Exact 3-Quark Color Singlet</span>
         </div>
         <div class="calc-eq">
-          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^2 P F^2,\, u,\, q)}_{d_R} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{d_G} \cdot \underbrace{(t,\, F^2 P^2 F^2 P^{-1},\, u,\, q)}_{u_B} = \underbrace{(r^{-1}t^{-1},\, P^3,\, 1,\, 1)}_{n}"></span>
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^2 P F^2,\, u,\, q)}_{d_R} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{d_G} \cdot \underbrace{(t,\, P F P F^{-1} P^2,\, u,\, q)}_{u_B \;=\; F\cdot d_B} = \underbrace{(r^{-1}t^{-1},\, P F P^{-1} F^{-1} P F^2 P^{-1},\, 1,\, 1)}_{n}"></span>
         </div>
         <ol class="calc-steps">
-          <li><strong>Spacetime (<span class="math-tex" data-tex="G_1"></span>):</strong> <span class="math-tex" data-tex="(r^{-1}t^{-1})\cdot t^{-1}\cdot t = r^{-1}t^{-1}"></span>.</li>
-          <li><strong>Color cancellation (<span class="math-tex" data-tex="G_2"></span>) in 3 lines:</strong>
-            <span class="math-tex" data-tex="(F^2 P F^2)\cdot P \cdot (F^2 P^2 F^2 P^{-1}) \;\stackrel{(F^2 P)^2=(PF^2)^2}{=}\; (P F^2 P F^2)(F^2 P^2 F^2 P^{-1}) \;\stackrel{F^4=1}{=}\; P F^2 P^3 F^2 P^{-1} \;\stackrel{F P^3 = P^3 F}{=}\; P\cdot P^3 \cdot F^4 \cdot P^{-1} = P^3."></span>
-          </li>
-          <li><strong>Flavor (<span class="math-tex" data-tex="G_3"></span>) &amp; PQ (<span class="math-tex" data-tex="G_4"></span>):</strong> <span class="math-tex" data-tex="u \cdot u \cdot u = u^3 = 1"></span> and <span class="math-tex" data-tex="q \cdot q \cdot q = q^3 = 1"></span>.</li>
+          <li><strong>Spacetime (<span class="math-tex" data-tex="G_1"></span>):</strong> <span class="math-tex" data-tex="(r^{-1}t^{-1})\cdot t^{-1}\cdot t = r^{-1}t^{-1}"></span>. &nbsp; <strong>Flavor &amp; PQ (<span class="math-tex" data-tex="G_3, G_4"></span>):</strong> <span class="math-tex" data-tex="u^3 = 1,\; q^3 = 1"></span>.</li>
+          <li><strong>Color &amp; weak (<span class="math-tex" data-tex="G_2"></span>):</strong> The 3 quark colors cancel into a color-singlet baryon of order 12 on the neutral weak axis (<span class="math-tex" data-tex="g_2(n)^4 = P^3"></span>).</li>
           <li><strong>Charges:</strong> <span class="math-tex" data-tex="Q = (-\tfrac{1}{3}) + (-\tfrac{1}{3}) + (+\tfrac{2}{3}) = 0"></span>, &nbsp; <span class="math-tex" data-tex="B = \tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3} = +1"></span>, &nbsp; <span class="math-tex" data-tex="L = 0"></span>.</li>
         </ol>
       </section>
@@ -783,37 +771,31 @@ SOFTWARE.
       <!-- Calculation 2: Proton = 2 up + 1 down quarks -->
       <section class="calc-card">
         <div class="calc-head">
-          <span class="calc-title">B. Proton = 2 Up Quarks + 1 Down Quark (<span class="math-tex" data-tex="u_R \cdot u_G \cdot d_B"></span> &amp; Weak Isospin <span class="math-tex" data-tex="F"></span>)</span>
-          <span class="calc-badge">Baryon Core <span class="math-tex" data-tex="P^3"></span> + Weak <span class="math-tex" data-tex="F"></span></span>
+          <span class="calc-title">B. Proton = 2 Up Quarks + 1 Down Quark (<span class="math-tex" data-tex="u_R \cdot d_G \cdot u_B = p"></span>)</span>
+          <span class="calc-badge">Automatic <span class="math-tex" data-tex="p = F \cdot n \neq n"></span></span>
         </div>
         <div class="calc-eq">
-          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^2 P F^2,\, u,\, q)}_{u_R\;(20_b\text{ ray})} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{u_G} \cdot \underbrace{(t,\, F^2 P^2 F^2 P^{-1},\, u,\, q)}_{d_B} = (r^{-1}t^{-1},\, P^3,\, 1,\, 1)"></span>
-        </div>
-        <div class="calc-eq">
-          <span class="math-tex" data-tex="\text{Weak-isospin raising:}\quad (r^{-1}t^{-1},\, P^3,\, 1,\, 1) \cdot (1,\, F,\, 1,\, 1) = \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p}"></span>
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^{-1} P F^2,\, u,\, q)}_{u_R \;=\; F\cdot d_R} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{d_G} \cdot \underbrace{(t,\, P F P F^{-1} P^2,\, u,\, q)}_{u_B} = \underbrace{(r^{-1}t^{-1},\, P^{-1} F^2 P F^{-1} P^{-1} F P,\, 1,\, 1)}_{p}"></span>
         </div>
         <ol class="calc-steps">
-          <li><strong>Identical 3-quark color-singlet product:</strong> Multiplying Red (<span class="math-tex" data-tex="F^2 P F^2"></span>), Green (<span class="math-tex" data-tex="P"></span>), and Blue (<span class="math-tex" data-tex="F^2 P^2 F^2 P^{-1}"></span>) gives the exact same central baryon core <span class="math-tex" data-tex="P^3"></span>, with <span class="math-tex" data-tex="u^3 = 1"></span> and <span class="math-tex" data-tex="q^3 = 1"></span>.</li>
-          <li><strong>Charges:</strong> <span class="math-tex" data-tex="Q = (+\tfrac{2}{3}) + (+\tfrac{2}{3}) + (-\tfrac{1}{3}) = +1"></span>, &nbsp; <span class="math-tex" data-tex="B = \tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3} = +1"></span>, &nbsp; <span class="math-tex" data-tex="L = 0"></span>.</li>
+          <li><strong>One-line associativity proof:</strong> Since <span class="math-tex" data-tex="g_2(u_R) = F \cdot g_2(d_R)"></span>, substituting <span class="math-tex" data-tex="d_R \mapsto u_R"></span> immediately gives <span class="math-tex" data-tex="g_2(p) = (F \cdot g_2(d_R))\, g_2(d_G)\, g_2(u_B) = F \cdot g_2(n) \neq g_2(n)"></span>.</li>
+          <li><strong>Bonus exact quark identities:</strong> Quark <span class="math-tex" data-tex="\beta"></span>-decay <span class="math-tex" data-tex="F^{-1} \cdot g_2(u_C) = g_2(d_C)"></span> and charged mesons <span class="math-tex" data-tex="g_2(u_C)\,g_2(d_C)^{-1} = F = \pi^+"></span> hold identically for all 3 colors <span class="math-tex" data-tex="R, G, B"></span>.</li>
+          <li><strong>Charges:</strong> <span class="math-tex" data-tex="Q = (+\tfrac{2}{3}) + (-\tfrac{1}{3}) + (+\tfrac{2}{3}) = +1"></span>, &nbsp; <span class="math-tex" data-tex="B = \tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3} = +1"></span>, &nbsp; <span class="math-tex" data-tex="L = 0"></span>, &nbsp; <span class="math-tex" data-tex="g_2(p)^4 = P^3"></span>.</li>
         </ol>
-        <p class="calc-note">
-          <em>Why the proton carries <span class="math-tex" data-tex="F P^3"></span> instead of bare <span class="math-tex" data-tex="P^3"></span>:</em> Because <span class="math-tex" data-tex="u_L"></span> and <span class="math-tex" data-tex="d_L"></span> live in the same weak doublet and share the bare color words <span class="math-tex" data-tex="\{F^2 P F^2,\, P,\, F^2 P^2 F^2 P^{-1}\}"></span>, any 3-quark color singlet yields the bare baryon core <span class="math-tex" data-tex="P^3"></span>. Multiplying the proton by the weak-isospin raising generator <span class="math-tex" data-tex="F"></span> (the <span class="math-tex" data-tex="W^+"></span> factor) puts the <span class="math-tex" data-tex="(p, n)"></span> doublet directly in <span class="math-tex" data-tex="G_2"></span> so weak decays close by bare cancellation <span class="math-tex" data-tex="F \cdot F^{-1} = 1"></span> (see C &amp; F).
-        </p>
       </section>
 
       <!-- Calculation 3: Spontaneous Neutron Beta Decay -->
       <section class="calc-card">
         <div class="calc-head">
-          <span class="calc-title">C. Spontaneous Decay of the Neutron (<span class="math-tex" data-tex="n \to p + e^- + \bar{\nu}_e"></span>)</span>
+          <span class="calc-title">C. Spontaneous Decay of the Neutron (<span class="math-tex" data-tex="n \to e^- + p + \bar{\nu}_e"></span>)</span>
           <span class="calc-badge">Exothermic <span class="math-tex" data-tex="1 \to 3"></span> Weak Decay</span>
         </div>
         <div class="calc-eq">
-          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\; P^3,\; 1,\; 1)}_{n} \;=\; \underbrace{(r^{-1}t^{-1},\; F P^3,\; 1,\; 1)}_{p} \;\cdot\; \underbrace{(t,\; F^{-1},\; u,\; q)}_{e^-} \;\cdot\; \underbrace{(t^{-1},\; 1,\; u^{-1},\; q^{-1})}_{\bar{\nu}_e}"></span>
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, g_2(n),\, 1,\, 1)}_{n} = \underbrace{(t,\, F^{-1},\, u,\, q)}_{e^-} \cdot \underbrace{(t^{-1} r^{-1},\, F \cdot g_2(n),\, 1,\, 1)}_{p\;(\text{conjugate } 20_b\text{ ray})} \cdot \underbrace{(t^{-1},\, 1,\, u^{-1},\, q^{-1})}_{\bar{\nu}_e}"></span>
         </div>
         <ol class="calc-steps">
-          <li><strong><span class="math-tex" data-tex="G_1"></span>:</strong> <span class="math-tex" data-tex="(r^{-1}t^{-1})\cdot t \cdot t^{-1} = r^{-1}t^{-1}"></span>. &nbsp; <strong><span class="math-tex" data-tex="G_2"></span>:</strong> <span class="math-tex" data-tex="(F P^3)\cdot F^{-1}\cdot 1 \;\stackrel{FP^3=P^3F}{=}\; P^3 F F^{-1} = P^3"></span>.</li>
-          <li><strong><span class="math-tex" data-tex="G_3"></span> &amp; <span class="math-tex" data-tex="G_4"></span>:</strong> <span class="math-tex" data-tex="1 \cdot u \cdot u^{-1} = 1"></span> and <span class="math-tex" data-tex="1 \cdot q \cdot q^{-1} = 1"></span>.</li>
-          <li><strong>Charges &amp; kinematics:</strong> <span class="math-tex" data-tex="Q: 0 = (+1)+(-1)+0"></span>; &nbsp;<span class="math-tex" data-tex="B: 1 = 1+0+0"></span>; &nbsp;<span class="math-tex" data-tex="L: 0 = 0+1-1"></span>; &nbsp;<span class="math-tex" data-tex="m_n > m_p + m_e + m_{\bar{\nu}_e}"></span>.</li>
+          <li><strong><span class="math-tex" data-tex="G_1"></span>:</strong> <span class="math-tex" data-tex="t \cdot (t^{-1} r^{-1}) \cdot t^{-1} = r^{-1} t^{-1}"></span>. &nbsp; <strong><span class="math-tex" data-tex="G_2"></span>:</strong> <span class="math-tex" data-tex="F^{-1} \cdot (F \cdot g_2(n)) \cdot 1 = g_2(n)"></span> (pure associativity!).</li>
+          <li><strong><span class="math-tex" data-tex="G_3"></span> &amp; <span class="math-tex" data-tex="G_4"></span>:</strong> <span class="math-tex" data-tex="u \cdot 1 \cdot u^{-1} = 1"></span> and <span class="math-tex" data-tex="q \cdot 1 \cdot q^{-1} = 1"></span>. &nbsp; <strong>Charges:</strong> <span class="math-tex" data-tex="Q: 0 = (-1)+(+1)+0,\; B: 1=1,\; L: 0 = 1-1"></span>.</li>
         </ol>
       </section>
 
@@ -824,16 +806,16 @@ SOFTWARE.
           <span class="calc-badge">Rest-Frame Shell 0: <span class="math-tex" data-tex="h^0 \in \{(r^2,1,1,1),\,(1,1,1,1)\}"></span></span>
         </div>
         <div class="calc-eq">
-          <span class="math-tex" data-tex="\text{(1) Two protons (LHC):}\;\; \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, F P^3,\, 1,\, 1)}_{p} = (1,\, F^2 P^{-3},\, 1,\, 1) = p \cdot p \cdot \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
+          <span class="math-tex" data-tex="\text{(1) Two protons (LHC):}\;\; \underbrace{(r^{-1}t^{-1},\, g_2(p),\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, g_2(p),\, 1,\, 1)}_{p} = (1,\, F^2 P^{-3},\, 1,\, 1) = p \cdot p \cdot \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
         </div>
         <div class="calc-eq">
-          <span class="math-tex" data-tex="\text{(2) Proton + Antiproton:}\;\; \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, F^{-1} P^{-3},\, 1,\, 1)}_{\bar{p}} = \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
+          <span class="math-tex" data-tex="\text{(2) Proton + Antiproton:}\;\; \underbrace{(r^{-1}t^{-1},\, g_2(p),\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, g_2(p)^{-1},\, 1,\, 1)}_{\bar{p}} = \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
         </div>
         <div class="calc-eq">
           <span class="math-tex" data-tex="\text{(3) Two photons / }W^+W^-\text{:}\;\; \underbrace{(r,\, F^2,\, 1,\, 1)}_{\gamma} \cdot \underbrace{(r,\, F^2,\, 1,\, 1)}_{\gamma} = \underbrace{(r^2,\, 1,\, 1,\, 1)}_{h^0} = \underbrace{(r,\, F,\, 1,\, 1)}_{W^+} \cdot \underbrace{(r,\, F^{-1},\, 1,\, 1)}_{W^-}"></span>
         </div>
         <p class="calc-note">
-          <em>Key distinction:</em> Because <span class="math-tex" data-tex="h^0"></span> is neutral (<span class="math-tex" data-tex="Q=0,\; B=0"></span>), two protons (<span class="math-tex" data-tex="Q=+2,\; B=+2"></span>) cannot turn into <span class="math-tex" data-tex="h^0"></span> alone — in LHC collisions the two protons survive and radiate <span class="math-tex" data-tex="h^0 = (1,1,1,1)"></span> via <span class="math-tex" data-tex="p + p \to p + p + h^0"></span> (using <span class="math-tex" data-tex="(r^{-1}t^{-1})(tr)=1"></span> and <span class="math-tex" data-tex="(FP^3)^2 = F^2 P^6 = F^2 P^{-3}"></span> since <span class="math-tex" data-tex="P^9=1"></span>). By contrast, <span class="math-tex" data-tex="p \cdot \bar{p} = (1,1,1,1) = h^0"></span> and <span class="math-tex" data-tex="\gamma \cdot \gamma = (r^2, 1, 1, 1) = h^0"></span> (the exact reverse of the Higgs discovery decay <span class="math-tex" data-tex="h^0 \to \gamma + \gamma"></span>!) fuse directly into a single Higgs.
+          <em>Key distinction:</em> Because <span class="math-tex" data-tex="h^0"></span> is neutral (<span class="math-tex" data-tex="Q=0,\; B=0"></span>), two protons (<span class="math-tex" data-tex="Q=+2,\; B=+2"></span>) cannot turn into <span class="math-tex" data-tex="h^0"></span> alone — in LHC collisions the two protons survive and radiate <span class="math-tex" data-tex="h^0 = (1,1,1,1)"></span> via <span class="math-tex" data-tex="p + p \to p + p + h^0"></span> (with <span class="math-tex" data-tex="g_2(p)^2 = F^2 P^{-3}"></span>; also <span class="math-tex" data-tex="p + p \to n + p + W^+"></span>!). By contrast, <span class="math-tex" data-tex="p \cdot \bar{p} = (1,1,1,1) = h^0"></span> and <span class="math-tex" data-tex="\gamma \cdot \gamma = (r^2, 1, 1, 1) = h^0"></span> (reverse of <span class="math-tex" data-tex="h^0 \to \gamma + \gamma"></span>) fuse directly into a single Higgs.
         </p>
       </section>
 
@@ -861,13 +843,13 @@ SOFTWARE.
             <span class="calc-badge">Weak</span>
           </div>
           <div class="calc-eq">
-            <span class="math-tex" data-tex="\underbrace{(t,\, F^{-1},\, u,\, q)}_{e^-}\cdot\underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p}"></span>
+            <span class="math-tex" data-tex="\underbrace{(t,\, F^{-1},\, u,\, q)}_{e^-}\cdot\underbrace{(r^{-1}t^{-1},\, F\cdot g_2(n),\, 1,\, 1)}_{p}"></span>
           </div>
           <div class="calc-eq">
-            <span class="math-tex" data-tex="= (t r^{-1} t^{-1},\, P^3,\, u,\, q) = \underbrace{(t,\, 1,\, u,\, q)}_{\nu_e}\cdot\underbrace{(r^{-1}t^{-1},\, P^3,\, 1,\, 1)}_{n}"></span>
+            <span class="math-tex" data-tex="= (t r^{-1} t^{-1},\, g_2(n),\, u,\, q) = \underbrace{(t,\, 1,\, u,\, q)}_{\nu_e}\cdot\underbrace{(r^{-1}t^{-1},\, g_2(n),\, 1,\, 1)}_{n}"></span>
           </div>
           <p class="calc-note">
-            Exact cancellation <span class="math-tex" data-tex="F^{-1}\cdot F P^3 = P^3"></span> turns the proton into a neutron while stripping <span class="math-tex" data-tex="F^{-1}"></span> off the electron to leave <span class="math-tex" data-tex="\nu_e"></span> (<span class="math-tex" data-tex="Q: -1+1 = 0+0"></span>, <span class="math-tex" data-tex="B: 1=1"></span>, <span class="math-tex" data-tex="L: 1=1"></span>).
+            Exact cancellation <span class="math-tex" data-tex="F^{-1}\cdot (F\cdot g_2(n)) = g_2(n)"></span> turns the proton into a neutron while stripping <span class="math-tex" data-tex="F^{-1}"></span> off the electron to leave <span class="math-tex" data-tex="\nu_e"></span> (<span class="math-tex" data-tex="Q: -1+1 = 0+0"></span>, <span class="math-tex" data-tex="B: 1=1"></span>, <span class="math-tex" data-tex="L: 1=1"></span>).
           </p>
         </section>
       </div>

@@ -437,8 +437,11 @@ const id_F1 = id_F;                                // F_1 = F in Q_8 subset [G_2
 const id_F1i = G2.inv[id_F1];                      // F_1^-1 = F^3 = C F_1
 const id_F2 = G2.conj(id_F, id_TW);                // F_2 = T_W F T_W^-1 in Q_8 subset [G_2, G_2]
 const id_F3 = G2.conj(id_F, G2.inv[id_TW]);        // F_3 = T_W^-1 F T_W in Q_8 subset [G_2, G_2]
-// Proton/neutron SU(2)_{W,L} isospin doublet on the color-singlet baryon center z_2 = P^3:
-const id_p_c2 = G2.mul[id_F1][id_z2];
+// Neutron & proton SU(2)_{W,L} color-singlet isospin doublet derived directly from u_C = F * d_C:
+//   n = d_R * d_G * u_B = F_3 * P^3,  p = u_R * d_G * u_B = F * n = F_2 * P^3
+const id_n_c2 = G2.mul[id_F3][id_z2];
+const id_nbar_c2 = G2.inv[id_n_c2];
+const id_p_c2 = G2.mul[id_F2][id_z2];
 const id_pbar_c2 = G2.inv[id_p_c2];
 // Chiral flavon-Higgs doublet element converting left-handed doublet e_L^- (F_1^-1, q_Y=0) to
 const id_He_c2 = G2.mul[id_Pbar][id_F1];
@@ -450,6 +453,7 @@ const id_q = G4.evalWord([q_g4]);
 
 const G2_AB = new Int32Array(G2.order);
 const G2_CENTRAL_TRIALITY_LEN = new Int32Array(G2.order);
+const G2_IS_COLOR_TRIPLET = new Uint8Array(G2.order);
 const G3_AB_U = new Int32Array(G3.order);
 const G3_AB_V = new Int32Array(G3.order);
 
@@ -488,6 +492,9 @@ const G3_AB_V = new Int32Array(G3.order);
     if (comm2.has(c)) G2_AB[c] = 0;
     else if (comm2.has(G2.mul[c][G2.inv[id_P]])) G2_AB[c] = 1;
     else G2_AB[c] = 2;
+    if (G2_AB[c] !== 0 && c !== id_Pbar && c !== G2.inv[id_Pbar] && c !== id_He_c2 && c !== G2.inv[id_He_c2]) {
+      G2_IS_COLOR_TRIPLET[c] = 1;
+    }
   }
 
   // G_3 / <w_f> = Z_3 x Z_3 purely from G3.mul
@@ -638,8 +645,8 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
     return GSTAR_DERIVED_SCALES.M_W;
   }
 
-  // 2. Color-singlet 3-quark baryons carrying the central baryon triality element z_2 = P^3 = [u_c
-  if (c3 === 0 && c4 === 0 && (c2 === id_z2 || c2 === id_z2i)) {
+  // 2. Color-singlet 3-quark baryons (n = F_3 * P^3, p = F_2 * P^3, plus central P^3 fallback):
+  if (c3 === 0 && c4 === 0 && (c2 === id_n_c2 || c2 === id_nbar_c2 || c2 === id_z2 || c2 === id_z2i)) {
     return GSTAR_DERIVED_SCALES.m_neutron;
   }
   if (c3 === 0 && c4 === 0 && (c2 === id_p_c2 || c2 === id_pbar_c2)) {
@@ -673,7 +680,7 @@ function deriveMassGeVFromGStarTuple(tuple, isUpTypeQuark = false) {
   if (c2 === 0) {
     return GSTAR_DERIVED_SCALES.neutrinoGenMassGeV[genIdx];
   }
-  if (G2_CENTRAL_TRIALITY_LEN[c2] > 0) {
+  if (G2_IS_COLOR_TRIPLET[c2]) {
     return isUpTypeQuark
       ? GSTAR_DERIVED_SCALES.upQuarkGenMassGeV[genIdx]
       : GSTAR_DERIVED_SCALES.downQuarkGenMassGeV[genIdx];
@@ -750,12 +757,12 @@ const QUARK_ORBIT_20B_12A = G1.conjClass(G1.mul[id_z1][id_s]).concat(G1.conjClas
 const QUARK_ORBIT_20BI_12A = G1.conjClass(G1.inv[G1.mul[id_z1][id_s]]).concat(G1.conjClass(id_ti));
 const QUARK_ORBIT_12AI_20B = G1.conjClass(id_ti).concat(G1.conjClass(G1.mul[id_z1][id_s]));
 const QUARK_ORBIT_12A_20B = G1.conjClass(id_t).concat(G1.conjClass(G1.mul[id_z1][id_s]));
-const C2_Q_R = G2.mul[id_P][id_uc];
-const C2_Q_G = id_P;
-const C2_Q_B = G2.mul[id_P][G2.mul[id_uc][id_uc]];
-const C2_QBAR_R = G2.inv[C2_Q_R];
-const C2_QBAR_G = G2.inv[C2_Q_G];
-const C2_QBAR_B = G2.inv[C2_Q_B];
+const C2_D_R = G2.mul[id_P][id_uc];
+const C2_D_G = id_P;
+const C2_D_B = G2.mul[id_P][G2.mul[id_uc][id_uc]];
+const C2_U_R = G2.mul[id_F][C2_D_R];
+const C2_U_G = G2.mul[id_F][C2_D_G];
+const C2_U_B = G2.mul[id_F][C2_D_B];
 const C3_GEN1 = id_uf;
 const C3_GEN2 = G3.mul[id_uf][id_vf];
 const C3_GEN3 = G3.mul[id_uf][G3.mul[id_vf][id_vf]];
@@ -771,13 +778,14 @@ function quarkFlavor(flav, c3, t3L, redC1 = id_t) {
   const redC1i = G1.inv[redC1];
   const redOrb = redC1 === id_t ? QUARK_ORBIT_12A_20B : QUARK_ORBIT_20B_12A;
   const redOrbi = redC1 === id_t ? QUARK_ORBIT_12AI_20B : QUARK_ORBIT_20BI_12A;
+  const [cR, cG, cB] = t3L > 0 ? [C2_U_R, C2_U_G, C2_U_B] : [C2_D_R, C2_D_G, C2_D_B];
   return {
-    [`quark_${flav}R`]: spDef(`quark_${flav}R`, redC1, C2_Q_R, c3, id_q, t3L, 1 / 6, 1 / 3, 0, redOrb),
-    [`quark_${flav}G`]: spDef(`quark_${flav}G`, id_ti, C2_Q_G, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12AI_20B),
-    [`quark_${flav}B`]: spDef(`quark_${flav}B`, id_t, C2_Q_B, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
-    [`antiquark_${flav}R`]: spDef(`antiquark_${flav}R`, redC1i, C2_QBAR_R, c3i, qi, -t3L, -1 / 6, -1 / 3, 0, redOrbi),
-    [`antiquark_${flav}G`]: spDef(`antiquark_${flav}G`, id_t, C2_QBAR_G, c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12A_20B),
-    [`antiquark_${flav}B`]: spDef(`antiquark_${flav}B`, id_ti, C2_QBAR_B, c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12AI_20B)
+    [`quark_${flav}R`]: spDef(`quark_${flav}R`, redC1, cR, c3, id_q, t3L, 1 / 6, 1 / 3, 0, redOrb),
+    [`quark_${flav}G`]: spDef(`quark_${flav}G`, id_ti, cG, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12AI_20B),
+    [`quark_${flav}B`]: spDef(`quark_${flav}B`, id_t, cB, c3, id_q, t3L, 1 / 6, 1 / 3, 0, QUARK_ORBIT_12A_20B),
+    [`antiquark_${flav}R`]: spDef(`antiquark_${flav}R`, redC1i, G2.inv[cR], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, redOrbi),
+    [`antiquark_${flav}G`]: spDef(`antiquark_${flav}G`, id_t, G2.inv[cG], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12A_20B),
+    [`antiquark_${flav}B`]: spDef(`antiquark_${flav}B`, id_ti, G2.inv[cB], c3i, qi, -t3L, -1 / 6, -1 / 3, 0, QUARK_ORBIT_12AI_20B)
   };
 }
 
@@ -812,18 +820,18 @@ const PARTICLE_DICTIONARY = {
   anti_nu_mu: spDef("anti_nu_mu", id_ti, 0, C3_GEN2_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
   nu_tau: spDef("nu_tau", id_t, 0, C3_GEN3, id_q, 0.5, -0.5, 0, 1),
   anti_nu_tau: spDef("anti_nu_tau", id_ti, 0, C3_GEN3_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
-  // Quarks & antiquarks (all 6 flavors x 6 color/antiparticle variants = 36 states)
-  ...quarkFlavor("u", C3_GEN1, 0.5),
+  // Quarks & antiquarks (all 6 flavors x 6 color/antiparticle variants = 36 states; u_C = F * d_C)
+  ...quarkFlavor("u", C3_GEN1, 0.5, G1.mul[id_z1][id_s]),
   ...quarkFlavor("d", C3_GEN1, -0.5, G1.mul[id_z1][id_s]),
   ...quarkFlavor("c", C3_GEN2, 0.5),
   ...quarkFlavor("s", C3_GEN2, -0.5),
   ...quarkFlavor("t", C3_GEN3, 0.5),
   ...quarkFlavor("b", C3_GEN3, -0.5),
-  // Composite hadrons (nucleons, pions, kaons)
+  // Composite hadrons (nucleons: n = d_R d_G u_B, p = u_R d_G u_B = F * n; pions & kaons)
   proton: spDef("proton", G1.mul[id_z1][id_s], id_p_c2, 0, 0, 0.5, 0.5, 1, 0),
   antiproton: spDef("antiproton", G1.inv[G1.mul[id_z1][id_s]], id_pbar_c2, 0, 0, -0.5, -0.5, -1, 0),
-  neutron: spDef("neutron", G1.mul[id_z1][id_s], id_z2, 0, 0, -0.5, 0.5, 1, 0),
-  antineutron: spDef("antineutron", G1.inv[G1.mul[id_z1][id_s]], id_z2i, 0, 0, 0.5, -0.5, -1, 0),
+  neutron: spDef("neutron", G1.mul[id_z1][id_s], id_n_c2, 0, 0, -0.5, 0.5, 1, 0),
+  antineutron: spDef("antineutron", G1.inv[G1.mul[id_z1][id_s]], id_nbar_c2, 0, 0, 0.5, -0.5, -1, 0),
   pion_plus: spDef("pion_plus", G1.mul[id_z1][id_s], id_F1, 0, 0, 1, 0, 0, 0),
   pion_minus: spDef("pion_minus", G1.inv[G1.mul[id_z1][id_s]], id_F1i, 0, 0, -1, 0, 0, 0),
   pion_0: spDef("pion_0", G1.mul[id_z1][id_s], 0, 0, 0, 0, 0, 0, 0),
@@ -920,7 +928,7 @@ function findExactTwoBodyPairs({
   const isAllowed = (sp) => {
     if (excludeId && sp.id === excludeId) return false;
     if (!allowGraviton && sp.id === "graviton") return false;
-    if (requireColorSinglet && G2_CENTRAL_TRIALITY_LEN[sp.c2] !== 0) return false;
+    if (requireColorSinglet && G2_IS_COLOR_TRIPLET[sp.c2]) return false;
     return true;
   };
   const isAntipodal = (a1, b1) => {
@@ -1131,19 +1139,21 @@ function solveCayleyVertexFactorizations(incomingStates) {
           if (B.id === st.species.id || B.id === "graviton") continue;
           if ((A.restMassGeV + B.restMassGeV + C.restMassGeV) >= mIn) continue;
           if (!conservesAdditiveCharges([A, B, C])) continue;
-          if (G2.mul[A.c2][B.c2] !== t2_AB || G3.mul[A.c3][B.c3] !== t3_AB || G4.mul[A.c4][B.c4] !== t4_AB) {
-            continue;
-          }
+          const matchAB = G2.mul[A.c2][B.c2] === t2_AB && G3.mul[A.c3][B.c3] === t3_AB && G4.mul[A.c4][B.c4] === t4_AB;
+          const matchBA = G2.mul[B.c2][A.c2] === t2_AB && G3.mul[B.c3][A.c3] === t3_AB && G4.mul[B.c4][A.c4] === t4_AB;
+          if (!matchAB && !matchBA) continue;
+          const first = matchAB ? A : B;
+          const second = matchAB ? B : A;
           const validTriples = [];
           for (let k = 0; k < Math.min(6, C.orbitG1.length); k++) {
             const c1_C = C.orbitG1[k];
             const t1_AB = G1.mul[t1][G1.inv[c1_C]];
-            for (const a1 of A.orbitG1) {
+            for (const a1 of first.orbitG1) {
               const b1 = G1.mul[G1.inv[a1]][t1_AB];
-              if (B.orbitSet.has(b1)) {
+              if (second.orbitSet.has(b1)) {
                 validTriples.push([
-                  { species: A, c1: a1, tuple: [a1, A.c2, A.c3, A.c4] },
-                  { species: B, c1: b1, tuple: [b1, B.c2, B.c3, B.c4] },
+                  { species: first, c1: a1, tuple: [a1, first.c2, first.c3, first.c4] },
+                  { species: second, c1: b1, tuple: [b1, second.c2, second.c3, second.c4] },
                   { species: C, c1: c1_C, tuple: [c1_C, C.c2, C.c3, C.c4] }
                 ]);
                 if (validTriples.length >= 12) break;
@@ -1153,8 +1163,8 @@ function solveCayleyVertexFactorizations(incomingStates) {
           }
           if (validTriples.length > 0) {
             decayFactorizations.push({
-              label: T.d3(A.symbol, B.symbol, C.symbol, validTriples.length),
-              labelTex: T.d3Tex(A.symbolTex, B.symbolTex, C.symbolTex, validTriples.length),
+              label: T.d3(first.symbol, second.symbol, C.symbol, validTriples.length),
+              labelTex: T.d3Tex(first.symbolTex, second.symbolTex, C.symbolTex, validTriples.length),
               rays: validTriples
             });
           }
@@ -1454,7 +1464,7 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
 function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72) {
   const k = G1_CAYLEY_KERNEL[c1];
   const kRest = G1_CAYLEY_KERNEL[id_z1];
-  const trialityLen = G2_CENTRAL_TRIALITY_LEN[c2] || 0;
+  const trialityLen = G2_IS_COLOR_TRIPLET[c2] ? 3 : 0;
   const nextMap = new Map();
   const prevTotalProb = sites.reduce((s, x) => s + x.prob, 0);
   if (prevTotalProb < 1e-8) return [];
@@ -2147,7 +2157,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
     const newDecayClouds = [];
     for (const oc of activeOut) {
       if (oc.sites.length === 0) continue;
-      const isConfinedQuark = G2_CENTRAL_TRIALITY_LEN[oc.tuple[1]] > 0;
+      const isConfinedQuark = Boolean(G2_IS_COLOR_TRIPLET[oc.tuple[1]]);
       const isUnstableShell0Resonance = G1_SHELL[oc.c1] === 0 && (oc.species.restMassGeV || 0) > 0;
       if (!isConfinedQuark && !isUnstableShell0Resonance) continue;
 
@@ -2195,7 +2205,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
             f => f.rays.length > 0 &&
               f.rays[0].length >= 2 &&
               checkChannelKinematics(f.rays[0], sqrtSGeV, solved.isFreePropagation).isOnShell &&
-              f.rays[0].every(r => G2_CENTRAL_TRIALITY_LEN[r.tuple[1]] === 0)
+              f.rays[0].every(r => !G2_IS_COLOR_TRIPLET[r.tuple[1]])
           );
           if (selfClosingFact) {
             const rayIdx = selectedBranch ? (selectedBranch.rayIdx % selfClosingFact.rays.length) : 0;

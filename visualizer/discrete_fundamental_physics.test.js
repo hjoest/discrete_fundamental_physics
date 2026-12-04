@@ -356,8 +356,11 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-b
   const downColors = new Set(downChannels.flat().filter(id => id.startsWith("quark_d")));
   assert.deepEqual([...downColors].sort(), ["quark_dB", "quark_dG", "quark_dR"]);
 
-  const upChannels = evalIn(`(() => {
-    const g = PARTICLE_DICTIONARY.gluon_01;
+  // Under u_C = F * d_C, F rotates the Delta(27)_c axes (0,1) <-> (1,0), so:
+  // - gluon_10 + quark_uB yields 6 pure g + u_C channels spanning all 3 colors (R, G, B)
+  // - gluon_01 + quark_uB directly flips u_B -> u_G and opens weak charged-current W+ + d_G
+  const upPureChannels = evalIn(`(() => {
+    const g = PARTICLE_DICTIONARY.gluon_10;
     const u = PARTICLE_DICTIONARY.quark_uB;
     const incoming = [
       { species: g, tuple: [g.orbitG1[0], g.c2, g.c3, g.c4], kin: computeBeamKinematics(g, 34) },
@@ -366,9 +369,23 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-b
     return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
   })()`);
 
-  assert.equal(upChannels.length, 6);
-  const upColors = new Set(upChannels.flat().filter(id => id.startsWith("quark_u")));
-  assert.deepEqual([...upColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
+  assert.equal(upPureChannels.length, 6);
+  const upPureColors = new Set(upPureChannels.flat().filter(id => id.startsWith("quark_u")));
+  assert.deepEqual([...upPureColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
+
+  const upFlipChannels = evalIn(`(() => {
+    const g = PARTICLE_DICTIONARY.gluon_01;
+    const u = PARTICLE_DICTIONARY.quark_uB;
+    const incoming = [
+      { species: g, tuple: [g.orbitG1[0], g.c2, g.c3, g.c4], kin: computeBeamKinematics(g, 34) },
+      { species: u, tuple: [u.orbitG1[0], u.c2, u.c3, u.c4], kin: computeBeamKinematics(u, 34) }
+    ];
+    return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
+  })()`);
+  assert.ok(upFlipChannels.some(r => r.length === 1 && r[0] === "quark_uG"));
+  assert.ok(upFlipChannels.some(r => r.includes("w_plus") && r.includes("quark_dG")));
+  const upFlipColors = new Set(upFlipChannels.flat().filter(id => id.startsWith("quark_u")));
+  assert.deepEqual([...upFlipColors].sort(), ["quark_uB", "quark_uG", "quark_uR"]);
 });
 
 test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 Higgs decays", () => {
@@ -592,10 +609,50 @@ test("All species & gluons render purely in the 7 generators {r, t, F, P, u_f, v
   })()`);
 
   assert.deepEqual(res.offending, []);
-  assert.equal(res.protonTuple, "(r⁻¹·t⁻¹, F·P³, 1, 1)");
-  assert.equal(res.neutronTuple, "(r⁻¹·t⁻¹, P³, 1, 1)");
+  assert.equal(res.protonTuple, "(r⁻¹·t⁻¹, P⁻¹·F²·P·F⁻¹·P⁻¹·F·P, 1, 1)");
+  assert.equal(res.neutronTuple, "(r⁻¹·t⁻¹, P·F·P⁻¹·F⁻¹·P·F²·P⁻¹, 1, 1)");
   assert.equal(res.higgsTuple, "(r², 1, 1, 1)");
   assert.equal(res.class1b, "1_b (r²)");
+});
+
+test("Exact quark weak-isospin rule u_C = F*d_C yields p = u_R*d_G*u_B != n = d_R*d_G*u_B", () => {
+  const res = evalIn(`(() => {
+    const D = PARTICLE_DICTIONARY;
+    const mul3 = (a, b, c) => mulGStar(mulGStar(a, b), c);
+    const nProd = mul3(D.quark_dR.baseTuple, D.quark_dG.baseTuple, D.quark_uB.baseTuple);
+    const pProd = mul3(D.quark_uR.baseTuple, D.quark_dG.baseTuple, D.quark_uB.baseTuple);
+    const quarkBetaOk = ["R", "G", "B"].every(c => {
+      const d = D["quark_d" + c], u = D["quark_u" + c];
+      return eqGStar(mul3(D.electron.baseTuple, u.baseTuple, D.anti_nu_e.baseTuple), [
+        G1.mul[G1.mul[D.electron.c1][u.c1]][D.anti_nu_e.c1], d.c2, d.c3, d.c4
+      ]) && G2.mul[D.electron.c2][u.c2] === d.c2;
+    });
+    const pionPlusOk = ["R", "G", "B"].every(c =>
+      G2.mul[D["quark_u" + c].c2][D["antiquark_d" + c].c2] === D.pion_plus.c2
+    );
+    const pFusion = solveCayleyVertexFactorizations([
+      { species: D.quark_uR, tuple: D.quark_uR.baseTuple, kin: computeBeamKinematics(D.quark_uR, 36) },
+      { species: D.quark_dG, tuple: D.quark_dG.baseTuple, kin: computeBeamKinematics(D.quark_dG, 36) },
+      { species: D.quark_uB, tuple: D.quark_uB.baseTuple, kin: computeBeamKinematics(D.quark_uB, 36) }
+    ]).factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "proton");
+    return {
+      nExact: eqGStar(nProd, D.neutron.baseTuple),
+      pExact: eqGStar(pProd, D.proton.baseTuple),
+      pDistinctFromN: !eqGStar(D.proton.baseTuple, D.neutron.baseTuple),
+      pEqFn: D.proton.c2 === G2.mul[id_F][D.neutron.c2],
+      quarkBetaOk,
+      pionPlusOk,
+      pFusion
+    };
+  })()`);
+
+  assert.equal(res.nExact, true);
+  assert.equal(res.pExact, true);
+  assert.equal(res.pDistinctFromN, true);
+  assert.equal(res.pEqFn, true);
+  assert.equal(res.quarkBetaOk, true);
+  assert.equal(res.pionPlusOk, true);
+  assert.equal(res.pFusion, true);
 });
 
 // ---------------------------------------------------------------------------
