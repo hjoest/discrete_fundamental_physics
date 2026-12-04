@@ -1845,7 +1845,10 @@ function findExactTChannelExchangePlan(incomingStates, solved, selectedBranch) {
     q1 * q2 > 0 &&
     h1[0] === G1.inv[h2[0]]
   ) {
-    let fallbackSol = null;
+    const v1 = G1_VEC[h1[0]];
+    const n1 = Math.hypot(v1[0], v1[1], v1[2]) || 1;
+    const u1 = [v1[0] / n1, v1[1] / n1, v1[2] / n1];
+    let bestSol = null, bestScore = -1e9;
     for (const ra of G1.conjClass(id_r)) {
       const wGam = [ra, id_C, 0, 0];
       const h1p = mulGStar(h1, invGStar(wGam));
@@ -1856,21 +1859,50 @@ function findExactTChannelExchangePlan(incomingStates, solved, selectedBranch) {
         !eqGStar(mulGStar(wGam, h2), h2p) ||
         !eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))
       ) continue;
+      // Prefer forward photon emission (u1 . uG > 0) so the two approaching fermions exchange w_gamma
+      // BEFORE crossing paths and recoil backward cleanly.
+      const vg = G1_VEC[ra];
+      const ng = Math.hypot(vg[0], vg[1], vg[2]) || 1;
+      const dotFwd = (u1[0] * vg[0] + u1[1] * vg[1] + u1[2] * vg[2]) / ng;
       const outSp1 = matchCatalogedOut(h1p, st0.species);
       const outSp2 = matchCatalogedOut(h2p, st1.species);
-      const flightSteps = Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)));
-      const sol = {
-        mode: "single_photon",
-        h1, h2, h1p, h2p, wGam, gamFlightC1: ra,
-        outSp1, outSp2, b1, b2,
-        emitStep: userEmitStep(flightSteps),
-        flightSteps
-      };
-      // Prefer rays that match a cataloged boosted state when one exists (e.g. electron_boosted on 20_b)
-      if (outSp1 !== st0.species && outSp2 !== st1.species) return sol;
-      if (!fallbackSol) fallbackSol = sol;
+      const catBonus = (outSp1 !== st0.species && outSp2 !== st1.species) ? 0.1 : 0.0;
+      const score = dotFwd + catBonus;
+      if (score > bestScore) {
+        bestScore = score;
+        const flightSteps = Math.max(3, Math.round(4.0 * (ARENA_L / 10.0)));
+        // Compute largest unclipped emitStep whose full (S1, S2, V1, V2) geometry fits inside [0.65, L - 0.65]^3
+        const k1 = G1_CAYLEY_KERNEL[h1[0]], k2 = G1_CAYLEY_KERNEL[h2[0]], kG = G1_CAYLEY_KERNEL[ra];
+        const d1 = k1.meanDrift.map(v => v * k1.unitStepScale * b1);
+        const d2 = k2.meanDrift.map(v => v * k2.unitStepScale * b2);
+        const dG = kG.meanDrift.map(v => v * kG.unitStepScale);
+        const usable = ARENA_L - 1.3;
+        let maxFitEmit = 2;
+        for (let es = 2; es <= N_CAUSAL_STEPS - flightSteps - 2; es++) {
+          const as = es + flightSteps;
+          const pts = [
+            [0, 0, 0],
+            dG.map(v => v * flightSteps),
+            d1.map(v => -v * es),
+            dG.map((v, i) => v * flightSteps - as * d2[i])
+          ];
+          const ok = [0, 1, 2].every(ax =>
+            (Math.max(...pts.map(p => p[ax])) - Math.min(...pts.map(p => p[ax]))) <= usable
+          );
+          if (ok) maxFitEmit = es;
+          else break;
+        }
+        bestSol = {
+          mode: "single_photon",
+          h1, h2, h1p, h2p, wGam, gamFlightC1: ra,
+          outSp1, outSp2, b1, b2,
+          emitStep: Math.min(maxFitEmit, userEmitStep(flightSteps)),
+          maxFitEmitStep: maxFitEmit,
+          flightSteps
+        };
+      }
     }
-    if (fallbackSol) return fallbackSol;
+    if (bestSol) return bestSol;
   }
 
   // 2. Co-moving slow charged pair: exact 2-step null-photon product w_V = (r_a, F^2, 1, 1)*(r_b, F^2, 1, 1) = (t_a, 1, 1, 1)
@@ -1954,24 +1986,27 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
     const d2 = k2.meanDrift.map(v => v * k2.unitStepScale * b2);
     const dG = kGam.meanDrift.map(v => v * kGam.unitStepScale);
 
-    const V1 = [
-      halfL - 0.5 * flightSteps * dG[0],
-      halfL - 0.5 * flightSteps * dG[1],
-      halfL - 0.5 * flightSteps * dG[2]
+    // Center the entire (S1, S2, V1, V2) interaction geometry inside [0.65, L - 0.65]^3 so both
+    // incoming particles launch cleanly from opposite outer regions without wall-clamping timing drift.
+    const relPts = [
+      [0, 0, 0],
+      dG.map(v => v * flightSteps),
+      d1.map(v => -v * emitStep),
+      dG.map((v, i) => v * flightSteps - absStep * d2[i])
     ];
-    const V2 = [
-      halfL + 0.5 * flightSteps * dG[0],
-      halfL + 0.5 * flightSteps * dG[1],
-      halfL + 0.5 * flightSteps * dG[2]
-    ];
+    const shift = [0, 1, 2].map(ax => {
+      const mn = Math.min(...relPts.map(p => p[ax]));
+      const mx = Math.max(...relPts.map(p => p[ax]));
+      return halfL - 0.5 * (mn + mx);
+    });
     const clampInBox = (p) => [
-      Math.max(0.85, Math.min(ARENA_L - 0.85, p[0])),
-      Math.max(0.85, Math.min(ARENA_L - 0.85, p[1])),
-      Math.max(0.85, Math.min(ARENA_L - 0.85, p[2]))
+      Math.max(0.65, Math.min(ARENA_L - 0.65, p[0])),
+      Math.max(0.65, Math.min(ARENA_L - 0.65, p[1])),
+      Math.max(0.65, Math.min(ARENA_L - 0.65, p[2]))
     ];
     const startPos = [
-      clampInBox([V1[0] - emitStep * d1[0], V1[1] - emitStep * d1[1], V1[2] - emitStep * d1[2]]),
-      clampInBox([V2[0] - absStep * d2[0], V2[1] - absStep * d2[1], V2[2] - absStep * d2[2]])
+      clampInBox(relPts[2].map((v, ax) => v + shift[ax])),
+      clampInBox(relPts[3].map((v, ax) => v + shift[ax]))
     ];
 
     const makeSeed = (c1, pos, beta, maxTr = 12) => {

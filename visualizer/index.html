@@ -1779,7 +1779,12 @@
           const nOut = (solved.factorizations[0]?.rays?.[0]?.length) || 2;
           decayLabel.innerHTML = tex(`\\text{Poset }(1{\\to}${nOut})\\text{ Decay Delay } \\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda`);
         } else if (tChannelPlan) {
-          decayLabel.innerHTML = tex(`\\text{Poset }(1{\\to}2)\\text{ Photon Emission Delay } \\Delta t_{\\mathrm{emit}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda`);
+          const effEmitT = tChannelPlan.emitStep * STEP_DT;
+          if (tChannelPlan.maxFitEmitStep) {
+            decaySlider.max = String(Math.max(1.0, tChannelPlan.maxFitEmitStep * STEP_DT));
+            decaySlider.value = String(effEmitT);
+          }
+          decayLabel.innerHTML = tex(`\\text{Poset }(1{\\to}2)\\text{ Photon Emission Delay } \\Delta t_{\\mathrm{emit}} = ${effEmitT.toFixed(1)}\\;\\ell_\\Lambda`);
         }
       }
 
@@ -1805,8 +1810,8 @@
           ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Secondary } ${secondaryResInfo.species.symbolTex} \\text{ Decay: } \\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda \\text{ is a user-chosen poset } (P, \\le_P) \\text{ delay (not from Axioms 1.1--2.1); } \\mathrm{mul}_{G_\\star} \\text{ finds ${secondaryResInfo.channels.length} exact channels (BR requires } \\mathbb{C}[G_\\star]\\text{).}`)}</div>`
           : (tChannelPlan
             ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(tChannelPlan.mode === "single_photon"
-              ? `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
-              : `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
+              ? `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
+              : `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
             )}</div>`
             : ""));
       const g3CommId = incomingStates.length === 2
