@@ -1688,24 +1688,33 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
     const q1 = (st0.species.qEm3 || 0) / 3.0;
     const q2 = (st1.species.qEm3 || 0) / 3.0;
 
-    if (state.activePreset === "t_channel_moller" && st0.species.id === "electron" && st1.species.id === "electron") {
-      const wGam = [id_r, id_C, 0, 0];
-      const h1p = mulGStar(h1, invGStar(wGam));
-      const h2p = mulGStar(wGam, h2);
+    if (
+      st0.species.id === "electron" &&
+      st1.species.id === "electron" &&
+      h1[0] === G1.inv[h2[0]]
+    ) {
+      // Exact single null-photon t-channel Moller exchange: h1 = h1' * w_gamma, w_gamma * h2 = h2'
+      // Search all 30 null rays r_a in 30_a with w_gamma = (r_a, F^2, 1, 1) (no preset-name hardcoding).
       const ebSp = PARTICLE_DICTIONARY.electron_boosted;
-      if (
-        eqGStar(mulGStar(h1p, wGam), h1) &&
-        eqGStar(mulGStar(wGam, h2), h2p) &&
-        eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2)) &&
-        ebSp.orbitSet.has(h1p[0]) &&
-        ebSp.orbitSet.has(h2p[0])
-      ) {
-        tChannelPlan = {
-          h1, h2, h1p, h2p, wGam, gamFlightC1: wGam[0],
-          outSp1: ebSp, outSp2: ebSp, b1, b2,
-          emitStep: Math.max(4, Math.round(6.0 * (ARENA_L / 10.0))),
-          flightSteps: Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)))
-        };
+      for (const ra of G1.conjClass(id_r)) {
+        const wGam = [ra, id_C, 0, 0];
+        const h1p = mulGStar(h1, invGStar(wGam));
+        const h2p = mulGStar(wGam, h2);
+        if (
+          eqGStar(mulGStar(h1p, wGam), h1) &&
+          eqGStar(mulGStar(wGam, h2), h2p) &&
+          eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2)) &&
+          ebSp.orbitSet.has(h1p[0]) &&
+          ebSp.orbitSet.has(h2p[0])
+        ) {
+          tChannelPlan = {
+            h1, h2, h1p, h2p, wGam, gamFlightC1: ra,
+            outSp1: ebSp, outSp2: ebSp, b1, b2,
+            emitStep: Math.max(4, Math.round(6.0 * (ARENA_L / 10.0))),
+            flightSteps: Math.max(4, Math.round(5.0 * (ARENA_L / 10.0)))
+          };
+          break;
+        }
       }
     } else if (
       Math.abs(q1 * q2) > 1e-6 &&
@@ -1715,19 +1724,23 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
       Number.isFinite(g1) && Number.isFinite(g2) &&
       g1 < 10.0 && g2 < 10.0
     ) {
-      // General co-moving charged pair: find exact 2-step virtual photon w_gamma* = (t_a, 1, 1, 1) in 12_a
+      // General co-moving charged pair: exact 2-step null-photon product w_V = (r_a, F^2, 1, 1)*(r_b, F^2, 1, 1) = (t_a, 1, 1, 1)
+      // Strictly enforces Axiom 1.3 at BOTH vertices and globally: h1' * w_V === h1, w_V * h2 === h2', h1' * h2' === h1 * h2.
       const vp = G1_VEC[h1[0]];
       const np = Math.hypot(vp[0], vp[1], vp[2]) || 1;
       const up = [vp[0] / np, vp[1] / np, vp[2] / np];
-      const wantRepel = (q1 * q2) > 0;
       let bestSol = null, bestScore = -1e9;
       for (const ta of G1.conjClass(id_t)) {
         const wV = [ta, 0, 0, 0];
         const h1p = mulGStar(h1, invGStar(wV));
-        const h2p = mulGStar(h2, wV);
+        const h2p = mulGStar(wV, h2);
         const sh1 = G1_SHELL[h1p[0]], sh2 = G1_SHELL[h2p[0]];
         if (sh1 === 0 || sh1 === 4 || sh2 === 0 || sh2 === 4) continue;
-        if (!eqGStar(mulGStar(h1p, wV), h1) || !eqGStar(mulGStar(h2, wV), h2p)) continue;
+        if (
+          !eqGStar(mulGStar(h1p, wV), h1) ||
+          !eqGStar(mulGStar(wV, h2), h2p) ||
+          !eqGStar(mulGStar(h1p, h2p), mulGStar(h1, h2))
+        ) continue;
         const v1p = G1_VEC[h1p[0]], v2p = G1_VEC[h2p[0]];
         const n1p = Math.hypot(v1p[0], v1p[1], v1p[2]) || 1;
         const n2p = Math.hypot(v2p[0], v2p[1], v2p[2]) || 1;
@@ -1735,14 +1748,10 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         const u2p = [v2p[0] / n2p, v2p[1] / n2p, v2p[2] / n2p];
         const fwd1 = u1p[0] * up[0] + u1p[1] * up[1] + u1p[2] * up[2];
         const fwd2 = u2p[0] * up[0] + u2p[1] * up[1] + u2p[2] * up[2];
-        if (fwd1 < 0.4 || fwd2 < 0.4) continue;
-        const sumOut = [u1p[0] + u2p[0], u1p[1] + u2p[1], u1p[2] + u2p[2]];
-        const sumOutN = Math.hypot(sumOut[0], sumOut[1], sumOut[2]) || 1;
-        const momAlign = (sumOut[0] * up[0] + sumOut[1] * up[1] + sumOut[2] * up[2]) / sumOutN;
-        if (momAlign < 0.99) continue;
+        if (fwd1 < 0.3 || fwd2 < 0.3) continue;
         const diff = [u2p[0] - u1p[0], u2p[1] - u1p[1], u2p[2] - u1p[2]];
         const diffN = Math.hypot(diff[0], diff[1], diff[2]);
-        if (diffN < 0.3) continue;
+        if (diffN < 0.25) continue;
         const vt = G1_VEC[ta];
         const nt = Math.hypot(vt[0], vt[1], vt[2]) || 1;
         const ut = [vt[0] / nt, vt[1] / nt, vt[2] / nt];
@@ -1751,10 +1760,8 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
         const score = diffN + 0.5 * (fwd1 + fwd2);
         if (score > bestScore) {
           bestScore = score;
-          // Orient virtual photon flight V1 -> V2 along the diverging recoil axis (u2p - u1p) for like charges
-          const flipFlight = wantRepel ? (alignGam < 0) : (alignGam > 0);
-          const gamFlightC1 = flipFlight ? G1.inv[ta] : ta;
-          bestSol = { h1, h2, h1p, h2p, wGam: [gamFlightC1, id_C, 0, 0], gamFlightC1 };
+          // Keep exact 2-step photon tuple wV = [ta, 0, 0, 0] unmodified (no fake F^2 or unverified inversion).
+          bestSol = { h1, h2, h1p, h2p, wGam: wV, gamFlightC1: ta };
         }
       }
       if (bestSol) {

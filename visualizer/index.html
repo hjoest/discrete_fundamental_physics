@@ -1796,7 +1796,7 @@
       const inWordsTex = incomingStates.map(s => formatGStarTupleLatex(s.tuple)).join(" \\cdot ");
       const clsTex = G1_CLASS_NAME[hTot[0]].replace("(r²)", "(r^2)");
       const eqBox = document.getElementById("vertex-equation-display");
-      const isTChannelMoller = state.activePreset === "t_channel_moller" && incomingStates.length === 2 && incomingStates[0].species.id === "electron" && incomingStates[1].species.id === "electron";
+      const isTChannelMoller = incomingStates.length === 2 && incomingStates[0].species.id === "electron" && incomingStates[1].species.id === "electron" && incomingStates[0].c1 === G1.inv[incomingStates[1].c1];
       const isCoMovingChargedExchange =
         incomingStates.length === 2 &&
         incomingStates[0].c1 === incomingStates[1].c1 &&
@@ -1810,8 +1810,8 @@
           ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Secondary } ${secondaryResInfo.species.symbolTex} \\text{ Decay: } \\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda \\text{ is a user-chosen poset } (P, \\le_P) \\text{ delay (not from Axioms 1.1--2.1); } \\mathrm{mul}_{G_\\star} \\text{ finds ${secondaryResInfo.channels.length} exact channels (BR requires } \\mathbb{C}[G_\\star]\\text{).}`)}</div>`
           : ((isTChannelMoller || isCoMovingChargedExchange)
             ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(isTChannelMoller
-              ? `\\text{Two-Vertex CM } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2'\\;(\\vec{p}_{\\mathrm{tot}} = \\vec{0}).\\; \\text{Phase requires } \\mathbb{C}[G_\\star].`
-              : `\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_{\\gamma^*},\\; h_2 \\cdot w_{\\gamma^*} = h_2'\\;(\\vec{h}_1' + \\vec{h}_2' \\parallel \\vec{h}_1 + \\vec{h}_2).\\; \\text{Phase requires } \\mathbb{C}[G_\\star].`
+              ? `\\text{Two-Vertex CM } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
+              : `\\text{Two-Vertex } t\\text{-Channel Exchange: } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
             )}</div>`
             : ""));
       const g3CommId = incomingStates.length === 2
