@@ -189,13 +189,13 @@ test("Species dictionary integrity, 24-gluon color octet, and mass hierarchy", (
       hierarchy: [
         M("nu_e"), M("electron"), M("quark_uB"), M("quark_dR"), M("muon"),
         M("pion_0"), M("kaon_0"), M("proton"), M("neutron"), M("tau"),
-        M("quark_b"), M("w_plus"), M("z_boson"), M("higgs_00"), M("quark_t"), M("heavy_higgs_A0")
+        M("quark_bR"), M("w_plus"), M("z_boson"), M("higgs_00"), M("quark_tR"), M("heavy_higgs_A0")
       ]
     };
   })()`);
 
-  assert.equal(res.total, 54);
-  assert.equal(res.nonGluon, 51);
+  assert.equal(res.total, 84);
+  assert.equal(res.nonGluon, 76);
   assert.equal(res.gluonOctet, 24);
   assert.deepEqual(res.badMeta, []);
   assert.equal(res.masslessOk, true);
@@ -487,7 +487,7 @@ test("Secondary Shell-0 resonance decay supports full superposition ('all'), sin
     };
   })()`);
 
-  assert.ok(res.allTrackCount >= 20, `Expected daughters across all 13 channels, got ${res.allTrackCount}`);
+  assert.ok(res.allTrackCount >= 20, `Expected daughters across all 14 channels, got ${res.allTrackCount}`);
   assert.ok(res.allSpeciesCount >= 10, `Expected diverse daughter species in 'all' mode, got ${res.allSpeciesCount}`);
   assert.equal(res.hasPhotonInAll, true);
   assert.equal(res.hasElectronInAll, true);
@@ -495,6 +495,77 @@ test("Secondary Shell-0 resonance decay supports full superposition ('all'), sin
   assert.deepEqual(res.gamSpecies, ["photon"]);
   assert.equal(res.offTrackCount, 0);
   assert.equal(res.hStillPresent, true);
+});
+
+test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, and kaon quartet", () => {
+  const res = evalIn(`(() => {
+    const quarkSets = ["u", "d", "c", "s", "t", "b"].map(f => [
+      f,
+      ["quark_" + f + "R", "quark_" + f + "G", "quark_" + f + "B"],
+      ["antiquark_" + f + "R", "antiquark_" + f + "G", "antiquark_" + f + "B"]
+    ]);
+    const g = PARTICLE_DICTIONARY.gluon_01;
+    const quarkChecks = quarkSets.map(([flav, qs, aqs]) => {
+      let pairsOk = true, orbitsOk = true;
+      for (let i = 0; i < 3; i++) {
+        const q = PARTICLE_DICTIONARY[qs[i]];
+        const aq = PARTICLE_DICTIONARY[aqs[i]];
+        if (!q || !aq) { pairsOk = false; continue; }
+        const prod = mulGStar(q.baseTuple, aq.baseTuple);
+        if (!eqGStar(prod, [0, 0, 0, 0]) || q.qEm3 + aq.qEm3 !== 0 || q.bl3 + aq.bl3 !== 0) pairsOk = false;
+        if (q.orbitG1.length !== 32 || aq.orbitG1.length !== 32) orbitsOk = false;
+      }
+      // Verify gluon scattering hits all 3 colors for both quark and antiquark
+      const q0 = PARTICLE_DICTIONARY[qs[0]];
+      const aq0 = PARTICLE_DICTIONARY[aqs[0]];
+      const qOut = new Set(solveCayleyVertexFactorizations([
+        { species: g, tuple: g.baseTuple, kin: computeBeamKinematics(g, 34) },
+        { species: q0, tuple: q0.baseTuple, kin: computeBeamKinematics(q0, 34) }
+      ]).factorizations.flatMap(f => f.rays[0].map(r => r.species.id)).filter(id => qs.includes(id)));
+      const aqOut = new Set(solveCayleyVertexFactorizations([
+        { species: g, tuple: g.baseTuple, kin: computeBeamKinematics(g, 34) },
+        { species: aq0, tuple: aq0.baseTuple, kin: computeBeamKinematics(aq0, 34) }
+      ]).factorizations.flatMap(f => f.rays[0].map(r => r.species.id)).filter(id => aqs.includes(id)));
+      return { flav, pairsOk, orbitsOk, qColors: qOut.size, aqColors: aqOut.size };
+    });
+
+    const baseGluons = ["gluon_10", "gluon_20", "gluon_01", "gluon_02", "gluon_11", "gluon_22", "gluon_12", "gluon_21"];
+    const gluonsOk = baseGluons.every(id => {
+      const sp = PARTICLE_DICTIONARY[id];
+      return Boolean(sp && sp.isGluon && GLUON_OCTET_BY_C2.get(sp.c2) === sp);
+    });
+
+    const A0 = PARTICLE_DICTIONARY.heavy_higgs_A0;
+    const H0 = PARTICLE_DICTIONARY.heavy_higgs_H0;
+    const Hp = PARTICLE_DICTIONARY.heavy_higgs_plus;
+    const Hm = PARTICLE_DICTIONARY.heavy_higgs_minus;
+    const h2hdmOk =
+      eqGStar(mulGStar(A0.baseTuple, H0.baseTuple), [0, 0, 0, 0]) &&
+      eqGStar(mulGStar(Hp.baseTuple, Hm.baseTuple), [0, 0, 0, 0]) &&
+      Hp.qEm3 === 3 && Hm.qEm3 === -3 &&
+      A0.restMassGeV < Hp.restMassGeV && Hp.restMassGeV < H0.restMassGeV;
+
+    const Kp = PARTICLE_DICTIONARY.kaon_plus;
+    const Km = PARTICLE_DICTIONARY.kaon_minus;
+    const hDecKeys = findExactShell0DecayChannels(PARTICLE_DICTIONARY.higgs_00, [0, 0, 0, 0]).map(d => d.key);
+    const kaonsOk =
+      eqGStar(mulGStar(Kp.baseTuple, Km.baseTuple), [0, 0, 0, 0]) &&
+      Kp.qEm3 === 3 && Km.qEm3 === -3 &&
+      Math.abs(Kp.restMassGeV - PARTICLE_DICTIONARY.kaon_0.restMassGeV) < 1e-12 &&
+      hDecKeys.includes("kaon_minus+kaon_plus");
+
+    return { quarkChecks, gluonsOk, h2hdmOk, kaonsOk };
+  })()`);
+
+  for (const qc of res.quarkChecks) {
+    assert.equal(qc.pairsOk, true, `${qc.flav}: conjugate pair product/charge mismatch`);
+    assert.equal(qc.orbitsOk, true, `${qc.flav}: expected 32-element symmetric timelike orbit`);
+    assert.equal(qc.qColors, 3, `${qc.flav}: expected 3 quark colors in gluon scattering`);
+    assert.equal(qc.aqColors, 3, `${qc.flav}: expected 3 antiquark colors in gluon scattering`);
+  }
+  assert.equal(res.gluonsOk, true, "All 8 QCD base gluons must map directly into GLUON_OCTET_BY_C2");
+  assert.equal(res.h2hdmOk, true, "Heavy 2HDM quartet (A0, H0, H+, H-) failed conjugate/mass checks");
+  assert.equal(res.kaonsOk, true, "Charged kaons (K+, K-) failed conjugate/mass/decay checks");
 });
 
 // ---------------------------------------------------------------------------
