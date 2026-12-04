@@ -1,0 +1,919 @@
+<!--
+MIT License
+
+Copyright (c) 2026 Holger Joest
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G★ Algebra Cheat Sheet (A4 Printable) — Discrete Fundamental Physics</title>
+  <meta name="description" content="Printable A4 reference sheet for the finite group G★ = 2I × Σ(216 × 3) × Δ(27) × ℤ₃ in the seven generators {r, t, F, P, u, v, q}, Standard Model particle tuples, and worked reaction calculations." />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm 9.5mm 8mm 9.5mm;
+    }
+
+    :root {
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --tint: #f8fafc;
+      --tint-accent: #eff6ff;
+      --accent: #1d4ed8;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .katex {
+      font-size: 0.96em;
+    }
+
+    /* Non-printing screen toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #334155;
+      font-size: 13px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toolbar a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-print {
+      appearance: none;
+      border: 1px solid #38bdf8;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #0369a1;
+    }
+
+    /* A4 Sheet container on screen */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 14px auto;
+      padding: 8mm 9.5mm;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Header */
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1.6pt solid var(--ink);
+      padding-bottom: 5px;
+      margin-bottom: 2px;
+    }
+
+    .sheet-header h1 {
+      margin: 0;
+      font-size: 13.5pt;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .sheet-header .meta {
+      font-size: 7.8pt;
+      color: var(--ink-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .subtitle-line {
+      font-size: 8.1pt;
+      color: var(--ink-muted);
+      margin: 0 0 2px 0;
+    }
+
+    h2 {
+      margin: 4px 0 4px 0;
+      font-size: 9.3pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      border-bottom: 0.75pt solid var(--border);
+      padding-bottom: 2px;
+    }
+
+    /* Presentation & Identities Grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .box {
+      border: 0.75pt solid var(--border-strong);
+      border-radius: 4px;
+      padding: 6px 8px;
+      background: var(--tint);
+      break-inside: avoid;
+    }
+
+    .box-title {
+      font-size: 9.3pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin: 0 0 4px 0;
+    }
+
+    .pres-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+      font-size: 8.3pt;
+    }
+
+    .pres-list li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 0.5pt dotted var(--border);
+      padding-bottom: 2.5px;
+    }
+
+    .pres-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .pres-tag {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .pres-ord {
+      font-family: var(--font-mono);
+      font-size: 7.4pt;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .id-list {
+      margin: 0;
+      padding-left: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+      font-size: 8pt;
+    }
+
+    .note-strip {
+      font-size: 7.5pt;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Particle Tables */
+    table.sp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.65pt;
+    }
+
+    table.sp-table th {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 2.5px 4.5px;
+      border-top: 1pt solid var(--ink);
+      border-bottom: 0.9pt solid var(--ink);
+      white-space: nowrap;
+    }
+
+    table.sp-table td {
+      padding: 2.1px 4.5px;
+      border-bottom: 0.5pt solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.sp-table tr.sec-row td {
+      background: var(--tint-accent);
+      font-weight: 600;
+      font-size: 7.4pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      padding: 2.2px 4.5px;
+      border-top: 0.75pt solid var(--border-strong);
+      border-bottom: 0.75pt solid var(--border-strong);
+    }
+
+    table.sp-table td.num,
+    table.sp-table th.num {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.sp-table td.sym {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.sp-table td.tup {
+      line-height: 1.28;
+    }
+
+    table.sp-table td.desc {
+      color: var(--ink-muted);
+      font-size: 7.2pt;
+    }
+
+    /* Compact 2-column table pair on Page 2 */
+    .table-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      align-items: start;
+    }
+
+    /* Worked Calculations */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .calc-card {
+      border: 0.75pt solid var(--border-strong);
+      border-radius: 4px;
+      padding: 4.5px 7.5px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .calc-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2.5px;
+    }
+
+    .calc-title {
+      font-weight: 500;
+      font-size: 8.1pt;
+      color: var(--ink);
+    }
+
+    .calc-badge {
+      font-family: var(--font-mono);
+      font-size: 7pt;
+      color: var(--accent);
+      background: var(--tint-accent);
+      border: 0.5pt solid #bfdbfe;
+      border-radius: 3px;
+      padding: 0.5px 5px;
+      white-space: nowrap;
+    }
+
+    .calc-eq {
+      margin: 2px 0;
+      padding: 3.5px 6px;
+      background: var(--tint);
+      border-left: 2pt solid var(--accent);
+      font-size: 7.7pt;
+      line-height: 1.48;
+      overflow: visible;
+    }
+
+    .table-pair .calc-eq {
+      font-size: 7.35pt;
+    }
+
+    .calc-steps {
+      margin: 2.5px 0 0 0;
+      padding-left: 14px;
+      font-size: 7.6pt;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+
+    .calc-note {
+      margin: 2.5px 0 0 0;
+      font-size: 7.3pt;
+      color: var(--ink-muted);
+    }
+
+    .sheet-footer {
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 0.6pt solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.2pt;
+      color: var(--ink-soft);
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .sheet {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .sheet:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <strong>G★ Algebra Cheat Sheet (2-Page A4)</strong>
+      <a href="index.html">← 4D Simulator</a>
+      <a href="overview.html">Papers &amp; Overview</a>
+    </div>
+    <button type="button" class="btn-print" onclick="window.print()">🖨 Print / Save A4 PDF</button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 1: PRESENTATION, IDENTITIES & STANDARD MODEL ELEMENT TABLE        -->
+  <!-- ====================================================================== -->
+  <article class="sheet">
+    <header class="sheet-header">
+      <div>
+        <h1>Discrete Fundamental Physics — <span class="math-tex" data-tex="G_\star">G★</span> Generator Cheat Sheet</h1>
+        <p class="subtitle-line">
+        <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^\mathrm{PQ}"></span> &nbsp;
+          <span class="math-tex" data-tex="|G_\star| = 120 \times 648 \times 27 \times 3 = 6{,}298{,}560">|G★| = 6,298,560</span>
+        </p>
+      </div>
+      <div class="meta">
+        Page 1 of 2<br />
+        <a href="https://joest.org/physics/">https://joest.org/physics/</a>
+      </div>
+    </header>
+
+    <div class="two-col">
+      <section class="box">
+        <div class="box-title">1. Presentation of <span class="math-tex" data-tex="G_\star = G_1 \times G_2 \times G_3 \times G_4">G★ = G₁ × G₂ × G₃ × G₄</span></div>
+        <ul class="pres-list">
+          <li>
+            <span><span class="pres-tag">Spacetime <span class="math-tex" data-tex="G_1 = 2I">2I</span>:</span>&nbsp; <span class="math-tex" data-tex="r^2 = (r t^{-1})^3 = t^5">r² = (rt⁻¹)³ = t⁵</span></span>
+            <span class="pres-ord">120</span>
+          </li>
+          <li>
+            <span><span class="pres-tag">Color/EW <span class="math-tex" data-tex="G_2 = \Sigma(216{\times}3)">Σ(216×3)</span>:</span>&nbsp; <span class="math-tex" data-tex="F^4 = P^9 = (F P)^3 = 1">F⁴ = P⁹ = (FP)³ = 1</span></span>
+            <span class="pres-ord">648</span>
+          </li>
+          <li>
+            <span style="padding-left:14px"><span class="math-tex" data-tex="F P^3 = P^3 F, \qquad (F^2 P)^2 = (P F^2)^2">FP³ = P³F, (F²P)² = (PF²)²</span></span>
+            <span class="pres-ord"></span>
+          </li>
+          <li>
+            <span><span class="pres-tag">Flavor <span class="math-tex" data-tex="G_3 = \Delta(27)">Δ(27)</span>:</span>&nbsp; <span class="math-tex" data-tex="u^3 = v^3 = (u v)^3 = (u v^{-1})^3 = 1">u³ = v³ = (uv)³ = (uv⁻¹)³ = 1</span></span>
+            <span class="pres-ord">27</span>
+          </li>
+          <li>
+            <span><span class="pres-tag">Chiral PQ <span class="math-tex" data-tex="G_4 = \mathbb{Z}_3">ℤ₃</span>:</span>&nbsp; <span class="math-tex" data-tex="q^3 = 1">q³ = 1</span></span>
+            <span class="pres-ord">3</span>
+          </li>
+          <li>
+            <span><span class="pres-tag">Direct product:</span>&nbsp; <span class="math-tex" data-tex="\{r,t\} \leftrightarrow \{F,P\} \leftrightarrow \{u,v\} \leftrightarrow \{q\}">{r,t} ↔ {F,P} ↔ {u,v} ↔ {q}</span> commute</span>
+            <span class="pres-ord">×</span>
+          </li>
+        </ul>
+        <div class="note-strip">
+          <em>Notation:</em> Every particle state is a 4-tuple <span class="math-tex" data-tex="(g_1, g_2, g_3, g_4) \in G_\star"></span> multiplied componentwise. In the 4D simulator UI and Papers I–V, the flavor generators <span class="math-tex" data-tex="u, v"></span> are written <span class="math-tex" data-tex="u_f, v_f"></span> so they do not clash with the up quark <span class="math-tex" data-tex="u"></span>.
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="box-title">2. Derived Identities &amp; Vertex Laws</div>
+        <ul class="id-list">
+          <li><strong>In <span class="math-tex" data-tex="G_1"></span>:</strong> <span class="math-tex" data-tex="r^4 = t^{10} = 1"></span>; <span class="math-tex" data-tex="r^2 = t^5"></span> is central (rest frame, <span class="math-tex" data-tex="v=0"></span>); <span class="math-tex" data-tex="r^2(rt^{-1}) = r^{-1}t^{-1}"></span>; <span class="math-tex" data-tex="(r^{-1}t^{-1})^{-1} = t r"></span>.</li>
+          <li><strong>In <span class="math-tex" data-tex="G_2"></span>:</strong> <span class="math-tex" data-tex="F^{-1} = F^3,\; F^{-2} = F^2"></span>; <span class="math-tex" data-tex="P^3"></span> is central (color-singlet baryon center, <span class="math-tex" data-tex="(P^3)^3 = 1"></span>); <span class="math-tex" data-tex="F^2 P^3 = P^3 F^2"></span>.</li>
+          <li><strong>Color-singlet cancellation:</strong> <span class="math-tex" data-tex="(F^2 P F^2)\cdot P \cdot (F^2 P^2 F^2 P^{-1}) = P^3"></span> (proved in 3 lines on Page 2).</li>
+          <li><strong>In <span class="math-tex" data-tex="G_3"></span>:</strong> <span class="math-tex" data-tex="u^{-1} = u^2,\; v^{-1} = v^2"></span>; <span class="math-tex" data-tex="[u,v] = u v u^{-1} v^{-1}"></span> is central of order 3 (CP phase).</li>
+          <li><strong>Axiom 1.3 (Local Vertex Law):</strong> <span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span> in <span class="math-tex" data-tex="G_\star"></span> (up to ordering), plus conserved <span class="math-tex" data-tex="Q_{\mathrm{em}} = T_{3L} + Y"></span> and <span class="math-tex" data-tex="B - L"></span>.</li>
+          <li><strong>Conjugation = direction:</strong> Replacing <span class="math-tex" data-tex="g_1 \mapsto x g_1 x^{-1}"></span> in <span class="math-tex" data-tex="G_1"></span> rotates a particle's 3D flight direction without changing species.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>3. Standard Model, Hadron &amp; BSM Particle Table</h2>
+
+    <table class="sp-table">
+      <thead>
+        <tr>
+          <th>Particle</th>
+          <th>Sym.</th>
+          <th>Group Element <span class="math-tex" data-tex="(g_1,\; g_2,\; g_3,\; g_4) \in G_\star"></span></th>
+          <th class="num"><span class="math-tex" data-tex="Q"></span></th>
+          <th class="num"><span class="math-tex" data-tex="B"></span></th>
+          <th class="num"><span class="math-tex" data-tex="L"></span></th>
+          <th>Role / Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sec-row"><td colspan="7">Gauge Bosons &amp; Graviton (Null Shell 4: <span class="math-tex" data-tex="g_1 \sim r"></span>, <span class="math-tex" data-tex="v = c"></span> for massless states)</td></tr>
+        <tr>
+          <td>Graviton</td>
+          <td class="sym"><span class="math-tex" data-tex="G"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; 1,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Pure spacetime null generator; spin 2, <span class="math-tex" data-tex="m=0"></span></td>
+        </tr>
+        <tr>
+          <td>Photon</td>
+          <td class="sym"><span class="math-tex" data-tex="\gamma"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; F^2,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Self-conjugate (<span class="math-tex" data-tex="F^4=1"></span>); <span class="math-tex" data-tex="m=0"></span></td>
+        </tr>
+        <tr>
+          <td>Weak Bosons</td>
+          <td class="sym"><span class="math-tex" data-tex="W^\pm"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; F^{\pm 1},\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Charged weak ladder (<span class="math-tex" data-tex="W^+ = F,\; W^- = F^{-1}"></span>)</td>
+        </tr>
+        <tr>
+          <td>Weak Boson</td>
+          <td class="sym"><span class="math-tex" data-tex="Z^0"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; P F^2 P F P^{-1} F^2 P^{-1},\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Neutral weak axis (<span class="math-tex" data-tex="M_Z = 91.19\text{ GeV}"></span> anchor)</td>
+        </tr>
+        <tr>
+          <td>Gluon <span class="math-tex" data-tex="g(1,0),\,g(2,0)"></span></td>
+          <td class="sym"><span class="math-tex" data-tex="g"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; F^2 P F^2 P^{-1},\; 1,\; 1),\; (r,\; F^2 P^{-1} F^2 P,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Octet pair 1 of 4 (<span class="math-tex" data-tex="m=0"></span>, <span class="math-tex" data-tex="g_2"></span> inverses)</td>
+        </tr>
+        <tr>
+          <td>Gluon <span class="math-tex" data-tex="g(0,1),\,g(0,2)"></span></td>
+          <td class="sym"><span class="math-tex" data-tex="g"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; F P^{-1} F^2 P F,\; 1,\; 1),\; (r,\; F P F^2 P^{-1} F,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Octet pair 2 of 4 (conjugate to pair 1 by <span class="math-tex" data-tex="F"></span>)</td>
+        </tr>
+        <tr>
+          <td>Gluon <span class="math-tex" data-tex="g(1,1),\,g(2,2)"></span></td>
+          <td class="sym"><span class="math-tex" data-tex="g"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; P^{-1} F P^{-1} F P^{-1} F^{-1},\; 1,\; 1)"></span><br /><span class="math-tex" data-tex="(r,\; P F^{-1} P^{-1} F P^{-1} F P,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Octet pair 3 of 4 (products of pairs 1 &amp; 2)</td>
+        </tr>
+        <tr>
+          <td>Gluon <span class="math-tex" data-tex="g(1,2),\,g(2,1)"></span></td>
+          <td class="sym"><span class="math-tex" data-tex="g"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r,\; P^{-1} F P F^{-1} P F^{-1} P^{-1},\; 1,\; 1)"></span><br /><span class="math-tex" data-tex="(r,\; P F^{-1} P F^{-1} P F,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Octet pair 4 of 4 (8 total <span class="math-tex" data-tex="\times 3"></span> <span class="math-tex" data-tex="P^{\pm 3}"></span> phases)</td>
+        </tr>
+
+        <tr class="sec-row"><td colspan="7">Leptons &amp; Antileptons — Three Generations (<span class="math-tex" data-tex="f_1 = u,\; f_2 = uv,\; f_3 = uv^{-1}"></span>; antiparticle = exact inverse)</td></tr>
+        <tr>
+          <td>Electron / Positron</td>
+          <td class="sym"><span class="math-tex" data-tex="e^- / e^+"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; F^{-1},\; u,\; q) \;\;/\;\; (t^{-1},\; F,\; u^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\mp 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="desc">Gen I (boosted Shell 2: <span class="math-tex" data-tex="(r^{-1}t^{-1}, F, u, q)"></span>)</td>
+        </tr>
+        <tr>
+          <td>Muon / Antimuon</td>
+          <td class="sym"><span class="math-tex" data-tex="\mu^- / \mu^+"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; F^{-1},\; u v,\; q) \;\;/\;\; (t^{-1},\; F,\; v^{-1} u^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\mp 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="desc">Gen II (right-handed <span class="math-tex" data-tex="\mu^-_R"></span>: <span class="math-tex" data-tex="g_1 = r^2 t"></span>, <span class="math-tex" data-tex="g_3 = v u"></span>)</td>
+        </tr>
+        <tr>
+          <td>Tau / Antitau</td>
+          <td class="sym"><span class="math-tex" data-tex="\tau^- / \tau^+"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; F^{-1},\; u v^{-1},\; q) \;\;/\;\; (t^{-1},\; F,\; v u^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\mp 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="desc">Gen III (<span class="math-tex" data-tex="v^2 = v^{-1}"></span> since <span class="math-tex" data-tex="v^3 = 1"></span>)</td>
+        </tr>
+        <tr>
+          <td>Neutrinos (I, II, III)</td>
+          <td class="sym"><span class="math-tex" data-tex="\nu_\ell / \bar{\nu}_\ell"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; 1,\; f_g,\; q) \;\;/\;\; (t^{-1},\; 1,\; f_g^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="desc">Color &amp; weak singlet (<span class="math-tex" data-tex="g_2 = 1"></span>); <span class="math-tex" data-tex="\nu_e^*"></span> has <span class="math-tex" data-tex="g_1 = r t^{-1}"></span></td>
+        </tr>
+
+        <tr class="sec-row"><td colspan="7">Quarks &amp; Antiquarks — All 6 Flavors <span class="math-tex" data-tex="\times"></span> 6 Color/Anticolor States (36 total; Gen <span class="math-tex" data-tex="f_1=u,\, f_2=uv,\, f_3=uv^{-1}"></span>)</td></tr>
+        <tr>
+          <td>Color Red / Anti-Red</td>
+          <td class="sym"><span class="math-tex" data-tex="q_R / \bar{q}_R"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; F^2 P F^2,\; f_g,\; q) \;\;/\;\; (t^{-1},\; F^2 P^{-1} F^2,\; f_g^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Up-type (<span class="math-tex" data-tex="u,c,t"></span>): <span class="math-tex" data-tex="Q=+\tfrac{2}{3}"></span>; down-type (<span class="math-tex" data-tex="d,s,b"></span>): <span class="math-tex" data-tex="Q=-\tfrac{1}{3}"></span></td>
+        </tr>
+        <tr>
+          <td>Color Green / Anti-Green</td>
+          <td class="sym"><span class="math-tex" data-tex="q_G / \bar{q}_G"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t^{-1},\; P,\; f_g,\; q) \;\;/\;\; (t,\; P^{-1},\; f_g^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Simplest color word (<span class="math-tex" data-tex="g_2 = P"></span>)</td>
+        </tr>
+        <tr>
+          <td>Color Blue / Anti-Blue</td>
+          <td class="sym"><span class="math-tex" data-tex="q_B / \bar{q}_B"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(t,\; F^2 P^2 F^2 P^{-1},\; f_g,\; q)"></span><br /><span class="math-tex" data-tex="(t^{-1},\; F^2 P F^2 P^{-2},\; f_g^{-1},\; q^{-1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{2}{3},\mp\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm\tfrac{1}{3}"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">All 36 quarks span <span class="math-tex" data-tex="12_a \cup 20_b"></span> (e.g. <span class="math-tex" data-tex="d_R"></span> base <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>)</td>
+        </tr>
+
+        <tr class="sec-row"><td colspan="7">Composite Hadrons (Color Singlets on Shell 2: <span class="math-tex" data-tex="g_1 = r^{-1}t^{-1}"></span>, antiparticle <span class="math-tex" data-tex="t r"></span>)</td></tr>
+        <tr>
+          <td>Proton / Antiproton</td>
+          <td class="sym"><span class="math-tex" data-tex="p / \bar{p}"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; F P^3,\; 1,\; 1) \;\;/\;\; (t r,\; F^{-1} P^{-3},\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc"><span class="math-tex" data-tex="uud"></span> baryon core <span class="math-tex" data-tex="P^3"></span> dressed by weak <span class="math-tex" data-tex="F"></span></td>
+        </tr>
+        <tr>
+          <td>Neutron / Antineutron</td>
+          <td class="sym"><span class="math-tex" data-tex="n / \bar{n}"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; P^3,\; 1,\; 1) \;\;/\;\; (t r,\; P^{-3},\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Exact <span class="math-tex" data-tex="udd"></span> product on central baryon <span class="math-tex" data-tex="P^3"></span></td>
+        </tr>
+        <tr>
+          <td>Pions</td>
+          <td class="sym"><span class="math-tex" data-tex="\pi^\pm / \pi^0"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; F,\; 1,\; 1),\; (t r,\; F^{-1},\; 1,\; 1),\; (r^{-1}t^{-1},\; 1,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1, 0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">Isospin triplet (<span class="math-tex" data-tex="u\bar{d},\; d\bar{u},\; u\bar{u}/d\bar{d}"></span>)</td>
+        </tr>
+        <tr>
+          <td>Kaons (Charged)</td>
+          <td class="sym"><span class="math-tex" data-tex="K^+ / K^-"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; F,\; u v^{-1} u^{-1},\; 1) \;\;/\;\; (t r,\; F^{-1},\; u v u^{-1},\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="\pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc"><span class="math-tex" data-tex="u\bar{s}"></span> / <span class="math-tex" data-tex="s\bar{u}"></span> (<span class="math-tex" data-tex="u\cdot(uv)^{-1} = u v^{-1} u^{-1}"></span>)</td>
+        </tr>
+        <tr>
+          <td>Kaons (Neutral)</td>
+          <td class="sym"><span class="math-tex" data-tex="K^0 / \bar{K}^0"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^{-1}t^{-1},\; 1,\; u v^{-1} u^{-1},\; 1) \;\;/\;\; (t r,\; 1,\; u v u^{-1},\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc"><span class="math-tex" data-tex="d\bar{s}"></span> / <span class="math-tex" data-tex="s\bar{d}"></span> (conjugate <span class="math-tex" data-tex="\Delta(27)"></span> CP phases)</td>
+        </tr>
+
+        <tr class="sec-row"><td colspan="7">Higgs / Type-II 2HDM &amp; WIMP Dark Matter Scalars (Rest-Frame Shell 0: <span class="math-tex" data-tex="g_1 \in \{r^2, 1\}"></span>)</td></tr>
+        <tr>
+          <td>Light SM Higgs</td>
+          <td class="sym"><span class="math-tex" data-tex="h^0"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^2,\; 1,\; 1,\; 1) \;\;\text{and}\;\; (1,\; 1,\; 1,\; 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">125.7 GeV; both central elements of <span class="math-tex" data-tex="G_1"></span></td>
+        </tr>
+        <tr>
+          <td>Heavy 2HDM Quartet</td>
+          <td class="sym"><span class="math-tex" data-tex="A^0, H^0, H^\pm"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^2, 1, u^{\pm 1}, q^{\pm 1}),\;\; (r^2, F^{\pm 1}, u^{\pm 1}, q^{\pm 1})"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0, \pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc"><span class="math-tex" data-tex="2.462\text{--}2.464\text{ TeV}"></span> (<span class="math-tex" data-tex="A^0 \cdot H^0 = H^+ \cdot H^- = 1"></span>)</td>
+        </tr>
+        <tr>
+          <td>WIMP DM Triplet</td>
+          <td class="sym"><span class="math-tex" data-tex="\Phi^0, \Phi^\pm"></span></td>
+          <td class="tup"><span class="math-tex" data-tex="(r^2, P F^2 P F P^{-1} F^2 P^{-1}, 1, 1),\; (t^{\pm 1}, F^{\pm 1}, 1, 1)"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0, \pm 1"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="num"><span class="math-tex" data-tex="0"></span></td>
+          <td class="desc">2.462 TeV real weak triplet (<span class="math-tex" data-tex="g_3 = g_4 = 1"></span>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="sheet-footer">
+      <span>Content provided under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a> license.</span>
+    </footer>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- PAGE 2: WORKED STEP-BY-STEP CALCULATIONS & IDENTITIES                  -->
+  <!-- ====================================================================== -->
+  <article class="sheet">
+    <header class="sheet-header">
+      <div>
+        <h1>Discrete Fundamental Physics — <span class="math-tex" data-tex="G_\star">G★</span> Generator Cheat Sheet</h1>
+        <p class="subtitle-line">
+          <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^\mathrm{PQ}"></span> &nbsp;
+          <span class="math-tex" data-tex="|G_\star| = 120 \times 648 \times 27 \times 3 = 6{,}298{,}560">|G★| = 6,298,560</span>
+        </p>
+        </p>
+      </div>
+      <div class="meta">
+        Page 2 of 2<br />
+        <a href="https://joest.org/physics/">https://joest.org/physics/</a>
+      </div>
+    </header>
+
+    <h2>4. Step-by-Step Particle Constructions &amp; Decays</h2>
+
+    <div class="calc-grid">
+      <!-- Calculation 1: Neutron = 1 up + 2 down quarks -->
+      <section class="calc-card">
+        <div class="calc-head">
+          <span class="calc-title">A. Neutron = 2 Down Quarks + 1 Up Quark (<span class="math-tex" data-tex="d_R \cdot d_G \cdot u_B = n"></span>)</span>
+          <span class="calc-badge">Exact 3-Quark Color Singlet</span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^2 P F^2,\, u,\, q)}_{d_R} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{d_G} \cdot \underbrace{(t,\, F^2 P^2 F^2 P^{-1},\, u,\, q)}_{u_B} = \underbrace{(r^{-1}t^{-1},\, P^3,\, 1,\, 1)}_{n}"></span>
+        </div>
+        <ol class="calc-steps">
+          <li><strong>Spacetime (<span class="math-tex" data-tex="G_1"></span>):</strong> <span class="math-tex" data-tex="(r^{-1}t^{-1})\cdot t^{-1}\cdot t = r^{-1}t^{-1}"></span>.</li>
+          <li><strong>Color cancellation (<span class="math-tex" data-tex="G_2"></span>) in 3 lines:</strong>
+            <span class="math-tex" data-tex="(F^2 P F^2)\cdot P \cdot (F^2 P^2 F^2 P^{-1}) \;\stackrel{(F^2 P)^2=(PF^2)^2}{=}\; (P F^2 P F^2)(F^2 P^2 F^2 P^{-1}) \;\stackrel{F^4=1}{=}\; P F^2 P^3 F^2 P^{-1} \;\stackrel{F P^3 = P^3 F}{=}\; P\cdot P^3 \cdot F^4 \cdot P^{-1} = P^3."></span>
+          </li>
+          <li><strong>Flavor (<span class="math-tex" data-tex="G_3"></span>) &amp; PQ (<span class="math-tex" data-tex="G_4"></span>):</strong> <span class="math-tex" data-tex="u \cdot u \cdot u = u^3 = 1"></span> and <span class="math-tex" data-tex="q \cdot q \cdot q = q^3 = 1"></span>.</li>
+          <li><strong>Charges:</strong> <span class="math-tex" data-tex="Q = (-\tfrac{1}{3}) + (-\tfrac{1}{3}) + (+\tfrac{2}{3}) = 0"></span>, &nbsp; <span class="math-tex" data-tex="B = \tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3} = +1"></span>, &nbsp; <span class="math-tex" data-tex="L = 0"></span>.</li>
+        </ol>
+      </section>
+
+      <!-- Calculation 2: Proton = 2 up + 1 down quarks -->
+      <section class="calc-card">
+        <div class="calc-head">
+          <span class="calc-title">B. Proton = 2 Up Quarks + 1 Down Quark (<span class="math-tex" data-tex="u_R \cdot u_G \cdot d_B"></span> &amp; Weak Isospin <span class="math-tex" data-tex="F"></span>)</span>
+          <span class="calc-badge">Baryon Core <span class="math-tex" data-tex="P^3"></span> + Weak <span class="math-tex" data-tex="F"></span></span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\, F^2 P F^2,\, u,\, q)}_{u_R\;(20_b\text{ ray})} \cdot \underbrace{(t^{-1},\, P,\, u,\, q)}_{u_G} \cdot \underbrace{(t,\, F^2 P^2 F^2 P^{-1},\, u,\, q)}_{d_B} = (r^{-1}t^{-1},\, P^3,\, 1,\, 1)"></span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\text{Weak-isospin raising:}\quad (r^{-1}t^{-1},\, P^3,\, 1,\, 1) \cdot (1,\, F,\, 1,\, 1) = \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p}"></span>
+        </div>
+        <ol class="calc-steps">
+          <li><strong>Identical 3-quark color-singlet product:</strong> Multiplying Red (<span class="math-tex" data-tex="F^2 P F^2"></span>), Green (<span class="math-tex" data-tex="P"></span>), and Blue (<span class="math-tex" data-tex="F^2 P^2 F^2 P^{-1}"></span>) gives the exact same central baryon core <span class="math-tex" data-tex="P^3"></span>, with <span class="math-tex" data-tex="u^3 = 1"></span> and <span class="math-tex" data-tex="q^3 = 1"></span>.</li>
+          <li><strong>Charges:</strong> <span class="math-tex" data-tex="Q = (+\tfrac{2}{3}) + (+\tfrac{2}{3}) + (-\tfrac{1}{3}) = +1"></span>, &nbsp; <span class="math-tex" data-tex="B = \tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3} = +1"></span>, &nbsp; <span class="math-tex" data-tex="L = 0"></span>.</li>
+        </ol>
+        <p class="calc-note">
+          <em>Why the proton carries <span class="math-tex" data-tex="F P^3"></span> instead of bare <span class="math-tex" data-tex="P^3"></span>:</em> Because <span class="math-tex" data-tex="u_L"></span> and <span class="math-tex" data-tex="d_L"></span> live in the same weak doublet and share the bare color words <span class="math-tex" data-tex="\{F^2 P F^2,\, P,\, F^2 P^2 F^2 P^{-1}\}"></span>, any 3-quark color singlet yields the bare baryon core <span class="math-tex" data-tex="P^3"></span>. Multiplying the proton by the weak-isospin raising generator <span class="math-tex" data-tex="F"></span> (the <span class="math-tex" data-tex="W^+"></span> factor) puts the <span class="math-tex" data-tex="(p, n)"></span> doublet directly in <span class="math-tex" data-tex="G_2"></span> so weak decays close by bare cancellation <span class="math-tex" data-tex="F \cdot F^{-1} = 1"></span> (see C &amp; F).
+        </p>
+      </section>
+
+      <!-- Calculation 3: Spontaneous Neutron Beta Decay -->
+      <section class="calc-card">
+        <div class="calc-head">
+          <span class="calc-title">C. Spontaneous Decay of the Neutron (<span class="math-tex" data-tex="n \to p + e^- + \bar{\nu}_e"></span>)</span>
+          <span class="calc-badge">Exothermic <span class="math-tex" data-tex="1 \to 3"></span> Weak Decay</span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\underbrace{(r^{-1}t^{-1},\; P^3,\; 1,\; 1)}_{n} \;=\; \underbrace{(r^{-1}t^{-1},\; F P^3,\; 1,\; 1)}_{p} \;\cdot\; \underbrace{(t,\; F^{-1},\; u,\; q)}_{e^-} \;\cdot\; \underbrace{(t^{-1},\; 1,\; u^{-1},\; q^{-1})}_{\bar{\nu}_e}"></span>
+        </div>
+        <ol class="calc-steps">
+          <li><strong><span class="math-tex" data-tex="G_1"></span>:</strong> <span class="math-tex" data-tex="(r^{-1}t^{-1})\cdot t \cdot t^{-1} = r^{-1}t^{-1}"></span>. &nbsp; <strong><span class="math-tex" data-tex="G_2"></span>:</strong> <span class="math-tex" data-tex="(F P^3)\cdot F^{-1}\cdot 1 \;\stackrel{FP^3=P^3F}{=}\; P^3 F F^{-1} = P^3"></span>.</li>
+          <li><strong><span class="math-tex" data-tex="G_3"></span> &amp; <span class="math-tex" data-tex="G_4"></span>:</strong> <span class="math-tex" data-tex="1 \cdot u \cdot u^{-1} = 1"></span> and <span class="math-tex" data-tex="1 \cdot q \cdot q^{-1} = 1"></span>.</li>
+          <li><strong>Charges &amp; kinematics:</strong> <span class="math-tex" data-tex="Q: 0 = (+1)+(-1)+0"></span>; &nbsp;<span class="math-tex" data-tex="B: 1 = 1+0+0"></span>; &nbsp;<span class="math-tex" data-tex="L: 0 = 0+1-1"></span>; &nbsp;<span class="math-tex" data-tex="m_n > m_p + m_e + m_{\bar{\nu}_e}"></span>.</li>
+        </ol>
+      </section>
+
+      <!-- Calculation 4: Higgs from Two Protons, Proton-Antiproton, and Two Photons -->
+      <section class="calc-card">
+        <div class="calc-head">
+          <span class="calc-title">D. Higgs Boson <span class="math-tex" data-tex="h^0"></span>: Two Protons (LHC), Proton–Antiproton, and Two Photons</span>
+          <span class="calc-badge">Rest-Frame Shell 0: <span class="math-tex" data-tex="h^0 \in \{(r^2,1,1,1),\,(1,1,1,1)\}"></span></span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\text{(1) Two protons (LHC):}\;\; \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, F P^3,\, 1,\, 1)}_{p} = (1,\, F^2 P^{-3},\, 1,\, 1) = p \cdot p \cdot \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\text{(2) Proton + Antiproton:}\;\; \underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p} \cdot \underbrace{(t r,\, F^{-1} P^{-3},\, 1,\, 1)}_{\bar{p}} = \underbrace{(1,\, 1,\, 1,\, 1)}_{h^0}"></span>
+        </div>
+        <div class="calc-eq">
+          <span class="math-tex" data-tex="\text{(3) Two photons / }W^+W^-\text{:}\;\; \underbrace{(r,\, F^2,\, 1,\, 1)}_{\gamma} \cdot \underbrace{(r,\, F^2,\, 1,\, 1)}_{\gamma} = \underbrace{(r^2,\, 1,\, 1,\, 1)}_{h^0} = \underbrace{(r,\, F,\, 1,\, 1)}_{W^+} \cdot \underbrace{(r,\, F^{-1},\, 1,\, 1)}_{W^-}"></span>
+        </div>
+        <p class="calc-note">
+          <em>Key distinction:</em> Because <span class="math-tex" data-tex="h^0"></span> is neutral (<span class="math-tex" data-tex="Q=0,\; B=0"></span>), two protons (<span class="math-tex" data-tex="Q=+2,\; B=+2"></span>) cannot turn into <span class="math-tex" data-tex="h^0"></span> alone — in LHC collisions the two protons survive and radiate <span class="math-tex" data-tex="h^0 = (1,1,1,1)"></span> via <span class="math-tex" data-tex="p + p \to p + p + h^0"></span> (using <span class="math-tex" data-tex="(r^{-1}t^{-1})(tr)=1"></span> and <span class="math-tex" data-tex="(FP^3)^2 = F^2 P^6 = F^2 P^{-3}"></span> since <span class="math-tex" data-tex="P^9=1"></span>). By contrast, <span class="math-tex" data-tex="p \cdot \bar{p} = (1,1,1,1) = h^0"></span> and <span class="math-tex" data-tex="\gamma \cdot \gamma = (r^2, 1, 1, 1) = h^0"></span> (the exact reverse of the Higgs discovery decay <span class="math-tex" data-tex="h^0 \to \gamma + \gamma"></span>!) fuse directly into a single Higgs.
+        </p>
+      </section>
+
+      <!-- Calculation 5 & 6 side-by-side -->
+      <div class="table-pair">
+        <section class="calc-card">
+          <div class="calc-head">
+            <span class="calc-title">E. Pair Annihilation (<span class="math-tex" data-tex="e^- + e^+ \to \gamma + \gamma"></span>)</span>
+            <span class="calc-badge">QED</span>
+          </div>
+          <div class="calc-eq">
+            <span class="math-tex" data-tex="(t,\, F^{-1},\, u,\, q)\cdot(t^{-1},\, F,\, u^{-1},\, q^{-1}) = (1,\, 1,\, 1,\, 1)"></span>
+          </div>
+          <div class="calc-eq">
+            <span class="math-tex" data-tex="(1,\, 1,\, 1,\, 1) = \underbrace{(r,\, F^2,\, 1,\, 1)}_{\gamma}\cdot\underbrace{(r^{-1},\, F^2,\, 1,\, 1)}_{\gamma}"></span>
+          </div>
+          <p class="calc-note">
+            Every generator cancels its inverse (<span class="math-tex" data-tex="r r^{-1} = 1,\; F^2 F^2 = F^4 = 1"></span>). The same <span class="math-tex" data-tex="(1,1,1,1)"></span> product also factorizes into <span class="math-tex" data-tex="\mu^-\mu^+,\; \tau^-\tau^+,\; q_C\bar{q}_C,\; W^+W^-,\; \pi^+\pi^-,\; K^+K^-,\; K^0\bar{K}^0,\; g g"></span> once <span class="math-tex" data-tex="\sqrt{s}"></span> crosses threshold.
+          </p>
+        </section>
+
+        <section class="calc-card">
+          <div class="calc-head">
+            <span class="calc-title">F. Electron Capture (<span class="math-tex" data-tex="e^- + p \to \nu_e + n"></span>)</span>
+            <span class="calc-badge">Weak</span>
+          </div>
+          <div class="calc-eq">
+            <span class="math-tex" data-tex="\underbrace{(t,\, F^{-1},\, u,\, q)}_{e^-}\cdot\underbrace{(r^{-1}t^{-1},\, F P^3,\, 1,\, 1)}_{p}"></span>
+          </div>
+          <div class="calc-eq">
+            <span class="math-tex" data-tex="= (t r^{-1} t^{-1},\, P^3,\, u,\, q) = \underbrace{(t,\, 1,\, u,\, q)}_{\nu_e}\cdot\underbrace{(r^{-1}t^{-1},\, P^3,\, 1,\, 1)}_{n}"></span>
+          </div>
+          <p class="calc-note">
+            Exact cancellation <span class="math-tex" data-tex="F^{-1}\cdot F P^3 = P^3"></span> turns the proton into a neutron while stripping <span class="math-tex" data-tex="F^{-1}"></span> off the electron to leave <span class="math-tex" data-tex="\nu_e"></span> (<span class="math-tex" data-tex="Q: -1+1 = 0+0"></span>, <span class="math-tex" data-tex="B: 1=1"></span>, <span class="math-tex" data-tex="L: 1=1"></span>).
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Quick Reference Footer Box: 4 Mod-3 Kirchhoff Currents & Velocity Shells -->
+    <div class="two-col" style="margin-top:2px">
+      <section class="box">
+        <div class="box-title">5. Spacetime Velocity Shells in <span class="math-tex" data-tex="G_1 = 2I"></span></div>
+        <ul class="id-list">
+          <li><strong>Shell 0 (Rest, <span class="math-tex" data-tex="v = 0"></span>):</strong> <span class="math-tex" data-tex="\{1,\; r^2\}"></span> — 2 central elements (Higgs, heavy scalars).</li>
+          <li><strong>Shell 1 (Timelike, <span class="math-tex" data-tex="v = \sin\tfrac{\pi}{5}"></span>):</strong> conjugates of <span class="math-tex" data-tex="t"></span> (12) and <span class="math-tex" data-tex="r^2 t"></span> (12) — leptons &amp; quarks.</li>
+          <li><strong>Shell 2 (Boosted, <span class="math-tex" data-tex="v = \tfrac{\sqrt{3}}{2}"></span>):</strong> conjugates of <span class="math-tex" data-tex="r t^{-1}"></span> (20) and <span class="math-tex" data-tex="r^{-1}t^{-1}"></span> (20) — hadrons &amp; boosted fermions.</li>
+          <li><strong>Shell 4 (Null, <span class="math-tex" data-tex="v = 1"></span>):</strong> conjugates of <span class="math-tex" data-tex="r"></span> (30) — graviton, photon, gluons, <span class="math-tex" data-tex="W^\pm, Z^0"></span>.</li>
+        </ul>
+      </section>
+
+      <section class="box">
+        <div class="box-title">6. Automatic Mod-3 Conservation Laws (<span class="math-tex" data-tex="G_\star^{\mathrm{ab}} \cong \mathbb{Z}_3^4"></span>)</div>
+        <ul class="id-list">
+          <li><strong><span class="math-tex" data-tex="P \bmod 3"></span> (from <span class="math-tex" data-tex="G_2"></span>):</strong> Total exponent of <span class="math-tex" data-tex="P"></span> is conserved mod 3 (forbids single-quark decay).</li>
+          <li><strong><span class="math-tex" data-tex="u, v \bmod 3"></span> (from <span class="math-tex" data-tex="G_3"></span>):</strong> Total exponents of <span class="math-tex" data-tex="u"></span> and <span class="math-tex" data-tex="v"></span> are conserved mod 3 (generation balance).</li>
+          <li><strong><span class="math-tex" data-tex="q \bmod 3"></span> (from <span class="math-tex" data-tex="G_4"></span>):</strong> Total exponent of <span class="math-tex" data-tex="q"></span> is conserved mod 3 (chiral PQ grading; <span class="math-tex" data-tex="q^3 = 1"></span> for baryons).</li>
+          <li><strong>Representation charges:</strong> <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}"></span> and <span class="math-tex" data-tex="\sum (B - L)"></span> are strictly conserved at every vertex.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>Content provided under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a> license.</span>
+    </footer>
+  </article>
+
+  <script>
+    "use strict";
+    document.querySelectorAll(".math-tex").forEach((el) => {
+      const texStr = el.getAttribute("data-tex");
+      if (!texStr || typeof window.katex === "undefined") return;
+      try {
+        el.innerHTML = window.katex.renderToString(texStr, { throwOnError: false, displayMode: false });
+      } catch (_e) {
+        // Keep plain fallback text inside span
+      }
+    });
+  </script>
+</body>
+</html>
