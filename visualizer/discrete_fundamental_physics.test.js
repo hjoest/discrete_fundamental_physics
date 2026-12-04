@@ -194,8 +194,8 @@ test("Species dictionary integrity, 24-gluon color octet, and mass hierarchy", (
     };
   })()`);
 
-  assert.equal(res.total, 84);
-  assert.equal(res.nonGluon, 76);
+  assert.equal(res.total, 90);
+  assert.equal(res.nonGluon, 82);
   assert.equal(res.gluonOctet, 24);
   assert.deepEqual(res.badMeta, []);
   assert.equal(res.masslessOk, true);
@@ -657,6 +657,49 @@ test("Exact quark weak-isospin rule u_C = F*d_C yields p = u_R*d_G*u_B != n = d_
   assert.equal(res.quarkBetaOk, true);
   assert.equal(res.pionPlusOk, true);
   assert.equal(res.pFusion, true);
+});
+
+test("Uniform 3-generation lepton symmetry: [l-, l+, l-*, l-_R] and [nu, anti_nu, nu*] across e, mu, tau", () => {
+  const res = evalIn(`(() => {
+    const D = PARTICLE_DICTIONARY;
+    const uniqueTuples = new Set(ALL_SPECIES_LIST.map(sp => sp.baseTuple.join(","))).size;
+    const gens = [
+      { l: "electron", lp: "positron", lb: "electron_boosted", lr: "electron_R", nu: "nu_e", an: "anti_nu_e", nub: "nu_e_boosted", prevL: "tau" },
+      { l: "muon", lp: "muon_plus", lb: "muon_boosted", lr: "muon_R", nu: "nu_mu", an: "anti_nu_mu", nub: "nu_mu_boosted", prevL: "electron" },
+      { l: "tau", lp: "tau_plus", lb: "tau_boosted", lr: "tau_R", nu: "nu_tau", an: "anti_nu_tau", nub: "nu_tau_boosted", prevL: "muon" }
+    ];
+    const checks = gens.map(g => {
+      const l = D[g.l], lp = D[g.lp], lb = D[g.lb], lr = D[g.lr];
+      const nu = D[g.nu], an = D[g.an], nub = D[g.nub], prevL = D[g.prevL];
+      const yukawaExact = eqGStar(mulGStar(D.higgs_01.baseTuple, prevL.baseTuple), lr.baseTuple);
+      const comptonProd = mulGStar(D.photon.baseTuple, lb.baseTuple);
+      const comptonExact = l.orbitSet.has(comptonProd[0]) &&
+        comptonProd[1] === l.c2 && comptonProd[2] === l.c3 && comptonProd[3] === l.c4;
+      const comptonWeak = solveCayleyVertexFactorizations([
+        { species: D.photon, tuple: D.photon.baseTuple, kin: computeBeamKinematics(D.photon, 60) },
+        { species: lb, tuple: lb.baseTuple, kin: computeBeamKinematics(lb, 60) }
+      ]).factorizations.some(f => {
+        const ids = f.rays[0].map(r => r.species.id);
+        return ids.includes("w_minus") && ids.includes(g.nub);
+      });
+      const massesEqual =
+        Math.abs(l.restMassGeV - lp.restMassGeV) < 1e-12 &&
+        Math.abs(l.restMassGeV - lb.restMassGeV) < 1e-12 &&
+        Math.abs(l.restMassGeV - lr.restMassGeV) < 1e-12 &&
+        Math.abs(nu.restMassGeV - an.restMassGeV) < 1e-18 &&
+        Math.abs(nu.restMassGeV - nub.restMassGeV) < 1e-18;
+      return { l: g.l, yukawaExact, comptonExact, comptonWeak, massesEqual };
+    });
+    return { uniqueTuples, total: ALL_SPECIES_LIST.length, checks };
+  })()`);
+
+  assert.equal(res.uniqueTuples, res.total);
+  for (const c of res.checks) {
+    assert.equal(c.yukawaExact, true, `${c.l}: H_e * prevL must equal l_R`);
+    assert.equal(c.comptonExact, true, `${c.l}: photon * l_boosted must lie in l orbit`);
+    assert.equal(c.comptonWeak, true, `${c.l}: photon + l_boosted must open W^- + nu_boosted`);
+    assert.equal(c.massesEqual, true, `${c.l}: all generation variants must share exact rest mass`);
+  }
 });
 
 // ---------------------------------------------------------------------------

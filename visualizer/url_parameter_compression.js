@@ -560,8 +560,7 @@ function parseVerboseUrlParamsToState(params) {
   state.showTrails = parseBool(params.get("trails"), state.showTrails);
   state.showShells = parseBool(params.get("shells"), state.showShells);
   state.showLabels = parseBool(params.get("labels"), state.showLabels);
-  const helpParam = params.has("help") ? params.get("help") : params.get("drawer");
-  state.helpOpen = parseBool(helpParam, false);
+  state.helpOpen = parseBool(params.get("help"), false);
 
   if (params.has("yaw")) {
     const yVal = parseFloat(params.get("yaw"));

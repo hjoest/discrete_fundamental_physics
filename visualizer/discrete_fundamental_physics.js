@@ -855,7 +855,7 @@ function computeBeamKinematics(sp, sliderVal) {
   };
 }
 
-// 84 cataloged species defined purely by (c1, c2, c3, c4) in G_* (each with a single pure G_1 conjugacy class)
+// 90 cataloged species defined purely by (c1, c2, c3, c4) in G_* (each with a single pure G_1 conjugacy class)
 // and Wedderburn Cartan charges (T3L, Y, B, L).
 const C2_D_R = G2.mul[id_P][id_uc];
 const C2_D_G = id_P;
@@ -871,6 +871,25 @@ const C3_GEN2_INV = G3.inv[C3_GEN2];
 const C3_GEN3_INV = G3.inv[C3_GEN3];
 const C2_UC2 = G2.mul[id_uc][id_uc];
 const C2_VC2 = G2.mul[id_vc][id_vc];
+
+function chargedLeptonGen(baseId, plusId, c3, c3Prev) {
+  const c3i = G3.inv[c3];
+  const qi = G4.inv[id_q];
+  return {
+    [baseId]: spDef(baseId, id_t, id_F1i, c3, id_q, -0.5, -0.5, 0, 1),
+    [plusId]: spDef(plusId, id_ti, id_F1, c3i, qi, 0.5, 0.5, 0, -1),
+    [`${baseId}_boosted`]: spDef(`${baseId}_boosted`, G1.mul[id_z1][id_s], G2.mul[id_C][id_F1i], c3, id_q, -0.5, -0.5, 0, 1),
+    [`${baseId}_R`]: spDef(`${baseId}_R`, G1.mul[id_z1][id_t], id_Pbar, G3.mul[id_vf][c3Prev], qi, 0, -1, 0, 1)
+  };
+}
+
+function neutrinoGen(baseId, c3) {
+  return {
+    [baseId]: spDef(baseId, id_t, 0, c3, id_q, 0.5, -0.5, 0, 1),
+    [`anti_${baseId}`]: spDef(`anti_${baseId}`, id_ti, 0, G3.inv[c3], G4.inv[id_q], -0.5, 0.5, 0, -1),
+    [`${baseId}_boosted`]: spDef(`${baseId}_boosted`, id_s, 0, c3, id_q, 0.5, -0.5, 0, 1)
+  };
+}
 
 function quarkFlavor(flav, c3, t3L) {
   const c3i = G3.inv[c3];
@@ -900,23 +919,14 @@ const PARTICLE_DICTIONARY = {
   w_plus: spDef("w_plus", id_r, id_F1, 0, 0, 1, 0, 0, 0),
   w_minus: spDef("w_minus", id_r, id_F1i, 0, 0, -1, 0, 0, 0),
   z_boson: spDef("z_boson", id_r, id_F3, 0, 0, 0, 0, 0, 0),
-  // Charged leptons (Gen I, II, III)
-  electron: spDef("electron", id_t, id_F1i, C3_GEN1, id_q, -0.5, -0.5, 0, 1),
-  positron: spDef("positron", id_ti, id_F1, C3_GEN1_INV, G4.inv[id_q], 0.5, 0.5, 0, -1),
-  electron_boosted: spDef("electron_boosted", G1.mul[id_z1][id_s], G2.mul[id_C][id_F1i], C3_GEN1, id_q, -0.5, -0.5, 0, 1),
-  muon: spDef("muon", id_t, id_F1i, C3_GEN2, id_q, -0.5, -0.5, 0, 1),
-  muon_plus: spDef("muon_plus", id_ti, id_F1, C3_GEN2_INV, G4.inv[id_q], 0.5, 0.5, 0, -1),
-  muon_R: spDef("muon_R", G1.mul[id_z1][id_t], id_Pbar, G3.mul[id_vf][id_uf], G4.inv[id_q], 0, -1, 0, 1),
-  tau: spDef("tau", id_t, id_F1i, C3_GEN3, id_q, -0.5, -0.5, 0, 1),
-  tau_plus: spDef("tau_plus", id_ti, id_F1, C3_GEN3_INV, G4.inv[id_q], 0.5, 0.5, 0, -1),
-  // Neutrinos (Gen I, II, III)
-  nu_e: spDef("nu_e", id_t, 0, C3_GEN1, id_q, 0.5, -0.5, 0, 1),
-  anti_nu_e: spDef("anti_nu_e", id_ti, 0, C3_GEN1_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
-  nu_e_boosted: spDef("nu_e_boosted", id_s, 0, C3_GEN1, id_q, 0.5, -0.5, 0, 1),
-  nu_mu: spDef("nu_mu", id_t, 0, C3_GEN2, id_q, 0.5, -0.5, 0, 1),
-  anti_nu_mu: spDef("anti_nu_mu", id_ti, 0, C3_GEN2_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
-  nu_tau: spDef("nu_tau", id_t, 0, C3_GEN3, id_q, 0.5, -0.5, 0, 1),
-  anti_nu_tau: spDef("anti_nu_tau", id_ti, 0, C3_GEN3_INV, G4.inv[id_q], -0.5, 0.5, 0, -1),
+  // Charged leptons (Gen I, II, III: uniform [l-, l+, l-*, l-_R] = 12 states)
+  ...chargedLeptonGen("electron", "positron", C3_GEN1, C3_GEN3),
+  ...chargedLeptonGen("muon", "muon_plus", C3_GEN2, C3_GEN1),
+  ...chargedLeptonGen("tau", "tau_plus", C3_GEN3, C3_GEN2),
+  // Neutrinos (Gen I, II, III: uniform [nu_g, anti_nu_g, nu_g*] = 9 states)
+  ...neutrinoGen("nu_e", C3_GEN1),
+  ...neutrinoGen("nu_mu", C3_GEN2),
+  ...neutrinoGen("nu_tau", C3_GEN3),
   // Quarks & antiquarks (all 6 flavors x 6 color/antiparticle variants = 36 states; u_C = F * d_C)
   ...quarkFlavor("u", C3_GEN1, 0.5),
   ...quarkFlavor("d", C3_GEN1, -0.5),
