@@ -83,13 +83,13 @@ A 4-component positive-energy chiral spinor wavepacket $|\Psi(t_0)\rangle \propt
 
 ## 4. Experiment 3: "Miniature LHC" Head-On $2 \to 2$ Collision & Axiom 3 Vertex Scattering
 
-Two counter-propagating chiral $2I[1]$ spinor wavepackets $A$ ($\vec{k}_A = (+0.75, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-0.75, 0, 0)$, starting at $x_B = 0.75 L$) are evolved ($\Delta t = 1.0$ per slice) under the same divergence-free self-adjoint Voronoi Dirac Hamiltonian $H = H^\dagger$ via $U(\Delta t) = e^{-i\Delta t H}$, passing head-on through the center of the arena. Where their wavefunctions overlap at shared spacetime vertices $v \in P$, Axiom 3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\sigma, \tau) \in S_4 \times S_4$:
+Two counter-propagating chiral $2I[1]$ spinor wavepackets $A$ ($\vec{k}_A = (+0.75, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-0.75, 0, 0)$, starting at $x_B = 0.75 L$) are evolved ($\Delta t = 1.0$ per slice) under the same divergence-free self-adjoint Voronoi Dirac Hamiltonian $H = H^\dagger$ via $U(\Delta t) = e^{-i\Delta t H}$, passing head-on through the center of the arena. Link holonomies $h(u \to v) \in 2I \times \Sigma(216\times 3)$ are assigned purely geometrically from each causal covering link's spatial orientation $\hat{n}_{uv}$ matched to the 12 minimal-action icosahedral generator axes (6 inverse pairs generating all 120 elements of $2I$ and all 648 elements of $\Sigma(216\times 3)$) and parallel-transported causally along `arena.succ` across all active collision vertices $v \in P$:
 
-| Arena Strategy | Active Collision Vertices | Integrated Luminosity $\mathcal{L}_{AB}$ | Collision Center $(t_{\text{CM}}, x_{\text{CM}})$ | $S_4 \times S_4$ Channels | Arena Link $[g_A, g_B] \neq 1$ ($2I$ / $\Sigma(648)$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{1}_{\text{lepton}}$ (Exact $1/9$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{8}_{\text{gluon}}$ (Exact $8/9$) | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`cubic`** | `4,752` | `0.0169` | `(4.81, 4.95)` | `576` | `95.2% / 94.4%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.50, 0.00, 0.00, 0.50)` |
-| **`poisson`** | `5,170` | `0.0254` | `(5.01, 5.08)` | `576` | `95.2% / 96.4%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.22, 0.28, 0.26, 0.24)` |
-| **`aperiodic`** | `4,788` | `0.0182` | `(5.40, 5.00)` | `576` | `91.0% / 92.2%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.26, 0.30, 0.19, 0.25)` |
+| Arena Strategy | Active Collision Vertices | Integrated Luminosity $\mathcal{L}_{AB}$ | Collision Center $(t_{\text{CM}}, x_{\text{CM}})$ | Transported $[g_A, g_B] \neq 1$ ($2I$ / $\Sigma(648)$) | Transported $\langle|\chi_{\mathbf{3}_c}(g_A g_B)|^2\rangle/9$ | Exact Peter–Weyl $\mathbf{1}_{\text{lepton}}$ / $\mathbf{8}_{\text{gluon}}$ | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`cubic`** | `4,752` | `0.0169` | `(4.81, 4.95)` | `74.3% / 69.6%` | **`0.3161`** | `0.111111` / `0.888889` | `(0.50, 0.00, 0.00, 0.50)` |
+| **`poisson`** | `5,170` | `0.0254` | `(5.01, 5.08)` | `92.1% / 93.5%` | **`0.1125`** | `0.111111` / `0.888889` | `(0.24, 0.25, 0.25, 0.25)` |
+| **`aperiodic`** | `4,788` | `0.0182` | `(5.40, 5.00)` | `94.9% / 91.0%` | **`0.1323`** | `0.111111` / `0.888889` | `(0.27, 0.27, 0.21, 0.24)` |
 
 ---
 

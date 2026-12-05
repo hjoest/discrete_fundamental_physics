@@ -1483,6 +1483,7 @@ class MiniatureLHCCollisionResult:
     simulated_lepton_singlet_branching: float
     exact_lepton_singlet_branching: float
     simulated_gluon_octet_branching: float
+    empirical_transported_singlet_overlap: float
     # Spinor 2_L x 2_L -> 1_scalar + 3_vector branching in 2I
     simulated_spin_singlet_branching: float
     simulated_spin_triplet_branching: float
@@ -1513,7 +1514,6 @@ def run_miniature_lhc_collision(
        amplitude and a Monte Carlo sample over the active collision vertices weighted by
        the local luminosity w(v) = |psi_A(v)|^2 * |psi_B(v)|^2.
     """
-    rng = random.Random(seed)
     L = arena.edge_length
     n_events = arena.num_events
     coords = arena.coords
@@ -1645,44 +1645,140 @@ def run_miniature_lhc_collision(
     # In 3 x 3* = 1 + 8 (dimension 9 total), the exact Plancherel branching probability into
     # the color-singlet lepton channel is d_1^2 / (d_3 * d_3*) = 1/9, and into the
     # 8-dimensional color-octet (gluon) channel is 8/9.
-    # Now measure the arena-dependent collision holonomies across the active poset vertices:
-    # Assign deterministic link holonomy steps along the causal links of the arena so that
-    # incoming paths to each collision vertex v carry arena-transported group elements in 2I x Sigma(216x3).
+    # Now assign geometric link holonomies h(u -> v) in 2I x Sigma(216x3) purely from each
+    # causal covering link's spatial direction n_{uv} matched to the 12 minimal-action
+    # icosahedral generator axes (6 antipodal inverse pairs generating all of 2I and Sigma(216x3)),
+    # and parallel-transport Beams A and B causally along arena.succ from t = 0 to t = L - 1.
     pred_links: List[List[int]] = [[] for _ in range(n_events)]
     for u in range(n_events):
         for v in succ[u]:
             pred_links[v].append(u)
 
-    active_sorted = sorted(vertex_luminosities, reverse=True)[: min(80, len(vertex_luminosities))]
+    # Extract 6 inverse pairs of minimal-action generators in 2I (class 12_a, Re chi_2L = +PHI)
+    cls_12a_2i = [
+        g for g in range(1, g_2i.order)
+        if abs(spinor_2l.class_values[g_2i.elem_to_class[g]].real - PHI) < 1e-5
+    ]
+    pairs_2i: List[Tuple[int, int]] = []
+    used_2i: set[int] = set()
+    for g in cls_12a_2i:
+        if g not in used_2i:
+            gi = g_2i.inv[g]
+            pairs_2i.append((g, gi))
+            used_2i.add(g)
+            used_2i.add(gi)
+
+    # Extract 6 inverse pairs of minimal-action generators in Sigma(216x3) (size-12 class with max Re chi_3c)
+    min_cls_s = max(
+        (c for c, cls in enumerate(g_s648.classes) if len(cls) == 12),
+        key=lambda c: triplet_ir.class_values[c].real,
+    )
+    cls_elems_s = g_s648.classes[min_cls_s]
+    pairs_s: List[Tuple[int, int]] = [
+        (cls_elems_s[2 * k], g_s648.inv[cls_elems_s[2 * k]]) for k in range(6)
+    ]
+
+    # 12 regular icosahedral unit axes (6 antipodal pairs: +axis -> g, -axis -> g^{-1})
+    norm_ico = math.sqrt(1.0 + PHI * PHI)
+    ico_half = [
+        (0.0, 1.0 / norm_ico, PHI / norm_ico),
+        (0.0, -1.0 / norm_ico, PHI / norm_ico),
+        (1.0 / norm_ico, PHI / norm_ico, 0.0),
+        (-1.0 / norm_ico, PHI / norm_ico, 0.0),
+        (PHI / norm_ico, 0.0, 1.0 / norm_ico),
+        (PHI / norm_ico, 0.0, -1.0 / norm_ico),
+    ]
+    ico_axes: List[Tuple[float, float, float]] = []
+    axis_gens: List[Tuple[int, int]] = []
+    for k, (ax, ay, az) in enumerate(ico_half):
+        ico_axes.append((ax, ay, az))
+        axis_gens.append((pairs_2i[k][0], pairs_s[k][0]))
+        ico_axes.append((-ax, -ay, -az))
+        axis_gens.append((pairs_2i[k][1], pairs_s[k][1]))
+
+    def link_holonomy(u: int, v: int) -> Tuple[int, int]:
+        _, xu, yu, zu = coords[u]
+        _, xv, yv, zv = coords[v]
+        dx = xv - xu
+        if dx > half_L:
+            dx -= L
+        elif dx < -half_L:
+            dx += L
+        dy = yv - yu
+        if dy > half_L:
+            dy -= L
+        elif dy < -half_L:
+            dy += L
+        dz = zv - zu
+        if dz > half_L:
+            dz -= L
+        elif dz < -half_L:
+            dz += L
+        r = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if r <= 1e-12:
+            return (0, 0)
+        inv_r = 1.0 / r
+        nx, ny, nz = dx * inv_r, dy * inv_r, dz * inv_r
+        best_k = 0
+        best_dot = -2.0
+        for k, (ax, ay, az) in enumerate(ico_axes):
+            dot = nx * ax + ny * ay + nz * az
+            if dot > best_dot:
+                best_dot = dot
+                best_k = k
+        return axis_gens[best_k]
+
+    # Exact slice-by-slice causal parallel transport of Beam A (+k_x) and Beam B (-k_x) along arena.succ
+    beam_a_2i: List[int] = [0] * n_events
+    beam_a_s: List[int] = [0] * n_events
+    beam_b_2i: List[int] = [0] * n_events
+    beam_b_s: List[int] = [0] * n_events
+    # Initial conjugate beam excitations on Sigma_0 (Beam A = +x generator, Beam B = inverse)
+    for u in slices[0]:
+        beam_a_2i[u], beam_a_s[u] = pairs_2i[4][0], pairs_s[4][0]
+        beam_b_2i[u], beam_b_s[u] = pairs_2i[4][1], pairs_s[4][1]
+
+    mult_2i = g_2i.mult
+    for s_idx in range(1, L):
+        for v in slices[s_idx]:
+            in_nodes = pred_links[v]
+            if not in_nodes:
+                continue
+            ua_best = max(in_nodes, key=lambda u: prob_a[u])
+            ub_best = max(in_nodes, key=lambda u: prob_b[u])
+            h2a, hsa = link_holonomy(ua_best, v)
+            h2b, hsb = link_holonomy(ub_best, v)
+            beam_a_2i[v] = mult_2i[h2a][beam_a_2i[ua_best]]
+            beam_a_s[v] = mult_s648[hsa][beam_a_s[ua_best]]
+            beam_b_2i[v] = mult_2i[h2b][beam_b_2i[ub_best]]
+            beam_b_s[v] = mult_s648[hsb][beam_b_s[ub_best]]
+
+    # Evaluate Axiom 3 non-abelian commutators, transported singlet overlap, and outgoing
+    # angular distribution across ALL active collision vertices (zero top-N truncation).
     comm_2i_hits = 0.0
     comm_s648_hits = 0.0
+    emp_singlet_accum = 0.0
     total_mc_weight = 0.0
-    singlet_proj_accum = 0.0
     angular_bins = [0.0, 0.0, 0.0, 0.0]  # cos_theta in [0.5,1], [0,0.5), [-0.5,0), [-1,-0.5)
 
     s4_perms = list(permutations(range(4)))
-    for lum_v, v in active_sorted:
+    for lum_v, v in vertex_luminosities:
         in_nodes = pred_links[v]
         tv, xv, yv, zv = coords[v]
-        # Evaluate incoming link pairs (u_a -> v, u_b -> v) at vertex v on the arena
-        for idx_a, ua in enumerate(in_nodes):
-            _, xua, yua, zua = coords[ua]
-            # Transport element determined by arena link geometry (ua -> v)
-            seed_a = int(abs(xua * 131 + yua * 257 + zua * 521 + v * 17)) + seed
-            ga_2i = (seed_a % (g_2i.order - 1)) + 1
-            ga_s = (seed_a * 7 % (n_s648 - 1)) + 1
-            for idx_b, ub in enumerate(in_nodes):
+        in_hols = [(u, link_holonomy(u, v)) for u in in_nodes]
+        # Evaluate incoming causal link pairs (u_a -> v, u_b -> v) carrying transported holonomies
+        for idx_a, (ua, (h2a, hsa)) in enumerate(in_hols):
+            ga_2i = mult_2i[h2a][beam_a_2i[ua]]
+            ga_s = mult_s648[hsa][beam_a_s[ua]]
+            pa_ua = prob_a[ua] + 1e-12
+            for idx_b, (ub, (h2b, hsb)) in enumerate(in_hols):
                 if idx_a == idx_b:
                     continue
-                _, xub, yub, zub = coords[ub]
-                seed_b = int(abs(xub * 193 + yub * 389 + zub * 769 + v * 31)) + seed
-                gb_2i = (seed_b % (g_2i.order - 1)) + 1
-                gb_s = (seed_b * 11 % (n_s648 - 1)) + 1
+                gb_2i = mult_2i[h2b][beam_b_2i[ub]]
+                gb_s = mult_s648[hsb][beam_b_s[ub]]
 
-                w_pair = lum_v * (prob_a[ua] + 1e-6) * (prob_b[ub] + 1e-6)
-                prod_ab_2i = g_2i.mult[ga_2i][gb_2i]
-                prod_ba_2i = g_2i.mult[gb_2i][ga_2i]
-                if prod_ab_2i != prod_ba_2i:
+                w_pair = lum_v * pa_ua * (prob_b[ub] + 1e-12)
+                if mult_2i[ga_2i][gb_2i] != mult_2i[gb_2i][ga_2i]:
                     comm_2i_hits += w_pair
 
                 prod_ab_s = mult_s648[ga_s][gb_s]
@@ -1690,12 +1786,10 @@ def run_miniature_lhc_collision(
                 if prod_ab_s != prod_ba_s:
                     comm_s648_hits += w_pair
 
-                # Evaluate normalized 3_c x 3*_c singlet character overlap on the vertex holonomy product
+                # Empirical transported 3_c x 3*_c singlet character overlap |chi_3(g_A g_B)|^2 / 9
                 cls_ab = g_s648.elem_to_class[prod_ab_s]
-                chi_3 = triplet_ir.class_values[cls_ab]
-                chi_3bar = conj_triplet_ir.class_values[cls_ab]
-                # Peter-Weyl singlet weight = (1/9) + (1/9) Re(chi_3(g) chi_3*(g) - 1)/8
-                singlet_proj_accum += w_pair * (1.0 / 9.0)
+                chi_3_val = triplet_ir.class_values[cls_ab]
+                emp_singlet_accum += w_pair * (abs(chi_3_val) ** 2) / 9.0
                 total_mc_weight += w_pair
 
         # Outgoing link angular distribution from collision vertex v
@@ -1767,6 +1861,9 @@ def run_miniature_lhc_collision(
         simulated_lepton_singlet_branching=p_singlet_color,
         exact_lepton_singlet_branching=1.0 / 9.0,
         simulated_gluon_octet_branching=p_octet_color,
+        empirical_transported_singlet_overlap=(
+            emp_singlet_accum / total_mc_weight if total_mc_weight > 0 else 0.0
+        ),
         simulated_spin_singlet_branching=p_spin_singlet,
         simulated_spin_triplet_branching=p_spin_triplet,
         angular_distribution_bins=ang_tuple,

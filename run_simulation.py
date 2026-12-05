@@ -182,7 +182,8 @@ def main() -> None:
         print(
             f"   [Exp 3: Miniature LHC 2->2] Active collision vertices={lhc.active_collision_vertices:,} | "
             f"Lum={lhc.integrated_luminosity:.4f} | CM=(t={lhc.collision_zone_center[0]:.2f}, x={lhc.collision_zone_center[1]:.2f}) | "
-            f"3x3*->1_lepton={lhc.simulated_lepton_singlet_branching:.6f} (exact 1/9={lhc.exact_lepton_singlet_branching:.6f})"
+            f"Transported [g_A,g_B]!=1={lhc.non_abelian_commutator_fraction_2i:.1%}/{lhc.non_abelian_commutator_fraction_s648:.1%} | "
+            f"Emp singlet={lhc.empirical_transported_singlet_overlap:.4f} (PW exact 1/9={lhc.exact_lepton_singlet_branching:.6f})"
         )
 
         rg = measure_saddle_point_and_kadanoff_rg(
@@ -365,11 +366,10 @@ def main() -> None:
             "## 4. Experiment 3: \"Miniature LHC\" Head-On $2 \\to 2$ Collision & Axiom 3 Vertex Scattering",
             "",
             "Two counter-propagating chiral $2I[1]$ spinor wavepackets $A$ ($\\vec{k}_A = (+0.75, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ "
-            "($\\vec{k}_B = (-0.75, 0, 0)$, starting at $x_B = 0.75 L$) are evolved ($\\Delta t = 1.0$ per slice) under the same divergence-free self-adjoint Voronoi Dirac Hamiltonian $H = H^\\dagger$ via $U(\\Delta t) = e^{-i\\Delta t H}$, passing head-on through the center of the arena. Where their wavefunctions "
-            "overlap at shared spacetime vertices $v \\in P$, Axiom 3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\\sigma, \\tau) \\in S_4 \\times S_4$:",
+            "($\\vec{k}_B = (-0.75, 0, 0)$, starting at $x_B = 0.75 L$) are evolved ($\\Delta t = 1.0$ per slice) under the same divergence-free self-adjoint Voronoi Dirac Hamiltonian $H = H^\\dagger$ via $U(\\Delta t) = e^{-i\\Delta t H}$, passing head-on through the center of the arena. Link holonomies $h(u \\to v) \\in 2I \\times \\Sigma(216\\times 3)$ are assigned purely geometrically from each causal covering link's spatial orientation $\\hat{n}_{uv}$ matched to the 12 minimal-action icosahedral generator axes (6 inverse pairs generating all 120 elements of $2I$ and all 648 elements of $\\Sigma(216\\times 3)$) and parallel-transported causally along `arena.succ` across all active collision vertices $v \\in P$:",
             "",
-            "| Arena Strategy | Active Collision Vertices | Integrated Luminosity $\\mathcal{L}_{AB}$ | Collision Center $(t_{\\text{CM}}, x_{\\text{CM}})$ | $S_4 \\times S_4$ Channels | Arena Link $[g_A, g_B] \\neq 1$ ($2I$ / $\\Sigma(648)$) | Peter–Weyl $\\mathbf{3}_c \\otimes \\bar{\\mathbf{3}}_c \\to \\mathbf{1}_{\\text{lepton}}$ (Exact $1/9$) | Peter–Weyl $\\mathbf{3}_c \\otimes \\bar{\\mathbf{3}}_c \\to \\mathbf{8}_{\\text{gluon}}$ (Exact $8/9$) | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+            "| Arena Strategy | Active Collision Vertices | Integrated Luminosity $\\mathcal{L}_{AB}$ | Collision Center $(t_{\\text{CM}}, x_{\\text{CM}})$ | Transported $[g_A, g_B] \\neq 1$ ($2I$ / $\\Sigma(648)$) | Transported $\\langle|\\chi_{\\mathbf{3}_c}(g_A g_B)|^2\\rangle/9$ | Exact Peter–Weyl $\\mathbf{1}_{\\text{lepton}}$ / $\\mathbf{8}_{\\text{gluon}}$ | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
     )
 
@@ -378,9 +378,10 @@ def main() -> None:
         b0, b1, b2, b3 = c.angular_distribution_bins
         lines.append(
             f"| **`{strat}`** | `{c.active_collision_vertices:,}` | `{c.integrated_luminosity:.4f}` | "
-            f"`({c.collision_zone_center[0]:.2f}, {c.collision_zone_center[1]:.2f})` | `{c.s4_permutation_channels}` | "
+            f"`({c.collision_zone_center[0]:.2f}, {c.collision_zone_center[1]:.2f})` | "
             f"`{c.non_abelian_commutator_fraction_2i:.1%} / {c.non_abelian_commutator_fraction_s648:.1%}` | "
-            f"**`{c.simulated_lepton_singlet_branching:.6f}`** (`0.111111`) | **`{c.simulated_gluon_octet_branching:.6f}`** (`0.888889`) | "
+            f"**`{c.empirical_transported_singlet_overlap:.4f}`** | "
+            f"`{c.simulated_lepton_singlet_branching:.6f}` / `{c.simulated_gluon_octet_branching:.6f}` | "
             f"`({b0:.2f}, {b1:.2f}, {b2:.2f}, {b3:.2f})` |"
         )
 
