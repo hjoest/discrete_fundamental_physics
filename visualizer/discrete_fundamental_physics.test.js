@@ -513,6 +513,120 @@ test("Secondary Shell-0 resonance decay supports full superposition ('all'), sin
   assert.equal(res.hStillPresent, true);
 });
 
+test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay cleanly while WIMPs stay stable", () => {
+  const res = evalIn(`(() => {
+    const D = PARTICLE_DICTIONARY;
+    const counts = {};
+    for (const id of ["higgs_00", "higgs_01", "higgs_01_bar", "heavy_higgs_A0", "heavy_higgs_H0", "heavy_higgs_plus", "heavy_higgs_minus", "wimp_0", "wimp_plus", "wimp_minus"]) {
+      const sp = D[id];
+      const chs = findExactShell0DecayChannels(sp, sp.baseTuple);
+      counts[id] = chs.length;
+    }
+    // Check annihilation -> H_e + H_e† at high energy with CPT-paired secondary decay
+    state.activePreset = "annihilation";
+    state.particleCount = 2;
+    state.slots[0] = { species: "electron", orbitIdx: 0, energySlider: 100 };
+    state.slots[1] = { species: "positron", orbitIdx: 0, energySlider: 100 };
+    state.selectedBranch = null;
+    const pre = runCayleySimulation();
+    const heIdx = pre.solved.factorizations.findIndex(f => {
+      const ids = f.rays[0].map(r => r.species.id).sort();
+      return ids.length === 2 && ids[0] === "higgs_01" && ids[1] === "higgs_01_bar";
+    });
+    state.selectedBranch = { factIdx: heIdx, rayIdx: 0 };
+    state.secondaryDecayChannel = "muon_R+positron";
+    state.posetDecayTime = 2.0;
+    const sim = runCayleySimulation();
+    const lastSlice = sim.posetHistory[22];
+    const decTracks = lastSlice.outgoing.filter(oc => oc.trackId > 2);
+    const decSpecies = [...new Set(decTracks.map(oc => oc.species.id))].sort();
+    // Verify the two daughters of H_e (muon_R and positron) fly back-to-back (dot < -0.99)
+    const muTrk = decTracks.find(oc => oc.species.id === "muon_R");
+    const posTrk = decTracks.find(oc => oc.species.id === "positron");
+    const d1 = muTrk ? G1_CAYLEY_KERNEL[muTrk.c1].meanDrift : [0, 0, 0];
+    const d2 = posTrk ? G1_CAYLEY_KERNEL[posTrk.c1].meanDrift : [0, 0, 0];
+    const dot = (d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]) / ((Math.hypot(...d1) * Math.hypot(...d2)) || 1);
+    return {
+      counts,
+      heIdx,
+      secSpecies: sim.secondaryResInfo ? sim.secondaryResInfo.species.id : null,
+      secPartners: sim.secondaryResInfo ? sim.secondaryResInfo.partners.map(p => p.id) : [],
+      decSpecies,
+      backToBackDot: dot
+    };
+  })()`);
+
+  assert.ok(res.counts.higgs_00 > 0);
+  assert.equal(res.counts.higgs_01, 3);
+  assert.equal(res.counts.higgs_01_bar, 3);
+  assert.equal(res.counts.heavy_higgs_A0, 1);
+  assert.equal(res.counts.heavy_higgs_H0, 4);
+  assert.ok(res.counts.heavy_higgs_plus > 0);
+  assert.ok(res.counts.heavy_higgs_minus > 0);
+  assert.equal(res.counts.wimp_0, 0);
+  assert.equal(res.counts.wimp_plus, 0);
+  assert.equal(res.counts.wimp_minus, 0);
+  assert.ok(res.heIdx >= 0);
+  assert.equal(res.secSpecies, "higgs_01");
+  assert.deepEqual(res.secPartners, ["higgs_01_bar"]);
+  assert.deepEqual(res.decSpecies, ["electron", "muon_R", "muon_plus_L", "positron"]);
+  assert.ok(res.backToBackDot < -0.99, `Expected back-to-back H_e daughters, got dot=${res.backToBackDot}`);
+});
+
+test("Moving unstable daughters (K+/K-, pi0, mu, W+) offer exact secondary decays with CPT mirroring", () => {
+  const res = evalIn(`(() => {
+    const D = PARTICLE_DICTIONARY;
+    const chKp = findExactSecondaryDecayChannels(D.kaon_plus, D.kaon_plus.baseTuple);
+    const chPi0 = findExactSecondaryDecayChannels(D.pion_0, D.pion_0.baseTuple);
+    const chMu = findExactSecondaryDecayChannels(D.muon, D.muon.baseTuple);
+    const chW = findExactSecondaryDecayChannels(D.w_plus, D.w_plus.baseTuple);
+    const chE = findExactSecondaryDecayChannels(D.electron, D.electron.baseTuple);
+    const chP = findExactSecondaryDecayChannels(D.proton, D.proton.baseTuple);
+
+    // annihilation -> K+ + K- with in-flight decay at tDecay = 2.0
+    state.activePreset = "annihilation";
+    state.particleCount = 2;
+    state.slots[0] = { species: "electron", orbitIdx: 0, energySlider: 100 };
+    state.slots[1] = { species: "positron", orbitIdx: 0, energySlider: 100 };
+    state.selectedBranch = null;
+    const pre = runCayleySimulation();
+    const kIdx = pre.solved.factorizations.findIndex(f => {
+      const ids = f.rays[0].map(r => r.species.id).sort();
+      return ids.length === 2 && ids[0] === "kaon_minus" && ids[1] === "kaon_plus";
+    });
+    state.selectedBranch = { factIdx: kIdx, rayIdx: 0 };
+    state.secondaryDecayChannel = chKp[0].key;
+    state.posetDecayTime = 2.0;
+    const sim = runCayleySimulation();
+    const decayedTracks = sim.posetHistory.flatMap(sl => sl.outgoing.filter(oc => oc.trackId > 2));
+    const decSpecies = [...new Set(decayedTracks.map(oc => oc.species.id))].sort();
+    return {
+      kpCount: chKp.length,
+      kpHasFreeQuarks: chKp.some(c => c.rays[0].some(r => G2_IS_COLOR_TRIPLET[r.tuple[1]])),
+      pi0HasGammaGamma: chPi0.some(c => c.key === "photon+photon"),
+      muCount: chMu.length,
+      wCount: chW.length,
+      eCount: chE.length,
+      pCount: chP.length,
+      secSpecies: sim.secondaryResInfo ? sim.secondaryResInfo.species.id : null,
+      secPartners: sim.secondaryResInfo ? sim.secondaryResInfo.partners.map(p => p.id) : [],
+      decCount: decayedTracks.length,
+      decSpecies
+    };
+  })()`);
+
+  assert.ok(res.kpCount > 0, "K+ must have exact secondary decays");
+  assert.equal(res.kpHasFreeQuarks, false, "Color-singlet K+ must not decay into free color-triplet quarks");
+  assert.equal(res.pi0HasGammaGamma, true, "pi^0 must include exact gamma+gamma decay");
+  assert.ok(res.muCount > 0 && res.wCount > 0);
+  assert.equal(res.eCount, 0, "Electron must remain stable");
+  assert.equal(res.pCount, 0, "Proton must remain stable");
+  assert.equal(res.secSpecies, "kaon_plus");
+  assert.deepEqual(res.secPartners, ["kaon_minus"]);
+  assert.ok(res.decCount > 0, "K+ + K- must decay in-flight at tDecay = 2.0");
+  assert.ok(res.decSpecies.length >= 4, `Expected CPT-mirrored daughters from both K+ and K-, got ${res.decSpecies}`);
+});
+
 test("Complete 6-variant quarks (all 6 flavors), 8-gluon octet, 2HDM quartet, and kaon quartet", () => {
   const res = evalIn(`(() => {
     const quarkSets = ["u", "d", "c", "s", "t", "b"].map(f => [

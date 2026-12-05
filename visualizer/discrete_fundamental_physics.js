@@ -1088,7 +1088,8 @@ function findExactTwoBodyPairs({
   };
   const isAntipodal = (a1, b1) => {
     const va = G1_VEC[a1], vb = G1_VEC[b1];
-    return Math.hypot(va[0] + vb[0], va[1] + vb[1], va[2] + vb[2]) <= 1e-4;
+    const s = (t1 === id_z1) ? -1 : 1;
+    return Math.hypot(va[0] + s * vb[0], va[1] + s * vb[1], va[2] + s * vb[2]) <= 1e-4;
   };
 
   const emitPair = (first, second, keyOverride) => {
@@ -1220,6 +1221,38 @@ function findExactShell0DecayChannels(resSpecies, resTuple) {
   });
 }
 
+const SECONDARY_DECAY_CACHE = new Map();
+
+function findExactSecondaryDecayChannels(resSpecies, resTuple) {
+  const [rt1, rt2] = resTuple;
+  const mRes = resSpecies.restMassGeV || 0;
+  if (mRes <= 0 || G2_IS_COLOR_TRIPLET[rt2]) return [];
+  const cacheKey = `${resSpecies.id}:${rt1}:${rt2}:${resTuple[2]}:${resTuple[3]}`;
+  if (SECONDARY_DECAY_CACHE.has(cacheKey)) return SECONDARY_DECAY_CACHE.get(cacheKey);
+  let channels;
+  if (G1_SHELL[rt1] === 0) {
+    channels = findExactShell0DecayChannels(resSpecies, resTuple);
+  } else {
+    const sol = solveCayleyVertexFactorizations([{
+      species: resSpecies,
+      tuple: resTuple,
+      kin: computeBeamKinematics(resSpecies, 0)
+    }]);
+    channels = sol.isSingleParticleDecay
+      ? sol.factorizations
+        .filter(f => f.rays && f.rays.length > 0 && f.rays[0].length >= 2)
+        .map(f => {
+          const sample = f.rays[0];
+          const key = f.key || sample.map(r => r.species.id).sort().join("+");
+          const labelTex = sample.map(r => r.species.symbolTex).join(" + ");
+          return { key, label: f.label, labelTex, rays: f.rays };
+        })
+      : [];
+  }
+  SECONDARY_DECAY_CACHE.set(cacheKey, channels);
+  return channels;
+}
+
 // Paper V physical Breit-Wigner total widths Gamma_X (GeV) for unstable resonances:
 const RESONANCE_WIDTH_GEV = {
   z_boson: 2.523,
@@ -1289,7 +1322,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
     const decayFactorizations = [];
 
     if (mIn > 0) {
-      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma + gamma, g + g)
+      // 1a. Search exothermic 2-body decays A * B === h_in with m_A + m_B < m(h_in) (e.g., h^0 -> gamma + gamma, pi^0 -> gamma + gamma)
       decayFactorizations.push(...findExactTwoBodyPairs({
         t1, t2, t3, t4,
         totalQEm3, totalBL3,
@@ -1297,6 +1330,7 @@ function solveCayleyVertexFactorizations(incomingStates) {
         allowGluon: !st.species.isGluon,
         excludeId: st.species.id,
         maxMassSum: mIn,
+        requireColorSinglet: !G2_IS_COLOR_TRIPLET[t2],
         formatLabel: T.d2,
         formatLabelTex: T.d2Tex
       }));
@@ -2453,8 +2487,11 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
     for (const oc of activeOut) {
       if (oc.sites.length === 0) continue;
       const isConfinedQuark = Boolean(G2_IS_COLOR_TRIPLET[oc.tuple[1]]);
-      const isUnstableShell0Resonance = G1_SHELL[oc.c1] === 0 && (oc.species.restMassGeV || 0) > 0;
-      if (!isConfinedQuark && !isUnstableShell0Resonance) continue;
+      const isShell0Resonance = G1_SHELL[oc.c1] === 0 && (oc.species.restMassGeV || 0) > 0 && !oc.isSecondaryDaughter;
+      const isMovingUnstable = Boolean(selectedBranch) && !oc.isSecondaryDaughter && !isShell0Resonance &&
+        (oc.species.restMassGeV || 0) > 0 && !isConfinedQuark;
+      const isUnstableResonance = isShell0Resonance || isMovingUnstable;
+      if (!isConfinedQuark && !isUnstableResonance) continue;
 
       const st = computeCloudStats(oc.sites);
       const refAnchor = (activeColorOut.length >= 2 && outColorAnchor) ? outColorAnchor : (oc.originPos || [halfL, halfL, halfL]);
@@ -2465,7 +2502,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
       const quarkTurnedInward = isConfinedQuark && st.totalProb > 1e-4 && oc.maxR > 0.35 && curR < oc.maxR - 0.025;
       const secondaryDecaySteps = Math.max(1, Math.round(state.posetDecayTime / STEP_DT));
       const resonanceLifetimeReached =
-        isUnstableShell0Resonance &&
+        isUnstableResonance &&
         state.secondaryDecayChannel !== "off" &&
         st.totalProb > 1e-4 &&
         (step - (oc.birthStep ?? 0)) >= secondaryDecaySteps;
@@ -2473,22 +2510,40 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
       if (quarkTurnedInward || resonanceLifetimeReached) {
         const emittedDecayRays = [];
         let isSuperpositionDecay = false;
-        if (isUnstableShell0Resonance) {
-          // Solve ALL exact 2-body CM-antipodal mulGStar decays A * B === oc.tuple
-          const exactChannels = findExactShell0DecayChannels(oc.species, oc.tuple);
+        if (isUnstableResonance) {
+          const exactChannels = isShell0Resonance
+            ? findExactShell0DecayChannels(oc.species, oc.tuple)
+            : findExactSecondaryDecayChannels(oc.species, oc.tuple);
           const baseRayIdx = selectedBranch ? selectedBranch.rayIdx : 0;
           if (state.secondaryDecayChannel === "all" && exactChannels.length > 0) {
             isSuperpositionDecay = true;
-            exactChannels.forEach((ch, chIdx) => {
-              if (!ch.rays || ch.rays.length === 0) return;
+            const maxSuperCh = isShell0Resonance ? exactChannels.length : Math.min(12, exactChannels.length);
+            for (let chIdx = 0; chIdx < maxSuperCh; chIdx++) {
+              const ch = exactChannels[chIdx];
+              if (!ch.rays || ch.rays.length === 0) continue;
               const rIdx = (baseRayIdx + chIdx + ((oc.trackId || 1) - 1)) % ch.rays.length;
               emittedDecayRays.push(ch.rays[rIdx]);
-            });
-          } else {
-            const chosenChan =
-              exactChannels.find(c => c.key === state.secondaryDecayChannel) ||
-              exactChannels[0] ||
-              null;
+            }
+          } else if (exactChannels.length > 0) {
+            let chosenChan = exactChannels.find(c => c.key === state.secondaryDecayChannel) || null;
+            if (!chosenChan && state.secondaryDecayChannel) {
+              const selIds = state.secondaryDecayChannel.split("+");
+              const selTuples = selIds.map(id => PARTICLE_DICTIONARY[id]?.baseTuple).filter(Boolean);
+              if (selTuples.length === selIds.length && selTuples.length >= 2) {
+                const isCptMirror = (ray) => {
+                  if (ray.length !== selTuples.length) return false;
+                  const used = new Array(selTuples.length).fill(false);
+                  return ray.every(d => {
+                    const idx = selTuples.findIndex((t, k) => !used[k] && eqGStar(mulGStar(d.species.baseTuple, t), [0, 0, 0, 0]));
+                    if (idx < 0) return false;
+                    used[idx] = true;
+                    return true;
+                  });
+                };
+                chosenChan = exactChannels.find(c => isCptMirror(c.rays[0])) || null;
+              }
+            }
+            chosenChan = chosenChan || exactChannels[0] || null;
             if (chosenChan && chosenChan.rays.length > 0) {
               const rIdx = (baseRayIdx + ((oc.trackId || 1) - 1)) % chosenChan.rays.length;
               emittedDecayRays.push(chosenChan.rays[rIdx]);
@@ -2510,12 +2565,12 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
 
         if (emittedDecayRays.length > 0) {
           const decayProb = st.totalProb;
-          const decPos = isUnstableShell0Resonance ? st.centroid.slice() : refAnchor.slice();
-          const mSys = isUnstableShell0Resonance ? (oc.species.restMassGeV || 0) : sqrtSGeV;
+          const decPos = isUnstableResonance ? st.centroid.slice() : refAnchor.slice();
+          const mSys = isUnstableResonance ? (oc.species.restMassGeV || 0) : sqrtSGeV;
           oc.sites = [];
-          stepOverlapVertices.push({ pos: decPos, reactedProb: decayProb * (isUnstableShell0Resonance ? 1.0 : 0.5) });
+          stepOverlapVertices.push({ pos: decPos, reactedProb: decayProb * (isUnstableResonance ? 1.0 : 0.5) });
           for (const decayRay of emittedDecayRays) {
-            const share = isUnstableShell0Resonance
+            const share = isUnstableResonance
               ? (decayProb / emittedDecayRays.length)
               : (decayProb / decayRay.length);
             const m0_a = decayRay[0]?.species?.restMassGeV || 0;
@@ -2537,7 +2592,10 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
                   dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
                 }
               }
-              const kDec = G1_CAYLEY_KERNEL[dSt.c1];
+              const propC1 = (isShell0Resonance && oc.tuple[0] === id_z1 && decayRay.length === 2 && dIdx === 1)
+                ? G1.mul[id_z1][dSt.c1]
+                : dSt.c1;
+              const kDec = G1_CAYLEY_KERNEL[propC1];
               const effDecScale = kDec.unitStepScale * Math.max(0.38, dBeta);
               const decSites = seedG1Cloud(decPos, kDec.transitions.slice(0, isSuperpositionDecay ? 6 : 10), effDecScale, 0.35, 0.18, share);
               newDecayClouds.push({
@@ -2545,11 +2603,12 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
                 birthStep: step,
                 originPos: decPos.slice(),
                 species: dSt.species,
-                c1: dSt.c1,
+                c1: propC1,
                 tuple: dSt.tuple,
                 beta: dBeta,
                 kinWeight: 1.0 / emittedDecayRays.length,
                 isOnShell: true,
+                isSecondaryDaughter: isUnstableResonance,
                 isCollapsedBranch: Boolean(selectedBranch) && !isSuperpositionDecay,
                 sites: decSites
               });
@@ -3040,7 +3099,8 @@ function runCayleySimulation() {
   const solved = solveCayleyVertexFactorizations(incomingStates);
   solved.sqrtSGeV = sqrtSGeV;
 
-  // Detect any active on-shell unstable Shell-0 resonance with exact mulGStar 2-body decays
+  // Detect any active on-shell unstable daughter with exact mulGStar secondary decays:
+  // Shell-0 resonances in all modes, plus any unstable color-singlet daughter (K, pi, mu, tau, n, W) when a branch is selected.
   let secondaryResInfo = null;
   if (!solved.isSingleParticleDecay) {
     const activeFacts = state.selectedBranch && solved.factorizations[state.selectedBranch.factIdx]
@@ -3053,11 +3113,15 @@ function runCayleySimulation() {
       if (!sampleRay) continue;
       if (!checkChannelKinematics(sampleRay, sqrtSGeV, solved.isFreePropagation).isOnShell) continue;
       for (const r of sampleRay) {
-        if (G1_SHELL[r.tuple[0]] === 0 && (r.species.restMassGeV || 0) > 0) {
-          const channels = findExactShell0DecayChannels(r.species, r.tuple);
-          if (channels.length > 0) {
-            secondaryResInfo = { species: r.species, tuple: r.tuple, channels };
-            break;
+        const isShell0 = G1_SHELL[r.tuple[0]] === 0;
+        if ((r.species.restMassGeV || 0) <= 0 || G2_IS_COLOR_TRIPLET[r.tuple[1]]) continue;
+        if (!isShell0 && !state.selectedBranch) continue;
+        const channels = findExactSecondaryDecayChannels(r.species, r.tuple);
+        if (channels.length > 0) {
+          if (!secondaryResInfo) {
+            secondaryResInfo = { species: r.species, tuple: r.tuple, channels, partners: [], isMoving: !isShell0 };
+          } else if (r.species.id !== secondaryResInfo.species.id && !secondaryResInfo.partners.some(p => p.id === r.species.id)) {
+            secondaryResInfo.partners.push(r.species);
           }
         }
       }

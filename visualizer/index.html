@@ -1914,8 +1914,11 @@
         hdr.setAttribute("role", "button");
         hdr.setAttribute("tabindex", "0");
         hdr.setAttribute("aria-expanded", secondaryDecayExpanded ? "true" : "false");
+        const resSymTex = (resInfo.partners && resInfo.partners.length > 0)
+          ? [resInfo.species.symbolTex, ...resInfo.partners.map(p => p.symbolTex)].join("\\,/\\,")
+          : resInfo.species.symbolTex;
         hdr.innerHTML = `
-          <span>↳ ${secondaryDecayExpanded ? "▾" : "▸"} Secondary ${tex(resInfo.species.symbolTex)} Decay (${resInfo.channels.length})</span>
+          <span>↳ ${secondaryDecayExpanded ? "▾" : "▸"} Secondary ${tex(resSymTex)} Decay (${resInfo.channels.length})</span>
           ${activeSummary}
         `;
         const toggleSec = (e) => {
@@ -1937,7 +1940,7 @@
           allBtn.type = "button";
           allBtn.className = "sec-decay-btn all-btn" + (allAct ? " active" : "");
           allBtn.setAttribute("aria-pressed", allAct ? "true" : "false");
-          allBtn.innerHTML = `🌐 All ${tex(resInfo.species.symbolTex)} Decay Channels (Superposition)`;
+          allBtn.innerHTML = `🌐 All ${tex(resSymTex)} Decay Channels (Superposition)`;
           allBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             state.secondaryDecayChannel = "all";
@@ -1967,7 +1970,7 @@
           offBtn.type = "button";
           offBtn.className = "sec-decay-btn off-btn" + (offAct ? " active" : "");
           offBtn.setAttribute("aria-pressed", offAct ? "true" : "false");
-          offBtn.innerHTML = `Keep ${tex(resInfo.species.symbolTex)} stable (no secondary decay)`;
+          offBtn.innerHTML = `Keep ${tex(resSymTex)} stable (no secondary decay)`;
           offBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             state.secondaryDecayChannel = "off";
@@ -1983,7 +1986,7 @@
             delayTop.className = "sec-decay-delay-top";
             delayTop.innerHTML = `
               <span>${tex(`\\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda`)}</span>
-              <span style="font-size:0.59rem;font-weight:400;color:var(--text-2)">External ${tex("P")} Input</span>
+              <span style="font-size:0.59rem;font-weight:400;color:var(--text-2)">${resInfo.isMoving ? `In-Flight · lower to decay in [0,L]³` : `External ${tex("P")} Input`}</span>
             `;
             const slider = document.createElement("input");
             slider.type = "range";
