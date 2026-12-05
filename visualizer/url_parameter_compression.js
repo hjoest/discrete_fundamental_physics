@@ -229,17 +229,20 @@ function encodeStateToCompactToken(opts = {}) {
     payload.push(state.speed <= 0.6 ? 0 : 2);
   }
 
-  // Bit 10: 6-bit boolean flags [help|labels|shells|trails|diamonds|play], default = 0b010001 = 0x11
+  // Bit 10: 9-bit boolean flags [binning|sqrtLift|glow|help|labels|shells|trails|diamonds|play], default = 0x01D1
   const flags =
     (state.playing ? 1 : 0) |
     (state.showDiamonds ? 2 : 0) |
     (state.showTrails ? 4 : 0) |
     (state.showShells ? 8 : 0) |
     (state.showLabels ? 16 : 0) |
-    (!opts.stripHelp && state.helpOpen ? 32 : 0);
-  if (flags !== 0x11) {
+    (!opts.stripHelp && state.helpOpen ? 32 : 0) |
+    (state.renderGlow !== false ? 64 : 0) |
+    (state.renderSqrtLift !== false ? 128 : 0) |
+    (state.voxelBinning !== false ? 256 : 0);
+  if (flags !== 0x01D1) {
     mask |= (1 << 10);
-    payload.push(flags);
+    payload.push((flags >> 8) & 0xFF, flags & 0xFF);
   }
 
   // Bit 11: camera yaw/pitch differ from (-0.64, 0.40) -> two signed 12-bit ints (*100) in 3 bytes
@@ -289,6 +292,9 @@ function decodeCompactTokenToState(token) {
   state.showTrails = false;
   state.showShells = false;
   state.showLabels = true;
+  state.renderGlow = true;
+  state.renderSqrtLift = true;
+  state.voxelBinning = true;
   state.helpOpen = false;
   state.yaw = -0.64;
   state.pitch = 0.40;
@@ -395,13 +401,16 @@ function decodeCompactTokenToState(token) {
   }
 
   if (mask & (1 << 10)) {
-    const flags = readByte();
+    const flags = (readByte() << 8) | readByte();
     state.playing = Boolean(flags & 1);
     state.showDiamonds = Boolean(flags & 2);
     state.showTrails = Boolean(flags & 4);
     state.showShells = Boolean(flags & 8);
     state.showLabels = Boolean(flags & 16);
     state.helpOpen = Boolean(flags & 32);
+    state.renderGlow = Boolean(flags & 64);
+    state.renderSqrtLift = Boolean(flags & 128);
+    state.voxelBinning = Boolean(flags & 256);
   }
 
   if (mask & (1 << 11)) {
@@ -467,6 +476,9 @@ function syncStateToUrl() {
   params.set("trails", state.showTrails ? "1" : "0");
   params.set("shells", state.showShells ? "1" : "0");
   params.set("labels", state.showLabels ? "1" : "0");
+  params.set("glow", state.renderGlow !== false ? "1" : "0");
+  params.set("sqrtLift", state.renderSqrtLift !== false ? "1" : "0");
+  params.set("binning", state.voxelBinning !== false ? "1" : "0");
   params.set("help", state.helpOpen ? "1" : "0");
   params.set("yaw", state.yaw.toFixed(2));
   params.set("pitch", state.pitch.toFixed(2));
@@ -560,6 +572,9 @@ function parseVerboseUrlParamsToState(params) {
   state.showTrails = parseBool(params.get("trails"), state.showTrails);
   state.showShells = parseBool(params.get("shells"), state.showShells);
   state.showLabels = parseBool(params.get("labels"), state.showLabels);
+  state.renderGlow = parseBool(params.get("glow"), state.renderGlow);
+  state.renderSqrtLift = parseBool(params.get("sqrtLift"), state.renderSqrtLift);
+  state.voxelBinning = parseBool(params.get("binning"), state.voxelBinning);
   state.helpOpen = parseBool(params.get("help"), false);
 
   if (params.has("yaw")) {

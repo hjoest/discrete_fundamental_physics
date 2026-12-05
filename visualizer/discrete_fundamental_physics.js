@@ -1626,6 +1626,9 @@ const state = {
   showTrails: false,
   showShells: false,
   showLabels: true,
+  renderGlow: true,
+  renderSqrtLift: true,
+  voxelBinning: true,
   helpOpen: false,
   yaw: -0.64,
   pitch: 0.40,
@@ -1714,7 +1717,9 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
   const spreadScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.42, clampedBeta)) : k.unitStepScale;
   const zitterScale = kRest.unitStepScale * 1.55;
   const stepDisp = Math.max(linkScale * Math.max(0.22, k.rawSpeed), zitterFrac * zitterScale * 0.42);
-  const effGridRes = Math.max(0.11, Math.min(gridRes, stepDisp * 0.65));
+  const useBinning = state.voxelBinning !== false;
+  const effGridRes = useBinning ? Math.max(0.11, Math.min(gridRes, stepDisp * 0.65)) : 1e-4;
+  const effMaxSites = useBinning ? maxSites : Math.min(360, maxSites * 5);
   const minSiteProb = prevTotalProb * 1e-4;
   const minTransProb = prevTotalProb * 1e-5;
   let totalInsideBoxProb = 0;
@@ -1830,8 +1835,8 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
     }
   }
   let arr = [...nextMap.values()].sort((a, b) => b.prob - a.prob);
-  if (arr.length > maxSites) {
-    arr = arr.slice(0, maxSites);
+  if (arr.length > effMaxSites) {
+    arr = arr.slice(0, effMaxSites);
   }
   // Strictly conserve totalInsideBoxProb across the kept sites (unitarity!)
   const rawKept = arr.reduce((s, x) => s + x.prob, 0);
@@ -2924,9 +2929,12 @@ function drawArena() {
         ? Math.min(1.0, cloud.stats.totalProb * numClouds * 0.45)
         : Math.min(1.0, cloud.stats.totalProb);
 
+      const useSqrtLift = state.renderSqrtLift !== false;
+      const minRelAmp = useSqrtLift ? 0.08 : 0.01;
       cloud.sites.forEach((site, sIdx) => {
-        const relAmp = Math.sqrt(Math.max(0, site.prob / maxP)); // |psi(x)| / |psi_max|
-        if (relAmp < 0.08) return;
+        const rawRel = Math.max(0, site.prob / maxP);
+        const relAmp = useSqrtLift ? Math.sqrt(rawRel) : rawRel;
+        if (relAmp < minRelAmp) return;
         const proj = project3D(site.pos, W, H);
         totalActiveSites++;
         voxels.push({
@@ -2972,25 +2980,28 @@ function drawArena() {
   }
 
   // Render volumetric 3D probability density cloud rho(x, t_n) = |psi(x, t_n)|^2
-  ctx.save();
-  ctx.globalCompositeOperation = "screen";
-  for (const v of voxels) {
-    const [r, g, b] = v.rgb;
-    const persp = Math.max(0.55, Math.min(1.65, v.proj.scale / 22));
-    const cloudRadius = (7.0 + 18.0 * v.relAmp) * persp;
-    const alphaCore = (0.06 + 0.30 * (v.relAmp ** 1.5)) * Math.min(1.0, v.cloudProb);
+  const useSqrtLift = state.renderSqrtLift !== false;
+  if (state.renderGlow !== false) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const v of voxels) {
+      const [r, g, b] = v.rgb;
+      const persp = Math.max(0.55, Math.min(1.65, v.proj.scale / 22));
+      const cloudRadius = (7.0 + 18.0 * v.relAmp) * persp;
+      const alphaCore = (useSqrtLift ? (0.06 + 0.30 * (v.relAmp ** 1.5)) : (0.36 * v.relAmp)) * Math.min(1.0, v.cloudProb);
 
-    const grad = ctx.createRadialGradient(v.proj.x, v.proj.y, 0.5, v.proj.x, v.proj.y, cloudRadius);
-    grad.addColorStop(0.0, `rgba(${r}, ${g}, ${b}, ${alphaCore.toFixed(3)})`);
-    grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(alphaCore * 0.45).toFixed(3)})`);
-    grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.0)`);
+      const grad = ctx.createRadialGradient(v.proj.x, v.proj.y, 0.5, v.proj.x, v.proj.y, cloudRadius);
+      grad.addColorStop(0.0, `rgba(${r}, ${g}, ${b}, ${alphaCore.toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(alphaCore * 0.45).toFixed(3)})`);
+      grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.0)`);
 
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(v.proj.x, v.proj.y, cloudRadius, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(v.proj.x, v.proj.y, cloudRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 
   // Render discrete Z[phi]^3 quasicrystal poset vertices inside the probability cloud
   for (const v of voxels) {
@@ -2998,7 +3009,7 @@ function drawArena() {
     ctx.beginPath();
     ctx.arc(v.proj.x, v.proj.y, nodeRadius, 0, Math.PI * 2);
     ctx.fillStyle = v.color;
-    ctx.globalAlpha = (0.28 + 0.65 * v.relAmp) * Math.min(1.0, v.cloudProb);
+    ctx.globalAlpha = (useSqrtLift ? (0.28 + 0.65 * v.relAmp) : (0.93 * v.relAmp)) * Math.min(1.0, v.cloudProb);
     ctx.fill();
   }
   ctx.globalAlpha = 1.0;
