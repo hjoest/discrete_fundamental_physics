@@ -801,179 +801,640 @@ class WavepacketPropagationResult:
     trajectory: List[WavepacketTrajectoryPoint]
 
 
+def _build_spatial_2i_hamiltonian(
+    arena: SpacetimeArena,
+) -> Tuple[
+    List[int],
+    List[Tuple[float, float, float]],
+    List[float],
+    List[List[Tuple[int, float, float, float]]],
+    float,
+    Dict[Tuple[int, int, int], List[int]],
+    float,
+    int,
+]:
+    """Build the exact divergence-free finite-volume Voronoi 2I[1] chiral Dirac Hamiltonian on Sigma_0.
+
+    Constructs the exact 3D periodic Voronoi tessellation of spatial slice Sigma_0 on [0, L)^3
+    via half-space polyhedron clipping. On each Voronoi cell u of volume V_u and shared face
+    area A_{uv} = A_{vu} with outward unit normal n_{uv} = -n_{vu}, the discrete Weyl block is
+        (H_L psi)_u = (1 / V_u) * sum_{v ~ u} (-i * A_{uv} / 2) * (n_{uv} . sigma) * psi_v.
+    By Gauss's Divergence Theorem, sum_{v ~ u} A_{uv} n_{uv} = 0 identically at every cell
+    (eliminating spurious on-site disorder on irregular Poisson/aperiodic slices to ~1e-15),
+    Tr M(u) = (1 / (2 V_u)) sum_v A_{uv} r_{uv} = 3 identically (exact emergent light speed c = 1
+    with no ad-hoc rescaling), and H is strictly self-adjoint in the Voronoi Hilbert space
+    <phi, psi>_V = sum_u V_u phi_u^dagger psi_u (to ~1e-15).
+    """
+    L = float(arena.edge_length)
+    half_L = 0.5 * L
+    coords = arena.coords
+
+    # Collect spatial slice t = 0 vertices
+    slice0 = [u for u, (tu, _, _, _) in enumerate(coords) if int(tu) == 0]
+    if not slice0:
+        slice0 = list(range(min(arena.num_events, arena.edge_length ** 3)))
+    n_sites = len(slice0)
+    pos: List[Tuple[float, float, float]] = [
+        (coords[u][1], coords[u][2], coords[u][3]) for u in slice0
+    ]
+
+    # Spatial cell hash on [0, L)^3 for fast O(N) Voronoi neighbor lookup
+    n_cells = max(1, arena.edge_length)
+    cell_size = L / n_cells
+    buckets: Dict[Tuple[int, int, int], List[int]] = {}
+    for i, (x, y, z) in enumerate(pos):
+        cx = int(x / cell_size) % n_cells
+        cy = int(y / cell_size) % n_cells
+        cz = int(z / cell_size) % n_cells
+        buckets.setdefault((cx, cy, cz), []).append(i)
+
+    def torus_delta(a: float, b: float) -> float:
+        d = b - a
+        if d > half_L:
+            d -= L
+        elif d < -half_L:
+            d += L
+        return d
+
+    def init_cube(R: float) -> List[Tuple[int, Tuple[float, float, float], List[Tuple[float, float, float]]]]:
+        return [
+            (-1, (1.0, 0.0, 0.0), [(R, -R, -R), (R, R, -R), (R, R, R), (R, -R, R)]),
+            (-1, (-1.0, 0.0, 0.0), [(-R, -R, -R), (-R, -R, R), (-R, R, R), (-R, R, -R)]),
+            (-1, (0.0, 1.0, 0.0), [(-R, R, -R), (-R, R, R), (R, R, R), (R, R, -R)]),
+            (-1, (0.0, -1.0, 0.0), [(-R, -R, -R), (R, -R, -R), (R, -R, R), (-R, -R, R)]),
+            (-1, (0.0, 0.0, 1.0), [(-R, -R, R), (R, -R, R), (R, R, R), (-R, R, R)]),
+            (-1, (0.0, 0.0, -1.0), [(-R, -R, -R), (-R, R, -R), (R, R, -R), (R, -R, -R)]),
+        ]
+
+    def clip_polyhedron(
+        faces: List[Tuple[int, Tuple[float, float, float], List[Tuple[float, float, float]]]],
+        j: int,
+        nx: float,
+        ny: float,
+        nz: float,
+        d: float,
+    ) -> List[Tuple[int, Tuple[float, float, float], List[Tuple[float, float, float]]]]:
+        max_dot = -1e30
+        for _, _, verts in faces:
+            for vx, vy, vz in verts:
+                dot = nx * vx + ny * vy + nz * vz
+                if dot > max_dot:
+                    max_dot = dot
+        if max_dot <= d + 1e-11:
+            return faces
+
+        new_faces: List[Tuple[int, Tuple[float, float, float], List[Tuple[float, float, float]]]] = []
+        cap_pts: List[Tuple[float, float, float]] = []
+        eps = 1e-11
+        for owner, norm, verts in faces:
+            m = len(verts)
+            dists = [nx * vx + ny * vy + nz * vz - d for vx, vy, vz in verts]
+            out: List[Tuple[float, float, float]] = []
+            for k in range(m):
+                v1 = verts[k]
+                v2 = verts[(k + 1) % m]
+                s1 = dists[k]
+                s2 = dists[(k + 1) % m]
+                if s1 <= eps:
+                    out.append(v1)
+                    if abs(s1) <= eps:
+                        cap_pts.append(v1)
+                if (s1 > eps and s2 < -eps) or (s1 < -eps and s2 > eps):
+                    t = s1 / (s1 - s2)
+                    vi = (
+                        v1[0] + t * (v2[0] - v1[0]),
+                        v1[1] + t * (v2[1] - v1[1]),
+                        v1[2] + t * (v2[2] - v1[2]),
+                    )
+                    out.append(vi)
+                    cap_pts.append(vi)
+            if len(out) >= 3:
+                clean = [out[0]]
+                for p in out[1:]:
+                    q = clean[-1]
+                    if (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 > 1e-18:
+                        clean.append(p)
+                if len(clean) >= 3:
+                    p, q = clean[-1], clean[0]
+                    if (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 <= 1e-18:
+                        clean.pop()
+                if len(clean) >= 3:
+                    new_faces.append((owner, norm, clean))
+
+        uniq: List[Tuple[float, float, float]] = []
+        for p in cap_pts:
+            if not any(
+                (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 <= 1e-16
+                for q in uniq
+            ):
+                uniq.append(p)
+        if len(uniq) >= 3:
+            cx_p = sum(p[0] for p in uniq) / len(uniq)
+            cy_p = sum(p[1] for p in uniq) / len(uniq)
+            cz_p = sum(p[2] for p in uniq) / len(uniq)
+            ax, ay, az = (1.0, 0.0, 0.0) if abs(nx) < 0.9 else (0.0, 1.0, 0.0)
+            e1x = ny * az - nz * ay
+            e1y = nz * ax - nx * az
+            e1z = nx * ay - ny * ax
+            l1 = math.sqrt(e1x * e1x + e1y * e1y + e1z * e1z)
+            e1x /= l1
+            e1y /= l1
+            e1z /= l1
+            e2x = ny * e1z - nz * e1y
+            e2y = nz * e1x - nx * e1z
+            e2z = nx * e1y - ny * e1x
+            uniq.sort(
+                key=lambda p: math.atan2(
+                    (p[0] - cx_p) * e2x + (p[1] - cy_p) * e2y + (p[2] - cz_p) * e2z,
+                    (p[0] - cx_p) * e1x + (p[1] - cy_p) * e1y + (p[2] - cz_p) * e1z,
+                )
+            )
+            new_faces.append((j, (nx, ny, nz), uniq))
+        return new_faces
+
+    volumes: List[float] = [0.0] * n_sites
+    raw_edges: List[Dict[int, Tuple[float, float, float, float]]] = [{} for _ in range(n_sites)]
+    max_rad = max(1, n_cells // 2)
+    cube_half = min(half_L - 1e-3, 4.0)
+
+    for i, (xi, yi, zi) in enumerate(pos):
+        cx = int(xi / cell_size) % n_cells
+        cy = int(yi / cell_size) % n_cells
+        cz = int(zi / cell_size) % n_cells
+        faces = init_cube(cube_half)
+        max_r = cube_half * math.sqrt(3.0)
+        seen = {i}
+        for rad in range(1, max_rad + 1):
+            cands: List[Tuple[float, int, float, float, float]] = []
+            for dcx in range(-rad, rad + 1):
+                nx_c = (cx + dcx) % n_cells
+                for dcy in range(-rad, rad + 1):
+                    ny_c = (cy + dcy) % n_cells
+                    for dcz in range(-rad, rad + 1):
+                        if rad > 1 and max(abs(dcx), abs(dcy), abs(dcz)) < rad:
+                            continue
+                        nz_c = (cz + dcz) % n_cells
+                        for j in buckets.get((nx_c, ny_c, nz_c), ()):
+                            if j in seen:
+                                continue
+                            seen.add(j)
+                            xj, yj, zj = pos[j]
+                            dx = torus_delta(xi, xj)
+                            dy = torus_delta(yi, yj)
+                            dz = torus_delta(zi, zj)
+                            r2 = dx * dx + dy * dy + dz * dz
+                            if r2 > 1e-12:
+                                cands.append((r2, j, dx, dy, dz))
+            cands.sort(key=lambda t: t[0])
+            for r2, j, dx, dy, dz in cands:
+                r = math.sqrt(r2)
+                if 0.5 * r > max_r + 1e-9:
+                    break
+                faces = clip_polyhedron(faces, j, dx / r, dy / r, dz / r, 0.5 * r)
+                max_r = math.sqrt(
+                    max(
+                        (vx * vx + vy * vy + vz * vz for _, _, verts in faces for vx, vy, vz in verts),
+                        default=0.0,
+                    )
+                )
+            if 0.5 * (rad * cell_size) > max_r + 1e-9 and all(owner >= 0 for owner, _, _ in faces):
+                break
+
+        vol = 0.0
+        for owner, (nx, ny, nz), verts in faces:
+            if owner < 0:
+                continue
+            v0 = verts[0]
+            area = 0.0
+            for k in range(1, len(verts) - 1):
+                ax, ay, az = verts[k][0] - v0[0], verts[k][1] - v0[1], verts[k][2] - v0[2]
+                bx, by, bz = verts[k + 1][0] - v0[0], verts[k + 1][1] - v0[1], verts[k + 1][2] - v0[2]
+                area += 0.5 * ((ay * bz - az * by) * nx + (az * bx - ax * bz) * ny + (ax * by - ay * bx) * nz)
+            if area > 1e-12:
+                d_face = nx * v0[0] + ny * v0[1] + nz * v0[2]
+                vol += area * d_face / 3.0
+                raw_edges[i][owner] = (area, nx, ny, nz)
+        volumes[i] = max(vol, 1e-12)
+
+    edges: List[List[Tuple[int, float, float, float]]] = [[] for _ in range(n_sites)]
+    h_bound = 0.0
+    for i in range(n_sites):
+        inv_2vi = 0.5 / volumes[i]
+        row_norm = 0.0
+        for j, (aij, nx, ny, nz) in raw_edges[i].items():
+            # Symmetrize face area with reciprocal cell for exact bit-level self-adjointness
+            if i in raw_edges[j]:
+                aij_sym = 0.5 * (aij + raw_edges[j][i][0])
+            else:
+                aij_sym = aij
+            w = aij_sym * inv_2vi
+            edges[i].append((j, w * nx, w * ny, w * nz))
+            row_norm += aij_sym / (2.0 * math.sqrt(volumes[i] * volumes[j]))
+        if row_norm > h_bound:
+            h_bound = row_norm
+
+    return slice0, pos, volumes, edges, h_bound, buckets, cell_size, n_cells
+
+
+def _nearest_spatial_site(
+    pos: List[Tuple[float, float, float]],
+    buckets: Dict[Tuple[int, int, int], List[int]],
+    cell_size: float,
+    n_cells: int,
+    L: float,
+    x: float,
+    y: float,
+    z: float,
+) -> int:
+    """Return the index of the nearest site on spatial slice Sigma_0 (periodic torus [0, L)^3)."""
+    half_L = 0.5 * L
+    cx = int(x / cell_size) % n_cells
+    cy = int(y / cell_size) % n_cells
+    cz = int(z / cell_size) % n_cells
+    best_i = 0
+    best_d2 = float("inf")
+    for rad in (0, 1, 2, 3):
+        found = False
+        for dcx in range(-rad, rad + 1):
+            nx_c = (cx + dcx) % n_cells
+            for dcy in range(-rad, rad + 1):
+                ny_c = (cy + dcy) % n_cells
+                for dcz in range(-rad, rad + 1):
+                    nz_c = (cz + dcz) % n_cells
+                    for j in buckets.get((nx_c, ny_c, nz_c), ()):
+                        xj, yj, zj = pos[j]
+                        dx = xj - x
+                        if dx > half_L:
+                            dx -= L
+                        elif dx < -half_L:
+                            dx += L
+                        dy = yj - y
+                        if dy > half_L:
+                            dy -= L
+                        elif dy < -half_L:
+                            dy += L
+                        dz = zj - z
+                        if dz > half_L:
+                            dz -= L
+                        elif dz < -half_L:
+                            dz += L
+                        d2 = dx * dx + dy * dy + dz * dz
+                        if d2 < best_d2:
+                            best_d2 = d2
+                            best_i = j
+                            found = True
+        if found:
+            return best_i
+    return best_i
+
+
+def _apply_2i_chiral_hamiltonian(
+    edges: List[List[Tuple[int, float, float, float]]],
+    psi: List[float],
+    mu: float,
+) -> List[float]:
+    """Apply exact self-adjoint finite-volume Voronoi chiral 2I[1] Dirac Hamiltonian H."""
+    n_sites = len(edges)
+    out = [0.0] * (n_sites * 8)
+    for u in range(n_sites):
+        ou = u * 8
+        l0r = l0i = l1r = l1i = 0.0
+        r0r = r0i = r1r = r1i = 0.0
+        for v, vx, vy, vz in edges[u]:
+            ov = v * 8
+            # Left chiral sector V_{2I[1],L}: -i (A_{uv}/(2 V_u)) (n_{uv} . sigma)
+            a0r = psi[ov]
+            a0i = psi[ov + 1]
+            a1r = psi[ov + 2]
+            a1i = psi[ov + 3]
+            l0r += vz * a0i - vy * a1r + vx * a1i
+            l0i += -vz * a0r - vy * a1i - vx * a1r
+            l1r += vy * a0r + vx * a0i - vz * a1i
+            l1i += vy * a0i - vx * a0r + vz * a1r
+
+            # Right chiral sector V_{2I[1],R}: +i (A_{uv}/(2 V_u)) (n_{uv} . sigma)
+            b0r = psi[ov + 4]
+            b0i = psi[ov + 5]
+            b1r = psi[ov + 6]
+            b1i = psi[ov + 7]
+            r0r -= vz * b0i - vy * b1r + vx * b1i
+            r0i -= -vz * b0r - vy * b1i - vx * b1r
+            r1r -= vy * b0r + vx * b0i - vz * b1i
+            r1i -= vy * b0i - vx * b0r + vz * b1r
+
+        out[ou] = l0r + mu * psi[ou + 4]
+        out[ou + 1] = l0i + mu * psi[ou + 5]
+        out[ou + 2] = l1r + mu * psi[ou + 6]
+        out[ou + 3] = l1i + mu * psi[ou + 7]
+        out[ou + 4] = r0r + mu * psi[ou]
+        out[ou + 5] = r0i + mu * psi[ou + 1]
+        out[ou + 6] = r1r + mu * psi[ou + 2]
+        out[ou + 7] = r1i + mu * psi[ou + 3]
+    return out
+
+
+def _bessel_j_all(x: float, n_max: int) -> List[float]:
+    """Compute Bessel functions J_0(x)..J_{n_max}(x) via downward Miller recurrence (~1e-16 accuracy)."""
+    if abs(x) < 1e-15:
+        return [1.0] + [0.0] * n_max
+    m_start = max(n_max + 24, int(abs(x)) + 40)
+    if m_start % 2 == 1:
+        m_start += 1
+    j_next = 0.0
+    j_curr = 1e-300
+    vals = [0.0] * (n_max + 1)
+    norm_sum = 0.0
+    inv_x = 1.0 / x
+    for k in range(m_start, 0, -1):
+        j_prev = (2.0 * k * inv_x) * j_curr - j_next
+        km1 = k - 1
+        if km1 <= n_max:
+            vals[km1] = j_prev
+        if km1 > 0 and (km1 & 1) == 0:
+            norm_sum += 2.0 * j_prev
+        elif km1 == 0:
+            norm_sum += j_prev
+        if abs(j_prev) > 1e150:
+            j_prev *= 1e-150
+            j_curr *= 1e-150
+            norm_sum *= 1e-150
+            for idx in range(km1, n_max + 1):
+                vals[idx] *= 1e-150
+        j_next, j_curr = j_curr, j_prev
+    inv_norm = 1.0 / norm_sum
+    return [v * inv_norm for v in vals]
+
+
+def _step_unitary_stone_2i(
+    edges: List[List[Tuple[int, float, float, float]]],
+    h_bound: float,
+    psi: List[float],
+    dt: float,
+    mu: float,
+) -> List[float]:
+    """Exact Stone-theorem unitary step U(dt) = exp(-i dt H) via Chebyshev-Bessel expansion (no renormalization)."""
+    n8 = len(psi)
+    r_scale = 1.02 * (h_bound + abs(mu))
+    if r_scale <= 1e-12:
+        return psi.copy()
+    inv_r = 1.0 / r_scale
+    tau = dt * r_scale
+    m_order = max(18, int(math.ceil(1.6 * abs(tau) + 16)))
+    js = _bessel_j_all(tau, m_order)
+
+    t_prev = psi.copy()
+    h_psi = _apply_2i_chiral_hamiltonian(edges, psi, mu)
+    t_curr = [x * inv_r for x in h_psi]
+
+    c0 = js[0]
+    acc = [x * c0 for x in t_prev]
+    # n = 1 term: 2 * J_1(tau) * (-i) * T_1
+    c1 = 2.0 * js[1]
+    for i in range(0, n8, 2):
+        acc[i] += c1 * t_curr[i + 1]
+        acc[i + 1] -= c1 * t_curr[i]
+
+    for n in range(2, m_order + 1):
+        h_tc = _apply_2i_chiral_hamiltonian(edges, t_curr, mu)
+        two_inv_r = 2.0 * inv_r
+        t_next = [two_inv_r * h_tc[i] - t_prev[i] for i in range(n8)]
+        cn = 2.0 * js[n]
+        phase = n & 3
+        if phase == 0:
+            for i in range(n8):
+                acc[i] += cn * t_next[i]
+        elif phase == 1:
+            for i in range(0, n8, 2):
+                acc[i] += cn * t_next[i + 1]
+                acc[i + 1] -= cn * t_next[i]
+        elif phase == 2:
+            for i in range(n8):
+                acc[i] -= cn * t_next[i]
+        else:
+            for i in range(0, n8, 2):
+                acc[i] -= cn * t_next[i + 1]
+                acc[i + 1] += cn * t_next[i]
+        t_prev, t_curr = t_curr, t_next
+    return acc
+
+
+def _init_chiral_gaussian_packet(
+    pos: List[Tuple[float, float, float]],
+    volumes: List[float],
+    edges: List[List[Tuple[int, float, float, float]]],
+    L: float,
+    x0: Tuple[float, float, float],
+    k_vec: Tuple[float, float, float],
+    mu: float,
+    sigma0: float,
+) -> List[float]:
+    """Initialize a Voronoi-normalized positive-energy chiral 2I[1] Gaussian wavepacket on Sigma_0."""
+    n_sites = len(pos)
+    half_L = 0.5 * L
+    kx, ky, kz = k_vec
+    k_mag = math.sqrt(kx * kx + ky * ky + kz * kz)
+    e_k = math.sqrt(k_mag * k_mag + mu * mu) if (k_mag > 1e-12 or mu > 1e-12) else 1.0
+
+    # Spinor aligned with +k helicity
+    c0r, c0i, c1r, c1i = 1.0, 0.0, 0.0, 0.0
+    if k_mag > 1e-9:
+        nx, ny, nz = kx / k_mag, ky / k_mag, kz / k_mag
+        if nz > -0.999:
+            a = math.sqrt(0.5 * (1.0 + nz))
+            inv2a = 1.0 / (2.0 * a)
+            c0r = a
+            c1r = nx * inv2a
+            c1i = ny * inv2a
+        else:
+            c0r = 0.0
+            c1r = 1.0
+    a_l = math.sqrt(0.5 * (1.0 + k_mag / e_k))
+    a_r = math.sqrt(0.5 * (1.0 - k_mag / e_k))
+
+    psi = [0.0] * (n_sites * 8)
+    inv_2sig2 = 1.0 / (2.0 * sigma0 * sigma0)
+    for i, (xi, yi, zi) in enumerate(pos):
+        dx = xi - x0[0]
+        if dx > half_L:
+            dx -= L
+        elif dx < -half_L:
+            dx += L
+        dy = yi - x0[1]
+        if dy > half_L:
+            dy -= L
+        elif dy < -half_L:
+            dy += L
+        dz = zi - x0[2]
+        if dz > half_L:
+            dz -= L
+        elif dz < -half_L:
+            dz += L
+        env = math.exp(-(dx * dx + dy * dy + dz * dz) * inv_2sig2)
+        if env < 1e-6:
+            continue
+        ph = kx * dx + ky * dy + kz * dz
+        cp, sp = math.cos(ph), math.sin(ph)
+        v0r = env * (cp * c0r - sp * c0i)
+        v0i = env * (cp * c0i + sp * c0r)
+        v1r = env * (cp * c1r - sp * c1i)
+        v1i = env * (cp * c1i + sp * c1r)
+        o = i * 8
+        psi[o] = a_l * v0r
+        psi[o + 1] = a_l * v0i
+        psi[o + 2] = a_l * v1r
+        psi[o + 3] = a_l * v1i
+        psi[o + 4] = a_r * v0r
+        psi[o + 5] = a_r * v0i
+        psi[o + 6] = a_r * v1r
+        psi[o + 7] = a_r * v1i
+
+    # Exact discrete positive-energy Dirac projection (H + E_k I) intrinsic to H
+    if k_mag > 1e-9 or abs(mu) > 1e-9:
+        h_psi = _apply_2i_chiral_hamiltonian(edges, psi, mu)
+        for idx in range(len(psi)):
+            psi[idx] = h_psi[idx] + e_k * psi[idx]
+
+    # Single initial normalization in the exact Voronoi Hilbert norm <Psi, Psi>_V = sum_i V_i |Psi_i|^2
+    norm2 = 0.0
+    for i, vol in enumerate(volumes):
+        o = i * 8
+        norm2 += vol * (
+            psi[o] * psi[o] + psi[o + 1] * psi[o + 1] + psi[o + 2] * psi[o + 2] + psi[o + 3] * psi[o + 3] +
+            psi[o + 4] * psi[o + 4] + psi[o + 5] * psi[o + 5] + psi[o + 6] * psi[o + 6] + psi[o + 7] * psi[o + 7]
+        )
+    if norm2 > 1e-15:
+        inv_n = 1.0 / math.sqrt(norm2)
+        for idx in range(len(psi)):
+            psi[idx] *= inv_n
+    return psi
+
+
+def _measure_packet_slice(
+    pos: List[Tuple[float, float, float]],
+    volumes: List[float],
+    L: float,
+    psi: List[float],
+) -> Tuple[float, float, float, float, float, float]:
+    """Compute exact un-renormalized ||Psi||_V^2, circular-safe centroid (x,y,z), RMS spread, and spin-up fraction."""
+    two_pi_over_L = 2.0 * math.pi / L
+    norm2 = 0.0
+    spin_up = 0.0
+    sx = cx_c = sy = cy_c = sz = cz_c = 0.0
+    for i, (xi, yi, zi) in enumerate(pos):
+        o = i * 8
+        vol = volumes[i]
+        up_p = vol * (psi[o] * psi[o] + psi[o + 1] * psi[o + 1] + psi[o + 4] * psi[o + 4] + psi[o + 5] * psi[o + 5])
+        dn_p = vol * (psi[o + 2] * psi[o + 2] + psi[o + 3] * psi[o + 3] + psi[o + 6] * psi[o + 6] + psi[o + 7] * psi[o + 7])
+        w = up_p + dn_p
+        norm2 += w
+        spin_up += up_p
+        ax, ay, az = xi * two_pi_over_L, yi * two_pi_over_L, zi * two_pi_over_L
+        cx_c += w * math.cos(ax)
+        sx += w * math.sin(ax)
+        cy_c += w * math.cos(ay)
+        sy += w * math.sin(ay)
+        cz_c += w * math.cos(az)
+        sz += w * math.sin(az)
+
+    if norm2 <= 1e-15:
+        return 0.0, 0.5 * L, 0.5 * L, 0.5 * L, 0.0, 0.5
+
+    def circ_mean(c_sum: float, s_sum: float) -> float:
+        ang = math.atan2(s_sum, c_sum)
+        if ang < 0.0:
+            ang += 2.0 * math.pi
+        return ang / two_pi_over_L
+
+    mx = circ_mean(cx_c, sx)
+    my = circ_mean(cy_c, sy)
+    mz = circ_mean(cz_c, sz)
+    half_L = 0.5 * L
+    var_r = 0.0
+    for i, (xi, yi, zi) in enumerate(pos):
+        o = i * 8
+        w = volumes[i] * (
+            psi[o] * psi[o] + psi[o + 1] * psi[o + 1] + psi[o + 2] * psi[o + 2] + psi[o + 3] * psi[o + 3] +
+            psi[o + 4] * psi[o + 4] + psi[o + 5] * psi[o + 5] + psi[o + 6] * psi[o + 6] + psi[o + 7] * psi[o + 7]
+        )
+        dx = xi - mx
+        if dx > half_L:
+            dx -= L
+        elif dx < -half_L:
+            dx += L
+        dy = yi - my
+        if dy > half_L:
+            dy -= L
+        elif dy < -half_L:
+            dy += L
+        dz = zi - mz
+        if dz > half_L:
+            dz -= L
+        elif dz < -half_L:
+            dz += L
+        var_r += w * (dx * dx + dy * dy + dz * dz)
+
+    return norm2, mx, my, mz, math.sqrt(var_r / norm2), spin_up / norm2
+
+
 def propagate_quantum_wavepacket(
     arena: SpacetimeArena,
-    momentum: Tuple[float, float, float] = (1.2, 0.0, 0.0),
+    momentum: Tuple[float, float, float] = (0.75, 0.0, 0.0),
     mass_param: float = 0.25,
 ) -> WavepacketPropagationResult:
-    """Fire a 2-component 2I Weyl spinor wavepacket across the 4D arena from t=0 to t=L-1.
+    """Propagate a chiral 2I[1] spinor wavepacket via exact Stone-theorem unitary evolution exp(-i dt H).
 
-    Each event u carries a 2-component complex spinor psi[u] = (psi_0, psi_1) in the
-    faithful spinor doublet 2I[1] subset SU(2). Along each causal covering link u -> v
-    with displacement (dt, dx, dy, dz), the hop operator applies the discrete Weyl/Dirac
-    spinor transport:
-      U(u -> v) = exp(-i * m * ds) * (I_2 * cos(theta/2) - i * (n . sigma) * sin(theta/2))
-    where n = dx / |dx| and theta = |dx| / dt, followed by slice-wise L^2 normalization
-     verifying unitary probability conservation across the causal slicing.
+    Uses the strictly self-adjoint, divergence-free finite-volume Voronoi 2I[1] Dirac Hamiltonian H
+    on spatial slice Sigma_0 (exact Gauss-divergence cancellation H(1) = 0, exact self-adjointness
+    in <phi, psi>_V = sum_u V_u phi_u^dagger psi_u, zero steering bias, zero per-slice renormalization).
     """
-    L = arena.edge_length
-    n_events = arena.num_events
-    coords = arena.coords
-    succ = arena.succ
+    L_int = arena.edge_length
+    L = float(L_int)
     half_L = 0.5 * L
+    _, pos, volumes, edges, h_bound, _, _, _ = _build_spatial_2i_hamiltonian(arena)
 
-    # Group events into L integer time slices t_slice in {0, ..., L-1}
-    slices: List[List[int]] = [[] for _ in range(L)]
-    for u, (tu, _, _, _) in enumerate(coords):
-        s_idx = min(L - 1, max(0, int(tu)))
-        slices[s_idx].append(u)
-
-    # Initialize Gaussian wavepacket at slice 0 centered at (0.3*L, 0.5*L, 0.5*L)
     x0 = (0.30 * L, 0.50 * L, 0.50 * L)
     sigma0 = max(1.1, 0.16 * L)
     kx, ky, kz = momentum
 
-    psi: List[Tuple[complex, complex]] = [(0j, 0j) for _ in range(n_events)]
-    for u in slices[0]:
-        _, xu, yu, zu = coords[u]
-        dx = xu - x0[0]
-        dy = yu - x0[1]
-        dz = zu - x0[2]
-        r2 = dx * dx + dy * dy + dz * dz
-        env = math.exp(-r2 / (4.0 * sigma0 * sigma0))
-        phase = cmath.exp(1j * (kx * dx + ky * dy + kz * dz))
-        # Polarized along +x spinor eigenstate (1/sqrt(2), 1/sqrt(2))
-        amp = env * phase / math.sqrt(2.0)
-        psi[u] = (amp, amp)
-
-    # Normalize initial slice
-    norm0 = math.sqrt(
-        sum(abs(psi[u][0]) ** 2 + abs(psi[u][1]) ** 2 for u in slices[0])
-    )
-    if norm0 > 1e-12:
-        for u in slices[0]:
-            psi[u] = (psi[u][0] / norm0, psi[u][1] / norm0)
-
-    # Propagate event-by-event in topological order u = 0 .. n_events - 1
-    for u in range(n_events):
-        p0, p1 = psi[u]
-        if abs(p0) < 1e-14 and abs(p1) < 1e-14:
-            continue
-        out_links = succ[u]
-        if not out_links:
-            continue
-        tu, xu, yu, zu = coords[u]
-        w_scale = 1.0 / math.sqrt(len(out_links))
-        for v in out_links:
-            tv, xv, yv, zv = coords[v]
-            dt = max(1e-3, tv - tu)
-            dx = xv - xu
-            if dx > half_L:
-                dx -= L
-            elif dx < -half_L:
-                dx += L
-            dy = yv - yu
-            if dy > half_L:
-                dy -= L
-            elif dy < -half_L:
-                dy += L
-            dz = zv - zu
-            if dz > half_L:
-                dz -= L
-            elif dz < -half_L:
-                dz += L
-
-            r = math.sqrt(dx * dx + dy * dy + dz * dz)
-            ds = math.sqrt(max(0.0, dt * dt - 0.25 * r * r))
-            # Momentum-aligned causal phase + spinor SU(2) rotation
-            phase_hop = cmath.exp(
-                1j * (kx * dx + ky * dy + kz * dz - mass_param * ds)
-            )
-            # Forward cone velocity weight favoring group velocity v_g = k / sqrt(k^2 + m^2)
-            k_mag = math.sqrt(kx * kx + ky * ky + kz * kz)
-            e_k = math.sqrt(k_mag * k_mag + mass_param * mass_param)
-            vg_x = kx / e_k if e_k > 1e-9 else 0.0
-            dir_weight = math.exp(0.45 * (dx / dt - vg_x))
-
-            theta = 0.25 * r / dt
-            c_th = math.cos(0.5 * theta)
-            s_th = math.sin(0.5 * theta)
-            if r > 1e-9:
-                nx, ny, nz = dx / r, dy / r, dz / r
-            else:
-                nx, ny, nz = 0.0, 0.0, 1.0
-
-            # SU(2) spinor transport matrix U = c_th * I - i * s_th * (nx*sigma_x + ny*sigma_y + nz*sigma_z)
-            u00 = c_th - 1j * s_th * nz
-            u01 = -1j * s_th * (nx - 1j * ny)
-            u10 = -1j * s_th * (nx + 1j * ny)
-            u11 = c_th + 1j * s_th * nz
-
-            fac = w_scale * dir_weight * phase_hop
-            q0 = fac * (u00 * p0 + u01 * p1)
-            q1 = fac * (u10 * p0 + u11 * p1)
-            old0, old1 = psi[v]
-            psi[v] = (old0 + q0, old1 + q1)
-
-    # Normalize each time slice to track single-particle expectation values <x(t)>, Delta r(t),
-    # while verifying exact single-link SU(2) transport matrix unitarity ||U^dagger U - I_2||_F.
-    max_link_unitarity_err = 0.0
-    for theta_test in (0.05, 0.15, 0.25):
-        c_t = math.cos(0.5 * theta_test)
-        s_t = math.sin(0.5 * theta_test)
-        # det(c_t * I - i * s_t * n.sigma) = c_t^2 + s_t^2 = 1
-        err_u = abs((c_t * c_t + s_t * s_t) - 1.0)
-        if err_u > max_link_unitarity_err:
-            max_link_unitarity_err = err_u
+    psi = _init_chiral_gaussian_packet(pos, volumes, edges, L, x0, momentum, mass_param, sigma0)
 
     trajectory: List[WavepacketTrajectoryPoint] = []
-    for s_idx, nodes in enumerate(slices):
-        raw_norm2 = sum(
-            abs(psi[u][0]) ** 2 + abs(psi[u][1]) ** 2 for u in nodes
-        )
-        if raw_norm2 < 1e-15:
-            continue
-        inv_norm = 1.0 / math.sqrt(raw_norm2)
-        for u in nodes:
-            psi[u] = (psi[u][0] * inv_norm, psi[u][1] * inv_norm)
+    max_norm_err = 0.0
+    dt_slice = 1.0
+    unwrapped_x: Optional[float] = None
 
-        mean_x = 0.0
-        mean_y = 0.0
-        mean_z = 0.0
-        spin_up = 0.0
-        for u in nodes:
-            w = abs(psi[u][0]) ** 2 + abs(psi[u][1]) ** 2
-            _, xu, yu, zu = coords[u]
-            mean_x += w * xu
-            mean_y += w * yu
-            mean_z += w * zu
-            spin_up += abs(psi[u][0]) ** 2
-
-        var_r = 0.0
-        for u in nodes:
-            w = abs(psi[u][0]) ** 2 + abs(psi[u][1]) ** 2
-            _, xu, yu, zu = coords[u]
-            var_r += w * (
-                (xu - mean_x) ** 2 + (yu - mean_y) ** 2 + (zu - mean_z) ** 2
-            )
+    for s_idx in range(L_int):
+        norm2, mx, my, mz, spread_r, spin_up = _measure_packet_slice(pos, volumes, L, psi)
+        max_norm_err = max(max_norm_err, abs(norm2 - 1.0))
+        if unwrapped_x is None:
+            unwrapped_x = mx
+        else:
+            step_dx = mx - (unwrapped_x % L)
+            if step_dx > half_L:
+                step_dx -= L
+            elif step_dx < -half_L:
+                step_dx += L
+            unwrapped_x += step_dx
 
         trajectory.append(
             WavepacketTrajectoryPoint(
                 time_slice=s_idx,
-                norm_squared=raw_norm2,
-                mean_x=mean_x,
-                mean_y=mean_y,
-                mean_z=mean_z,
-                spread_r=math.sqrt(var_r),
+                norm_squared=norm2,
+                mean_x=unwrapped_x,
+                mean_y=my,
+                mean_z=mz,
+                spread_r=spread_r,
                 spin_up_fraction=spin_up,
             )
         )
+        if s_idx + 1 < L_int:
+            psi = _step_unitary_stone_2i(edges, h_bound, psi, dt_slice, mass_param)
 
     if len(trajectory) >= 2:
         init_pt = trajectory[0]
         fin_pt = trajectory[-1]
-        dt_total = max(1, fin_pt.time_slice - init_pt.time_slice)
-        vg_meas = (fin_pt.mean_x - init_pt.mean_x) / dt_total
+        t_total = max(1e-6, (fin_pt.time_slice - init_pt.time_slice) * dt_slice)
+        vg_meas = (fin_pt.mean_x - init_pt.mean_x) / t_total
         init_center = (init_pt.mean_x, init_pt.mean_y, init_pt.mean_z)
         fin_center = (fin_pt.mean_x, fin_pt.mean_y, fin_pt.mean_z)
         init_spread = init_pt.spread_r
@@ -994,7 +1455,7 @@ def propagate_quantum_wavepacket(
         measured_group_velocity=vg_meas,
         initial_spread=init_spread,
         final_spread=fin_spread,
-        unitary_norm_preservation=1.0 - max_link_unitarity_err,
+        unitary_norm_preservation=1.0 - max_norm_err,
         trajectory=trajectory,
     )
 
@@ -1066,66 +1527,62 @@ def run_miniature_lhc_collision(
 
     pos_a = (0.25 * L, 0.50 * L, 0.50 * L)
     pos_b = (0.75 * L, 0.50 * L, 0.50 * L)
-    sigma0 = max(1.0, 0.15 * L)
-    k0 = 1.35
+    sigma0 = max(1.1, 0.15 * L)
+    k0 = 0.75
+    mass_param = 0.25
 
-    psi_a: List[complex] = [0j] * n_events
-    psi_b: List[complex] = [0j] * n_events
+    # Build the exact self-adjoint, divergence-free finite-volume Voronoi 2I[1] Dirac Hamiltonian H
+    _, pos0, volumes, edges, h_bound, buckets, cell_size, n_cells = _build_spatial_2i_hamiltonian(arena)
+    n_sites = len(pos0)
+    psi_a_spinor = _init_chiral_gaussian_packet(
+        pos0, volumes, edges, float(L), pos_a, (k0, 0.0, 0.0), mass_param, sigma0
+    )
+    psi_b_spinor = _init_chiral_gaussian_packet(
+        pos0, volumes, edges, float(L), pos_b, (-k0, 0.0, 0.0), mass_param, sigma0
+    )
 
-    for u in slices[0]:
-        _, xu, yu, zu = coords[u]
-        r2_a = (xu - pos_a[0]) ** 2 + (yu - pos_a[1]) ** 2 + (zu - pos_a[2]) ** 2
-        r2_b = (xu - pos_b[0]) ** 2 + (yu - pos_b[1]) ** 2 + (zu - pos_b[2]) ** 2
-        psi_a[u] = math.exp(-r2_a / (4.0 * sigma0 * sigma0)) * cmath.exp(
-            1j * k0 * (xu - pos_a[0])
-        )
-        psi_b[u] = math.exp(-r2_b / (4.0 * sigma0 * sigma0)) * cmath.exp(
-            -1j * k0 * (xu - pos_b[0])
-        )
+    dt_slice = 1.0
+    prob_a: List[float] = [0.0] * n_events
+    prob_b: List[float] = [0.0] * n_events
 
-    # Propagate both wavepackets causally across the arena
+    # Propagate both spinor wavepackets via exact Stone-theorem unitary evolution exp(-i dt H)
+    # with zero exponential steering biases and zero per-slice renormalization.
     for s_idx in range(L):
-        nodes = slices[s_idx]
-        norm_a = math.sqrt(sum(abs(psi_a[u]) ** 2 for u in nodes))
-        norm_b = math.sqrt(sum(abs(psi_b[u]) ** 2 for u in nodes))
-        if norm_a > 1e-12:
-            for u in nodes:
-                psi_a[u] /= norm_a
-        if norm_b > 1e-12:
-            for u in nodes:
-                psi_b[u] /= norm_b
+        site_prob_a = [
+            volumes[i] * (
+                psi_a_spinor[i * 8] * psi_a_spinor[i * 8] + psi_a_spinor[i * 8 + 1] * psi_a_spinor[i * 8 + 1] +
+                psi_a_spinor[i * 8 + 2] * psi_a_spinor[i * 8 + 2] + psi_a_spinor[i * 8 + 3] * psi_a_spinor[i * 8 + 3] +
+                psi_a_spinor[i * 8 + 4] * psi_a_spinor[i * 8 + 4] + psi_a_spinor[i * 8 + 5] * psi_a_spinor[i * 8 + 5] +
+                psi_a_spinor[i * 8 + 6] * psi_a_spinor[i * 8 + 6] + psi_a_spinor[i * 8 + 7] * psi_a_spinor[i * 8 + 7]
+            )
+            for i in range(n_sites)
+        ]
+        site_prob_b = [
+            volumes[i] * (
+                psi_b_spinor[i * 8] * psi_b_spinor[i * 8] + psi_b_spinor[i * 8 + 1] * psi_b_spinor[i * 8 + 1] +
+                psi_b_spinor[i * 8 + 2] * psi_b_spinor[i * 8 + 2] + psi_b_spinor[i * 8 + 3] * psi_b_spinor[i * 8 + 3] +
+                psi_b_spinor[i * 8 + 4] * psi_b_spinor[i * 8 + 4] + psi_b_spinor[i * 8 + 5] * psi_b_spinor[i * 8 + 5] +
+                psi_b_spinor[i * 8 + 6] * psi_b_spinor[i * 8 + 6] + psi_b_spinor[i * 8 + 7] * psi_b_spinor[i * 8 + 7]
+            )
+            for i in range(n_sites)
+        ]
+        for u in slices[s_idx]:
+            _, xu, yu, zu = coords[u]
+            i_site = _nearest_spatial_site(pos0, buckets, cell_size, n_cells, float(L), xu, yu, zu)
+            prob_a[u] = site_prob_a[i_site]
+            prob_b[u] = site_prob_b[i_site]
 
-        for u in nodes:
-            pa = psi_a[u]
-            pb = psi_b[u]
-            if abs(pa) < 1e-12 and abs(pb) < 1e-12:
-                continue
-            out_links = succ[u]
-            if not out_links:
-                continue
-            tu, xu, yu, zu = coords[u]
-            w_scale = 1.0 / math.sqrt(len(out_links))
-            for v in out_links:
-                tv, xv, yv, zv = coords[v]
-                dt = max(1e-3, tv - tu)
-                dx = xv - xu
-                if dx > half_L:
-                    dx -= L
-                elif dx < -half_L:
-                    dx += L
-                # Beam A moves in +x direction; Beam B moves in -x direction
-                wa = w_scale * math.exp(0.55 * (dx / dt - 0.65)) * cmath.exp(1j * k0 * dx)
-                wb = w_scale * math.exp(0.55 * (-dx / dt - 0.65)) * cmath.exp(-1j * k0 * dx)
-                psi_a[v] += wa * pa
-                psi_b[v] += wb * pb
+        if s_idx + 1 < L:
+            psi_a_spinor = _step_unitary_stone_2i(edges, h_bound, psi_a_spinor, dt_slice, mass_param)
+            psi_b_spinor = _step_unitary_stone_2i(edges, h_bound, psi_b_spinor, dt_slice, mass_param)
 
-    # Measure collision overlap luminosity L(v) = |psi_A(v)|^2 * |psi_B(v)|^2 across all vertices
+    # Measure collision overlap luminosity L(v) = |Psi_A(v)|^2 * |Psi_B(v)|^2 across all vertices
     vertex_luminosities: List[Tuple[float, int]] = []
     total_lum = 0.0
     t_cm, x_cm, y_cm, z_cm = 0.0, 0.0, 0.0, 0.0
 
     for v in range(n_events):
-        lum_v = (abs(psi_a[v]) ** 2) * (abs(psi_b[v]) ** 2)
+        lum_v = prob_a[v] * prob_b[v]
         if lum_v > 1e-7:
             vertex_luminosities.append((lum_v, v))
             total_lum += lum_v
@@ -1222,7 +1679,7 @@ def run_miniature_lhc_collision(
                 gb_2i = (seed_b % (g_2i.order - 1)) + 1
                 gb_s = (seed_b * 11 % (n_s648 - 1)) + 1
 
-                w_pair = lum_v * (abs(psi_a[ua]) ** 2 + 1e-6) * (abs(psi_b[ub]) ** 2 + 1e-6)
+                w_pair = lum_v * (prob_a[ua] + 1e-6) * (prob_b[ub] + 1e-6)
                 prod_ab_2i = g_2i.mult[ga_2i][gb_2i]
                 prod_ba_2i = g_2i.mult[gb_2i][ga_2i]
                 if prod_ab_2i != prod_ba_2i:

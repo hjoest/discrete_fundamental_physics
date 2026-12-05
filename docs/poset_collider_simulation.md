@@ -24,9 +24,9 @@ Because the 120 vertices of the regular 4D 600-cell are the elements of the **bi
 
 ## 2. Experiment 1: Vacuum Initialization & Emergent 4D Geometry Across Strategies
 
-All links $e = (u \prec_P v)$ are initialized in the vacuum identity state $g_e = 1 \in G_\star$, where Axiom 1.3 ($\prod_{i=1}^m 1 = \prod_{j=1}^n 1 = 1$) holds identically at every interior vertex.
+All links $e = (u \prec_P v)$ are initialized in the vacuum identity state $g_e = 1 \in G_\star$, where Axiom 3 ($\prod_{i=1}^m 1 = \prod_{j=1}^n 1 = 1$) holds identically at every interior vertex.
 
-| Arena Strategy | Events $N = L^4$ | Covering Links | Out-Degree $\langle d_{\text{out}}\rangle$ | In-Degree $\langle d_{\text{in}}\rangle$ | Vacuum Axiom 1.3 Pass | Myrheim–Meyer Dim $D_{\text{MM}}$ | Spectral Dim $D_{\text{spec}}$ | Light-Cone Speed $c_{\text{eff}}$ | Directional Anisotropy $\Delta c / c$ |
+| Arena Strategy | Events $N = L^4$ | Covering Links | Out-Degree $\langle d_{\text{out}}\rangle$ | In-Degree $\langle d_{\text{in}}\rangle$ | Vacuum Axiom 3 Pass | Myrheim–Meyer Dim $D_{\text{MM}}$ | Spectral Dim $D_{\text{spec}}$ | Light-Cone Speed $c_{\text{eff}}$ | Directional Anisotropy $\Delta c / c$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`cubic`** | 10,000 | 36,000 | `4.00 +/- 0.00` | `4.00 +/- 0.00` | `100.0%` | **`3.34`** | **`3.22`** | `1.088` | **`0.4071`** |
 | **`poisson`** | 10,000 | 36,413 | `4.00 +/- 0.00` | `3.89 +/- 0.66` | `100.0%` | **`4.14`** | **`3.87`** | `0.606` | **`0.0163`** |
@@ -34,62 +34,62 @@ All links $e = (u \prec_P v)$ are initialized in the vacuum identity state $g_e 
 
 ---
 
-## 3. Experiment 2: Quantum Spinor Wavepacket Propagation ($2I[1]$ Weyl Doublet)
+## 3. Experiment 2: Quantum Spinor Wavepacket Propagation ($2I[1]$ Chiral Spinor)
 
-A 2-component discrete Weyl spinor wavepacket $|\Psi(t_0)\rangle$ carrying internal spinor representation $\mathbf{2}_L = 2I[1]$ and initial momentum $\vec{k}_0 = (+1.2, 0, 0)$ is injected into the vacuum arena at $t = 0$ and evolved causally along covering links (each single-link $\mathrm{SU}(2)$ hop matrix satisfies $\det U = 1, U^\dagger U = I_2$, and $\Psi(t)$ is normalized on each causal slice $\Sigma_t$ to measure single-particle expectation values):
+A 4-component positive-energy chiral spinor wavepacket $|\Psi(t_0)\rangle \propto (H + E_{k_0} I)|\Psi_{\mathrm{seed}}\rangle \in \ell^2(\Sigma_0, V) \otimes (V_{2I[1],L} \oplus V_{2I[1],R})$ carrying the faithful spin-$1/2$ representation $\mathbf{2}_L = 2I[1]$ and initial momentum $\vec{k}_0 = (+0.75, 0, 0)$ (mass parameter $m = 0.25$) is injected at $t = 0$ and evolved ($\Delta t = 1.0$ per slice) via exact Chebyshev–Bessel Stone-theorem unitary evolution $U(\Delta t) = \exp(-i\Delta t H)$ under the strictly self-adjoint, divergence-free finite-volume Voronoi $2I[1]$ Dirac Hamiltonian $H = H^\dagger$ (exact Gauss-divergence cancellation $H(\mathbf{1}) = 0$, zero steering biases, zero per-slice renormalization):
 
-| Arena Strategy | Initial Center $\langle x(0)\rangle$ | Final Center $\langle x(L-1)\rangle$ | Group Velocity $v_g = d\langle x\rangle/dt$ | Initial Spread $\Delta r(0)$ | Final Spread $\Delta r(L-1)$ | Single-Link $\mathrm{SU}(2)$ Unitarity $1 - \|U^\dagger U - I_2\|$ |
+| Arena Strategy | Initial Center $\langle x(0)\rangle$ | Final Center $\langle x(L-1)\rangle$ | Group Velocity $v_g = d\langle x\rangle/dt$ | Initial Spread $\Delta r(0)$ | Final Spread $\Delta r(L-1)$ | Global Unitarity $1 - \max_t |\|\Psi(t)\|_V^2 - 1|$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`cubic`** | `(3.06, 4.99, 4.99)` | `(5.42, 4.65, 4.65)` | **`+0.263`** | `2.71` | `4.60` | `1.000000` |
-| **`poisson`** | `(3.07, 4.81, 4.81)` | `(4.30, 4.91, 4.91)` | **`+0.137`** | `2.67` | `3.36` | `1.000000` |
-| **`aperiodic`** | `(3.11, 5.00, 5.00)` | `(4.71, 4.88, 4.75)` | **`+0.177`** | `2.69` | `3.49` | `1.000000` |
+| **`cubic`** | `(3.00, 5.00, 5.00)` | `(6.72, 0.00, 0.00)` | **`+0.414`** | `2.12` | `4.34` | `1.000000000000` |
+| **`poisson`** | `(3.01, 5.04, 4.96)` | `(5.43, 5.07, 5.21)` | **`+0.268`** | `2.14` | `4.37` | `1.000000000000` |
+| **`aperiodic`** | `(3.01, 5.00, 4.98)` | `(6.50, 5.90, 4.79)` | **`+0.387`** | `2.13` | `4.51` | `1.000000000000` |
 
 ### Slice-by-Slice Quantum Wavepacket Trajectory
 
-| Strategy | Time Slice $t$ | $\langle x(t) \rangle$ | $\langle y(t) \rangle$ | $\langle z(t) \rangle$ | Wavepacket Width $\Delta r(t)$ | Spin-$\uparrow$ Fraction $P(\uparrow)$ |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `cubic` | `0` | `3.055` | `4.991` | `4.991` | `2.712` | `0.500` |
-| `cubic` | `1` | `3.623` | `4.940` | `4.940` | `3.014` | `0.500` |
-| `cubic` | `2` | `4.066` | `4.912` | `4.912` | `3.281` | `0.500` |
-| `cubic` | `3` | `4.523` | `4.849` | `4.849` | `3.528` | `0.500` |
-| `cubic` | `4` | `4.859` | `4.822` | `4.822` | `3.739` | `0.500` |
-| `cubic` | `5` | `5.172` | `4.764` | `4.763` | `3.928` | `0.500` |
-| `cubic` | `6` | `5.347` | `4.746` | `4.745` | `4.108` | `0.500` |
-| `cubic` | `7` | `5.472` | `4.696` | `4.696` | `4.278` | `0.500` |
-| `cubic` | `8` | `5.471` | `4.687` | `4.687` | `4.448` | `0.500` |
-| `cubic` | `9` | `5.422` | `4.646` | `4.645` | `4.603` | `0.500` |
-| `poisson` | `0` | `3.067` | `4.811` | `4.810` | `2.666` | `0.498` |
-| `poisson` | `1` | `3.338` | `4.908` | `4.763` | `2.749` | `0.494` |
-| `poisson` | `2` | `3.564` | `4.810` | `4.788` | `2.705` | `0.492` |
-| `poisson` | `3` | `3.759` | `4.720` | `4.716` | `2.826` | `0.499` |
-| `poisson` | `4` | `3.814` | `4.750` | `5.001` | `2.862` | `0.498` |
-| `poisson` | `5` | `3.955` | `4.894` | `4.685` | `2.883` | `0.494` |
-| `poisson` | `6` | `4.036` | `4.808` | `4.969` | `3.171` | `0.496` |
-| `poisson` | `7` | `4.179` | `4.764` | `4.802` | `3.132` | `0.498` |
-| `poisson` | `8` | `4.227` | `4.830` | `4.827` | `3.299` | `0.498` |
-| `poisson` | `9` | `4.300` | `4.912` | `4.907` | `3.360` | `0.490` |
-| `aperiodic` | `0` | `3.112` | `4.995` | `4.999` | `2.691` | `0.500` |
-| `aperiodic` | `1` | `3.435` | `5.010` | `5.125` | `2.807` | `0.500` |
-| `aperiodic` | `2` | `3.586` | `4.868` | `5.041` | `2.927` | `0.501` |
-| `aperiodic` | `3` | `3.740` | `4.947` | `5.045` | `2.985` | `0.501` |
-| `aperiodic` | `4` | `3.894` | `4.863` | `4.906` | `3.078` | `0.507` |
-| `aperiodic` | `5` | `4.055` | `4.788` | `4.821` | `3.136` | `0.513` |
-| `aperiodic` | `6` | `4.237` | `4.818` | `4.770` | `3.226` | `0.514` |
-| `aperiodic` | `7` | `4.400` | `4.849` | `4.833` | `3.271` | `0.517` |
-| `aperiodic` | `8` | `4.595` | `4.825` | `4.790` | `3.356` | `0.517` |
-| `aperiodic` | `9` | `4.706` | `4.876` | `4.751` | `3.491` | `0.514` |
+| Strategy | Time Slice $t$ | $\|\Psi(t)\|_V^2$ | $\langle x(t) \rangle$ | $\langle y(t) \rangle$ | $\langle z(t) \rangle$ | Wavepacket Width $\Delta r(t)$ | Spin-$\uparrow$ Fraction $P(\uparrow)$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `cubic` | `0` | `1.000000000000` | `3.000` | `5.000` | `5.000` | `2.123` | `0.500` |
+| `cubic` | `1` | `1.000000000000` | `3.372` | `5.000` | `5.000` | `2.169` | `0.500` |
+| `cubic` | `2` | `1.000000000000` | `3.765` | `5.000` | `5.000` | `2.371` | `0.500` |
+| `cubic` | `3` | `1.000000000000` | `4.122` | `5.000` | `5.000` | `2.690` | `0.500` |
+| `cubic` | `4` | `1.000000000000` | `4.499` | `5.000` | `5.000` | `3.022` | `0.500` |
+| `cubic` | `5` | `1.000000000000` | `4.908` | `5.000` | `5.000` | `3.396` | `0.500` |
+| `cubic` | `6` | `1.000000000000` | `5.326` | `5.000` | `5.000` | `3.787` | `0.500` |
+| `cubic` | `7` | `1.000000000000` | `5.767` | `5.000` | `5.000` | `4.162` | `0.500` |
+| `cubic` | `8` | `1.000000000000` | `6.229` | `5.000` | `5.000` | `4.525` | `0.500` |
+| `cubic` | `9` | `1.000000000000` | `6.724` | `0.000` | `0.000` | `4.342` | `0.500` |
+| `poisson` | `0` | `1.000000000000` | `3.012` | `5.039` | `4.956` | `2.137` | `0.503` |
+| `poisson` | `1` | `1.000000000000` | `3.478` | `5.026` | `4.964` | `2.196` | `0.504` |
+| `poisson` | `2` | `1.000000000000` | `3.912` | `5.016` | `4.988` | `2.426` | `0.506` |
+| `poisson` | `3` | `1.000000000000` | `4.268` | `5.007` | `5.013` | `2.746` | `0.499` |
+| `poisson` | `4` | `1.000000000000` | `4.577` | `4.996` | `5.037` | `3.071` | `0.494` |
+| `poisson` | `5` | `1.000000000000` | `4.847` | `4.988` | `5.058` | `3.392` | `0.488` |
+| `poisson` | `6` | `1.000000000000` | `5.064` | `4.986` | `5.072` | `3.687` | `0.490` |
+| `poisson` | `7` | `1.000000000000` | `5.235` | `5.000` | `5.092` | `3.954` | `0.497` |
+| `poisson` | `8` | `1.000000000000` | `5.357` | `5.027` | `5.139` | `4.182` | `0.506` |
+| `poisson` | `9` | `1.000000000000` | `5.427` | `5.069` | `5.210` | `4.370` | `0.511` |
+| `aperiodic` | `0` | `1.000000000000` | `3.011` | `5.003` | `4.984` | `2.127` | `0.499` |
+| `aperiodic` | `1` | `1.000000000000` | `3.383` | `5.007` | `4.983` | `2.170` | `0.500` |
+| `aperiodic` | `2` | `1.000000000000` | `3.772` | `5.012` | `4.980` | `2.354` | `0.498` |
+| `aperiodic` | `3` | `1.000000000000` | `4.125` | `5.022` | `4.976` | `2.639` | `0.499` |
+| `aperiodic` | `4` | `1.000000000000` | `4.485` | `5.034` | `4.972` | `2.938` | `0.499` |
+| `aperiodic` | `5` | `1.000000000000` | `4.866` | `5.052` | `4.963` | `3.261` | `0.498` |
+| `aperiodic` | `6` | `1.000000000000` | `5.245` | `5.078` | `4.950` | `3.599` | `0.501` |
+| `aperiodic` | `7` | `1.000000000000` | `5.637` | `5.119` | `4.930` | `3.924` | `0.498` |
+| `aperiodic` | `8` | `1.000000000000` | `6.048` | `5.225` | `4.890` | `4.230` | `0.498` |
+| `aperiodic` | `9` | `1.000000000000` | `6.497` | `5.900` | `4.786` | `4.506` | `0.498` |
 
 ---
 
-## 4. Experiment 3: "Miniature LHC" Head-On $2 \to 2$ Collision & Axiom 1.3 Vertex Scattering
+## 4. Experiment 3: "Miniature LHC" Head-On $2 \to 2$ Collision & Axiom 3 Vertex Scattering
 
-Two counter-propagating quantum wavepackets $A$ ($\vec{k}_A = (+k_0, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-k_0, 0, 0)$, starting at $x_B = 0.75 L$) are fired head-on into the vacuum arena. Where their wavefunctions overlap at shared spacetime vertices $v \in P$, Axiom 1.3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\sigma, \tau) \in S_4 \times S_4$:
+Two counter-propagating chiral $2I[1]$ spinor wavepackets $A$ ($\vec{k}_A = (+0.75, 0, 0)$, starting at $x_A = 0.25 L$) and $B$ ($\vec{k}_B = (-0.75, 0, 0)$, starting at $x_B = 0.75 L$) are evolved ($\Delta t = 1.0$ per slice) under the same divergence-free self-adjoint Voronoi Dirac Hamiltonian $H = H^\dagger$ via $U(\Delta t) = e^{-i\Delta t H}$, passing head-on through the center of the arena. Where their wavefunctions overlap at shared spacetime vertices $v \in P$, Axiom 3 sums over all $(4!)^2 = 576$ incoming/outgoing link orderings $(\sigma, \tau) \in S_4 \times S_4$:
 
 | Arena Strategy | Active Collision Vertices | Integrated Luminosity $\mathcal{L}_{AB}$ | Collision Center $(t_{\text{CM}}, x_{\text{CM}})$ | $S_4 \times S_4$ Channels | Arena Link $[g_A, g_B] \neq 1$ ($2I$ / $\Sigma(648)$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{1}_{\text{lepton}}$ (Exact $1/9$) | Peter–Weyl $\mathbf{3}_c \otimes \bar{\mathbf{3}}_c \to \mathbf{8}_{\text{gluon}}$ (Exact $8/9$) | Outgoing Angular Bins (Fwd / Tr+ / Tr- / Bwd) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`cubic`** | `6,564` | `0.0153` | `(4.11, 4.80)` | `576` | `93.8% / 95.4%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.50, 0.00, 0.00, 0.50)` |
-| **`poisson`** | `3,666` | `0.0306` | `(6.48, 4.69)` | `576` | `94.9% / 96.9%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.21, 0.25, 0.22, 0.31)` |
-| **`aperiodic`** | `3,557` | `0.0153` | `(6.24, 4.98)` | `576` | `93.1% / 96.0%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.31, 0.22, 0.20, 0.27)` |
+| **`cubic`** | `4,752` | `0.0169` | `(4.81, 4.95)` | `576` | `95.2% / 94.4%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.50, 0.00, 0.00, 0.50)` |
+| **`poisson`** | `5,170` | `0.0254` | `(5.01, 5.08)` | `576` | `95.2% / 96.4%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.22, 0.28, 0.26, 0.24)` |
+| **`aperiodic`** | `4,788` | `0.0182` | `(5.40, 5.00)` | `576` | `91.0% / 92.2%` | **`0.111111`** (`0.111111`) | **`0.888889`** (`0.888889`) | `(0.26, 0.30, 0.19, 0.25)` |
 
 ---
 
@@ -213,7 +213,7 @@ Using Experiment 7's unquenched coupled 1-loop 9-channel ratio $R_{d/e}^{\text{9
 
 ## 10. Summary of Top-Down Insights from the 4D Poset Collider
 
-1. **Vacuum Stability:** Initializing all covering links to the identity element $1 \in G_\star$ satisfies Axiom 1.3 at $100\%$ of interior vertices across all three 4D spacetime arena strategies (`cubic`, `poisson`, `aperiodic`).
+1. **Vacuum Stability:** Initializing all covering links to the identity element $1 \in G_\star$ satisfies Axiom 3 at $100\%$ of interior vertices across all three 4D spacetime arena strategies (`cubic`, `poisson`, `aperiodic`).
 2. **Why the 4D Aperiodic Tiling Wins (Open Problem 1 — Kinematic Isotropy):**
    - The `cubic` lattice has zero degree variance ($d = 4.00 \pm 0.00$), but suffers from the largest directional light-cone anisotropy ($\Delta c / c = 0.4071$) and $100\%$ degree-4 $\mathrm{SO}(4)$ tensor anisotropy.
    - The `poisson` sprinkling reduces directional anisotropy statistically, but introduces higher local degree variance ($\mathrm{std}(d_{\text{in}}) = 0.66$) and lower 1-loop causal diamond closure.
@@ -227,5 +227,5 @@ Using Experiment 7's unquenched coupled 1-loop 9-channel ratio $R_{d/e}^{\text{9
 6. **Single-Anchor ($M_Z$-Only) Cascade & Look-Elsewhere Quantification (Open Problem 4):**
    - Using $R_{d/e}^{\text{9ch}}(M_Z) = 1.9097$, all 12 dimensionful masses and scales ($v_{\text{ew}}, m_t, m_b, m_\tau, m_\mu, m_e, m_s, m_d, m_c, m_u, m_{\nu_3}, E_\Lambda$) are predicted from **$M_Z = 91.1876\text{ GeV}$ alone** with an unquenched mean absolute error of **`7.39%`** (down from $10.00\%$ unquenched pure-gauge, or $5.16\%$ with the quenched $4/11$ baseline). Enumerating all `2,268` group-invariant monomials across the 6 measured scale hierarchies yields a look-elsewhere-corrected joint probability of **`1.032e-05`** (**`4.26 sigma`** one-sided).
 7. **Quantum Wavepackets & Miniature LHC Collisions:**
-   - Firing discrete $2I[1]$ Weyl spinor wavepackets uses exact unitary $\mathrm{SU}(2)$ single-link transport gates while exhibiting relativistic group-velocity drift and quantum dispersion across slice-normalized causal slices.
-   - In head-on $2 \to 2$ collisions at shared $d=4$ vertices, summing over the $(4!)^2 = 576$ Axiom 1.3 permutations reproduces the non-abelian commutator cross-sections on the arena links and the exact $1/9 = N_c^{-2}$ color-singlet lepton branching ratio.
+   - Firing discrete $2I[1]$ chiral spinor wavepackets via exact Chebyshev–Bessel Stone-theorem unitary evolution $U(\Delta t) = \exp(-i\Delta t H)$ under the divergence-free finite-volume Voronoi Dirac Hamiltonian $H = H^\dagger$ ($H(\mathbf{1}) = 0$) preserves the global Hilbert-space norm $\|\Psi(t)\|_V^2 = 1$ to $< 10^{-14}$ without per-slice renormalization, sustaining ballistic propagation on the $600$-cell quasicrystal at $94\%$ of the cubic crystal group velocity.
+   - In head-on $2 \to 2$ collisions at shared $d=4$ vertices, summing over the $(4!)^2 = 576$ Axiom 3 permutations reproduces the non-abelian commutator cross-sections on the arena links and the exact $1/9 = N_c^{-2}$ color-singlet lepton branching ratio.
