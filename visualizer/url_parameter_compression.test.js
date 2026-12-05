@@ -118,6 +118,7 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.renderGlow = false;
     state.renderSqrtLift = false;
     state.voxelBinning = false;
+    state.interpolateClouds = true;
     const tok = encodeStateToCompactToken();
     const expectedSlots = JSON.parse(JSON.stringify(state.slots));
     state.activePreset = "annihilation";
@@ -126,6 +127,7 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.renderGlow = true;
     state.renderSqrtLift = true;
     state.voxelBinning = true;
+    state.interpolateClouds = false;
     const viaQuery = applyUrlQueryToState("?z=" + tok);
     return {
       ok: Boolean(viaQuery),
@@ -134,7 +136,7 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
       selectedBranch: state.selectedBranch,
       defaultDiamonds,
       restoredDiamonds: state.showDiamonds,
-      restoredSmear: [state.renderGlow, state.renderSqrtLift, state.voxelBinning],
+      restoredSmear: [state.renderGlow, state.renderSqrtLift, state.voxelBinning, state.interpolateClouds],
       rejectsGarbage: decodeCompactTokenToState("!!!invalid!!!") === null
     };
   })()`);
@@ -145,6 +147,6 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
   assert.deepEqual(res.selectedBranch, { factIdx: 2, rayIdx: 3 });
   assert.equal(res.defaultDiamonds, false);
   assert.equal(res.restoredDiamonds, true);
-  assert.deepEqual(res.restoredSmear, [false, false, false]);
+  assert.deepEqual(res.restoredSmear, [false, false, false, true]);
   assert.equal(res.rejectsGarbage, true);
 });

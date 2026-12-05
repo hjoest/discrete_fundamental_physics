@@ -447,7 +447,7 @@ test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 H
   assert.equal(res.hBad, 0);
 });
 
-test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall before exiting", () => {
+test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall and fades smoothly when interpolated", () => {
   applyPresetToState("qcd_3gluon", { factIdx: 2, rayIdx: 0 });
   const exitInfo = evalIn(`(() => {
     state.slots[0].energySlider = 85;
@@ -458,11 +458,27 @@ test("Outgoing massless gluon in qcd_3gluon reaches the [0, L]^3 arena wall befo
       const g = sl.outgoing.find(oc => oc.trackId === 1 && oc.sites.length > 0 && oc.stats.totalProb >= 1e-4);
       if (g) lastVisible = { step: sl.step, y: g.stats.centroid[1], prob: g.stats.totalProb };
     }
-    return lastVisible;
+    const tLast = lastVisible.step * STEP_DT;
+    const sampleP = (tVal) => {
+      const interp = computeInterpolatedClouds(sim.posetHistory, tVal / STEP_DT);
+      const entry = interp.outgoing.find(e => e.cloud.trackId === 1);
+      return entry ? entry.interpProb : 0;
+    };
+    return {
+      lastVisible,
+      p0: sampleP(tLast),
+      p40: sampleP(tLast + 0.4 * STEP_DT),
+      p70: sampleP(tLast + 0.7 * STEP_DT),
+      pEnd: sampleP(tLast + STEP_DT)
+    };
   })()`);
 
-  assert.ok(exitInfo !== null, "Expected outgoing g(1,1) track to be visible");
-  assert.ok(exitInfo.y < 0.15 || exitInfo.y > 9.85, `Expected g(1,1) to reach an arena y-wall before exiting, stopped at y=${exitInfo.y}`);
+  assert.ok(exitInfo.lastVisible !== null, "Expected outgoing g(1,1) track to be visible");
+  assert.ok(exitInfo.lastVisible.y < 0.15 || exitInfo.lastVisible.y > 9.85,
+    `Expected g(1,1) to reach an arena y-wall before exiting, stopped at y=${exitInfo.lastVisible.y}`);
+  assert.ok(exitInfo.p0 > exitInfo.p40 && exitInfo.p40 > exitInfo.p70 && exitInfo.p70 > exitInfo.pEnd,
+    `Expected monotonic fade across wall exit: ${JSON.stringify(exitInfo)}`);
+  assert.equal(exitInfo.pEnd, 0);
 });
 
 test("Secondary Shell-0 resonance decay supports full superposition ('all'), single channel, and 'off'", () => {

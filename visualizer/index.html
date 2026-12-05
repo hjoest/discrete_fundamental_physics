@@ -280,6 +280,11 @@
             <span>Voxel coarse-graining</span>
             <span class="smear-sub">off = fine poset</span>
           </label>
+          <label class="smear-opt" title="Smoothly interpolate cloud positions and wall-exit opacity between discrete causal slices Σ_n and Σ_{n+1}">
+            <input type="checkbox" id="chk-interp-clouds" />
+            <span>Inter-slice interpolation</span>
+            <span class="smear-sub">off = discrete Σ_n</span>
+          </label>
         </div>
       </div>
     </aside>
@@ -1054,6 +1059,7 @@
         document.getElementById("chk-render-glow").checked = state.renderGlow !== false;
         document.getElementById("chk-render-sqrt").checked = state.renderSqrtLift !== false;
         document.getElementById("chk-voxel-binning").checked = state.voxelBinning !== false;
+        document.getElementById("chk-interp-clouds").checked = Boolean(state.interpolateClouds);
 
         updateCayleySimulationAndUI();
         if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
@@ -2290,7 +2296,8 @@
 
     function updateTimeLabels() {
       const t = state.arenaTime;
-      const stepIdx = Math.min(N_CAUSAL_STEPS, Math.round(Math.max(0, Math.min(N_CAUSAL_STEPS, t / STEP_DT))));
+      const exactStep = Math.max(0, Math.min(N_CAUSAL_STEPS, t / STEP_DT));
+      const stepIdx = Math.min(N_CAUSAL_STEPS, state.interpolateClouds ? Math.floor(exactStep) : Math.round(exactStep));
       document.getElementById("time-readout-label").innerHTML =
         tex(`\\text{Causal Slice } \\Sigma_{${stepIdx}} \\;\\cdot\\; t = ${t.toFixed(2)} / ${ARENA_T_MAX.toFixed(2)}\\;\\ell_\\Lambda`);
       const maxLabel = document.getElementById("time-max-label");
@@ -2523,6 +2530,13 @@
     document.getElementById("chk-voxel-binning").addEventListener("change", e => {
       state.voxelBinning = e.currentTarget.checked;
       runCayleySimulation();
+      drawArena();
+      syncStateToUrl();
+    });
+
+    document.getElementById("chk-interp-clouds").addEventListener("change", e => {
+      state.interpolateClouds = e.currentTarget.checked;
+      updateTimeLabels();
       drawArena();
       syncStateToUrl();
     });

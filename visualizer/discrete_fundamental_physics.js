@@ -1629,6 +1629,7 @@ const state = {
   renderGlow: true,
   renderSqrtLift: true,
   voxelBinning: true,
+  interpolateClouds: false,
   helpOpen: false,
   yaw: -0.64,
   pitch: 0.40,
@@ -2727,6 +2728,86 @@ function project3D(pt, width, height) {
   };
 }
 
+function computeInterpolatedClouds(slices, exactStep) {
+  const maxIdx = Math.max(0, slices.length - 1);
+  const clamped = Math.max(0, Math.min(maxIdx, exactStep));
+  const step0 = Math.floor(clamped);
+  const step1 = Math.min(maxIdx, step0 + 1);
+  const frac = clamped - step0;
+  const s0 = slices[step0];
+  const s1 = slices[step1];
+  const L = ARENA_L;
+  const clampL = (v) => Math.max(0, Math.min(L, v));
+  const isActive = (c) => Boolean(c && c.sites && c.sites.length > 0 && c.stats.totalProb >= 1e-4);
+
+  const buildEntry = (cloud, nextCloud) => {
+    const c0 = cloud.stats.centroid;
+    const p0 = cloud.stats.totalProb;
+    if (frac <= 1e-6 || step0 === step1) {
+      return { cloud, shift: [0, 0, 0], centroid: c0.slice(), interpProb: p0 };
+    }
+    if (isActive(nextCloud)) {
+      const c1 = nextCloud.stats.centroid;
+      const shift = [(c1[0] - c0[0]) * frac, (c1[1] - c0[1]) * frac, (c1[2] - c0[2]) * frac];
+      const interpProb = (1 - frac) * p0 + frac * nextCloud.stats.totalProb;
+      return {
+        cloud,
+        shift,
+        centroid: [clampL(c0[0] + shift[0]), clampL(c0[1] + shift[1]), clampL(c0[2] + shift[2])],
+        interpProb
+      };
+    }
+    // Cloud exits a boundary or decays between step0 and step1: glide smoothly along its
+    // G_1 drift to the wall and taper opacity continuously to zero over the full slice step.
+    const c1Idx = cloud.effC1 !== undefined ? cloud.effC1 : cloud.c1;
+    const k = G1_CAYLEY_KERNEL[c1Idx];
+    const beta = Math.max(0, Math.min(1, cloud.beta ?? 1.0));
+    const stepScale = (k && k.rawSpeed > 1e-4) ? (k.unitStepScale * beta) : 0;
+    const shift = k
+      ? [k.meanDrift[0] * stepScale * frac, k.meanDrift[1] * stepScale * frac, k.meanDrift[2] * stepScale * frac]
+      : [0, 0, 0];
+    const fade = Math.pow(Math.max(0, 1 - frac), 1.35);
+    return {
+      cloud,
+      shift,
+      centroid: [clampL(c0[0] + shift[0]), clampL(c0[1] + shift[1]), clampL(c0[2] + shift[2])],
+      interpProb: p0 * fade
+    };
+  };
+
+  const incoming = [];
+  for (let i = 0; i < s0.incoming.length; i++) {
+    const ic0 = s0.incoming[i];
+    if (!isActive(ic0)) continue;
+    incoming.push(buildEntry(ic0, s1.incoming[i]));
+  }
+
+  const nextOutById = new Map();
+  for (const oc1 of s1.outgoing) {
+    if (isActive(oc1)) nextOutById.set(oc1.trackId, oc1);
+  }
+  const seenOutIds = new Set();
+  const outgoing = [];
+  for (const oc0 of s0.outgoing) {
+    if (!isActive(oc0)) continue;
+    seenOutIds.add(oc0.trackId);
+    outgoing.push(buildEntry(oc0, nextOutById.get(oc0.trackId)));
+  }
+  if (frac > 0.02 && step1 !== step0) {
+    for (const oc1 of s1.outgoing) {
+      if (!isActive(oc1) || seenOutIds.has(oc1.trackId)) continue;
+      outgoing.push({
+        cloud: oc1,
+        shift: [0, 0, 0],
+        centroid: oc1.stats.centroid.slice(),
+        interpProb: oc1.stats.totalProb * frac
+      });
+    }
+  }
+
+  return { step0, step1, frac, incoming, outgoing };
+}
+
 function drawArena() {
   if (!canvas || !ctx) return;
   const rect = canvas.getBoundingClientRect();
@@ -2803,7 +2884,8 @@ function drawArena() {
   const slices = currentSimulation.posetHistory;
   // Map t in [0, T_max] to discrete causal step index stepIdx in [0..N_CAUSAL_STEPS]
   const exactStep = Math.max(0, Math.min(N_CAUSAL_STEPS, t / STEP_DT));
-  const stepIdx = Math.min(N_CAUSAL_STEPS, Math.round(exactStep));
+  const useInterp = Boolean(state.interpolateClouds);
+  const stepIdx = Math.min(N_CAUSAL_STEPS, useInterp ? Math.floor(exactStep) : Math.round(exactStep));
   const curSlice = slices[stepIdx];
 
   // 3. Optional G_1 Conjugacy-Class Reference Orbits ([t] in 12_a, [s] in 20_a, [r] in 30_a)
@@ -2911,23 +2993,34 @@ function drawArena() {
     }
   }
 
-  // 5. Collect all active 3D probability cloud voxels on slice Sigma_{stepIdx}
+  // 5. Collect all active 3D probability cloud voxels (discrete slice or optional inter-slice interpolation)
   const voxels = [];
   let totalActiveSites = 0;
   let totalDiamondsDrawn = 0;
+  const clampL = (v) => Math.max(0, Math.min(L, v));
+  const interp = useInterp
+    ? computeInterpolatedClouds(slices, exactStep)
+    : {
+      incoming: curSlice.incoming
+        .filter(c => c.stats.totalProb >= 1e-4)
+        .map(cloud => ({ cloud, shift: [0, 0, 0], centroid: cloud.stats.centroid, interpProb: cloud.stats.totalProb })),
+      outgoing: curSlice.outgoing
+        .filter(c => c.stats.totalProb >= 1e-4)
+        .map(cloud => ({ cloud, shift: [0, 0, 0], centroid: cloud.stats.centroid, interpProb: cloud.stats.totalProb }))
+    };
 
-  const pushCloudVoxels = (cloudList, isOutgoing) => {
-    const numClouds = Math.max(1, cloudList.length);
-    for (const cloud of cloudList) {
-      if (cloud.stats.totalProb < 1e-4) continue;
+  const pushCloudVoxels = (entries, isOutgoing) => {
+    const numClouds = Math.max(1, entries.length);
+    for (const entry of entries) {
+      const { cloud, shift, interpProb } = entry;
+      if (interpProb < 1e-4) continue;
       const color = cloud.state ? cloud.state.species.color : cloud.species.color;
       const rgb = hexToRgb(color);
       const maxP = cloud.stats.maxProb;
       const diamondCutoffIdx = isOutgoing && !cloud.isCollapsedBranch ? 3 : 22;
-      // In superposition mode, scale visual intensity by (totalProb * numClouds) so the 40-ray shell is
       const visualCloudProb = (isOutgoing && !cloud.isCollapsedBranch)
-        ? Math.min(1.0, cloud.stats.totalProb * numClouds * 0.45)
-        : Math.min(1.0, cloud.stats.totalProb);
+        ? Math.min(1.0, interpProb * numClouds * 0.45)
+        : Math.min(1.0, interpProb);
 
       const useSqrtLift = state.renderSqrtLift !== false;
       const minRelAmp = useSqrtLift ? 0.08 : 0.01;
@@ -2935,10 +3028,14 @@ function drawArena() {
         const rawRel = Math.max(0, site.prob / maxP);
         const relAmp = useSqrtLift ? Math.sqrt(rawRel) : rawRel;
         if (relAmp < minRelAmp) return;
-        const proj = project3D(site.pos, W, H);
+        const pos = useInterp
+          ? [clampL(site.pos[0] + shift[0]), clampL(site.pos[1] + shift[1]), clampL(site.pos[2] + shift[2])]
+          : site.pos;
+        const proj = project3D(pos, W, H);
         totalActiveSites++;
         voxels.push({
           site,
+          shift,
           proj,
           color,
           rgb,
@@ -2950,8 +3047,8 @@ function drawArena() {
     }
   };
 
-  pushCloudVoxels(curSlice.incoming, false);
-  pushCloudVoxels(curSlice.outgoing, true);
+  pushCloudVoxels(interp.incoming, false);
+  pushCloudVoxels(interp.outgoing, true);
 
   // Sort 3D probability cloud voxels back-to-front by camera depth for true volumetric blending
   voxels.sort((a, b) => b.proj.depth - a.proj.depth);
@@ -2959,8 +3056,12 @@ function drawArena() {
   // Render 2-step G1.mul[a][b] = c1 causal diamond links inside the active probability clouds
   for (const v of voxels) {
     if (!v.drawDiamond) continue;
-    const pPrev = project3D(v.site.prevPos, W, H);
-    const pMid = project3D(v.site.midPos, W, H);
+    const pPrev = project3D(useInterp
+      ? [clampL(v.site.prevPos[0] + v.shift[0]), clampL(v.site.prevPos[1] + v.shift[1]), clampL(v.site.prevPos[2] + v.shift[2])]
+      : v.site.prevPos, W, H);
+    const pMid = project3D(useInterp
+      ? [clampL(v.site.midPos[0] + v.shift[0]), clampL(v.site.midPos[1] + v.shift[1]), clampL(v.site.midPos[2] + v.shift[2])]
+      : v.site.midPos, W, H);
     const pCur = v.proj;
     ctx.beginPath();
     ctx.moveTo(pPrev.x, pPrev.y);
@@ -3028,36 +3129,45 @@ function drawArena() {
     ctx.fill();
   }
 
-  // 6. State labels positioned at emergent expectation values <x(t_n)>
+  // 6. State labels positioned at emergent expectation values <x(t_n)> (or interpolated <x(t)>)
   if (state.showLabels) {
-    curSlice.incoming.forEach((ic, idx) => {
-      if (ic.stats.totalProb < 0.04) return;
-      const cp = project3D(ic.stats.centroid, W, H);
+    const inMinProb = useInterp ? 0.02 : 0.04;
+    interp.incoming.forEach((entry, idx) => {
+      if (entry.interpProb < inMinProb) return;
+      const ic = entry.cloud;
+      const cp = project3D(entry.centroid, W, H);
       ctx.font = TH.lblFont;
       ctx.fillStyle = TH.lblCol;
+      if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / 0.14);
       ctx.fillText(T.stLbl(ic.state.species.symbol, ic.state.tuple, ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
     });
 
-    if (state.selectedBranch || (curSlice.outgoing.length > 0 && curSlice.outgoing.every(oc => oc.isCollapsedBranch))) {
-      curSlice.outgoing.forEach((oc, idx) => {
-        if (oc.stats.totalProb < 0.03) return;
-        const cp = project3D(oc.stats.centroid, W, H);
+    if (state.selectedBranch || (interp.outgoing.length > 0 && interp.outgoing.every(e => e.cloud.isCollapsedBranch))) {
+      const outMinProb = useInterp ? 0.02 : 0.03;
+      interp.outgoing.forEach((entry, idx) => {
+        if (entry.interpProb < outMinProb) return;
+        const oc = entry.cloud;
+        const cp = project3D(entry.centroid, W, H);
         ctx.font = TH.lblFont;
         ctx.fillStyle = TH.lblCol;
+        if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / 0.14);
         ctx.fillText(T.stLbl(oc.species.symbol, oc.tuple, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
       });
-    } else if (curSlice.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
+    } else if (interp.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
       const labeledSpecies = new Set();
-      const minLabelProb = Math.min(0.005, 0.25 / Math.max(1, curSlice.outgoing.length));
-      for (const oc of curSlice.outgoing) {
-        if (labeledSpecies.has(oc.species.id) || oc.stats.totalProb < minLabelProb) continue;
+      const minLabelProb = Math.min(0.005, 0.25 / Math.max(1, interp.outgoing.length));
+      for (const entry of interp.outgoing) {
+        const oc = entry.cloud;
+        if (labeledSpecies.has(oc.species.id) || entry.interpProb < minLabelProb) continue;
         labeledSpecies.add(oc.species.id);
-        const cp = project3D(oc.stats.centroid, W, H);
+        const cp = project3D(entry.centroid, W, H);
         ctx.font = TH.cloudFont;
         ctx.fillStyle = oc.species.color;
+        if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / Math.max(0.06, minLabelProb * 4));
         ctx.fillText(T.clLbl(oc.species.symbol, oc.c1, oc.isOnShell, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 22, cp.y - 5);
       }
     }
+    ctx.globalAlpha = 1.0;
   }
 
   return { stepIdx, totalActiveSites, totalDiamondsDrawn, curSlice };
