@@ -312,9 +312,10 @@ SOFTWARE.
       <nav class="toc-strip" aria-label="Documentation sections">
         <a class="toc-pill" href="#architecture">1. Architecture</a>
         <a class="toc-pill" href="#fiber-occupancy">2. Group Fiber Size</a>
-        <a class="toc-pill" href="#catalog-closure">3. 230-State Catalog</a>
-        <a class="toc-pill" href="#kinematics-poset">4. Vertex Solver &amp; Kinematics</a>
-        <a class="toc-pill" href="#scope-limits">5. Scope &amp; Simplifications</a>
+        <a class="toc-pill" href="#shells-spin">3. Velocity Shells &amp; Spin</a>
+        <a class="toc-pill" href="#catalog-closure">4. 230-State Catalog</a>
+        <a class="toc-pill" href="#kinematics-poset">5. Vertex Solver &amp; Kinematics</a>
+        <a class="toc-pill" href="#scope-limits">6. Scope &amp; Simplifications</a>
       </nav>
 
       <section class="drawer-section" id="architecture">
@@ -379,8 +380,73 @@ SOFTWARE.
         </p>
       </section>
 
+      <section class="drawer-section" id="shells-spin">
+        <h2>3. The Five Velocity Shells of <span class="math-tex" data-tex="G_1 = 2I">G₁ = 2I</span> &amp; Boson vs. Fermion Parity</h2>
+        <p>
+          The 120 elements of <span class="math-tex" data-tex="G_1 = 2I">G₁ = 2I</span> partition into 9 conjugacy classes arranged across <strong>five discrete velocity shells</strong> (<span class="math-tex" data-tex="2 + 24 + 40 + 24 + 30 = 120">2 + 24 + 40 + 24 + 30 = 120</span>):
+        </p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th class="num">Shell</th>
+                <th>Classes (count)</th>
+                <th>Rep.</th>
+                <th class="num"><span class="math-tex" data-tex="v/c">v/c</span></th>
+                <th>Physical Role in the Simulator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">0</td>
+                <td><code>1_a</code> (1), <code>1_b</code> (1)</td>
+                <td><span class="math-tex" data-tex="1,\; r^2">1, r²</span></td>
+                <td class="num">0.0000</td>
+                <td>Rest-frame Spin-0 scalars (<span class="math-tex" data-tex="h^0, H_e, H_e^\dagger, A^0, H^0, H^\pm, \Phi">h⁰, H_e, H_e†, A⁰, H⁰, H±, Φ</span>).</td>
+              </tr>
+              <tr>
+                <td class="num">1</td>
+                <td><code>12_a</code> (12), <code>12_c</code> (12)</td>
+                <td><span class="math-tex" data-tex="t,\; r^2 t">t, r²t</span></td>
+                <td class="num">0.5878</td>
+                <td>Ground-state Spin-<span class="math-tex" data-tex="\tfrac{1}{2}">½</span> fermions &amp; nucleons (<span class="math-tex" data-tex="\sin\tfrac{\pi}{5}">sin(π/5)</span>).</td>
+              </tr>
+              <tr>
+                <td class="num">2</td>
+                <td><code>20_a</code> (20), <code>20_b</code> (20)</td>
+                <td><span class="math-tex" data-tex="r t^{-1},\; t r">rt⁻¹, tr</span></td>
+                <td class="num">0.8660</td>
+                <td>Mesons (<span class="math-tex" data-tex="\pi, K">π, K</span>) and 1-step boosted fermions/nucleons (<span class="math-tex" data-tex="\tfrac{\sqrt{3}}{2}">√3/2</span>).</td>
+              </tr>
+              <tr>
+                <td class="num">3</td>
+                <td><code>12_b</code> (12), <code>12_d</code> (12)</td>
+                <td><span class="math-tex" data-tex="t^2,\; t^3">t², t³</span></td>
+                <td class="num">0.9511</td>
+                <td>Ultra-relativistic timelike shell (<span class="math-tex" data-tex="\sin\tfrac{2\pi}{5}">sin(2π/5)</span>, <span class="math-tex" data-tex="\gamma = 2\varphi \approx 3.236">γ = 2φ</span>); exact golden-ratio Galois dual of Shell 1 (<span class="math-tex" data-tex="\sqrt{5} \mapsto -\sqrt{5}">√5 ↦ −√5</span>). Used actively in 2-step causal diamonds (<code>12_b</code>), co-moving 2-body products (<span class="math-tex" data-tex="t \cdot t = t^2">t·t = t²</span>), and doubly-boosted custom states.</td>
+              </tr>
+              <tr>
+                <td class="num">4</td>
+                <td><code>30_a</code> (30)</td>
+                <td><span class="math-tex" data-tex="r">r</span></td>
+                <td class="num">1.0000</td>
+                <td>Null gauge bosons (<span class="math-tex" data-tex="\gamma, g, W^\pm, Z^0">γ, g, W±, Z⁰</span>) &amp; Spin-2 graviton (<span class="math-tex" data-tex="G">G</span>); forms an isotropic spherical 5-design (icosidodecahedron).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Reading Boson vs. Fermion from <span class="math-tex" data-tex="(g_1, g_2, g_3, g_4)">(g₁, g₂, g₃, g₄)</span>:</strong> Formally, spin lives in the <span class="math-tex" data-tex="\mathbb{Z}_2">ℤ₂</span> central grading of <span class="math-tex" data-tex="\mathbb{R}[2I] = \mathbb{R}[2I]_+ \oplus \mathbb{R}[2I]_-">ℝ[2I] = ℝ[2I]_+ ⊕ ℝ[2I]_-</span> (<span class="math-tex" data-tex="\rho(r^2) = +I">ρ(r²) = +I</span> for bosons, <span class="math-tex" data-tex="-I">−I</span> for fermions). Across all 230 cataloged states, this is uniquely readable directly from the 4-tuple:
+        </p>
+        <ul class="drawer-list">
+          <li><strong>Shell 0 &amp; Shell 4:</strong> Always <strong>Bosons</strong> (Spin 0 on Shell 0; Spin 1 on Shell 4, or Spin 2 for the graviton <span class="math-tex" data-tex="(r, 1, 1, 1)">(r, 1, 1, 1)</span>).</li>
+          <li><strong>Shell 1:</strong> Always <strong>Fermions</strong> (all ground-state quarks, leptons, neutrinos, and nucleons).</li>
+          <li><strong>Shell 2 (and Shell 3):</strong> <strong>Fermion</strong> iff <span class="math-tex" data-tex="g_4 \neq 1">g₄ ≠ 1</span> (elementary boosted fermions) <em>or</em> <span class="math-tex" data-tex="g_2^4 = P^{\pm 3} \neq 1">g₂⁴ = P^±3 ≠ 1</span> (3-quark baryons <span class="math-tex" data-tex="p^*, n^*">p*, n*</span> carrying the non-trivial central triality <span class="math-tex" data-tex="P^{\pm 3}">P^±3</span>); <strong>Boson</strong> iff <span class="math-tex" data-tex="g_4 = 1">g₄ = 1</span> and <span class="math-tex" data-tex="g_2^4 = 1">g₂⁴ = 1</span> (2-quark mesons <span class="math-tex" data-tex="\pi, K">π, K</span>).</li>
+        </ul>
+      </section>
+
       <section class="drawer-section" id="catalog-closure">
-        <h2>3. The 230-State Particle Catalog (CPT × Chirality × Shell-2 Closure)</h2>
+        <h2>4. The 230-State Particle Catalog (CPT × Chirality × Shell-2 Closure)</h2>
         <p>
           Every cataloged species is defined purely by its 4-tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4) \in G_\star">(c₁, c₂, c₃, c₄) ∈ G★</span> on a single pure <span class="math-tex" data-tex="G_1">G₁</span> conjugacy class and its Paper I Wedderburn representation charges <span class="math-tex" data-tex="(T_{3L}, Y, B, L)">(T₃L, Y, B, L)</span>. The catalog is closed under CPT inversion (<span class="math-tex" data-tex="h \mapsto h^{-1}">h ↦ h⁻¹</span>), chiral flips (<span class="math-tex" data-tex="L \leftrightarrow R">L ↔ R</span>), and discrete Shell-1 ↔ Shell-2 boosts (<span class="math-tex" data-tex="\gamma^{-1}\cdot\psi">γ⁻¹·ψ</span> for charged fermions, <span class="math-tex" data-tex="G^{-1}\cdot\psi">G⁻¹·ψ</span> for neutral fermions):
         </p>
@@ -433,7 +499,7 @@ SOFTWARE.
       </section>
 
       <section class="drawer-section" id="kinematics-poset">
-        <h2>4. Vertex Solver, Mass Derivation &amp; Causal Evolution</h2>
+        <h2>5. Vertex Solver, Mass Derivation &amp; Causal Evolution</h2>
         <ul class="drawer-list">
           <li><strong>Exact Axiom 1.3 Vertex Factorization:</strong> Given 1, 2, or 3 incoming particles, the solver computes <span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}}">h_tot = ∏ h_in</span> in the Todd–Coxeter Cayley tables and searches 1-, 2-, and 3-body outgoing combinations satisfying <span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}">∏ h_out = h_tot</span>, conserved additive charges <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}">∑ Q_em</span> and <span class="math-tex" data-tex="\sum (B - L)">∑ (B − L)</span>, and positive Paper V <span class="math-tex" data-tex="2I">2I</span> spin intertwiner multiplicity <span class="math-tex" data-tex="N_{2I}(\mathrm{in} \to \mathrm{out}) > 0">N_{2I}(in → out) &gt; 0</span>. Single-particle 3-body decays use an <span class="math-tex" data-tex="O(N^2)">O(N²)</span> <code>(c2, c3, c4)</code> index and sort channels by daughter count and <span class="math-tex" data-tex="G_1">G₁</span> shell sum so ground-state Shell-1 decays precede boosted Shell-2 variants.</li>
           <li><strong>Single-Anchor Mass Spectrum:</strong> Every particle rest mass is computed strictly from its 4-tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)">(c₁, c₂, c₃, c₄)</span> and <span class="math-tex" data-tex="M_Z = 91.1876\;\mathrm{GeV}">M_Z = 91.1876 GeV</span> via the Paper I formulas (including 2-loop Higgs criticality <span class="math-tex" data-tex="\lambda(M_{\mathrm{fl}}) = 0">λ(M_fl) = 0</span>, Brannen neutrino phase <span class="math-tex" data-tex="\delta_\nu = 2/9 + \pi/12">δ_ν = 2/9 + π/12</span>, and 1-loop electroweak WIMP mass splitting).</li>
@@ -443,7 +509,7 @@ SOFTWARE.
       </section>
 
       <section class="drawer-section" id="scope-limits">
-        <h2>5. Scope &amp; Current Simplifications</h2>
+        <h2>6. Scope &amp; Current Simplifications</h2>
         <ul class="drawer-list">
           <li><strong>Probabilities vs. Complex Amplitudes:</strong> To stay real-time in the browser, the arena evolves non-negative voxel probabilities <span class="math-tex" data-tex="\rho(\mathbf{x}, t) \ge 0">ρ(x, t) ≥ 0</span> rather than complex path-integral amplitudes in <span class="math-tex" data-tex="\mathbb{C}[G_\star]">ℂ[G★]</span>. Consequently, constructive/destructive quantum interference phases (e.g., repulsive vs. attractive force sign) and quantitative partial decay widths / branching ratios are not computed inside the browser engine.</li>
           <li><strong>Finite Catalog Horizon:</strong> Reactions are searched over the 230 cataloged states (plus any user-defined Custom <span class="math-tex" data-tex="G_\star">G★</span> Profiles). Heavier uncataloged composite resonances (such as <span class="math-tex" data-tex="\rho, \Lambda, D^0, B^0">ρ, Λ, D⁰, B⁰</span>) do not appear automatically in the factorization list.</li>
