@@ -1,0 +1,477 @@
+<!--
+MIT License
+
+Copyright (c) 2026 Holger Joest
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator Documentation — Discrete Fundamental Physics on G★</title>
+  <meta name="description" content="Technical documentation for the 4D discrete causal-poset particle collider simulator on G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ: group fiber occupancy, 230-state catalog closure, vertex solver, and causal kinematics." />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #050811;
+      --bg-1: #0b1120;
+      --bg-2: #121c32;
+      --bg-card: rgba(14, 22, 40, 0.88);
+      --border: #223252;
+      --border-hi: #3b588f;
+      --text-0: #f0f6ff;
+      --text-1: #b8c7e0;
+      --text-2: #7b90b5;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+    }
+
+    .katex { font-size: 0.98em; }
+
+    /* Standalone page frame mirroring .help-drawer styling */
+    .doc-shell {
+      max-width: 760px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-1);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.embed .doc-shell {
+      max-width: none;
+      border: 0;
+    }
+
+    body.embed .drawer-header {
+      display: none;
+    }
+
+    .drawer-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      min-height: 54px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-2);
+      gap: 8px 14px;
+    }
+
+    .drawer-header h1 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-0);
+      letter-spacing: 0.01em;
+    }
+
+    .drawer-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+
+    .drawer-body {
+      padding: 16px 18px 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 0.80rem;
+      line-height: 1.56;
+      color: var(--text-1);
+    }
+
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toc-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .drawer-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      scroll-margin-top: 66px;
+    }
+
+    .drawer-section h2 {
+      margin: 0 0 9px 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .drawer-section p {
+      margin: 0 0 9px 0;
+    }
+
+    .drawer-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .drawer-section strong {
+      color: var(--text-0);
+    }
+
+    .drawer-list {
+      margin: 0 0 9px 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-list:last-child {
+      margin-bottom: 0;
+    }
+
+    .drawer-list strong {
+      color: var(--text-0);
+    }
+
+    .paper-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .paper-link:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--text-0);
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid rgba(34, 50, 82, 0.8);
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+
+    .doc-eq {
+      margin: 8px 0 10px;
+      padding: 8px 12px;
+      background: rgba(5, 8, 17, 0.78);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      overflow-x: auto;
+      color: var(--text-0);
+    }
+
+    .doc-note {
+      margin: 9px 0 0;
+      padding: 8px 11px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 7px;
+      font-size: 0.75rem;
+      color: var(--text-1);
+    }
+
+    .doc-table-wrap {
+      overflow-x: auto;
+      margin: 8px 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(5, 8, 17, 0.65);
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    table.doc-table th {
+      text-align: left;
+      padding: 7px 9px;
+      background: var(--bg-2);
+      color: var(--text-0);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-hi);
+      white-space: nowrap;
+    }
+
+    table.doc-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(34, 50, 82, 0.65);
+      vertical-align: top;
+      color: var(--text-1);
+    }
+
+    table.doc-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.doc-table td.num,
+    table.doc-table th.num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .doc-footer {
+      margin-top: auto;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 17, 0.55);
+      font-size: 0.71rem;
+      color: var(--text-2);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    @media (max-width: 600px) {
+      .doc-shell { border-left: 0; border-right: 0; }
+      .drawer-body { padding: 12px 12px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-shell">
+    <header class="drawer-header">
+      <h1>Simulator Documentation · Discrete Fundamental Physics</h1>
+      <nav class="drawer-nav" aria-label="Related pages">
+        <a class="paper-link" href="index.html">← 4D Simulator</a>
+        <a class="paper-link" href="cheatsheet.html">G★ Cheat Sheet</a>
+        <a class="paper-link" href="overview.html">Papers &amp; Overview</a>
+      </nav>
+    </header>
+
+    <main id="doc-content" class="drawer-body">
+      <nav class="toc-strip" aria-label="Documentation sections">
+        <a class="toc-pill" href="#architecture">1. Architecture</a>
+        <a class="toc-pill" href="#fiber-occupancy">2. Group Fiber Size</a>
+        <a class="toc-pill" href="#catalog-closure">3. 230-State Catalog</a>
+        <a class="toc-pill" href="#kinematics-poset">4. Vertex Solver &amp; Kinematics</a>
+        <a class="toc-pill" href="#scope-limits">5. Scope &amp; Simplifications</a>
+      </nav>
+
+      <section class="drawer-section" id="architecture">
+        <h2>1. Engine Architecture</h2>
+        <p>
+          The visual simulator executes a strictly finitist causal-poset engine on
+          <span class="math-tex" data-tex="(P, G_\star, Z, \prec_Z)">(P, G★, Z, ≺_Z)</span> using exact Todd–Coxeter Cayley tables for the finite group
+        </p>
+        <div class="doc-eq">
+          <span class="math-tex" data-tex="G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}, \qquad |G_\star| = 120 \times 648 \times 27 \times 3 = 6{,}298{,}560.">G★ = 2I × Σ(216 × 3) × Δ(27)_f × ℤ₃^PQ, |G★| = 6,298,560</span>
+        </div>
+        <p>
+          No continuum QFT machinery, Lagrangians, Feynman propagators, or continuous Lie gauge groups are used. At startup, the browser enumerates all four factor Cayley tables directly from the seven defining generators <span class="math-tex" data-tex="\{r, t;\, F, P;\, u_f, v_f;\, q\}">{r, t; F, P; u_f, v_f; q}</span>, derives all rest masses strictly from <span class="math-tex" data-tex="M_Z = 91.1876\;\mathrm{GeV}">M_Z = 91.1876 GeV</span> and the group orders/structure of <span class="math-tex" data-tex="G_\star">G★</span>, solves exact local vertex factorizations via Axiom 1.3, and evolves 3D probability clouds across discrete causal slices <span class="math-tex" data-tex="\Sigma_n">Σ_n</span> inside <span class="math-tex" data-tex="[0, L]^3 \times [0, T_{\max}]">[0, L]³ × [0, T_max]</span>.
+        </p>
+      </section>
+
+      <section class="drawer-section" id="fiber-occupancy">
+        <h2>2. Group Fiber Size <span class="math-tex" data-tex="|\pi_G(\pi_P^{-1}(p))|">|π_G(π_P⁻¹(p))|</span> in the Simulator</h2>
+        <p>
+          In Axiom 1.3, events belong to a subset <span class="math-tex" data-tex="Z \subseteq P \times G_\star">Z ⊆ P × G★</span> equipped with projections <span class="math-tex" data-tex="\pi_P : Z \to P">π_P : Z → P</span> and <span class="math-tex" data-tex="\pi_G : Z \to G_\star">π_G : Z → G★</span>. Formally, the group fiber <span class="math-tex" data-tex="F_p = \pi_G(\pi_P^{-1}(p)) \subseteq G_\star">F_p = π_G(π_P⁻¹(p)) ⊆ G★</span> over a spacetime point <span class="math-tex" data-tex="p \in P">p ∈ P</span> is an antichain whose size can lie anywhere in <span class="math-tex" data-tex="0 \le |F_p| \le |G_\star| = 6{,}298{,}560">0 ≤ |F_p| ≤ 6,298,560</span>.
+        </p>
+        <p>
+          Our visual simulator implements <strong>Realization A (sparse populated sub-poset)</strong>. Because global left-translation <span class="math-tex" data-tex="\pi_G(z) \mapsto k\,\pi_G(z)">π_G(z) ↦ k·π_G(z)</span> leaves every link holonomy <span class="math-tex" data-tex="h(e) = \pi_G(x)^{-1}\pi_G(y)">h(e) = π_G(x)⁻¹π_G(y)</span> identically invariant, the simulator works directly in <strong>link-holonomy / track variables</strong> <span class="math-tex" data-tex="h = (c_1, c_2, c_3, c_4) \in G_\star">h = (c₁, c₂, c₃, c₄) ∈ G★</span> rather than storing arbitrary absolute vertex labels <span class="math-tex" data-tex="\pi_G(p)">π_G(p)</span>. The effective occupied fiber size <span class="math-tex" data-tex="|\pi_G(\pi_P^{-1}(p))|">|π_G(π_P⁻¹(p))|</span> at a spacetime point <span class="math-tex" data-tex="p = (\mathbf{x}, t)">p = (x, t)</span> is therefore the number of distinct active group states co-occupying <span class="math-tex" data-tex="p">p</span>:
+        </p>
+
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Spacetime point <span class="math-tex" data-tex="p = (\mathbf{x}, t)">p = (x, t)</span></th>
+                <th class="num"><span class="math-tex" data-tex="|\pi_G(\pi_P^{-1}(p))|">|π_G(π_P⁻¹(p))|</span></th>
+                <th>What occupies <span class="math-tex" data-tex="p">p</span> in the simulator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vacuum</strong> (outside all active clouds)</td>
+                <td class="num">0</td>
+                <td>Unoccupied; no causal track has non-zero probability at <span class="math-tex" data-tex="p">p</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>Isolated particle track</strong> (free flight or separated ray)</td>
+                <td class="num">1</td>
+                <td>Single tuple <span class="math-tex" data-tex="h = (c_1, c_2, c_3, c_4) \in G_\star">h = (c₁, c₂, c₃, c₄) ∈ G★</span>. Inside <code>propagateCloudOneStep</code>, multiple 2-step diamond paths <span class="math-tex" data-tex="a \cdot b = c_1">a·b = c₁</span> landing in the same voxel merge into one probability weight and keep only the single highest-probability local pair <code>(a, b)</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Collision vertex <span class="math-tex" data-tex="p_*">p_*</span></strong> (collapsed branch selected)</td>
+                <td class="num">1–3 in,<br />1–3 out</td>
+                <td>Only the <span class="math-tex" data-tex="m \in \{1,2,3\}">m ∈ {1,2,3}</span> incoming slots and <span class="math-tex" data-tex="n \in \{1,2,3\}">n ∈ {1,2,3}</span> outgoing daughters of the selected ray (plus 1 virtual <span class="math-tex" data-tex="t">t</span>-channel photon or 2 secondary decay daughters at a secondary vertex).</td>
+              </tr>
+              <tr>
+                <td><strong>Collision vertex <span class="math-tex" data-tex="p_*">p_*</span></strong> (<em>All Branches</em> superposition)</td>
+                <td class="num">~10 to a few hundred</td>
+                <td>Every kinematically open channel seeds representative conjugate <span class="math-tex" data-tex="G_1">G₁</span> rays at <span class="math-tex" data-tex="p_*">p_*</span> (deduplicated by <code>(species.id, c1)</code>, sampling up to ~5–6 rays per factorization). Right at <span class="math-tex" data-tex="p_*">p_*</span> all those distinct <span class="math-tex" data-tex="G_\star">G★</span> states co-occupy the fiber, then separate spatially back down to <strong>1</strong> along each outgoing ray.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="doc-note">
+          <strong>Sub-step diamond nuance:</strong> During a single 2-step causal transition <span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}">Σ_n → Σ_{n+1}</span>, <code>G1_CAYLEY_KERNEL[c1]</code> sums over all positive-sheet 2-step factorizations <span class="math-tex" data-tex="a \cdot b = c_1">a·b = c₁</span> in <span class="math-tex" data-tex="G_1 = 2I">G₁ = 2I</span> (~10–25 transitions, plus up to 12 rest-clock Zitterbewegung pairs <span class="math-tex" data-tex="a \cdot b = r^2">a·b = r²</span> when <span class="math-tex" data-tex="\beta < 1">β &lt; 1</span>). All of those sub-links share the same internal <span class="math-tex" data-tex="(c_2, c_3, c_4)">(c₂, c₃, c₄)</span> and collapse into one merged probability amplitude per spatial voxel.
+        </p>
+      </section>
+
+      <section class="drawer-section" id="catalog-closure">
+        <h2>3. The 230-State Particle Catalog (CPT × Chirality × Shell-2 Closure)</h2>
+        <p>
+          Every cataloged species is defined purely by its 4-tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4) \in G_\star">(c₁, c₂, c₃, c₄) ∈ G★</span> on a single pure <span class="math-tex" data-tex="G_1">G₁</span> conjugacy class and its Paper I Wedderburn representation charges <span class="math-tex" data-tex="(T_{3L}, Y, B, L)">(T₃L, Y, B, L)</span>. The catalog is closed under CPT inversion (<span class="math-tex" data-tex="h \mapsto h^{-1}">h ↦ h⁻¹</span>), chiral flips (<span class="math-tex" data-tex="L \leftrightarrow R">L ↔ R</span>), and discrete Shell-1 ↔ Shell-2 boosts (<span class="math-tex" data-tex="\gamma^{-1}\cdot\psi">γ⁻¹·ψ</span> for charged fermions, <span class="math-tex" data-tex="G^{-1}\cdot\psi">G⁻¹·ψ</span> for neutral fermions):
+        </p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Sector</th>
+                <th class="num">States</th>
+                <th>Structure in <span class="math-tex" data-tex="G_\star">G★</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gauge Bosons &amp; Graviton</strong></td>
+                <td class="num">13</td>
+                <td><span class="math-tex" data-tex="\gamma">γ</span> (1), 8 base gluons expanding to the full 24-element color-octet conjugacy class <span class="math-tex" data-tex="H_c \setminus Z(G_2)">H_c \ Z(G₂)</span>, <span class="math-tex" data-tex="W^\pm">W±</span> (2), <span class="math-tex" data-tex="Z^0">Z⁰</span> (1), graviton <span class="math-tex" data-tex="G">G</span> (1) — all on Null Shell 4 (<span class="math-tex" data-tex="30_a">30_a</span>).</td>
+              </tr>
+              <tr>
+                <td><strong>Charged Leptons</strong> (<span class="math-tex" data-tex="e, \mu, \tau">e, μ, τ</span>)</td>
+                <td class="num">24</td>
+                <td>3 generations × 8 states (<span class="math-tex" data-tex="\ell^-_L, \ell^+_R, \ell^-_R, \ell^+_L">ℓ⁻_L, ℓ⁺_R, ℓ⁻_R, ℓ⁺_L</span> on Shell 1 + boosted Shell-2 <span class="math-tex" data-tex="\ell^{\mp*}_{L,R}">ℓ^∓*_{L,R}</span>).</td>
+              </tr>
+              <tr>
+                <td><strong>Neutrinos</strong> (<span class="math-tex" data-tex="\nu_e, \nu_\mu, \nu_\tau">ν_e, ν_μ, ν_τ</span>)</td>
+                <td class="num">24</td>
+                <td>3 generations × 8 states (<span class="math-tex" data-tex="\nu_L, \bar{\nu}_R, \nu_R, \bar{\nu}_L">ν_L, ν̄_R, ν_R, ν̄_L</span> on Shell 1 + boosted Shell-2 <span class="math-tex" data-tex="\nu^*_{L,R}, \bar{\nu}^*_{R,L}">ν*_{L,R}, ν̄*_{R,L}</span>).</td>
+              </tr>
+              <tr>
+                <td><strong>Quarks</strong> (<span class="math-tex" data-tex="u, d, c, s, t, b">u, d, c, s, t, b</span>)</td>
+                <td class="num">144</td>
+                <td>6 flavors × 24 states (3 colors <span class="math-tex" data-tex="R, G, B">R, G, B</span> × CPT × <span class="math-tex" data-tex="L/R">L/R</span> × Shell 1/2), obeying the exact weak-isospin rule <span class="math-tex" data-tex="g_2(u_C) = F \cdot g_2(d_C)">g₂(u_C) = F·g₂(d_C)</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>Composite Hadrons</strong></td>
+                <td class="num">15</td>
+                <td>Nucleons <span class="math-tex" data-tex="p, \bar{p}, p^*, \bar{p}^*, n, \bar{n}, n^*, \bar{n}^*">p, p̄, p*, p̄*, n, n̄, n*, n̄*</span> (8; exact <span class="math-tex" data-tex="n = d_R d_G u_B">n = d_R d_G u_B</span>, <span class="math-tex" data-tex="p = u_R d_G u_B = F \cdot n">p = u_R d_G u_B = F·n</span>), pions <span class="math-tex" data-tex="\pi^\pm, \pi^0">π±, π⁰</span> (3; <span class="math-tex" data-tex="\pi^0">π⁰</span> is strictly self-conjugate), kaons <span class="math-tex" data-tex="K^\pm, K^0, \bar{K}^0">K±, K⁰, K̄⁰</span> (4; distinct strangeness <span class="math-tex" data-tex="c_3 \neq c_3^{-1}">c₃ ≠ c₃⁻¹</span>).</td>
+              </tr>
+              <tr>
+                <td><strong>Higgs &amp; WIMP Scalars</strong></td>
+                <td class="num">10</td>
+                <td>Light SM Higgs <span class="math-tex" data-tex="h^0 = (1,1,1,1)">h⁰ = (1,1,1,1)</span>, chiral flavon pair <span class="math-tex" data-tex="H_e / H_e^\dagger">H_e / H_e†</span>, heavy 2HDM quartet <span class="math-tex" data-tex="A^0, H^0, H^\pm">A⁰, H⁰, H±</span>, and real weak-triplet WIMPs <span class="math-tex" data-tex="\Phi^0, \Phi^\pm">Φ⁰, Φ±</span> — all Spin 0 on Shell 0.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          For every explicit generator tuple and worked derivation, see the printable <a class="paper-link" href="cheatsheet.html">3-Page A4 G★ Generator Cheat Sheet ↗</a>.
+        </p>
+      </section>
+
+      <section class="drawer-section" id="kinematics-poset">
+        <h2>4. Vertex Solver, Mass Derivation &amp; Causal Evolution</h2>
+        <ul class="drawer-list">
+          <li><strong>Exact Axiom 1.3 Vertex Factorization:</strong> Given 1, 2, or 3 incoming particles, the solver computes <span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}}">h_tot = ∏ h_in</span> in the Todd–Coxeter Cayley tables and searches 1-, 2-, and 3-body outgoing combinations satisfying <span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}">∏ h_out = h_tot</span>, conserved additive charges <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}">∑ Q_em</span> and <span class="math-tex" data-tex="\sum (B - L)">∑ (B − L)</span>, and positive Paper V <span class="math-tex" data-tex="2I">2I</span> spin intertwiner multiplicity <span class="math-tex" data-tex="N_{2I}(\mathrm{in} \to \mathrm{out}) > 0">N_{2I}(in → out) &gt; 0</span>. Single-particle 3-body decays use an <span class="math-tex" data-tex="O(N^2)">O(N²)</span> <code>(c2, c3, c4)</code> index and sort channels by daughter count and <span class="math-tex" data-tex="G_1">G₁</span> shell sum so ground-state Shell-1 decays precede boosted Shell-2 variants.</li>
+          <li><strong>Single-Anchor Mass Spectrum:</strong> Every particle rest mass is computed strictly from its 4-tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)">(c₁, c₂, c₃, c₄)</span> and <span class="math-tex" data-tex="M_Z = 91.1876\;\mathrm{GeV}">M_Z = 91.1876 GeV</span> via the Paper I formulas (including 2-loop Higgs criticality <span class="math-tex" data-tex="\lambda(M_{\mathrm{fl}}) = 0">λ(M_fl) = 0</span>, Brannen neutrino phase <span class="math-tex" data-tex="\delta_\nu = 2/9 + \pi/12">δ_ν = 2/9 + π/12</span>, and 1-loop electroweak WIMP mass splitting).</li>
+          <li><strong>Relativistic Kinematics &amp; Light-Cone Soldering:</strong> Massless gauge bosons and gravitons propagate at exact <span class="math-tex" data-tex="v = 1.000\,c">v = 1.000 c</span>; massive particles propagate at <span class="math-tex" data-tex="\beta = \sqrt{1 - (m_0/E)^2}">β = √(1 − (m₀/E)²)</span> with rest-clock Zitterbewegung proportional to <span class="math-tex" data-tex="1 - \beta">1 − β</span>. On-shell thresholds enforce <span class="math-tex" data-tex="\sqrt{s} \ge \sum m_{\mathrm{out}}">√s ≥ ∑ m_out</span> and exact Breit–Wigner resonance poles for 1-body fusions.</li>
+          <li><strong>Two-Vertex <span class="math-tex" data-tex="t">t</span>-Channel Exchange &amp; Confinement:</strong> Pairs of electrically charged fermions (<span class="math-tex" data-tex="Q_1 Q_2 \neq 0">Q₁Q₂ ≠ 0</span>) automatically support exact two-vertex virtual-photon exchange (<span class="math-tex" data-tex="h_1 = h_1' \cdot w_\gamma">h₁ = h₁'·w_γ</span>, <span class="math-tex" data-tex="w_\gamma \cdot h_2 = h_2'">w_γ·h₂ = h₂'</span>) timed by the poset delay slider <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}">Δt_decay</span>. Color-triplet outgoing quarks reflect via the <span class="math-tex" data-tex="2I">2I</span> double-cover sheet <span class="math-tex" data-tex="r^2">r²</span> relative to their live color-partner centroid, and resting Shell-0 resonances (such as <span class="math-tex" data-tex="h^0">h⁰</span>) decay into antipodal exact-inverse pairs after <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}">Δt_decay</span>.</li>
+        </ul>
+      </section>
+
+      <section class="drawer-section" id="scope-limits">
+        <h2>5. Scope &amp; Current Simplifications</h2>
+        <ul class="drawer-list">
+          <li><strong>Probabilities vs. Complex Amplitudes:</strong> To stay real-time in the browser, the arena evolves non-negative voxel probabilities <span class="math-tex" data-tex="\rho(\mathbf{x}, t) \ge 0">ρ(x, t) ≥ 0</span> rather than complex path-integral amplitudes in <span class="math-tex" data-tex="\mathbb{C}[G_\star]">ℂ[G★]</span>. Consequently, constructive/destructive quantum interference phases (e.g., repulsive vs. attractive force sign) and quantitative partial decay widths / branching ratios are not computed inside the browser engine.</li>
+          <li><strong>Finite Catalog Horizon:</strong> Reactions are searched over the 230 cataloged states (plus any user-defined Custom <span class="math-tex" data-tex="G_\star">G★</span> Profiles). Heavier uncataloged composite resonances (such as <span class="math-tex" data-tex="\rho, \Lambda, D^0, B^0">ρ, Λ, D⁰, B⁰</span>) do not appear automatically in the factorization list.</li>
+          <li><strong>Compact Shareable State (<code>?z=…</code>):</strong> Because <span class="math-tex" data-tex="230 < 255">230 &lt; 255</span>, every cataloged species still encodes in a single byte of the bit-packed Base64URL share token (reserving <code>0xFF</code> for inline custom <span class="math-tex" data-tex="G_\star">G★</span> profiles).</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Discrete Fundamental Physics · <span class="math-tex" data-tex="G_\star">G★</span> 4D Causal-Poset Simulator Documentation</span>
+      <span><a class="paper-link" href="index.html">Open Simulator</a> · <a class="paper-link" href="cheatsheet.html">Cheat Sheet</a> · <a class="paper-link" href="overview.html">Papers</a></span>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+    document.querySelectorAll(".math-tex").forEach((el) => {
+      const texStr = el.getAttribute("data-tex");
+      if (!texStr || typeof window.katex === "undefined") return;
+      try {
+        el.innerHTML = window.katex.renderToString(texStr, { throwOnError: false, displayMode: false });
+      } catch (_e) {
+        // Keep plain fallback text inside span
+      }
+    });
+  </script>
+</body>
+</html>
