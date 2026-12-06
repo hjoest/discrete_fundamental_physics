@@ -229,7 +229,7 @@ function encodeStateToCompactToken(opts = {}) {
     payload.push(state.speed <= 0.6 ? 0 : 2);
   }
 
-  // Bit 10: 10-bit boolean flags [interp|binning|sqrtLift|glow|help|labels|shells|trails|diamonds|play], default = 0x01D1
+  // Bit 10: 11-bit boolean flags [continuumMode|interp|binning|sqrtLift|glow|help|labels|shells|trails|diamonds|play], default = 0x01D1
   const flags =
     (state.playing ? 1 : 0) |
     (state.showDiamonds ? 2 : 0) |
@@ -240,7 +240,8 @@ function encodeStateToCompactToken(opts = {}) {
     (state.renderGlow !== false ? 64 : 0) |
     (state.renderSqrtLift !== false ? 128 : 0) |
     (state.voxelBinning !== false ? 256 : 0) |
-    (state.interpolateClouds ? 512 : 0);
+    (state.interpolateClouds ? 512 : 0) |
+    (state.simMode === "continuum" ? 1024 : 0);
   if (flags !== 0x01D1) {
     mask |= (1 << 10);
     payload.push((flags >> 8) & 0xFF, flags & 0xFF);
@@ -297,6 +298,7 @@ function decodeCompactTokenToState(token) {
   state.renderSqrtLift = true;
   state.voxelBinning = true;
   state.interpolateClouds = false;
+  state.simMode = "cayley";
   state.helpOpen = false;
   state.yaw = -0.64;
   state.pitch = 0.40;
@@ -414,6 +416,7 @@ function decodeCompactTokenToState(token) {
     state.renderSqrtLift = Boolean(flags & 128);
     state.voxelBinning = Boolean(flags & 256);
     state.interpolateClouds = Boolean(flags & 512);
+    state.simMode = (flags & 1024) ? "continuum" : "cayley";
   }
 
   if (mask & (1 << 11)) {
@@ -483,6 +486,7 @@ function syncStateToUrl() {
   params.set("sqrtLift", state.renderSqrtLift !== false ? "1" : "0");
   params.set("binning", state.voxelBinning !== false ? "1" : "0");
   params.set("interp", state.interpolateClouds ? "1" : "0");
+  params.set("mode", state.simMode === "cayley" ? "cayley" : "continuum");
   params.set("help", state.helpOpen ? "1" : "0");
   params.set("yaw", state.yaw.toFixed(2));
   params.set("pitch", state.pitch.toFixed(2));
@@ -581,6 +585,10 @@ function parseVerboseUrlParamsToState(params) {
   state.renderSqrtLift = parseBool(params.get("sqrtLift"), state.renderSqrtLift);
   state.voxelBinning = parseBool(params.get("binning"), state.voxelBinning);
   state.interpolateClouds = parseBool(params.get("interp"), state.interpolateClouds);
+  if (params.has("mode")) {
+    const m = (params.get("mode") || "").toLowerCase();
+    state.simMode = m === "cayley" ? "cayley" : "continuum";
+  }
   state.helpOpen = parseBool(params.get("help"), false);
 
   if (params.has("yaw")) {

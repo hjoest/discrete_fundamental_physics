@@ -827,43 +827,14 @@ function spDef(id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1) {
   return makeParticleSpecies({ id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1 });
 }
 
-function sliderToEnergyGeV(sp, sliderVal) {
-  const u = Math.max(0, Math.min(100, Number(sliderVal))) / 100;
-  const m0 = sp.restMassGeV;
-  const eMax = 50 * M_Z_ANCHOR_GEV;
-  if (m0 > 0) {
-    if (u <= 0.005) return m0;
-    // Map u in (0, 1] logarithmically from m_0 up to eMax so E(u) / m_0 is 100% independent of
-    return m0 * Math.pow(eMax / m0, u);
-  }
-  // Massless particle (m_0 = 0): sweep beam energy from the G_*-derived electron mass scale m_e up to eMax
-  const eMin = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
-  return eMin * Math.pow(eMax / eMin, u);
+// Optional continuum special-relativistic kinematics plugin (loaded from continuum_relativistic.js).
+// discrete_fundamental_physics.js runs completely standalone in Pure Cayley-graph (2I) mode without it.
+let CONTINUUM_RELATIVISTIC = null;
+function registerContinuumRelativisticEngine(engine) {
+  CONTINUUM_RELATIVISTIC = engine;
 }
-
-function computeBeamKinematics(sp, sliderVal) {
-  const energyGeV = sliderToEnergyGeV(sp, sliderVal);
-  const m0 = sp.restMassGeV;
-  if (m0 <= 0) {
-    // Massless gauge boson / graviton: speed is locked at v = 1.000 c regardless of beam energy!
-    return {
-      energyGeV,
-      gamma: Infinity,
-      beta: 1.0,
-      momentumGeV: energyGeV,
-      isMassless: true
-    };
-  }
-  const gamma = Math.max(1.0, energyGeV / m0);
-  const beta = gamma <= 1.000001 ? 0.0 : Math.sqrt(Math.max(0, 1.0 - 1.0 / (gamma * gamma)));
-  const momentumGeV = Math.sqrt(Math.max(0, energyGeV * energyGeV - m0 * m0));
-  return {
-    energyGeV,
-    gamma,
-    beta,
-    momentumGeV,
-    isMassless: false
-  };
+function isContinuumModeActive() {
+  return Boolean(CONTINUUM_RELATIVISTIC && typeof state !== "undefined" && state.simMode === "continuum");
 }
 
 // 230 cataloged species defined purely by (c1, c2, c3, c4) in G_* (each with a single pure G_1 conjugacy class)
@@ -1235,8 +1206,7 @@ function findExactSecondaryDecayChannels(resSpecies, resTuple) {
   } else {
     const sol = solveCayleyVertexFactorizations([{
       species: resSpecies,
-      tuple: resTuple,
-      kin: computeBeamKinematics(resSpecies, 0)
+      tuple: resTuple
     }]);
     channels = sol.isSingleParticleDecay
       ? sol.factorizations
@@ -1253,52 +1223,14 @@ function findExactSecondaryDecayChannels(resSpecies, resTuple) {
   return channels;
 }
 
-// Paper V physical Breit-Wigner total widths Gamma_X (GeV) for unstable resonances:
-const RESONANCE_WIDTH_GEV = {
-  z_boson: 2.523,
-  w_plus: 2.115,
-  w_minus: 2.115,
-  higgs_00: 0.00435,
-  heavy_higgs_A0: 185.0,
-  heavy_higgs_H0: 185.0,
-  heavy_higgs_plus: 185.0,
-  heavy_higgs_minus: 185.0,
-  quark_tR: 1.38, quark_tG: 1.38, quark_tB: 1.38,
-  antiquark_tR: 1.38, antiquark_tG: 1.38, antiquark_tB: 1.38
-};
-
-// Relativistic 4-momentum (energy-momentum) on-shell check for an outgoing ray:
+// Channel kinematic gate: pure algebraic G_* closure in Pure Cayley-graph (2I) mode;
+// delegates to continuum_relativistic.js when Continuum relativistic mode is active.
 function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
+  if (isContinuumModeActive()) {
+    return CONTINUUM_RELATIVISTIC.checkChannelKinematics(ray, sqrtSGeV, isFreePropagation);
+  }
   const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
-  if (isFreePropagation || ray.length === 0) {
-    return { isOnShell: true, reason: "ok", threshGeV };
-  }
-  if (ray.length === 1) {
-    if (ray[0].species.isUncataloged) {
-      return { isOnShell: true, reason: "ok", threshGeV };
-    }
-    const mA = threshGeV;
-    if (mA <= 0) {
-      return sqrtSGeV <= 1e-6
-        ? { isOnShell: true, reason: "ok", threshGeV: 0 }
-        : { isOnShell: false, reason: "off_shell_1body", threshGeV: 0 };
-    }
-    if (sqrtSGeV + 1e-4 < mA) {
-      return { isOnShell: false, reason: "sub_threshold", threshGeV: mA };
-    }
-    // Physical Breit-Wigner window 2 * Gamma_X, floored by the finite logarithmic energy-slider bin resolution
-    const gammaGeV = RESONANCE_WIDTH_GEV[ray[0].species.id] || 0.0;
-    const sliderBinResGeV = 0.05 * mA;
-    const poleWindowGeV = Math.max(2.0 * gammaGeV, sliderBinResGeV);
-    if (Math.abs(sqrtSGeV - mA) <= poleWindowGeV) {
-      return { isOnShell: true, reason: "resonance_pole", threshGeV: mA, gammaGeV, poleWindowGeV };
-    }
-    return { isOnShell: false, reason: "off_shell_1body", threshGeV: mA, gammaGeV, poleWindowGeV };
-  }
-  if (sqrtSGeV + 1e-4 < threshGeV) {
-    return { isOnShell: false, reason: "sub_threshold", threshGeV };
-  }
-  return { isOnShell: true, reason: "ok", threshGeV };
+  return { isOnShell: true, reason: "cayley_pure", threshGeV };
 }
 
 function solveCayleyVertexFactorizations(incomingStates) {
@@ -1622,6 +1554,8 @@ const state = {
   ],
   // null = show all Cayley solutions; { factIdx, rayIdx } = highlight single Cayley solution
   selectedBranch: null,
+  // Simulation kinematics mode: "cayley" (default: pure 2I Cayley-graph) or "continuum" (G_* vertices + conserved 4-momentum)
+  simMode: "cayley",
   showDiamonds: false,
   showTrails: false,
   showShells: false,
@@ -1702,8 +1636,32 @@ const G1_CAYLEY_KERNEL = Array.from({ length: G1.order }, (_, c1) => {
   return { transitions: list, meanDrift: [mx, my, mz], rawSpeed, unitStepScale };
 });
 
+const G1_LIGHT_RAW_SPEED = G1_CAYLEY_KERNEL[id_r].rawSpeed || 0.523;
+const G1_PURE_STEP_SCALE = STEP_DT / G1_LIGHT_RAW_SPEED;
+
+function getPureCayleyBeta(c1) {
+  const k = G1_CAYLEY_KERNEL[c1];
+  return (k && k.rawSpeed > 1e-4) ? Math.min(1.0, k.rawSpeed / G1_LIGHT_RAW_SPEED) : 0.0;
+}
+
+function getPureCayleyIncomingKinematics(sp, c1) {
+  const m0 = sp.restMassGeV || 0;
+  const beta = getPureCayleyBeta(c1);
+  const cosH = Math.abs(G1_COS_HALF[c1] || 0);
+  const gamma = cosH > 1e-6 ? (1.0 / cosH) : Infinity;
+  const energyGeV = m0 > 0 ? (Number.isFinite(gamma) ? m0 * gamma : m0) : 1.0;
+  const momentumGeV = m0 > 0 ? (energyGeV * beta) : 1.0;
+  return { energyGeV, gamma, beta, momentumGeV, isMassless: m0 <= 0, isPureCayley: true };
+}
+
+function normVec3(v, fallback = [1, 0, 0]) {
+  const n = Math.hypot(v[0], v[1], v[2]);
+  return n > 1e-8 ? [v[0] / n, v[1] / n, v[2] / n] : fallback.slice();
+}
+
 // Advance a 3D probability cloud by one discrete causal step Sigma_n -> Sigma_{n+1}
-function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72, anchorPos = null) {
+function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, maxSites = 72, anchorPos = null, customDir = null) {
+  const useContinuum = isContinuumModeActive();
   const k = G1_CAYLEY_KERNEL[c1];
   const kRest = G1_CAYLEY_KERNEL[id_z1];
   const trialityLen = (G2_IS_COLOR_TRIPLET[c2] && anchorPos) ? 3 : 0;
@@ -1711,13 +1669,21 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
   const prevTotalProb = sites.reduce((s, x) => s + x.prob, 0);
   if (prevTotalProb < 1e-8) return [];
 
-  const clampedBeta = k.rawSpeed > 1e-4 ? Math.max(0.0, Math.min(1.0, beta)) : 1.0;
-  const zitterFrac = k.rawSpeed > 1e-4 ? (1.0 - clampedBeta) : 0.0;
-  // Exact directed drift per step = beta * unitStepScale * meanDrift (speed v = beta * c),
-  const linkScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * clampedBeta) : k.unitStepScale;
-  const spreadScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.42, clampedBeta)) : k.unitStepScale;
-  const zitterScale = kRest.unitStepScale * 1.55;
-  const stepDisp = Math.max(linkScale * Math.max(0.22, k.rawSpeed), zitterFrac * zitterScale * 0.42);
+  const stepParams = useContinuum
+    ? CONTINUUM_RELATIVISTIC.computeCloudStepParams(k, kRest, beta, customDir)
+    : {
+        clampedBeta: getPureCayleyBeta(c1),
+        zitterFrac: 0.0,
+        linkScale: k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale,
+        spreadScale: k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale,
+        zitterScale: kRest.unitStepScale * 1.55,
+        stepDisp: Math.max(0.18, G1_PURE_STEP_SCALE * Math.max(0.22, k.rawSpeed)),
+        driftX: k.meanDrift[0] * (k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale),
+        driftY: k.meanDrift[1] * (k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale),
+        driftZ: k.meanDrift[2] * (k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale),
+        isPureRest: false
+      };
+  const { zitterFrac, spreadScale, zitterScale, stepDisp, driftX, driftY, driftZ, isPureRest } = stepParams;
   const useBinning = state.voxelBinning !== false;
   const effGridRes = useBinning ? Math.max(0.11, Math.min(gridRes, stepDisp * 0.65)) : 1e-4;
   const effMaxSites = useBinning ? maxSites : Math.min(360, maxSites * 5);
@@ -1760,15 +1726,12 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
 
   const zitterTrans = kRest.transitions.slice(0, 12);
   const zitterProbSum = zitterTrans.reduce((acc, t) => acc + t.prob, 0) || 1;
-  const driftX = k.meanDrift[0] * linkScale;
-  const driftY = k.meanDrift[1] * linkScale;
-  const driftZ = k.meanDrift[2] * linkScale;
 
   for (const s of sites) {
     if (s.prob < minSiteProb) continue;
 
-    // 1. Pure rest state (beta = 0): isotropic 2-step Zitterbewegung a * b = z_1 in Z(2I) (<dx> = 0
-    if (k.rawSpeed > 1e-4 && clampedBeta <= 1e-4) {
+    // 1. Pure rest state (continuum beta = 0 only): isotropic 2-step Zitterbewegung a * b = z_1 in Z(2I) (<dx> = 0)
+    if (isPureRest) {
       for (const tr of zitterTrans) {
         const p = s.prob * (tr.prob / zitterProbSum);
         if (p < minTransProb) continue;
@@ -1788,7 +1751,7 @@ function propagateCloudOneStep(sites, c1, c2 = 0, beta = 1.0, gridRes = 0.25, ma
     const az = anchorPos ? anchorPos[2] : s.pos[2];
     const rx = s.pos[0] - ax, ry = s.pos[1] - ay, rz = s.pos[2] - az;
     const rOld = Math.hypot(rx, ry, rz);
-    const movingOutward = (rx * k.meanDrift[0] + ry * k.meanDrift[1] + rz * k.meanDrift[2]) > 0;
+    const movingOutward = (rx * driftX + ry * driftY + rz * driftZ) > 0;
 
     // 2. Active spatial 2-step diamond transitions G1.mul[a][b] === c1 (and double-cover reflection (z_1
     const wPosSheet = 1.0;
@@ -1912,6 +1875,7 @@ function snapshotSlice(step, reactedProb, verts, inList, outList, halfL, subThre
       trackId: oc.trackId, originPos: oc.originPos ? oc.originPos.slice() : [halfL, halfL, halfL],
       species: oc.species, c1: oc.c1, tuple: oc.tuple, beta: oc.beta,
       isOnShell: oc.isOnShell, isCollapsedBranch: oc.isCollapsedBranch,
+      isSecondaryDaughter: Boolean(oc.isSecondaryDaughter),
       sites: cloneSites(oc.sites), stats: computeCloudStats(oc.sites)
     }))
   };
@@ -2245,19 +2209,24 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
   COLLISION_T = targetCollisionSteps * STEP_DT;
 
   // 1. Seed initial localized 1-step G_1 probability clouds on Sigma_0 (t = 0)
+  const useContinuum = isContinuumModeActive();
+  const kRestG1 = G1_CAYLEY_KERNEL[id_z1];
   const activeIn = incomingStates.map((st, idx) => {
     const effC1 = st.c1;
     const k = G1_CAYLEY_KERNEL[effC1];
-    const beta = st.kinematics ? st.kinematics.beta : 1.0;
-    const isSlowIn = k.rawSpeed > 1e-4 && beta < 0.15;
-    const seedInKernel = isSlowIn ? G1_CAYLEY_KERNEL[id_z1] : k;
-    const effScale = k.rawSpeed > 1e-4 ? (k.unitStepScale * beta) : k.unitStepScale;
-    const seedScale = isSlowIn
-      ? seedInKernel.unitStepScale * 1.55
-      : (k.rawSpeed > 1e-4 ? (k.unitStepScale * Math.max(0.35, beta)) : k.unitStepScale);
-    const launchSpan = solved.isFreePropagation
-      ? (k.unitStepScale * baseRefSteps * beta)
-      : (effScale * targetCollisionSteps);
+    const launch = useContinuum
+      ? CONTINUUM_RELATIVISTIC.computeIncomingLaunchParams(k, kRestG1, st, solved, baseRefSteps, targetCollisionSteps)
+      : {
+          beta: getPureCayleyBeta(effC1),
+          isSlowIn: false,
+          seedInKernel: k,
+          effScale: k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale,
+          seedScale: k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale,
+          launchSpan: solved.isFreePropagation
+            ? (G1_PURE_STEP_SCALE * baseRefSteps)
+            : ((k.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : k.unitStepScale) * targetCollisionSteps)
+        };
+    const { beta, isSlowIn, seedInKernel, seedScale, launchSpan } = launch;
     const hasExplicitPos = Array.isArray(st.species.customPos) && st.species.customPos.length === 3;
     const clampCoord = (v) => Math.max(0.35, Math.min(ARENA_L - 0.35, Number(v) || halfL));
     const sc = hasExplicitPos
@@ -2297,44 +2266,19 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
   let selectedBranchSubThresholdGeV = 0;
   let selectedBranchBlockInfo = null;
   if (!solved.isFreePropagation && solved.factorizations.length > 0) {
-    const mElecFloor = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
     const computeOutBetaAndWeight = (ray) => {
-      const kinCheck = checkChannelKinematics(ray, sqrtSGeV, solved.isFreePropagation);
-      const threshGeV = kinCheck.threshGeV;
-      if (!kinCheck.isOnShell) {
-        // Strictly forbidden by 4-momentum conservation (either sub-threshold or off-shell 1-body s != m^2)
-        return { outBeta: 0.0, itemBetas: ray.map(() => 0.0), kinWeight: 0.0, threshGeV, blockReason: kinCheck.reason };
+      if (useContinuum) {
+        return CONTINUUM_RELATIVISTIC.computePrimaryOutKinematics(ray, solved, sqrtSGeV);
       }
-      if (threshGeV <= 0) {
-        return { outBeta: 1.0, itemBetas: ray.map(() => 1.0), kinWeight: 1.0, threshGeV: 0, blockReason: null };
-      }
-      const rad = Math.max(0.0, 1.0 - (threshGeV * threshGeV) / (sqrtSGeV * sqrtSGeV));
-      const Q = Math.max(0.0, sqrtSGeV - threshGeV);
-      const sVal = sqrtSGeV * sqrtSGeV;
-      const eChar = Math.max(mElecFloor, sqrtSGeV / Math.max(1, ray.length));
-      const invMassWeights = ray.map(r => 1.0 / Math.max(eChar, r.species.restMassGeV || 0));
-      const invSum = invMassWeights.reduce((s, w) => s + w, 0) || 1.0;
-      const itemBetas = ray.map((r, idx) => {
-        if (G1_CAYLEY_KERNEL[r.c1].rawSpeed <= 1e-4) return 0.0;
-        const m0 = r.species.restMassGeV || 0;
-        if (m0 <= 0) return 1.0;
-        let eOut;
-        if (ray.length === 2) {
-          const mOther = ray[1 - idx].species.restMassGeV || 0;
-          eOut = Math.max(m0, (sVal + m0 * m0 - mOther * mOther) / (2.0 * sqrtSGeV));
-        } else {
-          eOut = m0 + Q * (invMassWeights[idx] / invSum);
-        }
-        const gamma = Math.max(1.0, eOut / m0);
-        return Math.sqrt(Math.max(0.0, 1.0 - 1.0 / (gamma * gamma)));
-      });
-      return { outBeta: Math.sqrt(rad), itemBetas, kinWeight: 1.0, threshGeV, blockReason: null };
+      const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
+      const itemBetas = ray.map(r => getPureCayleyBeta(r.c1));
+      return { outBeta: Math.max(...itemBetas, 0.0), itemBetas, itemDirs: ray.map(() => null), kinWeight: 1.0, threshGeV, blockReason: null };
     };
 
     if (selectedBranch) {
       const fact = solved.factorizations[selectedBranch.factIdx] || solved.factorizations[0];
       const ray = fact.rays[selectedBranch.rayIdx % fact.rays.length];
-      const { itemBetas, kinWeight, threshGeV, blockReason } = computeOutBetaAndWeight(ray);
+      const { itemBetas, itemDirs, kinWeight, threshGeV, blockReason } = computeOutBetaAndWeight(ray);
       if (kinWeight <= 0) {
         selectedBranchSubThresholdGeV = threshGeV;
         selectedBranchBlockInfo = { reason: blockReason || "sub_threshold", threshGeV };
@@ -2347,6 +2291,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
             c1: outSt.c1,
             tuple: outSt.tuple,
             beta: itemBetas[idx],
+            customDir: itemDirs[idx] || null,
             kinWeight,
             isOnShell: true,
             isCollapsedBranch: true,
@@ -2359,11 +2304,13 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
       const seenKey = new Set();
       solved.factorizations.forEach((fact) => {
         const sampleRay = fact.rays[0] || [];
-        const { itemBetas, kinWeight } = computeOutBetaAndWeight(sampleRay);
+        const { kinWeight } = computeOutBetaAndWeight(sampleRay);
         if (kinWeight <= 0) return;
         const stride = Math.max(1, Math.floor(fact.rays.length / 5));
         for (let r = 0; r < fact.rays.length; r += stride) {
-          fact.rays[r].forEach((outSt, idx) => {
+          const curRay = fact.rays[r];
+          const { itemBetas, itemDirs } = computeOutBetaAndWeight(curRay);
+          curRay.forEach((outSt, idx) => {
             const key = `${outSt.species.id}:${outSt.c1}`;
             if (seenKey.has(key)) return;
             seenKey.add(key);
@@ -2374,6 +2321,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
               c1: outSt.c1,
               tuple: outSt.tuple,
               beta: itemBetas[idx],
+              customDir: itemDirs[idx] || null,
               kinWeight,
               isOnShell: true,
               isCollapsedBranch: false,
@@ -2456,11 +2404,13 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
                 ? react
                 : (react * (oc.kinWeight / (totalKinWeight * 0.5)));
               const kOut = G1_CAYLEY_KERNEL[oc.c1];
-              const isSlowOut = kOut.rawSpeed > 1e-4 && oc.beta < 0.25;
+              const isSlowOut = useContinuum && kOut.rawSpeed > 1e-4 && oc.beta < 0.25;
               const seedKernel = isSlowOut ? G1_CAYLEY_KERNEL[id_z1] : kOut;
-              const effOutScale = kOut.rawSpeed > 1e-4
-                ? (isSlowOut ? seedKernel.unitStepScale * 1.65 : kOut.unitStepScale * Math.max(0.38, oc.beta))
-                : kOut.unitStepScale;
+              const effOutScale = !useContinuum
+                ? (kOut.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : kOut.unitStepScale)
+                : (kOut.rawSpeed > 1e-4
+                  ? (isSlowOut ? seedKernel.unitStepScale * 1.65 : kOut.unitStepScale * Math.max(0.38, oc.beta))
+                  : kOut.unitStepScale);
               const seedTrans = (kOut.rawSpeed <= 1e-4 || isSlowOut)
                 ? seedKernel.transitions.slice(0, 12)
                 : kOut.transitions.slice(0, selectedBranch ? 12 : 6);
@@ -2579,30 +2529,20 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
             const share = isUnstableResonance
               ? (decayProb / emittedDecayRays.length)
               : (decayProb / decayRay.length);
-            const m0_a = decayRay[0]?.species?.restMassGeV || 0;
-            const m0_b = decayRay[1]?.species?.restMassGeV || 0;
-            const mSumAll = decayRay.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
+            const contDecKin = useContinuum
+              ? CONTINUUM_RELATIVISTIC.computeSecondaryDecayKinematics(decayRay, oc, isUnstableResonance, mSys)
+              : null;
+
             decayRay.forEach((dSt, dIdx) => {
-              let dBeta = 1.0;
-              const mSelf = dSt.species.restMassGeV || 0;
-              if (G1_CAYLEY_KERNEL[dSt.c1].rawSpeed <= 1e-4) {
-                dBeta = 0.0;
-              } else if (mSelf > 0 && mSys > 0) {
-                if (decayRay.length === 2) {
-                  const mOther = dIdx === 0 ? m0_b : m0_a;
-                  const eSelf = (mSys * mSys + mSelf * mSelf - mOther * mOther) / (2 * mSys);
-                  dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
-                } else {
-                  const qExcess = Math.max(0, mSys - mSumAll);
-                  const eSelf = mSelf + qExcess / decayRay.length;
-                  dBeta = eSelf > mSelf ? Math.sqrt(Math.max(0, 1.0 - (mSelf / eSelf) ** 2)) : 0.0;
-                }
-              }
               const propC1 = (isShell0Resonance && oc.tuple[0] === id_z1 && decayRay.length === 2 && dIdx === 1)
                 ? G1.mul[id_z1][dSt.c1]
                 : dSt.c1;
+              const dBeta = contDecKin ? contDecKin[dIdx].beta : getPureCayleyBeta(propC1);
+              const dCustomDir = contDecKin ? contDecKin[dIdx].customDir : null;
               const kDec = G1_CAYLEY_KERNEL[propC1];
-              const effDecScale = kDec.unitStepScale * Math.max(0.38, dBeta);
+              const effDecScale = !useContinuum
+                ? (kDec.rawSpeed > 1e-4 ? G1_PURE_STEP_SCALE : kDec.unitStepScale)
+                : (kDec.unitStepScale * Math.max(0.38, dBeta));
               const decSites = seedG1Cloud(decPos, kDec.transitions.slice(0, isSuperpositionDecay ? 6 : 10), effDecScale, 0.35, 0.18, share);
               newDecayClouds.push({
                 trackId: nextOutTrackId++,
@@ -2612,6 +2552,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
                 c1: propC1,
                 tuple: dSt.tuple,
                 beta: dBeta,
+                customDir: dCustomDir,
                 kinWeight: 1.0 / emittedDecayRays.length,
                 isOnShell: true,
                 isSecondaryDaughter: isUnstableResonance,
@@ -2623,9 +2564,11 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
         }
       }
     }
-    // Merge any newly nucleated decay clouds into activeOut
+    // Merge any newly nucleated decay clouds into activeOut (keep boosted daughters with distinct lab directions separate)
     for (const dc of newDecayClouds) {
-      const existing = activeOut.find(o => o.species.id === dc.species.id && o.c1 === dc.c1 && o.sites.length > 0);
+      const existing = dc.customDir
+        ? null
+        : activeOut.find(o => !o.customDir && o.species.id === dc.species.id && o.c1 === dc.c1 && o.sites.length > 0);
       if (existing) {
         existing.sites.push(...dc.sites);
       } else {
@@ -2661,7 +2604,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
           const anchor = G2_IS_COLOR_TRIPLET[oc.tuple[1]]
             ? ((activeColorOut.length >= 2 && outColorAnchor) ? outColorAnchor : oc.originPos)
             : null;
-          oc.sites = propagateCloudOneStep(oc.sites, oc.c1, oc.tuple[1], oc.beta, outGridRes, outMaxSites, anchor);
+          oc.sites = propagateCloudOneStep(oc.sites, oc.c1, oc.tuple[1], oc.beta, outGridRes, outMaxSites, anchor, oc.customDir || null);
         }
       }
     }
@@ -3177,6 +3120,7 @@ function drawArena() {
 
 // Pure headless simulation runner (shared by index.html and minimal.html)
 function runCayleySimulation() {
+  const useContinuum = isContinuumModeActive();
   const incomingStates = [];
   for (let i = 0; i < state.particleCount; i++) {
     let sp = getSpeciesById(state.slots[i].species);
@@ -3188,39 +3132,22 @@ function runCayleySimulation() {
     state.slots[i].orbitIdx = oIdx;
     const c1 = sp.orbitG1[oIdx] ?? sp.c1;
     const tuple = [c1, sp.c2, sp.c3, sp.c4];
-    const kin = computeBeamKinematics(sp, state.slots[i].energySlider);
+    const kin = useContinuum
+      ? CONTINUUM_RELATIVISTIC.computeBeamKinematics(sp, state.slots[i].energySlider)
+      : getPureCayleyIncomingKinematics(sp, c1);
     incomingStates.push({ species: sp, c1, tuple, slotIdx: i, kinematics: kin, energySlider: state.slots[i].energySlider });
   }
 
-  // Cancellation-free invariant center-of-mass energy sqrt(s) = sqrt(sum m_i^2 + 2 sum_{i<j} (E_i E_j
-  let sInvariant = 0;
-  const inDirs = incomingStates.map(st => {
-    const v = G1_VEC[st.c1];
-    const vNorm = Math.hypot(v[0], v[1], v[2]);
-    return vNorm > 1e-6 ? [v[0] / vNorm, v[1] / vNorm, v[2] / vNorm] : [0, 0, 0];
-  });
-  for (let i = 0; i < incomingStates.length; i++) {
-    const mi = incomingStates[i].species.restMassGeV || 0;
-    const Ei = incomingStates[i].kinematics.energyGeV;
-    const pi = incomingStates[i].kinematics.momentumGeV;
-    sInvariant += mi * mi;
-    for (let j = i + 1; j < incomingStates.length; j++) {
-      const mj = incomingStates[j].species.restMassGeV || 0;
-      const Ej = incomingStates[j].kinematics.energyGeV;
-      const pj = incomingStates[j].kinematics.momentumGeV;
-      const dotDir = inDirs[i][0] * inDirs[j][0] + inDirs[i][1] * inDirs[j][1] + inDirs[i][2] * inDirs[j][2];
-      const denom = Ei * Ej + pi * pj;
-      const eeMinusPp = denom > 1e-18
-        ? Math.max(0, (mi * mi * Ej * Ej + mj * mj * Ei * Ei - mi * mi * mj * mj) / denom)
-        : 0;
-      const pairTerm = eeMinusPp + pi * pj * Math.max(0, 1.0 - dotDir);
-      sInvariant += 2.0 * pairTerm;
-    }
-  }
-  const sqrtSGeV = incomingStates.length === 1 ? incomingStates[0].kinematics.energyGeV : Math.sqrt(Math.max(0, sInvariant));
-
   const solved = solveCayleyVertexFactorizations(incomingStates);
-  solved.sqrtSGeV = sqrtSGeV;
+  if (useContinuum) {
+    const lab = CONTINUUM_RELATIVISTIC.computeLabFourMomentum(incomingStates);
+    solved.sqrtSGeV = lab.sqrtSGeV;
+    solved.labFourMomentum = lab;
+  } else {
+    solved.sqrtSGeV = incomingStates.reduce((s, st) => s + (st.kinematics.energyGeV || 0), 0);
+    solved.labFourMomentum = null;
+  }
+  const sqrtSGeV = solved.sqrtSGeV;
 
   // Detect any active on-shell unstable daughter with exact mulGStar secondary decays:
   // Shell-0 resonances in all modes, plus any unstable color-singlet daughter (K, pi, mu, tau, n, W) when a branch is selected.

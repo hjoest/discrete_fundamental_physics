@@ -48,6 +48,7 @@ function loadUrlContext() {
   for (const file of [
     "i18n_en.js",
     "discrete_fundamental_physics.js",
+    "continuum_relativistic.js",
     "presets.js",
     "url_parameter_compression.js"
   ]) {
@@ -119,6 +120,8 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.renderSqrtLift = false;
     state.voxelBinning = false;
     state.interpolateClouds = true;
+    const defaultSimMode = state.simMode;
+    state.simMode = "continuum";
     const tok = encodeStateToCompactToken();
     const expectedSlots = JSON.parse(JSON.stringify(state.slots));
     state.activePreset = "annihilation";
@@ -128,17 +131,25 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.renderSqrtLift = true;
     state.voxelBinning = true;
     state.interpolateClouds = false;
+    state.simMode = "cayley";
     const viaQuery = applyUrlQueryToState("?z=" + tok);
-    return {
+    const out = {
       ok: Boolean(viaQuery),
       preset: state.activePreset,
       slotsMatch: JSON.stringify(state.slots) === JSON.stringify(expectedSlots),
       selectedBranch: state.selectedBranch,
       defaultDiamonds,
+      defaultSimMode,
       restoredDiamonds: state.showDiamonds,
       restoredSmear: [state.renderGlow, state.renderSqrtLift, state.voxelBinning, state.interpolateClouds],
+      restoredModeCompact: state.simMode,
       rejectsGarbage: decodeCompactTokenToState("!!!invalid!!!") === null
     };
+    state.simMode = "cayley";
+    applyUrlQueryToState("?preset=annihilation&mode=continuum");
+    out.restoredModeVerbose = state.simMode;
+    state.simMode = "cayley";
+    return out;
   })()`);
 
   assert.equal(res.ok, true);
@@ -146,7 +157,10 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
   assert.equal(res.slotsMatch, true);
   assert.deepEqual(res.selectedBranch, { factIdx: 2, rayIdx: 3 });
   assert.equal(res.defaultDiamonds, false);
+  assert.equal(res.defaultSimMode, "cayley");
   assert.equal(res.restoredDiamonds, true);
   assert.deepEqual(res.restoredSmear, [false, false, false, true]);
+  assert.equal(res.restoredModeCompact, "continuum");
+  assert.equal(res.restoredModeVerbose, "continuum");
   assert.equal(res.rejectsGarbage, true);
 });

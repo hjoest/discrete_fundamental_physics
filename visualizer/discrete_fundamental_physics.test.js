@@ -43,6 +43,7 @@ function loadEngineContext() {
   for (const file of [
     "i18n_en.js",
     "discrete_fundamental_physics.js",
+    "continuum_relativistic.js",
     "presets.js"
   ]) {
     const fullPath = path.join(VIS_DIR, file);
@@ -213,6 +214,8 @@ test("Species dictionary integrity, 24-gluon color octet, and mass hierarchy", (
 // ---------------------------------------------------------------------------
 test("Relativistic 4-momentum kinematics and on-shell threshold checks", () => {
   const res = evalIn(`(() => {
+    const prevMode = state.simMode;
+    state.simMode = "continuum";
     const h0 = PARTICLE_DICTIONARY.higgs_00;
     const n0 = PARTICLE_DICTIONARY.neutron;
     const gam = PARTICLE_DICTIONARY.photon;
@@ -221,7 +224,7 @@ test("Relativistic 4-momentum kinematics and on-shell threshold checks", () => {
     const hRay = [{ species: h0 }];
     const gRay = [{ species: gam }];
     const muPair = [{ species: mu }, { species: mup }];
-    return {
+    const out = {
       poleOk: checkChannelKinematics(hRay, h0.restMassGeV, false),
       excess1Body: checkChannelKinematics(hRay, h0.restMassGeV * 1.5, false),
       sub1Body: checkChannelKinematics(hRay, h0.restMassGeV * 0.5, false),
@@ -231,6 +234,8 @@ test("Relativistic 4-momentum kinematics and on-shell threshold checks", () => {
       neutronBeta: computeBeamKinematics(n0, 0).beta,
       photonBeta: computeBeamKinematics(gam, 0).beta
     };
+    state.simMode = prevMode;
+    return out;
   })()`);
 
   assert.equal(res.poleOk.isOnShell, true);
@@ -361,6 +366,8 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) and SLAC-MIT
   // and its default inelastic electroproduction branch e- + p -> e-* + p + pi0 (pi0 -> gamma gamma)
   applyPresetToState("qcd_quark_gluon");
   const disCheck = evalIn(`(() => {
+    const prevMode = state.simMode;
+    state.simMode = "continuum";
     const p = PRESETS.qcd_quark_gluon;
     state.selectedBranch = p.defaultBranch ? { ...p.defaultBranch } : null;
     state.secondaryDecayChannel = p.defaultSecondaryDecay || "";
@@ -370,7 +377,7 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) and SLAC-MIT
       .map(f => f.rays[0].map(r => r.species.id).sort().join("+"));
     const defFact = sim.solved.factorizations[p.defaultBranch.factIdx];
     const defBranchSpecies = defFact ? defFact.rays[p.defaultBranch.rayIdx].map(r => r.species.id).sort().join("+") : "";
-    return {
+    const out = {
       eBeamGeV: sim.incomingStates[0].kinematics.energyGeV,
       pTargetBeta: sim.incomingStates[1].kinematics.beta,
       sqrtSGeV: sim.solved.sqrtSGeV,
@@ -379,6 +386,8 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) and SLAC-MIT
       secParent: sim.secondaryResInfo?.species?.id || "",
       secChannelActive: state.secondaryDecayChannel
     };
+    state.simMode = prevMode;
+    return out;
   })()`);
   assert.ok(disCheck.eBeamGeV > 14 && disCheck.eBeamGeV < 20, `SLAC beam energy should be ~16.5 GeV, got ${disCheck.eBeamGeV}`);
   assert.equal(disCheck.pTargetBeta, 0, "Proton target should be stationary (fixed target)");
@@ -424,10 +433,13 @@ test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) and SLAC-MIT
 test("Baryon confinement, neutron beta decay, non-Abelian 3-gluon, and Shell-0 Higgs decays", () => {
   applyPresetToState("baryon_confinement", null);
   const res = evalIn(`(() => {
+    const prevMode = state.simMode;
+    state.simMode = "continuum";
     // 1. Baryon confinement: d_R + d_G + u_B -> n on-shell resonance pole at default slider 36
     const simBar = runCayleySimulation();
     const nFusion = simBar.solved.factorizations.find(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "neutron");
     const nKin = checkChannelKinematics(nFusion.rays[0], simBar.solved.sqrtSGeV, false);
+    state.simMode = prevMode;
 
     // 2. Neutron beta decay: n -> e- + p + anti_nu_e
     const pBeta = PRESETS.neutron_beta_decay;
@@ -573,6 +585,8 @@ test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay 
       counts[id] = chs.length;
     }
     // Check annihilation -> H_e + H_e† at high energy with CPT-paired secondary decay
+    const prevMode = state.simMode;
+    state.simMode = "continuum";
     state.activePreset = "annihilation";
     state.particleCount = 2;
     state.slots[0] = { species: "electron", orbitIdx: 0, energySlider: 100 };
@@ -587,6 +601,7 @@ test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay 
     state.secondaryDecayChannel = "muon_R+positron";
     state.posetDecayTime = 2.0;
     const sim = runCayleySimulation();
+    state.simMode = prevMode;
     const lastSlice = sim.posetHistory[22];
     const decTracks = lastSlice.outgoing.filter(oc => oc.trackId > 2);
     const decSpecies = [...new Set(decTracks.map(oc => oc.species.id))].sort();
@@ -922,6 +937,123 @@ test("Full CPT x chirality x Shell-2 closure across leptons, neutrinos, quarks, 
     assert.equal(q.massesOk, true, `quark ${q.f}: all 24 states must share exact rest mass`);
   }
   assert.equal(res.nucleonHiggsOk, true, "Boosted nucleons and H_e_bar failed CPT/boost/mass checks");
+});
+
+test("Simulation Mode: Continuum mode conserves 4-momentum in moving pion decay; Pure Cayley mode enforces discrete 2I shell speeds", () => {
+  const res = evalIn(`(() => {
+    // 1. Continuum relativistic mode on SLAC DIS branch 14 + moving pi0 -> e-* + gamma + e+
+    const p = PRESETS.qcd_quark_gluon;
+    state.activePreset = "qcd_quark_gluon";
+    state.particleCount = p.count;
+    for (let i = 0; i < 3; i++) {
+      state.slots[i].species = p.slots[i].species;
+      state.slots[i].orbitIdx = p.slots[i].orbitIdx;
+      state.slots[i].energySlider = p.slots[i].energySlider !== undefined ? p.slots[i].energySlider : 34;
+    }
+    state.selectedBranch = { factIdx: 14, rayIdx: 0 };
+    state.secondaryDecayChannel = "electron_boosted+photon+positron";
+    state.posetDecayTime = 2.5;
+    state.simMode = "continuum";
+
+    const simCont = runCayleySimulation();
+    // Primary pion direction before decay (step 8 -> step 10)
+    const piS8 = simCont.posetHistory[8].outgoing.find(o => o.species.id === "pion_0");
+    const piS10 = simCont.posetHistory[10].outgoing.find(o => o.species.id === "pion_0");
+    const piDisp = [0, 1, 2].map(ax => piS10.stats.centroid[ax] - piS8.stats.centroid[ax]);
+    // Secondary daughters after decay (step 12 -> step 14)
+    const sec12 = simCont.posetHistory[12].outgoing.filter(o => o.isSecondaryDaughter);
+    const sec14 = simCont.posetHistory[14].outgoing.filter(o => o.isSecondaryDaughter);
+    const secDots = sec12.map(d12 => {
+      const d14 = sec14.find(x => x.trackId === d12.trackId);
+      if (!d14) return 0;
+      const disp = [0, 1, 2].map(ax => d14.stats.centroid[ax] - d12.stats.centroid[ax]);
+      return disp[0] * piDisp[0] + disp[1] * piDisp[1] + disp[2] * piDisp[2];
+    });
+    // Exact 4-momentum conservation check on solveBalancedRestMomenta + boostFourMomentum
+    const testRay = simCont.secondaryResInfo.channels.find(c => c.key === "electron_boosted+photon+positron").rays[0];
+    const mPi = PARTICLE_DICTIONARY.pion_0.restMassGeV;
+    const pBeta = [0.85, 0.25, -0.15];
+    const gP = 1 / Math.sqrt(1 - (pBeta[0] ** 2 + pBeta[1] ** 2 + pBeta[2] ** 2));
+    const boosted = solveBalancedRestMomenta(testRay, mPi).map(rm => boostFourMomentum(rm.E, rm.p, pBeta));
+    const sumE = boosted.reduce((s, b) => s + b.E, 0);
+    const sumP = [0, 1, 2].map(ax => boosted.reduce((s, b) => s + b.p[ax], 0));
+    const errE = Math.abs(sumE - gP * mPi);
+    const errP = Math.hypot(sumP[0] - gP * mPi * pBeta[0], sumP[1] - gP * mPi * pBeta[1], sumP[2] - gP * mPi * pBeta[2]);
+
+    // 2. Pure Cayley-graph (2I) mode: locked to 5 quantized 2I shell speeds, no sqrt(s) cutoff
+    state.simMode = "cayley";
+    const simCay = runCayleySimulation();
+    const cayInBetas = simCay.incomingStates.map(inc => inc.kinematics.beta);
+    const expectedShell1Beta = getPureCayleyBeta(simCay.incomingStates[0].c1);
+    const allOpenInCayley = simCay.solved.factorizations.every(f =>
+      checkChannelKinematics(f.rays[0], simCay.solved.sqrtSGeV, false).isOnShell
+    );
+
+    // Restore default mode
+    state.simMode = "cayley";
+    return {
+      piDispNorm: Math.hypot(...piDisp),
+      secCount: sec12.length,
+      allSecMoveForward: secDots.length === 3 && secDots.every(d => d > 0),
+      errE,
+      errP,
+      cayInBetas,
+      expectedShell1Beta,
+      allOpenInCayley
+    };
+  })()`);
+
+  assert.ok(res.piDispNorm > 0.2, "Primary pion must be moving before decay");
+  assert.equal(res.secCount, 3, "Expected 3 secondary daughters from pi0 -> e-* + gamma + e+");
+  assert.equal(res.allSecMoveForward, true, "All 3 boosted secondary daughters must move forward along the parent pion in continuum mode");
+  assert.ok(res.errE < 1e-8 && res.errP < 1e-8, `Expected exact 4-momentum conservation, got errE=${res.errE}, errP=${res.errP}`);
+  assert.ok(Math.abs(res.cayInBetas[0] - res.expectedShell1Beta) < 1e-9 && Math.abs(res.cayInBetas[1] - res.expectedShell1Beta) < 1e-9,
+    "Pure Cayley mode must lock both Shell-1 beams to discrete 2I shell speed regardless of energySlider");
+  assert.equal(res.allOpenInCayley, true, "Pure Cayley mode must not apply continuum sqrt(s) cutoffs");
+});
+
+test("discrete_fundamental_physics.js is strictly free of continuum SR code and runs standalone without continuum_relativistic.js", () => {
+  const src = fs.readFileSync(path.join(VIS_DIR, "discrete_fundamental_physics.js"), "utf8");
+  for (const forbidden of [
+    "function sliderToEnergyGeV",
+    "function computeBeamKinematics",
+    "const RESONANCE_WIDTH_GEV",
+    "function solveBalancedRestMomenta",
+    "function boostFourMomentum"
+  ]) {
+    assert.ok(!src.includes(forbidden), `discrete_fundamental_physics.js must not define ${forbidden}`);
+  }
+
+  // Load ONLY discrete_fundamental_physics.js (without continuum_relativistic.js) and run simulations
+  const pureCtx = vm.createContext({ console, Math });
+  for (const file of ["i18n_en.js", "discrete_fundamental_physics.js", "presets.js"]) {
+    const fullPath = path.join(VIS_DIR, file);
+    vm.runInContext(fs.readFileSync(fullPath, "utf8"), pureCtx, { filename: fullPath });
+  }
+  const standalone = vm.runInContext(`(() => {
+    const sim1 = runCayleySimulation();
+    const p = PRESETS.qcd_quark_gluon;
+    state.activePreset = "qcd_quark_gluon";
+    state.particleCount = p.count;
+    state.selectedBranch = p.defaultBranch ? { ...p.defaultBranch } : null;
+    for (let i = 0; i < 3; i++) {
+      state.slots[i].species = p.slots[i].species;
+      state.slots[i].orbitIdx = p.slots[i].orbitIdx;
+    }
+    const sim2 = runCayleySimulation();
+    return {
+      mode: state.simMode,
+      continuumLoaded: isContinuumModeActive(),
+      sim1Slices: sim1.posetHistory.length,
+      sim2Slices: sim2.posetHistory.length,
+      sim2Facts: sim2.solved.factorizations.length
+    };
+  })()`, pureCtx);
+
+  assert.equal(standalone.mode, "cayley");
+  assert.equal(standalone.continuumLoaded, false);
+  assert.ok(standalone.sim1Slices > 10 && standalone.sim2Slices > 10);
+  assert.equal(standalone.sim2Facts, 20);
 });
 
 // ---------------------------------------------------------------------------
