@@ -275,6 +275,18 @@
             <span>Continuum relativistic</span>
             <span class="smear-sub">conserved 4-p</span>
           </label>
+          <label class="smear-opt" title="Multi-site coherent superposition on the 2I Cartan-diamond poset: exact unitary quantum walk U = S(I ⊗ C) built strictly from G1_CAYLEY_KERNEL[c1] (zero Dirac PDE, zero Voronoi, zero QFT); reduces to Cayley-graph (2I) mode as σ₀ → 0">
+            <input type="radio" name="sim-mode" id="rad-mode-wavepacket" value="wavepacket" />
+            <span>Coherent Cartan-diamond walk</span>
+            <span class="smear-sub">unitary <span class="math-tex" data-tex="\ell^2(P)">ℓ²(P)</span></span>
+          </label>
+        </div>
+        <div id="wp-controls-row" style="display:none;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+          <div class="slot-energy-top" style="margin-bottom:4px">
+            <span id="wp-sigma-label"></span>
+            <span style="font-family:var(--font-mono);font-size:0.63rem;color:var(--text-2)" id="wp-poset-meta">2I Cartan-diamond walk</span>
+          </div>
+          <input type="range" class="slot-energy-slider" id="wp-sigma-slider" min="0.0" max="3.0" step="0.1" value="1.2" aria-label="Initial coherent superposition width sigma_0" />
         </div>
       </div>
 
@@ -925,6 +937,7 @@
   <script src="i18n_en.js"></script>
   <script src="discrete_fundamental_physics.js"></script>
   <script src="continuum_relativistic.js"></script>
+  <script src="wavepacket_propagation.js"></script>
   <script src="presets.js"></script>
   <script src="url_parameter_compression.js"></script>
   <script>
@@ -1077,7 +1090,10 @@
         document.getElementById("btn-toggle-shells").classList.toggle("active", state.showShells);
         document.getElementById("btn-toggle-labels").classList.toggle("active", state.showLabels);
         document.getElementById("rad-mode-cayley").checked = state.simMode === "cayley";
-        document.getElementById("rad-mode-continuum").checked = state.simMode !== "cayley";
+        document.getElementById("rad-mode-continuum").checked = state.simMode === "continuum";
+        document.getElementById("rad-mode-wavepacket").checked = state.simMode === "wavepacket";
+        const wpSigSlider = document.getElementById("wp-sigma-slider");
+        if (wpSigSlider) wpSigSlider.value = String(state.wpSigma ?? 1.6);
         document.getElementById("chk-render-glow").checked = state.renderGlow !== false;
         document.getElementById("chk-render-sqrt").checked = state.renderSqrtLift !== false;
         document.getElementById("chk-voxel-binning").checked = state.voxelBinning !== false;
@@ -1854,20 +1870,37 @@
         populateOrbitDropdown(i);
 
         const isPureCayley = state.simMode === "cayley";
+        const isWavepacket = state.simMode === "wavepacket";
         const radCay = document.getElementById("rad-mode-cayley");
         const radCon = document.getElementById("rad-mode-continuum");
+        const radWp = document.getElementById("rad-mode-wavepacket");
         if (radCay) radCay.checked = isPureCayley;
-        if (radCon) radCon.checked = !isPureCayley;
+        if (radCon) radCon.checked = state.simMode === "continuum";
+        if (radWp) radWp.checked = isWavepacket;
+        const wpRow = document.getElementById("wp-controls-row");
+        if (wpRow) wpRow.style.display = isWavepacket ? "block" : "none";
+        const wpSigLbl = document.getElementById("wp-sigma-label");
+        if (wpSigLbl && isWavepacket) {
+          wpSigLbl.innerHTML = tex(`\\text{Superposition Width } \\sigma_0 = ${(state.wpSigma ?? 1.2).toFixed(1)}\\;\\ell`);
+        }
+        const pickBranchBtn = document.getElementById("btn-pick-branch");
+        if (pickBranchBtn) pickBranchBtn.style.display = "";
+        const diamBtn = document.getElementById("btn-toggle-diamonds");
+        if (diamBtn) diamBtn.style.display = "";
+        const brModeHint = document.getElementById("branch-mode-hint");
+        if (brModeHint) {
+          brModeHint.innerHTML = tex(`G_\\star \\text{ Factorizations}`);
+        }
 
         const c1 = sp.orbitG1[state.slots[i].orbitIdx] ?? sp.c1;
         const tuple = [c1, sp.c2, sp.c3, sp.c4];
-        const kin = (!isPureCayley && typeof computeBeamKinematics === "function")
+        const kin = (state.simMode === "continuum" && typeof computeBeamKinematics === "function")
           ? computeBeamKinematics(sp, state.slots[i].energySlider)
           : getPureCayleyIncomingKinematics(sp, c1);
         const eSliderEl = document.getElementById(`slot-energy-${i}`);
         if (eSliderEl) {
-          eSliderEl.disabled = isPureCayley;
-          eSliderEl.style.opacity = isPureCayley ? "0.35" : "";
+          eSliderEl.disabled = isPureCayley || isWavepacket;
+          eSliderEl.style.opacity = (isPureCayley || isWavepacket) ? "0.35" : "";
         }
 
         const c1ClassTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
@@ -1881,10 +1914,10 @@
         const eLabel = document.getElementById(`slot-energy-label-${i}`);
         const kLabel = document.getElementById(`slot-kin-${i}`);
         if (eLabel && kLabel) {
-          if (isPureCayley) {
+          if (isPureCayley || isWavepacket) {
             const pBeta = getPureCayleyBeta(c1);
             eLabel.innerHTML = tex(`\\text{2I Shell } ${G1_SHELL[c1]}\\;(${c1ClassTex})`);
-            kLabel.innerHTML = tex(`v_{${i + 1}} = ${pBeta.toFixed(3)}\\,c\\;(\\text{pure } 2I)`);
+            kLabel.innerHTML = tex(`v_{${i + 1}} = ${pBeta.toFixed(3)}\\,c\\;(${isWavepacket ? "\\text{coherent } 2I" : "\\text{pure } 2I"})`);
           } else {
             eLabel.innerHTML = tex(`E_{${i + 1}} = ${formatEnergyTex(kin.energyGeV)}`);
             const vDisp = formatBetaSpeed(kin.beta, kin.isMassless);
@@ -1956,9 +1989,24 @@
             `K^0 = d\\bar{s}\\;(u_f v_f^{-1} u_f^{-1}) \\text{ and } \\bar{K}^0 = s\\bar{d}\\;(u_f v_f u_f^{-1}) \\text{ carry conjugate } \\Delta(27)_f \\text{ CP phases } e^{\\mp 2\\pi i/3}.\\; K_L^0 \\to \\pi^+\\pi^- \\text{ requires broken } \\Delta(27)_f \\text{ (CKM) and } \\mathbb{C}[G_\\star].`
           )}</div>`
           : "");
+      const wpDiagHtml = (state.simMode === "wavepacket" && solved.wavepacketMeta)
+        ? (() => {
+            const wm = solved.wavepacketMeta;
+            const metaEl = document.getElementById("wp-poset-meta");
+            if (metaEl) metaEl.textContent = `${wm.avgDiamonds.toFixed(0)} diamonds/state · h = ${wm.cellH.toFixed(2)}`;
+            return `<div style="color:#38bdf8;margin-top:3px;font-size:0.67rem">${tex(
+              `\\ell^2(P) \\otimes \\mathcal{H}_{\\mathrm{coin}}(2I) \\text{ Unitary } U = S(I \\otimes C): ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; \\sigma_0 = ${wm.sigma0.toFixed(2)}`
+            )}</div>`;
+          })()
+        : "";
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
-        ${tex(`\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)}
+        ${state.simMode === "cayley"
+          ? tex(`\\text{Pure } 2I \\text{ Cayley Mode} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)
+          : (state.simMode === "wavepacket"
+            ? tex(`\\text{Coherent Cartan-Diamond Walk} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)
+            : tex(`\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`))}
+        ${wpDiagHtml}
         ${decayNoteHtml}
         ${cpCommNoteHtml}
       `;
@@ -2114,15 +2162,18 @@
         const row = document.createElement("div");
         row.className = "branch-row" + (isSelected ? " selected-branch" : "");
         if (!isOnShell && !isSelected) row.style.opacity = "0.62";
-        const kinBadgeTex = kinCheck.reason === "resonance_pole"
-          ? `\\text{On-Shell Pole }\\checkmark`
-          : (isOnShell
-            ? `\\text{On-Shell }\\checkmark`
-            : (kinCheck.reason === "off_shell_1body"
-              ? (threshGeV <= 0
-                ? `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(s > 0)`
-                : `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(\\sqrt{s} > ${formatEnergyTex(threshGeV)})`)
-              : `\\text{Sub-Threshold }(\\sqrt{s} < ${formatEnergyTex(threshGeV)})`));
+        const isWpMode = state.simMode === "wavepacket";
+        const kinBadgeTex = isWpMode
+          ? (isSelected ? `\\text{Projected }\\checkmark` : `\\text{Allowed }\\checkmark`)
+          : (kinCheck.reason === "resonance_pole"
+            ? `\\text{On-Shell Pole }\\checkmark`
+            : (isOnShell
+              ? `\\text{On-Shell }\\checkmark`
+              : (kinCheck.reason === "off_shell_1body"
+                ? (threshGeV <= 0
+                  ? `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(s > 0)`
+                  : `\\text{Excess }\\sqrt{s}\\text{ for 1-Body }(\\sqrt{s} > ${formatEnergyTex(threshGeV)})`)
+                : `\\text{Sub-Threshold }(\\sqrt{s} < ${formatEnergyTex(threshGeV)})`)));
 
         const topDiv = document.createElement("div");
         topDiv.className = "branch-top";
@@ -2143,36 +2194,36 @@
           row.appendChild(hdr);
 
           if (activeBranchExpanded) {
-            const raysList = document.createElement("div");
-            raysList.className = "branch-rays-list";
-            raysList.addEventListener("click", (e) => e.stopPropagation());
-            let activeBtn = null;
-            fact.rays.forEach((ray, rIdx) => {
-              const { prod: rProd, exact: rExact } = evalRayProd(ray);
-              const rTupleTex = ray.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "branch-ray-item" + (rIdx === activeRayIdx ? " active-ray" : "");
-              btn.setAttribute("aria-pressed", rIdx === activeRayIdx ? "true" : "false");
-              btn.innerHTML = `
-                <span class="branch-ray-idx">#${rIdx + 1}</span>
-                <span>${tex(`${rTupleTex} = ${formatGStarTupleLatex(rProd)}${rExact ? "" : " \\times"}`)}</span>
-              `;
-              btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                state.selectedBranch = { factIdx: fIdx, rayIdx: rIdx };
-                updateCayleySimulationAndUI();
+              const raysList = document.createElement("div");
+              raysList.className = "branch-rays-list";
+              raysList.addEventListener("click", (e) => e.stopPropagation());
+              let activeBtn = null;
+              fact.rays.forEach((ray, rIdx) => {
+                const { prod: rProd, exact: rExact } = evalRayProd(ray);
+                const rTupleTex = ray.map(r => formatGStarTupleLatex(r.tuple)).join(" \\cdot ");
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "branch-ray-item" + (rIdx === activeRayIdx ? " active-ray" : "");
+                btn.setAttribute("aria-pressed", rIdx === activeRayIdx ? "true" : "false");
+                btn.innerHTML = `
+                  <span class="branch-ray-idx">#${rIdx + 1}</span>
+                  <span>${tex(`${rTupleTex} = ${formatGStarTupleLatex(rProd)}${rExact ? "" : " \\times"}`)}</span>
+                `;
+                btn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  state.selectedBranch = { factIdx: fIdx, rayIdx: rIdx };
+                  updateCayleySimulationAndUI();
+                });
+                if (rIdx === activeRayIdx) activeBtn = btn;
+                raysList.appendChild(btn);
               });
-              if (rIdx === activeRayIdx) activeBtn = btn;
-              raysList.appendChild(btn);
-            });
-            row.appendChild(raysList);
-            if (activeBtn) {
-              requestAnimationFrame(() => {
-                if (activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: "nearest" });
-              });
+              row.appendChild(raysList);
+              if (activeBtn) {
+                requestAnimationFrame(() => {
+                  if (activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: "nearest" });
+                });
+              }
             }
-          }
           if (secondaryResInfo && isOnShell) {
             row.appendChild(buildSecondaryDecayPanel(secondaryResInfo));
           }
@@ -2559,12 +2610,23 @@
     document.querySelectorAll('input[name="sim-mode"]').forEach(radio => {
       radio.addEventListener("change", e => {
         if (!e.currentTarget.checked) return;
-        state.simMode = e.currentTarget.value === "cayley" ? "cayley" : "continuum";
+        const val = e.currentTarget.value;
+        state.simMode = (val === "continuum" || val === "wavepacket") ? val : "cayley";
         updateCayleySimulationAndUI();
         drawArena();
         syncStateToUrl();
       });
     });
+
+    const wpSigInput = document.getElementById("wp-sigma-slider");
+    if (wpSigInput) {
+      wpSigInput.addEventListener("input", e => {
+        state.wpSigma = Math.max(0.8, Math.min(3.5, parseFloat(e.currentTarget.value) || 1.6));
+        updateCayleySimulationAndUI();
+        drawArena();
+        syncStateToUrl();
+      });
+    }
 
     document.getElementById("chk-render-glow").addEventListener("change", e => {
       state.renderGlow = e.currentTarget.checked;

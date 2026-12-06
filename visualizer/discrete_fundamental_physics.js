@@ -827,14 +827,22 @@ function spDef(id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1) {
   return makeParticleSpecies({ id, c1, c2, c3, c4, t3L, yCharge, baryon, lepton, orbitG1 });
 }
 
-// Optional continuum special-relativistic kinematics plugin (loaded from continuum_relativistic.js).
-// discrete_fundamental_physics.js runs completely standalone in Pure Cayley-graph (2I) mode without it.
+// Optional simulation-mode plugins (loaded from continuum_relativistic.js & wavepacket_propagation.js).
+// discrete_fundamental_physics.js runs completely standalone in Pure Cayley-graph (2I) mode without either.
 let CONTINUUM_RELATIVISTIC = null;
 function registerContinuumRelativisticEngine(engine) {
   CONTINUUM_RELATIVISTIC = engine;
 }
 function isContinuumModeActive() {
   return Boolean(CONTINUUM_RELATIVISTIC && typeof state !== "undefined" && state.simMode === "continuum");
+}
+
+let WAVEPACKET_ENGINE = null;
+function registerWavepacketEngine(engine) {
+  WAVEPACKET_ENGINE = engine;
+}
+function isWavepacketModeActive() {
+  return Boolean(WAVEPACKET_ENGINE && typeof state !== "undefined" && state.simMode === "wavepacket");
 }
 
 // 230 cataloged species defined purely by (c1, c2, c3, c4) in G_* (each with a single pure G_1 conjugacy class)
@@ -1554,8 +1562,9 @@ const state = {
   ],
   // null = show all Cayley solutions; { factIdx, rayIdx } = highlight single Cayley solution
   selectedBranch: null,
-  // Simulation kinematics mode: "cayley" (default: pure 2I Cayley-graph) or "continuum" (G_* vertices + conserved 4-momentum)
+  // Simulation kinematics mode: "cayley" (default: pure 2I Cayley-graph), "continuum" (conserved 4-p), or "wavepacket" (l^2(P) coherent Cartan-diamond walk)
   simMode: "cayley",
+  wpSigma: 1.6,
   showDiamonds: false,
   showTrails: false,
   showShells: false,
@@ -3120,6 +3129,10 @@ function drawArena() {
 
 // Pure headless simulation runner (shared by index.html and minimal.html)
 function runCayleySimulation() {
+  if (isWavepacketModeActive()) {
+    currentSimulation = WAVEPACKET_ENGINE.runWavepacketSimulation();
+    return currentSimulation;
+  }
   const useContinuum = isContinuumModeActive();
   const incomingStates = [];
   for (let i = 0; i < state.particleCount; i++) {

@@ -49,6 +49,7 @@ function loadUrlContext() {
     "i18n_en.js",
     "discrete_fundamental_physics.js",
     "continuum_relativistic.js",
+    "wavepacket_propagation.js",
     "presets.js",
     "url_parameter_compression.js"
   ]) {
@@ -148,7 +149,17 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
     state.simMode = "cayley";
     applyUrlQueryToState("?preset=annihilation&mode=continuum");
     out.restoredModeVerbose = state.simMode;
+    state.simMode = "wavepacket";
+    const wpTok = encodeStateToCompactToken();
     state.simMode = "cayley";
+    applyUrlQueryToState("?z=" + wpTok);
+    out.restoredModeWavepacketCompact = state.simMode;
+    state.simMode = "cayley";
+    applyUrlQueryToState("?preset=annihilation&mode=wavepacket&wpSigma=2.2");
+    out.restoredModeWavepacketVerbose = state.simMode;
+    out.restoredWpSigma = state.wpSigma;
+    state.simMode = "cayley";
+    state.wpSigma = 1.6;
     return out;
   })()`);
 
@@ -162,5 +173,8 @@ test("Compact ?z= roundtrip preserves non-default slot species, orbits, energies
   assert.deepEqual(res.restoredSmear, [false, false, false, true]);
   assert.equal(res.restoredModeCompact, "continuum");
   assert.equal(res.restoredModeVerbose, "continuum");
+  assert.equal(res.restoredModeWavepacketCompact, "wavepacket");
+  assert.equal(res.restoredModeWavepacketVerbose, "wavepacket");
+  assert.equal(res.restoredWpSigma, 2.2);
   assert.equal(res.rejectsGarbage, true);
 });

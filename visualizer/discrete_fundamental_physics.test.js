@@ -44,6 +44,7 @@ function loadEngineContext() {
     "i18n_en.js",
     "discrete_fundamental_physics.js",
     "continuum_relativistic.js",
+    "wavepacket_propagation.js",
     "presets.js"
   ]) {
     const fullPath = path.join(VIS_DIR, file);
@@ -1019,10 +1020,14 @@ test("discrete_fundamental_physics.js is strictly free of continuum SR code and 
     "function computeBeamKinematics",
     "const RESONANCE_WIDTH_GEV",
     "function solveBalancedRestMomenta",
-    "function boostFourMomentum"
+    "function boostFourMomentum",
+    "function wpApply2IHamiltonian",
+    "function runWavepacketSimulation"
   ]) {
     assert.ok(!src.includes(forbidden), `discrete_fundamental_physics.js must not define ${forbidden}`);
   }
+  const contSrc = fs.readFileSync(path.join(VIS_DIR, "continuum_relativistic.js"), "utf8");
+  assert.ok(!contSrc.includes("wpApply2IHamiltonian"), "continuum_relativistic.js must stay strictly separated from wavepacket_propagation.js");
 
   // Load ONLY discrete_fundamental_physics.js (without continuum_relativistic.js) and run simulations
   const pureCtx = vm.createContext({ console, Math });
@@ -1054,6 +1059,111 @@ test("discrete_fundamental_physics.js is strictly free of continuum SR code and 
   assert.equal(standalone.continuumLoaded, false);
   assert.ok(standalone.sim1Slices > 10 && standalone.sim2Slices > 10);
   assert.equal(standalone.sim2Facts, 20);
+});
+
+test("Coherent Cartan-diamond walk mode uses exact unitary 2I walk U = S(I x C) with zero Dirac PDE / Voronoi", () => {
+  const res = evalIn(`(() => {
+    const prevMode = state.simMode;
+    const spP = PARTICLE_DICTIONARY.proton;
+    const c1 = spP.orbitG1[0];
+    const kern = build2ICoherentKernel(c1, 0.22);
+
+    // 1. Exact walk unitarity U^dagger U = I (||Psi(n)||^2 === 1 to <1e-12 across 10 steps, zero renormalization)
+    let stateMap = wpInitCoherent2IPacket(kern, [2.5, 3.5, 5.0], 0.55, 1.0);
+    const normOf = (m) => {
+      let s = 0;
+      for (const nd of m.values()) {
+        for (let i = 0; i < nd.amp.length; i++) s += nd.amp[i] * nd.amp[i];
+      }
+      return s;
+    };
+    const n0 = normOf(stateMap);
+    const ex0 = wpExtractCoherentCloud(kern, stateMap, 5000);
+    for (let s = 0; s < 10; s++) stateMap = wpStepUnitary2ICartans(kern, stateMap, false, 0.0, 10.0);
+    const n10 = normOf(stateMap);
+    const ex10 = wpExtractCoherentCloud(kern, stateMap, 5000);
+    const movedDist = Math.hypot(
+      ex10.stats.centroid[0] - ex0.stats.centroid[0],
+      ex10.stats.centroid[1] - ex0.stats.centroid[1],
+      ex10.stats.centroid[2] - ex0.stats.centroid[2]
+    );
+    const expectedDist = getPureCayleyBeta(c1) * STEP_DT * 10;
+
+    // 2. End-to-end SLAC-MIT DIS coherent walk with branch 14 + moving pi0 secondary decay
+    const p = PRESETS.qcd_quark_gluon;
+    state.activePreset = "qcd_quark_gluon";
+    state.particleCount = p.count;
+    for (let i = 0; i < 3; i++) {
+      state.slots[i].species = p.slots[i].species;
+      state.slots[i].orbitIdx = p.slots[i].orbitIdx;
+      state.slots[i].energySlider = p.slots[i].energySlider !== undefined ? p.slots[i].energySlider : 34;
+    }
+    state.selectedBranch = { factIdx: 14, rayIdx: 0 };
+    state.secondaryDecayChannel = "electron_boosted+photon+positron";
+    state.posetDecayTime = 2.5;
+    state.wpSigma = 1.2;
+    state.simMode = "wavepacket";
+    const sim = runCayleySimulation();
+
+    const primSlice = sim.posetHistory.find(sl => sl.outgoing.length === 3 && sl.outgoing.every(o => !o.isSecondaryDaughter));
+    const secSlice = sim.posetHistory.find(sl => sl.outgoing.some(o => o.isSecondaryDaughter));
+    const secDaughters = secSlice ? secSlice.outgoing.filter(o => o.isSecondaryDaughter) : [];
+
+    // 3. Verify lhc_pp_collider branch 2 (p + p -> p + p + h^0 -> gamma gamma) stays crisp & ballistic
+    const plhc = PRESETS.lhc_pp_collider;
+    state.activePreset = "lhc_pp_collider";
+    state.particleCount = plhc.count;
+    for (let i = 0; i < 3; i++) {
+      state.slots[i].species = plhc.slots[i].species;
+      state.slots[i].orbitIdx = plhc.slots[i].orbitIdx;
+      state.slots[i].energySlider = plhc.slots[i].energySlider !== undefined ? plhc.slots[i].energySlider : 34;
+    }
+    state.selectedBranch = { factIdx: 2, rayIdx: 0 };
+    state.secondaryDecayChannel = "photon+photon";
+    state.posetDecayTime = 5.0;
+    const simLhc = runCayleySimulation();
+    const lhcActive0 = sliceHasActiveParticles(simLhc.posetHistory[0]);
+    const lhcInProb0 = simLhc.posetHistory[0].incoming.reduce((a, c) => a + c.stats.totalProb, 0);
+    const lhcActiveSlices = simLhc.posetHistory.filter(sl => sliceHasActiveParticles(sl)).length;
+    const lhcPhotonSlices = simLhc.posetHistory.filter(sl => sl.outgoing.some(o => o.species.id === "photon"));
+    const lastPhSlice = lhcPhotonSlices[Math.min(4, lhcPhotonSlices.length - 1)];
+    const phPair = lastPhSlice ? lastPhSlice.outgoing.filter(o => o.species.id === "photon") : [];
+    const phSep = phPair.length === 2
+      ? Math.hypot(
+          phPair[0].stats.centroid[0] - phPair[1].stats.centroid[0],
+          phPair[0].stats.centroid[1] - phPair[1].stats.centroid[1],
+          phPair[0].stats.centroid[2] - phPair[1].stats.centroid[2]
+        )
+      : 0;
+
+    state.simMode = prevMode;
+    return {
+      M: kern.M,
+      unitarityErr: Math.abs(n10 - n0),
+      movedDist,
+      expectedDist,
+      rmsGrew: ex10.stats.rmsWidth > ex0.stats.rmsWidth,
+      slicesCount: sim.posetHistory.length,
+      primCount: primSlice ? primSlice.outgoing.length : 0,
+      secCount: secDaughters.length,
+      lhcActive0,
+      lhcInProb0,
+      lhcActiveSlices,
+      phSep
+    };
+  })()`);
+
+  assert.ok(res.M >= 12, `Expected >=12 exact 2I Cartan diamonds, got ${res.M}`);
+  assert.ok(res.unitarityErr < 1e-12, `Exact 2I walk U = S(I x C) must preserve ||Psi||^2 = 1 to <1e-12, err=${res.unitarityErr}`);
+  assert.ok(Math.abs(res.movedDist - res.expectedDist) < 0.35, `Walk speed must match 2I Cayley speed: moved=${res.movedDist.toFixed(2)} vs expected=${res.expectedDist.toFixed(2)}`);
+  assert.equal(res.rmsGrew, true, "Coherent 2I walk must exhibit genuine multi-site dispersion");
+  assert.ok(res.slicesCount > 10);
+  assert.equal(res.primCount, 3, "Expected 3 primary outgoing states on SLAC-MIT DIS branch 14");
+  assert.equal(res.secCount, 3, "Expected 3 secondary coherent daughters from pi0 decay");
+  assert.equal(res.lhcActive0, true, "lhc_pp_collider slice 0 must have active finite incoming superpositions");
+  assert.ok(Number.isFinite(res.lhcInProb0) && Math.abs(res.lhcInProb0 - 2.0) < 1e-3, `Expected 2 incoming unit-norm clouds, got ${res.lhcInProb0}`);
+  assert.ok(res.lhcActiveSlices >= 20, `Expected >= 20 active slices on lhc_pp_collider, got ${res.lhcActiveSlices}`);
+  assert.ok(res.phSep > 2.5, `Outgoing Higgs decay photons must separate crisply (>2.5 units), got ${res.phSep.toFixed(2)}`);
 });
 
 // ---------------------------------------------------------------------------
