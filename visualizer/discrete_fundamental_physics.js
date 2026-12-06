@@ -2543,9 +2543,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch, tChannel
               : null;
 
             decayRay.forEach((dSt, dIdx) => {
-              const propC1 = (isShell0Resonance && oc.tuple[0] === id_z1 && decayRay.length === 2 && dIdx === 1)
-                ? G1.mul[id_z1][dSt.c1]
-                : dSt.c1;
+              const propC1 = dSt.c1;
               const dBeta = contDecKin ? contDecKin[dIdx].beta : getPureCayleyBeta(propC1);
               const dCustomDir = contDecKin ? contDecKin[dIdx].customDir : null;
               const kDec = G1_CAYLEY_KERNEL[propC1];

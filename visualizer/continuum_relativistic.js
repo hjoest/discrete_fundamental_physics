@@ -343,8 +343,7 @@ function computeContinuumSecondaryDecayKinematics(decayRay, oc, isUnstableResona
       parentBetaVec = [pDir[0] * oc.beta, pDir[1] * oc.beta, pDir[2] * oc.beta];
     }
   }
-  const hasParentBoost = Math.hypot(parentBetaVec[0], parentBetaVec[1], parentBetaVec[2]) > 1e-4;
-  if (hasParentBoost && mSys > 0 && decayRay.length >= 2) {
+  if (mSys > 0 && decayRay.length >= 2) {
     return solveBalancedRestMomenta(decayRay, mSys).map(rm => {
       const b = boostFourMomentum(rm.E, rm.p, parentBetaVec);
       return { beta: b.beta, customDir: b.dir };

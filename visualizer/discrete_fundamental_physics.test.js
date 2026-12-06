@@ -606,11 +606,12 @@ test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay 
     const lastSlice = sim.posetHistory[22];
     const decTracks = lastSlice.outgoing.filter(oc => oc.trackId > 2);
     const decSpecies = [...new Set(decTracks.map(oc => oc.species.id))].sort();
-    // Verify the two daughters of H_e (muon_R and positron) fly back-to-back (dot < -0.99)
+    // Verify exact Axiom 1.3 (muon_R * positron === H_e with zero c1 overwrite) AND back-to-back continuum lab motion
     const muTrk = decTracks.find(oc => oc.species.id === "muon_R");
     const posTrk = decTracks.find(oc => oc.species.id === "positron");
-    const d1 = muTrk ? G1_CAYLEY_KERNEL[muTrk.c1].meanDrift : [0, 0, 0];
-    const d2 = posTrk ? G1_CAYLEY_KERNEL[posTrk.c1].meanDrift : [0, 0, 0];
+    const axiom13Exact = Boolean(muTrk && posTrk && eqGStar(mulGStar(muTrk.tuple, posTrk.tuple), D.higgs_01.baseTuple) && G1.mul[muTrk.c1][posTrk.c1] === id_z1);
+    const d1 = muTrk ? [muTrk.stats.centroid[0] - muTrk.originPos[0], muTrk.stats.centroid[1] - muTrk.originPos[1], muTrk.stats.centroid[2] - muTrk.originPos[2]] : [0, 0, 0];
+    const d2 = posTrk ? [posTrk.stats.centroid[0] - posTrk.originPos[0], posTrk.stats.centroid[1] - posTrk.originPos[1], posTrk.stats.centroid[2] - posTrk.originPos[2]] : [0, 0, 0];
     const dot = (d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]) / ((Math.hypot(...d1) * Math.hypot(...d2)) || 1);
     return {
       counts,
@@ -618,6 +619,7 @@ test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay 
       secSpecies: sim.secondaryResInfo ? sim.secondaryResInfo.species.id : null,
       secPartners: sim.secondaryResInfo ? sim.secondaryResInfo.partners.map(p => p.id) : [],
       decSpecies,
+      axiom13Exact,
       backToBackDot: dot
     };
   })()`);
@@ -636,7 +638,8 @@ test("All unstable Shell-0 scalars (h^0, H_e, H_e†, A^0, H^0, H^+, H^-) decay 
   assert.equal(res.secSpecies, "higgs_01");
   assert.deepEqual(res.secPartners, ["higgs_01_bar"]);
   assert.deepEqual(res.decSpecies, ["electron", "muon_R", "muon_plus_L", "positron"]);
-  assert.ok(res.backToBackDot < -0.99, `Expected back-to-back H_e daughters, got dot=${res.backToBackDot}`);
+  assert.equal(res.axiom13Exact, true, "H_e decay daughters must obey exact Axiom 1.3 (c1_a * c1_b === z_1) with zero c1 overwrite");
+  assert.ok(res.backToBackDot < -0.99, `Expected back-to-back H_e daughters in continuum mode, got dot=${res.backToBackDot}`);
 });
 
 test("Moving unstable daughters (K+/K-, pi0, mu, W+) offer exact secondary decays with CPT mirroring", () => {
