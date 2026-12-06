@@ -51,10 +51,12 @@ const PRESETS = {
   },
   qcd_quark_gluon: {
     count: 2,
+    defaultBranch: { factIdx: 14, rayIdx: 0 },
+    defaultSecondaryDecay: "photon+photon",
     slots: [
-      { species: "gluon_01", orbitIdx: 0 },
-      { species: "quark_dR", orbitIdx: 0 },
-      { species: "photon", orbitIdx: 0 }
+      { species: "electron", orbitIdx: 0, energySlider: 65 },
+      { species: "proton", orbitIdx: 11, energySlider: 0 },
+      { species: "photon", orbitIdx: 0, energySlider: 34 }
     ]
   },
   qcd_3gluon: {

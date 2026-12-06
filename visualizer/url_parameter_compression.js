@@ -497,7 +497,8 @@ function parseVerboseUrlParamsToState(params) {
     state.activePreset = presetParam;
     const preset = PRESETS[presetParam];
     state.particleCount = preset.count;
-    state.selectedBranch = null;
+    state.selectedBranch = preset.defaultBranch ? { ...preset.defaultBranch } : null;
+    state.secondaryDecayChannel = preset.defaultSecondaryDecay || "";
     for (let i = 0; i < 3; i++) {
       state.slots[i].species = preset.slots[i].species;
       state.slots[i].orbitIdx = preset.slots[i].orbitIdx;

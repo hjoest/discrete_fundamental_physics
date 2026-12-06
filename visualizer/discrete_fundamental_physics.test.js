@@ -342,19 +342,53 @@ test("All 17 presets satisfy exact Axiom 1.3 mulGStar, additive charges, and Kir
 // ---------------------------------------------------------------------------
 // 5. Key physical reaction benchmarks (QCD color triplets, baryon fusion, Higgs & beta decay)
 // ---------------------------------------------------------------------------
-test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) in exact 2-body channels", () => {
+test("QCD quark-gluon scattering spans all 3 quark colors (R, G, B) and SLAC-MIT DIS preset opens inelastic e-p channels", () => {
   const downChannels = evalIn(`(() => {
-    const p = PRESETS.qcd_quark_gluon;
-    const incoming = p.slots.slice(0, p.count).map(sl => {
-      const sp = getSpeciesById(sl.species);
-      return { species: sp, tuple: [sp.orbitG1[sl.orbitIdx], sp.c2, sp.c3, sp.c4], kin: computeBeamKinematics(sp, 34) };
-    });
+    const g = PARTICLE_DICTIONARY.gluon_01;
+    const d = PARTICLE_DICTIONARY.quark_dR;
+    const incoming = [
+      { species: g, tuple: [g.orbitG1[0], g.c2, g.c3, g.c4], kin: computeBeamKinematics(g, 34) },
+      { species: d, tuple: [d.orbitG1[0], d.c2, d.c3, d.c4], kin: computeBeamKinematics(d, 34) }
+    ];
     return solveCayleyVertexFactorizations(incoming).factorizations.map(f => f.rays[0].map(r => r.species.id));
   })()`);
 
   assert.equal(downChannels.length, 6);
   const downColors = new Set(downChannels.flat().filter(id => id.startsWith("quark_d")));
   assert.deepEqual([...downColors].sort(), ["quark_dB", "quark_dG", "quark_dR"]);
+
+  // Verify Preset 4 (qcd_quark_gluon): SLAC-MIT fixed-target DIS e-(16.5 GeV) + p(rest)
+  // and its default inelastic electroproduction branch e- + p -> e-* + p + pi0 (pi0 -> gamma gamma)
+  applyPresetToState("qcd_quark_gluon");
+  const disCheck = evalIn(`(() => {
+    const p = PRESETS.qcd_quark_gluon;
+    state.selectedBranch = p.defaultBranch ? { ...p.defaultBranch } : null;
+    state.secondaryDecayChannel = p.defaultSecondaryDecay || "";
+    const sim = runCayleySimulation();
+    const onShell = sim.solved.factorizations
+      .filter(f => checkChannelKinematics(f.rays[0], sim.solved.sqrtSGeV, sim.solved.isFreePropagation).isOnShell)
+      .map(f => f.rays[0].map(r => r.species.id).sort().join("+"));
+    const defFact = sim.solved.factorizations[p.defaultBranch.factIdx];
+    const defBranchSpecies = defFact ? defFact.rays[p.defaultBranch.rayIdx].map(r => r.species.id).sort().join("+") : "";
+    return {
+      eBeamGeV: sim.incomingStates[0].kinematics.energyGeV,
+      pTargetBeta: sim.incomingStates[1].kinematics.beta,
+      sqrtSGeV: sim.solved.sqrtSGeV,
+      onShell,
+      defBranchSpecies,
+      secParent: sim.secondaryResInfo?.species?.id || "",
+      secChannelActive: state.secondaryDecayChannel
+    };
+  })()`);
+  assert.ok(disCheck.eBeamGeV > 14 && disCheck.eBeamGeV < 20, `SLAC beam energy should be ~16.5 GeV, got ${disCheck.eBeamGeV}`);
+  assert.equal(disCheck.pTargetBeta, 0, "Proton target should be stationary (fixed target)");
+  assert.ok(disCheck.sqrtSGeV > 5.0 && disCheck.sqrtSGeV < 6.2, `Expected sqrt(s) ~ 5.6 GeV, got ${disCheck.sqrtSGeV}`);
+  assert.ok(disCheck.onShell.includes("electron+proton"), "Elastic e- + p channel must be open");
+  assert.ok(disCheck.onShell.includes("electron_boosted+pion_0+proton"), "Inelastic e- + p + pi0 DIS channel must be open");
+  assert.ok(disCheck.onShell.includes("electron_boosted+neutron+pion_plus"), "Inelastic e- + n + pi+ DIS channel must be open");
+  assert.equal(disCheck.defBranchSpecies, "electron_boosted+pion_0+proton", "Default DIS branch must be inelastic e-* + p + pi0");
+  assert.equal(disCheck.secParent, "pion_0", "Secondary decay parent must be pion_0");
+  assert.equal(disCheck.secChannelActive, "photon+photon", "Default secondary decay must be pi0 -> gamma + gamma");
 
   // Under u_C = F * d_C, F rotates the Delta(27)_c axes (0,1) <-> (1,0), so:
   // - gluon_10 + quark_uB yields 6 pure g + u_C channels spanning all 3 colors (R, G, B)

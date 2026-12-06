@@ -1509,13 +1509,13 @@
       qcd_quark_gluon: {
         num: 4,
         cat: "QCD",
-        name: "Quark–Gluon Color Scattering",
-        eq: "g(0,1) + d_R(r⁻¹t⁻¹) → g' + d_G [r·(r⁻¹t⁻¹) = t⁻¹ in G₁, color flip in G₂]",
-        history: "<strong>First observed (1968 / 1979):</strong> Pointlike quark scattering was first observed by the SLAC–MIT collaboration (Friedman, Kendall, Taylor, 1968, Stanford); gluons were directly observed in three-jet events by TASSO, MARK-J, PLUTO &amp; JADE at PETRA (1979, DESY, Hamburg).",
+        name: "Deep Inelastic Scattering (SLAC–MIT)",
+        eq: "e⁻ (16.5 GeV) + p (at rest) → e⁻' + p + π⁰ (π⁰ → γγ) / e⁻' + n + π⁺ [√s ≈ 5.6 GeV]",
+        history: "<strong>First observed (1968–1969):</strong> High-energy electrons (7–20 GeV) scattered off a stationary liquid-hydrogen proton target by the SLAC–MIT collaboration (Jerome Friedman, Henry Kendall, and Richard Taylor, Stanford), revealing Bjorken scaling and pointlike charged partons (quarks) inside the proton (1990 Nobel Prize in Physics).<br><strong>Simulator note:</strong> Defaults to the inelastic electroproduction branch <code>e⁻ + p → e⁻* + p + π⁰</code> (with <code>π⁰ → γγ</code>) rather than full superposition, since equal Cayley-ray weights do not apply <code>1/(Q²+M_W²)²</code> suppression to weak <code>ν_e</code> channels, the vertex solver caps final states at 3 bodies (omitting multi-hadron <em>X</em> / Δ-resonance fragmentation), and outgoing rays are balanced in CM orientation rather than a forward-boosted lab cone.",
         wiki: [
-          ["Gluon", "https://en.wikipedia.org/wiki/Gluon"],
-          ["Quantum chromodynamics", "https://en.wikipedia.org/wiki/Quantum_chromodynamics"],
-          ["Deep inelastic scattering", "https://en.wikipedia.org/wiki/Deep_inelastic_scattering"]
+          ["Deep inelastic scattering", "https://en.wikipedia.org/wiki/Deep_inelastic_scattering"],
+          ["Parton (particle physics)", "https://en.wikipedia.org/wiki/Parton_(particle_physics)"],
+          ["SLAC National Accelerator Laboratory", "https://en.wikipedia.org/wiki/SLAC_National_Accelerator_Laboratory"]
         ]
       },
       qcd_3gluon: {
@@ -1781,8 +1781,8 @@
       state.activePreset = presetKey;
       renderPresetTriggerButton(presetKey);
       state.particleCount = preset.count;
-      state.selectedBranch = null;
-      state.secondaryDecayChannel = "";
+      state.selectedBranch = preset.defaultBranch ? { ...preset.defaultBranch } : null;
+      state.secondaryDecayChannel = preset.defaultSecondaryDecay || "";
       for (let i = 0; i < 3; i++) {
         state.slots[i].species = preset.slots[i].species;
         state.slots[i].orbitIdx = preset.slots[i].orbitIdx;
