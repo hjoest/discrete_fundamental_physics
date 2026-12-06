@@ -23,6 +23,15 @@ SOFTWARE.
 */
 "use strict";
 
+// Bound once at startup by discrete_fundamental_physics.js (keeps import graph strictly acyclic)
+let _G1 = null, _G2 = null, _G3 = null, _G4 = null;
+function bindGStarGroups({ G1, G2, G3, G4 }) {
+  _G1 = G1;
+  _G2 = G2;
+  _G3 = G3;
+  _G4 = G4;
+}
+
 // Short-keyed English UI labels, LaTeX formatters, particle display metadata, and canvas theme.
 const T = {
   ax: ["X (L)", "Y (L)", "Z (L)"],
@@ -49,7 +58,7 @@ const T = {
   hudTex: (step, sites, diam, pct, rays) =>
     `\\text{Slice } \\Sigma_{${step}}{:}\\; ${sites}\\;\\mathbb{Z}[\\phi]^3\\text{ Cloud Sites} \\;\\cdot\\; ${diam}\\;G_1\\text{ Diamonds} \\;\\cdot\\; \\text{Overlap Reacted: } ${pct}\\% \\;(${rays}\\text{ rays})`,
   stLbl: (sym, tuple, beta, isMassless) => `${sym} ⟨x⟩ ${formatGStarTuple(tuple)} · v=${formatBetaSpeed(beta, isMassless)}c`,
-  clLbl: (sym, c1, isOnShell, beta, isMassless) => `${sym} ${T.cloud} [${formatWordOf(G1, c1)} · ${isOnShell ? `v=${formatBetaSpeed(beta, isMassless)}c` : T.off}]`
+  clLbl: (sym, c1, isOnShell, beta, isMassless) => `${sym} ${T.cloud} [${formatWordOf(_G1, c1)} · ${isOnShell ? `v=${formatBetaSpeed(beta, isMassless)}c` : T.off}]`
 };
 
 // Canvas styling palette & typography (kept separate from mathematical model)
@@ -215,7 +224,7 @@ function formatWordOf(grp, c) {
 }
 
 function formatGStarTuple(g) {
-  return `(${formatWordOf(G1, g[0])}, ${formatWordOf(G2, g[1])}, ${formatWordOf(G3, g[2])}, ${formatWordOf(G4, g[3])})`;
+  return `(${formatWordOf(_G1, g[0])}, ${formatWordOf(_G2, g[1])}, ${formatWordOf(_G3, g[2])}, ${formatWordOf(_G4, g[3])})`;
 }
 
 function fmtZ3(n) {
@@ -241,10 +250,10 @@ function hexToRgb(hex) {
 function inferActiveGensFromTuple(tuple) {
   const [c1, c2, c3, c4] = tuple;
   const gens = new Set();
-  for (const sym of (G1.words[c1] || [])) gens.add(sym % 2 === 0 ? "r" : "t");
-  for (const sym of (G2.words[c2] || [])) gens.add(sym % 2 === 0 ? "F" : "P");
-  for (const sym of (G3.words[c3] || [])) gens.add(sym % 2 === 0 ? "uf" : "vf");
-  if ((G4.words[c4] || []).length > 0) gens.add("q");
+  for (const sym of (_G1.words[c1] || [])) gens.add(sym % 2 === 0 ? "r" : "t");
+  for (const sym of (_G2.words[c2] || [])) gens.add(sym % 2 === 0 ? "F" : "P");
+  for (const sym of (_G3.words[c3] || [])) gens.add(sym % 2 === 0 ? "uf" : "vf");
+  if ((_G4.words[c4] || []).length > 0) gens.add("q");
   return [...gens];
 }
 
@@ -290,5 +299,26 @@ function formatWordLatexOf(grp, c) {
 }
 
 function formatGStarTupleLatex(g) {
-  return `\\bigl(${formatWordLatexOf(G1, g[0])},\\;${formatWordLatexOf(G2, g[1])},\\;${formatWordLatexOf(G3, g[2])},\\;${formatWordLatexOf(G4, g[3])}\\bigr)`;
+  return `\\bigl(${formatWordLatexOf(_G1, g[0])},\\;${formatWordLatexOf(_G2, g[1])},\\;${formatWordLatexOf(_G3, g[2])},\\;${formatWordLatexOf(_G4, g[3])}\\bigr)`;
 }
+
+export {
+  T,
+  TH,
+  SP_EN,
+  bindGStarGroups,
+  toUnicodeSup,
+  compressRunsOf,
+  formatWordOf,
+  formatGStarTuple,
+  fmtZ3,
+  formatBetaSpeed,
+  hexToRgb,
+  inferActiveGensFromTuple,
+  enrichSpeciesDisplay,
+  escapeLatexText,
+  fmtThirdTex,
+  formatEnergyTex,
+  formatWordLatexOf,
+  formatGStarTupleLatex
+};

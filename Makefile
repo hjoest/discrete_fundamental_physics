@@ -1,7 +1,7 @@
 LATEX_IMAGE ?= docker.io/pandoc/latex:latest
 PODMAN_RUN  := podman run --rm --userns=keep-id -e HOME=/tmp --entrypoint sh -v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE)
 
-.PHONY: all pdf paper paper2 paper3 paper4 paper5 anonymous simulation test test-js scrutiny analysis clean
+.PHONY: all pdf paper paper2 paper3 paper4 paper5 anonymous simulation test test-js serve scrutiny analysis clean
 
 all: pdf
 
@@ -119,6 +119,11 @@ test:
 
 test-js:
 	node --test visualizer/*.test.js
+
+PORT ?= 8000
+serve:
+	@echo "Serving visualizer at http://localhost:$(PORT)/index.html"
+	python3 -m http.server $(PORT) --directory visualizer
 
 scrutiny:
 	python3 run_scrutiny.py

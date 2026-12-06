@@ -166,3 +166,5 @@ const PRESETS = {
 };
 
 const PRESET_KEYS = Object.keys(PRESETS);
+
+export { PRESETS, PRESET_KEYS };

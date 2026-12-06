@@ -23,6 +23,17 @@ SOFTWARE.
 */
 "use strict";
 
+import {
+  G1_CAYLEY_KERNEL,
+  G1_VEC,
+  GSTAR_DERIVED_SCALES,
+  M_Z_ANCHOR_GEV,
+  STEP_DT,
+  normVec3,
+  registerContinuumRelativisticEngine,
+  state
+} from "./discrete_fundamental_physics.js";
+
 // ============================================================================
 // CONTINUUM RELATIVISTIC KINEMATICS PLUGIN (strictly separated from pure 2I)
 // ============================================================================
@@ -387,3 +398,17 @@ if (typeof registerContinuumRelativisticEngine === "function") {
     computeSecondaryDecayKinematics: computeContinuumSecondaryDecayKinematics
   });
 }
+
+export {
+  RESONANCE_WIDTH_GEV,
+  sliderToEnergyGeV,
+  computeBeamKinematics,
+  checkContinuumChannelKinematics,
+  computeLabFourMomentum,
+  solveBalancedRestMomenta,
+  boostFourMomentum,
+  computeContinuumCloudStepParams,
+  computeContinuumIncomingLaunchParams,
+  computeContinuumPrimaryOutKinematics,
+  computeContinuumSecondaryDecayKinematics
+};

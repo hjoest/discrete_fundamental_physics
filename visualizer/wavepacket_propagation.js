@@ -23,6 +23,31 @@ SOFTWARE.
 */
 "use strict";
 
+import {
+  ARENA_L,
+  G1_CAYLEY_KERNEL,
+  G1_COS_HALF,
+  G1_PURE_STEP_SCALE,
+  G1_SHELL,
+  G1_VEC,
+  N_CAUSAL_STEPS,
+  PARTICLE_DICTIONARY,
+  STEP_DT,
+  collectSecondaryResInfo,
+  findExactSecondaryDecayChannels,
+  findExactShell0DecayChannels,
+  getPureCayleyBeta,
+  getPureCayleyIncomingKinematics,
+  getSpeciesById,
+  matchSecondaryChannelForDaughter,
+  normVec3,
+  registerWavepacketEngine,
+  setCollisionT,
+  setLastDefaultSecondaryChannel,
+  solveCayleyVertexFactorizations,
+  state
+} from "./discrete_fundamental_physics.js";
+
 // ============================================================================
 // G_* MULTI-SITE COHERENT POSET SUPERPOSITION (2I CARTAN-DIAMOND WALK)
 // ============================================================================
@@ -377,7 +402,7 @@ function runWavepacketSimulation() {
   solved.sqrtSGeV = incomingStates.reduce((s, st) => s + st.kinematics.energyGeV, 0);
 
   const secondaryResInfo = collectSecondaryResInfo(solved, solved.sqrtSGeV, false);
-  lastDefaultSecondaryChannel = (secondaryResInfo && secondaryResInfo.channels.length > 0) ? "all" : "";
+  setLastDefaultSecondaryChannel((secondaryResInfo && secondaryResInfo.channels.length > 0) ? "all" : "");
   if (secondaryResInfo && state.secondaryDecayChannel !== "off" && state.secondaryDecayChannel !== "all") {
     const validKeys = new Set(secondaryResInfo.channels.map(c => c.key));
     if (!validKeys.has(state.secondaryDecayChannel)) state.secondaryDecayChannel = "all";
@@ -387,7 +412,7 @@ function runWavepacketSimulation() {
   const targetColSteps = solved.isSingleParticleDecay
     ? Math.max(2, Math.min(N_CAUSAL_STEPS - 2, Math.round(state.posetDecayTime / STEP_DT)))
     : Math.max(6, Math.min(14, Math.round(N_CAUSAL_STEPS * 0.22)));
-  COLLISION_T = targetColSteps * STEP_DT;
+  setCollisionT(targetColSteps * STEP_DT);
 
   const inPackets = incomingStates.map(st => {
     const kern = build2ICoherentKernel(st.c1, cellH);
@@ -653,3 +678,13 @@ if (typeof registerWavepacketEngine === "function") {
     runWavepacketSimulation
   });
 }
+
+export {
+  build2ICoherentKernel,
+  wpInitCoherent2IPacket,
+  wpInitCoherentFromOverlap,
+  wpStepUnitary2ICartans,
+  wpComputeCoherentOverlap,
+  wpExtractCoherentCloud,
+  runWavepacketSimulation
+};

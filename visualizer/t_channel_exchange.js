@@ -18,6 +18,36 @@
 
 "use strict";
 
+import {
+  ARENA_L,
+  G1,
+  G1_CAYLEY_KERNEL,
+  G1_PURE_STEP_SCALE,
+  G1_SHELL,
+  G1_VEC,
+  GSTAR_DERIVED_SCALES,
+  NON_GLUON_SPECIES_LIST,
+  N_CAUSAL_STEPS,
+  PARTICLE_DICTIONARY,
+  STEP_DT,
+  checkChannelKinematics,
+  computeCloudStats,
+  eqGStar,
+  getPureCayleyBeta,
+  id_C,
+  id_r,
+  id_t,
+  invGStar,
+  isContinuumModeActive,
+  mulGStar,
+  propagateCloudOneStep,
+  registerTChannelExchange,
+  seedG1Cloud,
+  setCollisionT,
+  snapshotSlice,
+  state
+} from "./discrete_fundamental_physics.js";
+
 function findExactTChannelExchangePlan(incomingStates, solved, selectedBranch) {
   if (incomingStates.length !== 2 || selectedBranch) return null;
   const st0 = incomingStates[0], st1 = incomingStates[1];
@@ -183,7 +213,7 @@ function evolveTChannelExchangeArena(incomingStates, _solved, tChannelPlan) {
   const { h1, h2, h1p, h2p, wGam, gamFlightC1, outSp1, outSp2, b1, b2, emitStep, flightSteps } = tChannelPlan;
   const gamSp = PARTICLE_DICTIONARY.photon;
   const absStep = emitStep + flightSteps;
-  COLLISION_T = emitStep * STEP_DT;
+  setCollisionT(emitStep * STEP_DT);
 
   const bGam = useContinuum ? 1.0 : getPureCayleyBeta(gamFlightC1);
   const b1p = useContinuum ? b1 : getPureCayleyBeta(h1p[0]);
@@ -337,3 +367,8 @@ if (typeof registerTChannelExchange === "function") {
     evolveTChannelExchangeArena
   });
 }
+
+export {
+  findExactTChannelExchangePlan,
+  evolveTChannelExchangeArena
+};

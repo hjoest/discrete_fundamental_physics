@@ -23,6 +23,19 @@ SOFTWARE.
 */
 "use strict";
 
+import {
+  T,
+  TH,
+  bindGStarGroups,
+  formatWordOf,
+  formatGStarTuple,
+  formatGStarTupleLatex,
+  formatBetaSpeed,
+  hexToRgb,
+  enrichSpeciesDisplay,
+  escapeLatexText
+} from "./i18n_en.js";
+
 // 1. PURE TODD–COXETER COSET ENUMERATION & CAYLEY TABLE ENGINE
 const PHI = (1 + Math.sqrt(5)) / 2;
 const PHI_INV = PHI - 1;
@@ -32,6 +45,21 @@ let TIME_HORIZON_FACTOR = 3.0;
 let ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
 let N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
 let COLLISION_T = 5.0;
+
+function setArenaBounds(L, ratio) {
+  if (typeof L === "number" && Number.isFinite(L)) {
+    ARENA_L = Math.max(6.0, Math.min(24.0, L));
+  }
+  if (typeof ratio === "number" && Number.isFinite(ratio)) {
+    TIME_HORIZON_FACTOR = Math.max(1.0, Math.min(10.0, ratio));
+  }
+  ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
+  N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
+}
+
+function setCollisionT(t) {
+  COLLISION_T = t;
+}
 
 function buildGroupToddCoxeter(numGens, genSyms, rels) {
   const ng = 2 * numGens;
@@ -221,6 +249,7 @@ const G3 = buildGroupToddCoxeter(2, ["u_f", "v_f"], [
 // G_4 = <q | q^3 = 1> (Order 3)
 const q_g4 = 0, qi_g4 = 1;
 const G4 = buildGroupToddCoxeter(1, ["q"], [[q_g4, q_g4, q_g4]]);
+bindGStarGroups({ G1, G2, G3, G4 });
 
 // EXACT GROUP MULTIPLICATION IN G_* = G_1 x G_2 x G_3 x G_4 (LINE 677)
 function mulGStar(a, b) {
@@ -2866,4 +2895,163 @@ function advanceArenaTime(dtSec) {
   state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, nextT));
   return state.arenaTime;
 }
+
+function setLastDefaultSecondaryChannel(val) {
+  lastDefaultSecondaryChannel = val;
+}
+
+function setCustomProfiles(list) {
+  customProfiles = Array.isArray(list) ? list : [];
+}
+
+function initArenaCanvas(el) {
+  canvas = el || (typeof document !== "undefined" ? document.getElementById("arena-canvas") : null);
+  ctx = canvas ? canvas.getContext("2d") : null;
+  return canvas;
+}
+
+export {
+  PHI,
+  PHI_INV,
+  STEP_DT,
+  ARENA_L,
+  TIME_HORIZON_FACTOR,
+  ARENA_T_MAX,
+  N_CAUSAL_STEPS,
+  COLLISION_T,
+  setArenaBounds,
+  setCollisionT,
+  buildGroupToddCoxeter,
+  G1,
+  G2,
+  G3,
+  G4,
+  mulGStar,
+  invGStar,
+  eqGStar,
+  orderGStar,
+  id_r,
+  id_t,
+  id_ti,
+  id_s,
+  id_si,
+  id_z1,
+  id_t3,
+  G1_COS_HALF,
+  G1_CLASS_NAME,
+  G1_SHELL,
+  G1_COS_HALF_PERP,
+  G1_VEC,
+  G1_VEC_PERP,
+  G1_TWO_STEP_DIAMONDS,
+  G1_ICO_STAR_PAR,
+  G1_ICO_STAR_PERP,
+  getIcosahedralQuasicrystalVertices,
+  dotCayleyG1,
+  dotCayleyG1Perp,
+  id_F,
+  id_C,
+  id_P,
+  id_Pi,
+  id_uc,
+  id_vc,
+  id_Pbar,
+  id_Pbar_C,
+  id_z2,
+  id_z2i,
+  id_TW,
+  id_F1,
+  id_F1i,
+  id_F2,
+  id_F3,
+  id_n_c2,
+  id_nbar_c2,
+  id_p_c2,
+  id_pbar_c2,
+  id_p_c2_C,
+  id_pbar_c2_C,
+  id_He_c2,
+  id_uf,
+  id_vf,
+  id_wf,
+  id_q,
+  G2_AB,
+  G2_CENTRAL_TRIALITY_LEN,
+  G2_IS_COLOR_TRIPLET,
+  G3_AB_U,
+  G3_AB_V,
+  kirchhoffCurrent,
+  M_Z_ANCHOR_GEV,
+  G2_IS_IN_HC,
+  G2_IS_UP_QUARK,
+  GSTAR_DERIVED_SCALES,
+  deriveMassGeVFromGStarTuple,
+  CHI_2I,
+  intertwiner2I,
+  deriveSpin2FromGStarTuple,
+  makeParticleSpecies,
+  registerContinuumRelativisticEngine,
+  isContinuumModeActive,
+  registerWavepacketEngine,
+  isWavepacketModeActive,
+  registerTChannelExchange,
+  isTChannelExchangeActive,
+  C2_D_R,
+  C2_D_G,
+  C2_D_B,
+  C2_U_R,
+  C2_U_G,
+  C2_U_B,
+  C3_GEN1,
+  C3_GEN2,
+  C3_GEN3,
+  C3_GEN1_INV,
+  C3_GEN2_INV,
+  C3_GEN3_INV,
+  C2_UC2,
+  C2_VC2,
+  PARTICLE_DICTIONARY,
+  ALL_SPECIES_LIST,
+  NON_GLUON_SPECIES_LIST,
+  GLUON_OCTET_BY_C2,
+  GLUON_OCTET_C2_LIST,
+  customProfiles,
+  customSpeciesMap,
+  setCustomProfiles,
+  getSpeciesById,
+  findExactTwoBodyPairs,
+  findExactShell0DecayChannels,
+  findExactSecondaryDecayChannels,
+  matchSecondaryChannelForDaughter,
+  collectSecondaryResInfo,
+  checkChannelKinematics,
+  solveCayleyVertexFactorizations,
+  state,
+  currentSimulation,
+  lastDefaultSecondaryChannel,
+  setLastDefaultSecondaryChannel,
+  G1_POS_SHEET_CLASSES,
+  G1_CAYLEY_KERNEL,
+  G1_LIGHT_RAW_SPEED,
+  G1_PURE_STEP_SCALE,
+  getPureCayleyBeta,
+  getPureCayleyIncomingKinematics,
+  normVec3,
+  propagateCloudOneStep,
+  computeCloudStats,
+  cloneSites,
+  seedG1Cloud,
+  snapshotSlice,
+  evolveCausalPosetArena,
+  sliceHasActiveParticles,
+  canvas,
+  ctx,
+  initArenaCanvas,
+  resizeCanvas,
+  project3D,
+  computeInterpolatedClouds,
+  drawArena,
+  runCayleySimulation,
+  advanceArenaTime
+};
 

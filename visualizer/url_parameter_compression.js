@@ -23,8 +23,45 @@ SOFTWARE.
 */
 "use strict";
 
+import {
+  ALL_SPECIES_LIST,
+  ARENA_L,
+  ARENA_T_MAX,
+  G1,
+  G2,
+  G3,
+  G4,
+  PARTICLE_DICTIONARY,
+  TIME_HORIZON_FACTOR,
+  advanceArenaTime,
+  canvas,
+  currentSimulation,
+  customProfiles,
+  customSpeciesMap,
+  drawArena,
+  getSpeciesById,
+  initArenaCanvas,
+  lastDefaultSecondaryChannel,
+  makeParticleSpecies,
+  resizeCanvas,
+  runCayleySimulation,
+  setArenaBounds,
+  setCustomProfiles,
+  state
+} from "./discrete_fundamental_physics.js";
+import {
+  escapeLatexText,
+  formatGStarTuple,
+  formatGStarTupleLatex,
+  inferActiveGensFromTuple
+} from "./i18n_en.js";
+import { PRESETS, PRESET_KEYS } from "./presets.js";
+
 const CUSTOM_PROFILES_STORAGE_KEY = "gstar_custom_profiles_v1";
 let isApplyingUrlState = false;
+function setIsApplyingUrlState(val) {
+  isApplyingUrlState = Boolean(val);
+}
 const SPECIES_ID_TO_IDX = new Map(ALL_SPECIES_LIST.map((sp, idx) => [sp.id, idx]));
 
 function buildCustomSpecies(prof) {
@@ -82,7 +119,7 @@ function loadCustomProfilesFromStorage() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      customProfiles = parsed.filter(p => p && typeof p.id === "string" && p.id.startsWith("custom_"));
+      setCustomProfiles(parsed.filter(p => p && typeof p.id === "string" && p.id.startsWith("custom_")));
       rebuildCustomSpeciesMap();
     }
   } catch (err) {
@@ -113,10 +150,14 @@ function bytesToBase64Url(bytes) {
 function base64UrlToBytes(str) {
   const clean = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
   const padded = clean + "=".repeat((4 - (clean.length % 4)) % 4);
-  const bin = atob(padded);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+  try {
+    const bin = atob(padded);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return new Uint8Array(0);
+  }
 }
 
 function encodeStateToCompactToken(opts = {}) {
@@ -306,8 +347,7 @@ function decodeCompactTokenToState(token) {
   state.yaw = -0.64;
   state.pitch = 0.40;
   state.zoom = 1.06;
-  ARENA_L = 10.0;
-  TIME_HORIZON_FACTOR = 3.0;
+  setArenaBounds(10.0, 3.0);
   for (let i = 0; i < 3; i++) {
     state.slots[i].species = basePreset.slots[i].species;
     state.slots[i].orbitIdx = basePreset.slots[i].orbitIdx;
@@ -376,11 +416,12 @@ function decodeCompactTokenToState(token) {
   }
 
   if (mask & (1 << 5)) {
-    ARENA_L = Math.max(6.0, Math.min(24.0, readByte()));
-    TIME_HORIZON_FACTOR = Math.max(1.0, Math.min(10.0, readByte() / 2));
+    const nextL = readByte();
+    const nextRatio = readByte() / 2;
+    setArenaBounds(nextL, nextRatio);
+  } else {
+    setArenaBounds(ARENA_L, TIME_HORIZON_FACTOR);
   }
-  ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
-  N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
 
   if (mask & (1 << 6)) {
     state.posetDecayTime = Math.max(0.5, Math.min(ARENA_T_MAX * 0.85, readByte() / 2));
@@ -542,16 +583,17 @@ function parseVerboseUrlParamsToState(params) {
     }
   }
 
+  let nextL = ARENA_L;
+  let nextRatio = TIME_HORIZON_FACTOR;
   if (params.has("L")) {
     const lVal = parseFloat(params.get("L"));
-    if (!Number.isNaN(lVal)) ARENA_L = Math.max(6.0, Math.min(24.0, lVal));
+    if (!Number.isNaN(lVal)) nextL = lVal;
   }
   if (params.has("tmaxRatio")) {
     const rVal = parseFloat(params.get("tmaxRatio"));
-    if (!Number.isNaN(rVal)) TIME_HORIZON_FACTOR = Math.max(1.0, Math.min(10.0, rVal));
+    if (!Number.isNaN(rVal)) nextRatio = rVal;
   }
-  ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
-  N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
+  setArenaBounds(nextL, nextRatio);
 
   if (params.has("tDecay")) {
     const tdVal = parseFloat(params.get("tDecay"));
@@ -710,48 +752,73 @@ function attachArenaCameraControls(canvasEl, onCameraEnd) {
 }
 
 // Auto-boot for minimal.html (full-window arena with camera drag/zoom when #preset-select is absent)
-if (typeof window !== "undefined" && typeof document !== "undefined") {
-  window.addEventListener("DOMContentLoaded", () => {
-    if (document.getElementById("preset-select")) return;
-    if (!canvas) {
-      canvas = document.getElementById("arena-canvas");
-      ctx = canvas ? canvas.getContext("2d") : null;
-      if (typeof ResizeObserver !== "undefined" && canvas) {
-        new ResizeObserver(resizeCanvas).observe(canvas);
-      }
+function bootMinimalArena() {
+  if (document.getElementById("preset-select")) return;
+  if (!canvas) {
+    const el = initArenaCanvas(document.getElementById("arena-canvas"));
+    if (typeof ResizeObserver !== "undefined" && el) {
+      new ResizeObserver(resizeCanvas).observe(el);
     }
-    loadCustomProfilesFromStorage();
-    let tInit = 0.00;
-    const res = applyUrlQueryToState(window.location.search);
-    if (res) tInit = res.tInit;
-    runCayleySimulation();
-    if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
-      const numFacts = currentSimulation.solved.factorizations.length;
-      if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
-        state.selectedBranch = null;
-        runCayleySimulation();
-      }
+  }
+  loadCustomProfilesFromStorage();
+  let tInit = 0.00;
+  const res = applyUrlQueryToState(window.location.search);
+  if (res) tInit = res.tInit;
+  runCayleySimulation();
+  if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
+    const numFacts = currentSimulation.solved.factorizations.length;
+    if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
+      state.selectedBranch = null;
+      runCayleySimulation();
     }
-    state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
-    const simLink = document.getElementById("btn-open-sim");
-    const syncSimHref = () => {
-      if (simLink) simLink.href = buildCompactShareUrl("index.html");
-    };
-    if (simLink) {
-      syncSimHref();
-      simLink.addEventListener("click", syncSimHref);
-      simLink.addEventListener("pointerenter", syncSimHref);
-    }
-    attachArenaCameraControls(canvas, syncSimHref);
-    resizeCanvas();
-    let lastTs = performance.now();
-    function minimalLoop(now) {
-      const dtSec = Math.min(0.1, (now - lastTs) / 1000);
-      lastTs = now;
-      if (state.playing) advanceArenaTime(dtSec);
-      drawArena();
-      requestAnimationFrame(minimalLoop);
-    }
+  }
+  state.arenaTime = Math.max(0, Math.min(ARENA_T_MAX, tInit));
+  const simLink = document.getElementById("btn-open-sim");
+  const syncSimHref = () => {
+    if (simLink) simLink.href = buildCompactShareUrl("index.html");
+  };
+  if (simLink) {
+    syncSimHref();
+    simLink.addEventListener("click", syncSimHref);
+    simLink.addEventListener("pointerenter", syncSimHref);
+  }
+  attachArenaCameraControls(canvas, syncSimHref);
+  resizeCanvas();
+  let lastTs = performance.now();
+  function minimalLoop(now) {
+    const dtSec = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    if (state.playing) advanceArenaTime(dtSec);
+    drawArena();
     requestAnimationFrame(minimalLoop);
-  });
+  }
+  requestAnimationFrame(minimalLoop);
 }
+
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", bootMinimalArena);
+  } else {
+    bootMinimalArena();
+  }
+}
+
+export {
+  CUSTOM_PROFILES_STORAGE_KEY,
+  isApplyingUrlState,
+  setIsApplyingUrlState,
+  SPECIES_ID_TO_IDX,
+  buildCustomSpecies,
+  rebuildCustomSpeciesMap,
+  loadCustomProfilesFromStorage,
+  saveCustomProfilesToStorage,
+  bytesToBase64Url,
+  base64UrlToBytes,
+  encodeStateToCompactToken,
+  decodeCompactTokenToState,
+  buildCompactShareUrl,
+  syncStateToUrl,
+  parseVerboseUrlParamsToState,
+  applyUrlQueryToState,
+  attachArenaCameraControls
+};

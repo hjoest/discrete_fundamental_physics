@@ -948,15 +948,91 @@
     <div class="exp-grid" id="exp-grid"></div>
   </dialog>
 
-  <script src="i18n_en.js"></script>
-  <script src="discrete_fundamental_physics.js"></script>
-  <script src="continuum_relativistic.js"></script>
-  <script src="wavepacket_propagation.js"></script>
-  <script src="t_channel_exchange.js"></script>
-  <script src="presets.js"></script>
-  <script src="url_parameter_compression.js"></script>
-  <script>
-    "use strict";
+  <script type="module">
+    import {
+      T,
+      fmtThirdTex,
+      fmtZ3,
+      formatBetaSpeed,
+      formatEnergyTex,
+      formatGStarTupleLatex,
+      formatWordLatexOf,
+      formatWordOf
+    } from "./i18n_en.js";
+    import {
+      ARENA_L,
+      ARENA_T_MAX,
+      C2_D_G,
+      C2_D_R,
+      C2_U_B,
+      C2_U_G,
+      C2_U_R,
+      G1,
+      G1_CAYLEY_KERNEL,
+      G1_CLASS_NAME,
+      G1_SHELL,
+      G2,
+      G2_IS_COLOR_TRIPLET,
+      G3,
+      G4,
+      N_CAUSAL_STEPS,
+      PARTICLE_DICTIONARY,
+      STEP_DT,
+      TIME_HORIZON_FACTOR,
+      advanceArenaTime,
+      canvas,
+      checkChannelKinematics,
+      currentSimulation,
+      customProfiles,
+      customSpeciesMap,
+      deriveMassGeVFromGStarTuple,
+      drawArena,
+      eqGStar,
+      getPureCayleyBeta,
+      getPureCayleyIncomingKinematics,
+      getSpeciesById,
+      id_C,
+      id_F,
+      id_F1,
+      id_F1i,
+      id_F2,
+      id_F3,
+      id_P,
+      id_Pbar,
+      id_n_c2,
+      id_nbar_c2,
+      id_p_c2,
+      id_pbar_c2,
+      id_q,
+      id_uc,
+      id_vc,
+      id_wf,
+      id_z2,
+      id_z2i,
+      kirchhoffCurrent,
+      mulGStar,
+      orderGStar,
+      resizeCanvas,
+      runCayleySimulation,
+      setArenaBounds,
+      setCustomProfiles,
+      sliceHasActiveParticles,
+      solveCayleyVertexFactorizations,
+      state
+    } from "./discrete_fundamental_physics.js";
+    import { computeBeamKinematics } from "./continuum_relativistic.js";
+    import "./wavepacket_propagation.js";
+    import "./t_channel_exchange.js";
+    import { PRESETS, PRESET_KEYS } from "./presets.js";
+    import {
+      applyUrlQueryToState,
+      attachArenaCameraControls,
+      buildCompactShareUrl,
+      loadCustomProfilesFromStorage,
+      saveCustomProfilesToStorage,
+      setIsApplyingUrlState,
+      syncStateToUrl
+    } from "./url_parameter_compression.js";
 
     // UI toggles: whether the active Reaction Channel tile and its Secondary Decay sub-panel are expanded
     let activeBranchExpanded = true;
@@ -1084,7 +1160,7 @@
       const decoded = applyUrlQueryToState(window.location.search);
       if (!decoded) return false;
 
-      isApplyingUrlState = true;
+      setIsApplyingUrlState(true);
       try {
         renderPresetTriggerButton(state.activePreset);
         for (let i = 0; i < 3; i++) {
@@ -1127,7 +1203,7 @@
 
         setArenaTime(decoded.tInit);
       } finally {
-        isApplyingUrlState = false;
+        setIsApplyingUrlState(false);
       }
       syncStateToUrl();
       return true;
@@ -2486,9 +2562,7 @@
     if (arenaLSlider) {
       arenaLSlider.addEventListener("input", () => {
         const oldTMax = ARENA_T_MAX;
-        ARENA_L = Math.max(6.0, Math.min(24.0, parseFloat(arenaLSlider.value) || 10.0));
-        ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
-        N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
+        setArenaBounds(parseFloat(arenaLSlider.value) || 10.0, undefined);
         updateCayleySimulationAndUI();
         setArenaTime(Math.min(ARENA_T_MAX, state.arenaTime * (ARENA_T_MAX / oldTMax)));
         syncStateToUrl();
@@ -2497,9 +2571,7 @@
 
     if (arenaTMaxRatioSlider) {
       arenaTMaxRatioSlider.addEventListener("input", () => {
-        TIME_HORIZON_FACTOR = Math.max(1.0, Math.min(10.0, parseFloat(arenaTMaxRatioSlider.value) || 3.0));
-        ARENA_T_MAX = ARENA_L * TIME_HORIZON_FACTOR;
-        N_CAUSAL_STEPS = Math.round(ARENA_T_MAX / STEP_DT);
+        setArenaBounds(undefined, parseFloat(arenaTMaxRatioSlider.value) || 3.0);
         updateCayleySimulationAndUI();
         setArenaTime(Math.min(ARENA_T_MAX, state.arenaTime));
         syncStateToUrl();
@@ -2974,7 +3046,7 @@
     }
 
     function deleteCustomProfileById(profId) {
-      customProfiles = customProfiles.filter(p => p.id !== profId);
+      setCustomProfiles(customProfiles.filter(p => p.id !== profId));
       saveCustomProfilesToStorage();
       for (let i = 0; i < 3; i++) {
         if (state.slots[i].species === profId) {
