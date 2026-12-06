@@ -376,30 +376,7 @@ function runWavepacketSimulation() {
   const solved = solveCayleyVertexFactorizations(incomingStates);
   solved.sqrtSGeV = incomingStates.reduce((s, st) => s + st.kinematics.energyGeV, 0);
 
-  let secondaryResInfo = null;
-  if (!solved.isSingleParticleDecay && solved.factorizations.length > 0) {
-    const activeFacts = state.selectedBranch && solved.factorizations[state.selectedBranch.factIdx]
-      ? [solved.factorizations[state.selectedBranch.factIdx]]
-      : solved.factorizations;
-    for (const fact of activeFacts) {
-      const sampleRay = (state.selectedBranch && fact.rays[state.selectedBranch.rayIdx]) || (fact.rays && fact.rays[0]);
-      if (!sampleRay) continue;
-      for (const r of sampleRay) {
-        const isShell0 = G1_SHELL[r.tuple[0]] === 0;
-        if ((r.species.restMassGeV || 0) <= 0 || G2_IS_COLOR_TRIPLET[r.tuple[1]]) continue;
-        if (!isShell0 && !state.selectedBranch) continue;
-        const channels = findExactSecondaryDecayChannels(r.species, r.tuple);
-        if (channels.length > 0) {
-          if (!secondaryResInfo) {
-            secondaryResInfo = { species: r.species, tuple: r.tuple, channels, partners: [], isMoving: !isShell0 };
-          } else if (r.species.id !== secondaryResInfo.species.id && !secondaryResInfo.partners.some(p => p.id === r.species.id)) {
-            secondaryResInfo.partners.push(r.species);
-          }
-        }
-      }
-      if (secondaryResInfo) break;
-    }
-  }
+  const secondaryResInfo = collectSecondaryResInfo(solved, solved.sqrtSGeV, false);
   lastDefaultSecondaryChannel = (secondaryResInfo && secondaryResInfo.channels.length > 0) ? "all" : "";
   if (secondaryResInfo && state.secondaryDecayChannel !== "off" && state.secondaryDecayChannel !== "all") {
     const validKeys = new Set(secondaryResInfo.channels.map(c => c.key));
@@ -549,7 +526,7 @@ function runWavepacketSimulation() {
     const newlyDecayed = [];
     for (const oc of activeOut) {
       if (!oc.map || oc.map.size === 0 || oc.isSecondaryDaughter) continue;
-      if ((oc.species.restMassGeV || 0) <= 0 || G2_IS_COLOR_TRIPLET[oc.tuple[1]]) continue;
+      if ((oc.species.restMassGeV || 0) <= 0) continue;
       if (state.secondaryDecayChannel === "off") continue;
       const isShell0 = G1_SHELL[oc.c1] === 0;
       if (!isShell0 && !state.selectedBranch) continue;
@@ -564,7 +541,8 @@ function runWavepacketSimulation() {
       const exParent = wpExtractCoherentCloud(oc.kern, oc.map, 16);
       if (exParent.stats.totalProb < 1e-4) continue;
 
-      const chosenChan = exactChannels.find(c => c.key === state.secondaryDecayChannel) || exactChannels[0];
+      const chosenChan = matchSecondaryChannelForDaughter(exactChannels, state.secondaryDecayChannel);
+      if (!chosenChan || !chosenChan.rays || chosenChan.rays.length === 0) continue;
       const decayRay = chosenChan.rays[0];
       if (!decayRay || decayRay.length < 2) continue;
 
@@ -661,8 +639,7 @@ function runWavepacketSimulation() {
     incomingStates,
     solved,
     posetHistory: slices,
-    secondaryResInfo,
-    tChannelPlan: null
+    secondaryResInfo
   };
 }
 

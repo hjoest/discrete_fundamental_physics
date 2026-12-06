@@ -292,6 +292,20 @@
 
       <div class="card">
         <div class="card-title">
+          <span>Scripted Exchange</span>
+          <span class="hint">Optional Plugin</span>
+        </div>
+        <div class="smear-opts">
+          <label class="smear-opt" title="Optional scripted two-vertex t-channel virtual-photon exchange (h₁'·w_γ = h₁, w_γ·h₂ = h₂') for charged fermion / co-moving pairs in Cayley or Continuum mode; off = pure local single-vertex overlap only">
+            <input type="checkbox" id="chk-tchannel-exchange" />
+            <span>Two-vertex <span class="math-tex" data-tex="t">t</span>-channel <span class="math-tex" data-tex="\gamma^*">γ*</span></span>
+            <span class="smear-sub" id="tchannel-sub-label">off = local vertex</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <span>Cloud Rendering</span>
           <span class="hint">Visual Smearing</span>
         </div>
@@ -700,7 +714,7 @@
         <ul class="drawer-list">
           <li><strong>What Is Predefined:</strong> The 17 presets specify only the <em>incoming</em> particles at <span class="math-tex" data-tex="t = 0"></span>. A finite species catalog (all 17 Standard Model elementary particles, including all 6 quarks <span class="math-tex" data-tex="u, d, c, s, t, b"></span>, all 6 leptons, and all 5 bosons, plus antiparticles, nucleons, light mesons <span class="math-tex" data-tex="\pi^\pm, \pi^0, K^\pm, K^0, \bar{K}^0"></span>, <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-2hdm" data-tip="tip-2hdm">2HDM</span> Higgs states, the <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-wimp" data-tip="tip-wimp">WIMP</span> triplet, and the graviton) assigns each particle its <span class="math-tex" data-tex="G_\star"></span> <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-coset" data-tip="tip-coset">coset</span> tuple <span class="math-tex" data-tex="(c_1, c_2, c_3, c_4)"></span> together with its <span class="math-tex" data-tex="\mathbb{R}[G_\star]"></span> Wedderburn representation charges <span class="math-tex" data-tex="(T_{3L}, Y, B, L)"></span> from Paper I.</li>
           <li><strong>Algebraic Search:</strong> The solver multiplies the incoming tuples in the Todd–Coxeter Cayley tables to obtain <span class="math-tex" data-tex="h_{\mathrm{tot}} = \prod h_{\mathrm{in}} \in G_\star"></span>, then searches 1-, 2-, and (when applicable) 3-particle combinations from the species catalog that satisfy both Axiom 1.3 (<span class="math-tex" data-tex="\prod h_{\mathrm{out}} = h_{\mathrm{tot}}"></span> across all conjugate <span class="math-tex" data-tex="G_1"></span> directional rays) and the <span class="math-tex" data-tex="\mathbb{R}[G_\star]"></span> representation-level additive charges <span class="math-tex" data-tex="\sum Q_{\mathrm{em}}^{\mathrm{out}} = \sum Q_{\mathrm{em}}^{\mathrm{in}}"></span> and <span class="math-tex" data-tex="\sum (B - L)^{\mathrm{out}} = \sum (B - L)^{\mathrm{in}}"></span>. Each match is tagged <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-on-shell" data-tip="tip-on-shell">On-Shell</span> (<span class="math-tex" data-tex="\sqrt{s} \ge \sum m_{\mathrm{out}}"></span>) or Sub-Threshold.</li>
-          <li><strong>Role of the <span class="math-tex" data-tex="[0, L]^4"></span> Arena:</strong> The arena receives these solved channels and executes the spacetime kinematics: incoming 3D probability clouds advance slice-by-slice (<span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}"></span>) via 2-step <span class="math-tex" data-tex="G_1"></span> Cayley diamonds and nucleate the on-shell outgoing clouds only where the incoming clouds physically overlap in <span class="math-tex" data-tex="[0, L]^3"></span> (or after the user-set external poset decay delay <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> for 1-particle decays and secondary resting Shell-0 resonances). Secondary events—such as confined quark turn-back, user-controlled Shell-0 resonance decays (<span class="math-tex" data-tex="h^0 \to \gamma\gamma, \tau^-\tau^+, \dots"></span>), Preset 15's two-vertex <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-t-channel" data-tip="tip-t-channel"><span class="math-tex" data-tex="t"></span>-channel</span> photon exchange (<span class="math-tex" data-tex="h_1 = h_1' \cdot w_\gamma"></span>, <span class="math-tex" data-tex="w_\gamma \cdot h_2 = h_2'"></span>), or low-energy (<span class="math-tex" data-tex="\gamma < 10"></span>) co-moving charged pairs exchanging an exact 2-step virtual photon <span class="math-tex" data-tex="w_{\gamma^*} = (r_a r_b, 1, 1, 1)"></span>—invoke the same local <span class="math-tex" data-tex="\mathrm{mul}_{G_\star}"></span> rules with zero continuum <span class="math-tex" data-tex="\mathbb{R}^3"></span> force formulas. Because this browser engine evolves non-negative probabilities <span class="math-tex" data-tex="\rho(\vec{x}, t) \ge 0"></span> rather than complex path-integral amplitudes in <span class="math-tex" data-tex="\mathbb{C}[G_\star]"></span>, repulsive vs. attractive interference phase and quantitative decay <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-branching-ratio" data-tip="tip-branching-ratio">branching ratios</span> cannot be derived here.</li>
+          <li><strong>Role of the <span class="math-tex" data-tex="[0, L]^4"></span> Arena:</strong> The arena receives these solved channels and executes the spacetime kinematics: incoming 3D probability clouds (or unitary coherent <span class="math-tex" data-tex="2I"></span> Cartan-diamond amplitudes in wavepacket mode) advance slice-by-slice (<span class="math-tex" data-tex="\Sigma_n \to \Sigma_{n+1}"></span>) via 2-step <span class="math-tex" data-tex="G_1"></span> Cayley diamonds and nucleate the outgoing clouds only where the incoming clouds physically overlap in <span class="math-tex" data-tex="[0, L]^3"></span> (or after the user-set external poset decay delay <span class="math-tex" data-tex="\Delta t_{\mathrm{decay}}"></span> for 1-particle decays and secondary unstable daughters such as <span class="math-tex" data-tex="h^0 \to \gamma\gamma, \tau^-\tau^+, b\bar{b}, \dots"></span>). Every vertex strictly preserves Axiom 1.3 (<span class="math-tex" data-tex="\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}"></span>) with zero phenomenological quark-confinement hacks, zero scripted two-vertex <span class="math-tex" data-tex="t"></span>-channel plans, and zero continuum <span class="math-tex" data-tex="\mathbb{R}^3"></span> force formulas. Because this browser engine evaluates single-vertex overlaps without a dynamical 4D <span class="math-tex" data-tex="G_2"></span> lattice-gauge link field or multi-vertex <span class="math-tex" data-tex="\mathbb{C}[G_\star]"></span> path integral, dynamical quark confinement, emergent long-range <span class="math-tex" data-tex="t"></span>-channel exchange, interference sign, and quantitative decay <span class="axiom-term" tabindex="0" role="button" aria-expanded="false" aria-describedby="tip-branching-ratio" data-tip="tip-branching-ratio">branching ratios</span> are not simulated here (see <a href="documentation.html#scope-limits" style="color:var(--accent-blue)">Documentation §6</a>).</li>
           <li><strong>Scope of the Catalog:</strong> Because the search runs over the cataloged species (and restricts the third particle in 3-body searches to <span class="math-tex" data-tex="\{h^0, W^+, Z^0, \gamma, g(1,0)\}"></span> or <span class="math-tex" data-tex="\bar{\nu}_e"></span> for <span class="math-tex" data-tex="\beta"></span>-decay to stay instantaneous in the browser), heavier uncataloged hadrons such as <span class="math-tex" data-tex="\rho, \Lambda, D^0, B^0"></span> do not appear in the factorization list.</li>
         </ul>
       </section>
@@ -938,6 +952,7 @@
   <script src="discrete_fundamental_physics.js"></script>
   <script src="continuum_relativistic.js"></script>
   <script src="wavepacket_propagation.js"></script>
+  <script src="t_channel_exchange.js"></script>
   <script src="presets.js"></script>
   <script src="url_parameter_compression.js"></script>
   <script>
@@ -1098,6 +1113,8 @@
         document.getElementById("chk-render-sqrt").checked = state.renderSqrtLift !== false;
         document.getElementById("chk-voxel-binning").checked = state.voxelBinning !== false;
         document.getElementById("chk-interp-clouds").checked = Boolean(state.interpolateClouds);
+        const chkTChan = document.getElementById("chk-tchannel-exchange");
+        if (chkTChan) chkTChan.checked = Boolean(state.enableTChannelExchange);
 
         updateCayleySimulationAndUI();
         if (state.selectedBranch && currentSimulation && currentSimulation.solved) {
@@ -1674,8 +1691,8 @@
       t_channel_moller: {
         num: 15,
         cat: "QED",
-        name: "Møller Scattering (t-Channel)",
-        eq: "e⁻(t) + e⁻(t⁻¹) → e⁻' + e⁻' via γ(r,F²,1,1) [Two-Vertex CM Exchange]",
+        name: "Møller Scattering (e⁻ + e⁻)",
+        eq: "e⁻(t) + e⁻(t⁻¹) → e⁻ + e⁻ [Local Cayley-Vertex Overlap]",
         history: "<strong>First observed (1932):</strong> Relativistic e⁻e⁻ scattering was derived by Christian Møller (1932, Copenhagen) and first tested experimentally by F. C. Champion (1932, Cavendish Lab, Cambridge); later precision-measured for parity violation by SLAC E158 (2004–2005, Stanford).",
         wiki: [
           ["Møller scattering", "https://en.wikipedia.org/wiki/M%C3%B8ller_scattering"],
@@ -1686,7 +1703,7 @@
         num: 16,
         cat: "QED",
         name: "Low-Energy Proton–Proton Scattering",
-        eq: "Slow Co-Moving p + p (1 GeV) via γ*(t_a,1,1,1) [2-Step Virtual-Photon]",
+        eq: "Co-Moving p + p (1 GeV) [Exact G_* Elastic Closure]",
         history: "<strong>First observed (1936):</strong> First quantitative proton–proton Coulomb and nuclear scattering experiments were carried out by Merle Tuve, Norman Heydenburg, and Lawrence Hafstad (1936, Carnegie Institution, Washington, D.C.) using a Van de Graaff accelerator.",
         wiki: [
           ["Rutherford scattering", "https://en.wikipedia.org/wiki/Rutherford_scattering"],
@@ -1877,6 +1894,12 @@
         if (radCay) radCay.checked = isPureCayley;
         if (radCon) radCon.checked = state.simMode === "continuum";
         if (radWp) radWp.checked = isWavepacket;
+        const chkTChanUi = document.getElementById("chk-tchannel-exchange");
+        if (chkTChanUi) chkTChanUi.checked = Boolean(state.enableTChannelExchange);
+        const tChanSub = document.getElementById("tchannel-sub-label");
+        if (tChanSub) {
+          tChanSub.textContent = isWavepacket ? "Cayley / Continuum" : (state.enableTChannelExchange ? "scripted 2-vertex" : "off = local vertex");
+        }
         const wpRow = document.getElementById("wp-controls-row");
         if (wpRow) wpRow.style.display = isWavepacket ? "block" : "none";
         const wpSigLbl = document.getElementById("wp-sigma-label");
@@ -1940,7 +1963,7 @@
             decaySlider.max = String(Math.max(1.0, tChannelPlan.maxFitEmitStep * STEP_DT));
             decaySlider.value = String(effEmitT);
           }
-          decayLabel.innerHTML = tex(`\\text{Poset }(1{\\to}2)\\text{ Photon Emission Delay } \\Delta t_{\\mathrm{emit}} = ${effEmitT.toFixed(1)}\\;\\ell_\\Lambda`);
+          decayLabel.innerHTML = tex(`\\text{Scripted }(1{\\to}2)\\text{ Photon Emission Delay } \\Delta t_{\\mathrm{emit}} = ${effEmitT.toFixed(1)}\\;\\ell_\\Lambda`);
         }
       }
 
@@ -1966,8 +1989,8 @@
           ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(`\\text{Secondary } ${secondaryResInfo.species.symbolTex} \\text{ Decay: } \\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda \\text{ is a user-chosen poset } (P, \\le_P) \\text{ delay (not from Axioms 1.1--2.1); } \\mathrm{mul}_{G_\\star} \\text{ finds ${secondaryResInfo.channels.length} exact channels (BR requires } \\mathbb{C}[G_\\star]\\text{).}`)}</div>`
           : (tChannelPlan
             ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.67rem">${tex(tChannelPlan.mode === "single_photon"
-              ? `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
-              : `\\text{Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
+              ? `\\text{Scripted Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_\\gamma,\\; w_\\gamma \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
+              : `\\text{Scripted Two-Vertex } t\\text{-Channel Exchange (}\\Delta t_{\\mathrm{emit}} = ${(tChannelPlan.emitStep * STEP_DT).toFixed(1)}\\;\\ell_\\Lambda\\text{): } h_1 = h_1' \\cdot w_{\\gamma^*},\\; w_{\\gamma^*} \\cdot h_2 = h_2',\\; h_1'\\cdot h_2' = h_1\\cdot h_2.`
             )}</div>`
             : ""));
       const g3CommId = incomingStates.length === 2
@@ -2622,6 +2645,16 @@
     if (wpSigInput) {
       wpSigInput.addEventListener("input", e => {
         state.wpSigma = Math.max(0.8, Math.min(3.5, parseFloat(e.currentTarget.value) || 1.6));
+        updateCayleySimulationAndUI();
+        drawArena();
+        syncStateToUrl();
+      });
+    }
+
+    const chkTChannelEl = document.getElementById("chk-tchannel-exchange");
+    if (chkTChannelEl) {
+      chkTChannelEl.addEventListener("change", e => {
+        state.enableTChannelExchange = e.currentTarget.checked;
         updateCayleySimulationAndUI();
         drawArena();
         syncStateToUrl();

@@ -45,6 +45,7 @@ function loadEngineContext() {
     "discrete_fundamental_physics.js",
     "continuum_relativistic.js",
     "wavepacket_propagation.js",
+    "t_channel_exchange.js",
     "presets.js"
   ]) {
     const fullPath = path.join(VIS_DIR, file);
@@ -669,14 +670,24 @@ test("Moving unstable daughters (K+/K-, pi0, mu, W+) offer exact secondary decay
     const sim = runCayleySimulation();
     const decayedTracks = sim.posetHistory.flatMap(sl => sl.outgoing.filter(oc => oc.trackId > 2));
     const decSpecies = [...new Set(decayedTracks.map(oc => oc.species.id))].sort();
+    const allChKpExact = chKp.every(c =>
+      eqGStar(c.rays[0].reduce((acc, r) => mulGStar(acc, r.tuple), [0, 0, 0, 0]), D.kaon_plus.baseTuple)
+    );
+    const allChPExact = chP.every(c =>
+      eqGStar(c.rays[0].reduce((acc, r) => mulGStar(acc, r.tuple), [0, 0, 0, 0]), D.proton.baseTuple)
+    );
     return {
       kpCount: chKp.length,
       kpHasFreeQuarks: chKp.some(c => c.rays[0].some(r => G2_IS_COLOR_TRIPLET[r.tuple[1]])),
+      allChKpExact,
       pi0HasGammaGamma: chPi0.some(c => c.key === "photon+photon"),
       muCount: chMu.length,
       wCount: chW.length,
       eCount: chE.length,
       pCount: chP.length,
+      pHasValenceQuarks: chP.some(c => c.rays[0].some(r => G2_IS_COLOR_TRIPLET[r.tuple[1]])),
+      allChPExact,
+      defaultTChannelOff: state.enableTChannelExchange === false,
       secSpecies: sim.secondaryResInfo ? sim.secondaryResInfo.species.id : null,
       secPartners: sim.secondaryResInfo ? sim.secondaryResInfo.partners.map(p => p.id) : [],
       decCount: decayedTracks.length,
@@ -685,11 +696,13 @@ test("Moving unstable daughters (K+/K-, pi0, mu, W+) offer exact secondary decay
   })()`);
 
   assert.ok(res.kpCount > 0, "K+ must have exact secondary decays");
-  assert.equal(res.kpHasFreeQuarks, false, "Color-singlet K+ must not decay into free color-triplet quarks");
+  assert.equal(res.kpHasFreeQuarks, true, "Without dynamical confinement, K+ honestly exposes exact Axiom 1.3 parton-level q qbar decays");
+  assert.equal(res.allChKpExact, true, "Every K+ decay channel must satisfy exact Axiom 1.3 mulGStar");
   assert.equal(res.pi0HasGammaGamma, true, "pi^0 must include exact gamma+gamma decay");
   assert.ok(res.muCount > 0 && res.wCount > 0);
-  assert.equal(res.eCount, 0, "Electron must remain stable");
-  assert.equal(res.pCount, 0, "Proton must remain stable");
+  assert.equal(res.eCount, 0, "Elementary electron must remain strictly stable");
+  assert.ok(res.pCount > 0 && res.pHasValenceQuarks && res.allChPExact, "Without dynamical QCD binding, proton honestly exposes exact Axiom 1.3 valence-quark dissociation");
+  assert.equal(res.defaultTChannelOff, true, "Scripted two-vertex t-channel exchange must be OFF by default");
   assert.equal(res.secSpecies, "kaon_plus");
   assert.deepEqual(res.secPartners, ["kaon_minus"]);
   assert.ok(res.decCount > 0, "K+ + K- must decay in-flight at tDecay = 2.0");
@@ -1167,6 +1180,58 @@ test("Coherent Cartan-diamond walk mode uses exact unitary 2I walk U = S(I x C) 
   assert.ok(Number.isFinite(res.lhcInProb0) && Math.abs(res.lhcInProb0 - 2.0) < 1e-3, `Expected 2 incoming unit-norm clouds, got ${res.lhcInProb0}`);
   assert.ok(res.lhcActiveSlices >= 20, `Expected >= 20 active slices on lhc_pp_collider, got ${res.lhcActiveSlices}`);
   assert.ok(res.phSep > 2.5, `Outgoing Higgs decay photons must separate crisply (>2.5 units), got ${res.phSep.toFixed(2)}`);
+});
+
+test("Optional scripted two-vertex t-channel exchange plugin is OFF by default and obeys Axiom 1.3 when switched ON", () => {
+  const res = evalIn(`(() => {
+    const prevMode = state.simMode;
+    const prevTChan = state.enableTChannelExchange;
+    const checkPreset = (key) => {
+      const p = PRESETS[key];
+      state.activePreset = key;
+      state.particleCount = p.count;
+      state.selectedBranch = null;
+      for (let i = 0; i < 3; i++) {
+        state.slots[i].species = p.slots[i].species;
+        state.slots[i].orbitIdx = p.slots[i].orbitIdx;
+        state.slots[i].energySlider = p.slots[i].energySlider !== undefined ? p.slots[i].energySlider : 34;
+      }
+      state.simMode = "cayley";
+      state.enableTChannelExchange = false;
+      const simOff = runCayleySimulation();
+
+      state.enableTChannelExchange = true;
+      const simOn = runCayleySimulation();
+      const plan = simOn.tChannelPlan;
+      const v1Exact = Boolean(plan && eqGStar(mulGStar(plan.h1p, plan.wGam), plan.h1));
+      const v2Exact = Boolean(plan && eqGStar(mulGStar(plan.wGam, plan.h2), plan.h2p));
+      const totExact = Boolean(plan && eqGStar(mulGStar(plan.h1p, plan.h2p), mulGStar(plan.h1, plan.h2)));
+      const vertCount = simOn.posetHistory.reduce((s, sl) => s + sl.overlapVertices.length, 0);
+      return {
+        offPlan: simOff.tChannelPlan,
+        onMode: plan ? plan.mode : null,
+        v1Exact,
+        v2Exact,
+        totExact,
+        vertCount
+      };
+    };
+    const moller = checkPreset("t_channel_moller");
+    const pp = checkPreset("comoving_pp_exchange");
+    state.simMode = prevMode;
+    state.enableTChannelExchange = prevTChan;
+    return { moller, pp };
+  })()`);
+
+  assert.equal(res.moller.offPlan, null, "t_channel_moller must not run scripted exchange when switched OFF");
+  assert.equal(res.moller.onMode, "single_photon", "t_channel_moller must run single_photon exchange when switched ON");
+  assert.equal(res.moller.v1Exact && res.moller.v2Exact && res.moller.totExact, true, "Møller t-channel vertices must obey exact Axiom 1.3");
+  assert.equal(res.moller.vertCount, 2, "Møller t-channel must produce 2 distinct reaction vertices");
+
+  assert.equal(res.pp.offPlan, null, "comoving_pp_exchange must not run scripted exchange when switched OFF");
+  assert.equal(res.pp.onMode, "two_step_photon", "comoving_pp_exchange must run two_step_photon exchange when switched ON");
+  assert.equal(res.pp.v1Exact && res.pp.v2Exact && res.pp.totExact, true, "Co-moving p+p t-channel vertices must obey exact Axiom 1.3");
+  assert.equal(res.pp.vertCount, 2, "Co-moving p+p t-channel must produce 2 distinct reaction vertices");
 });
 
 // ---------------------------------------------------------------------------
