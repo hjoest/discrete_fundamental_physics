@@ -3115,18 +3115,20 @@ function drawArena() {
   }
   ctx.globalAlpha = 1.0;
 
-  // Render active 3D overlap reaction vertices where incoming clouds intersect on this slice
-  for (const ov of curSlice.overlapVertices) {
-    const pv = project3D(ov.pos, W, H);
-    const flashR = 14 + 24 * Math.min(1.0, ov.reactedProb * 2.5);
-    const grad = ctx.createRadialGradient(pv.x, pv.y, 1, pv.x, pv.y, flashR);
-    grad.addColorStop(0, TH.flash[0]);
-    grad.addColorStop(0.4, TH.flash[1]);
-    grad.addColorStop(1, TH.flash[2]);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(pv.x, pv.y, flashR, 0, Math.PI * 2);
-    ctx.fill();
+  // Render active 3D overlap reaction vertex flash only when Radial glow sprites are enabled
+  if (state.renderGlow !== false) {
+    for (const ov of curSlice.overlapVertices) {
+      const pv = project3D(ov.pos, W, H);
+      const flashR = 14 + 24 * Math.min(1.0, ov.reactedProb * 2.5);
+      const grad = ctx.createRadialGradient(pv.x, pv.y, 1, pv.x, pv.y, flashR);
+      grad.addColorStop(0, TH.flash[0]);
+      grad.addColorStop(0.4, TH.flash[1]);
+      grad.addColorStop(1, TH.flash[2]);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pv.x, pv.y, flashR, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // 6. State labels positioned at emergent expectation values <x(t_n)> (or interpolated <x(t)>)
