@@ -30,6 +30,12 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{manualaxiominner}{Axiom}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand\themanualaxiominner{#1}%
+  \renewcommand\theHmanualaxiominner{recalled.#1}%
+  \manualaxiominner
+}{\endmanualaxiominner}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -53,16 +59,16 @@
 \newcommand{\Gstar}{G_\star}
 \newcommand{\ab}{\operatorname{ab}}
 
-\title{\textbf{Causal-Diamond Spin-Foam Amplitudes, Exact Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, G_\star, Z, \prec_Z)$}}
+\title{\textbf{Causal-Diamond Spin-Foam Amplitudes, Coupled Gauge--Higgs Quantum Walks, Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, G_\star, Z, \prec_Z)$}}
 \author{Holger Joest\thanks{Developed in collaboration with Gemini 4 (Google DeepMind) and independently verified by a zero-dependency Python~3 computational suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
-\date{December 3, 2026}
+\date{December 9, 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ based on the minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$), the local ordered product conservation law $\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}$ acts as a kinematic selection rule: it determines which reaction channels are algebraically permitted, but it does not assign dynamical transition amplitudes or quantitative branching ratios. In this fifth paper, we show that adjoining a single dynamical postulate---a local complex amplitude weight $w : G \to \C$ evaluated on the $2$-step causal diamonds of $Z$---promotes $(P, G, Z, \prec_Z)$ to a finite-group spin-foam path integral in which transition amplitudes and Born branching ratios are mathematically well-defined. On the formal side, we establish four theorems: (i)~the exact Peter--Weyl character expansion of the causal-diamond amplitude measure into vertex intertwiner projections (Theorem~\ref{thm:pw_intertwiner}) and the closed-form Frobenius character multiplicity $N_G(\vec{\rho}\to\vec{\sigma})$ (Theorem~\ref{thm:vertex_mult}); (ii)~exact unitarity, semigroup composition, and local fiber gauge invariance of the Cayley-Laplacian diamond transfer operator $w_\gamma(g) = \frac{1}{|G|}\sum_{\chi} d_\chi e^{-i\gamma\lambda_\chi}\chi(g)$ (Theorem~\ref{thm:unitary_diamond}); (iii)~exact $2$-vertex $s$- and $t$-channel amplitude factorization via $6j$ recoupling (Theorem~\ref{thm:two_vertex}); and (iv)~the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}), proving that because $\Sigma(216\times 3) \subset \SU(3)$ is an exact unitary $2$-design and $2I \subset \SU(2)$ is an exact unitary $5$-design, finite-group color and spin-helicity averaging of degree-$(2,2)$ tree-level squared amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2$ reproduces the continuous $\SU(3) \times \SU(2)$ Weingarten Haar integrals, Casimir invariants ($C_F = 4/3$, $T_F = 1/2$), and $e^-e^+ \to f\bar{f}$ angular quadrature ($\int_{-1}^1(1+\cos^2\theta)\,d\cos\theta = 8/3$) identically to machine precision ($< 10^{-14}$). On the physical side, we verify exact $\Gstar$ intertwiner multiplicities across all Standard Model vertices and four forbidden $B$/$L$/color-violating vertices ($N_{\Gstar} = 0$), perform exact sign-problem-free diamond path sums on $2I$ and $\Delta(27)_f$ (exhibiting non-abelian commutator CP interference $A_{\mathrm{CP}} = -0.683111$), and evaluate the resulting electroweak, top, Higgs, and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived parameters of Paper~I against PDG~2024 measurements: $Z^0$ branching ratios agree to $0.00\%\text{--}0.54\%$, $W^\pm$ hadronic branching to $0.19\%$, $\BR(t \to W^+ b) = 99.83\%$ (PDG~$99.8\%$), and SM Higgs decays reproduce all eight channels (with the $+6.0\%$ shift in $h^0 \to b\bar{b}$ traced transparently to Paper~I's quenched $m_b$ input), while yielding sharp HL-LHC/FCC-hh branching predictions for the $2.462\text{ TeV}$ Type-II 2HDM quartet ($\BR(A^0/H^0 \to b\bar{b}) = 87.24\%$, $\BR(\tau^+\tau^-) = 12.74\%$). Finally, we delineate explicitly what remains open: non-perturbative renormalization of a single bare UV diamond weight from $\Lambda$ to $M_Z$, the macroscopic real-time sign problem, and non-perturbative QCD hadronization.
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ based on the minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$), the local ordered product conservation law $\prod h_{\mathrm{in}} = \prod h_{\mathrm{out}}$ acts as a kinematic selection rule: it determines which reaction channels are algebraically permitted, but it does not assign dynamical transition amplitudes, gauge-matter propagation, or quantitative branching ratios. In this fifth paper, we unify the path-integral and real-time unitary formulations of dynamics on $(P, G, Z, \prec_Z)$. On the formal side, we establish: (i)~the Peter--Weyl character expansion of the local causal-diamond amplitude measure (Axiom~\ref{ax:diamond_amplitude}) into vertex intertwiner projections (Theorem~\ref{thm:pw_intertwiner}), the Frobenius multiplicity formula $N_G(\vec{\rho}\to\vec{\sigma})$ (Theorem~\ref{thm:vertex_mult}), unitarity and gauge invariance of the Cayley-Laplacian transfer operator (Theorem~\ref{thm:unitary_diamond}), a parameter-free rational Hermitian class weight from a conjugacy-class Grover walk (Proposition~\ref{prop:grover_class_weight}), and $2$-vertex $6j$ recoupling (Theorem~\ref{thm:two_vertex}); (ii)~locally gauge-invariant multi-link and coupled gauge-matter unitary walks $U_{\mathrm{gauge}} = U_E U_B$ and $U_{\mathrm{tot}} = U_E U_B S_{\mathrm{cov}} U_{\mathrm{coin}}$ obeying all $N_G = 0$ selection rules, yielding closed-form $t$-channel diamond exchange (Theorem~\ref{thm:gauge_qca}) and linear $1\text{D}$ Gauss-law confinement strings (Theorem~\ref{thm:coupled_walk}); (iii)~Schur's-Lemma obstruction to bare chiral masses (Proposition~\ref{prop:bare_chiral_obstruction}), local chiral gauge equivariance and a fixed-modulus obstruction for scalar-extended Yukawa walks requiring radial amplitudes in $\R[G_{\mathrm{int}}]$ (Theorem~\ref{thm:chiral_higgs}), and unified radial Dirac--Yukawa mass-gap and $3\text{D}$ discrete-shell scalar ($\beta_f^3$) and chiral-vector transition rates (Proposition~\ref{prop:radial_dirac_yukawa}, Corollary~\ref{cor:3d_shell_rates}); and (iv)~the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}) and $\mathcal{O}(|\vec{k}|^6)$ spherical $5$-design dispersion isotropy (Proposition~\ref{prop:5design_dispersion}), proving that finite-group averages on $\Sigma(216\times 3) \times 2I$ reproduce continuous $\SU(3) \times \SU(2)$ tree-level Casimirs ($C_F = 4/3$, $T_F = 1/2$) and $e^-e^+ \to f\bar{f}$ angular quadrature ($8/3$) to $< 10^{-14}$. On the computational side, zero-dependency full-Hilbert-space verifications in \texttt{run\_paper5\_verification.py} confirm: all SM and forbidden $\Gstar$ intertwiners; sign-problem-free diamond sums with commutator CP interference ($A_{\mathrm{CP}} = -0.683111$); $5{,}141\times$ lower $3\text{D}$ dispersion anisotropy on the $2I$ $12_a$ shell than on a cubic lattice; pure-gauge spatial flux propagation, $2\to 3$ radiative emission, emergent non-abelian $Q_8$ confinement strings ($16{,}384$-state chain + $L=20$ meson oscillation), magnetic plaquette back-reaction, and chiral $\Z_3$ and non-abelian $Q_8$ dynamical Higgs--Yukawa walks; direct $3\text{D}$ discrete-lattice unitary evolution $U^t = \exp(-i t H)$ reproducing the tree-level fermionic $h^0$ branching ratios to $0.001\%$ ($b\bar{b}: 86.17\%$, $\tau^+\tau^-: 10.44\%$, $c\bar{c}: 3.35\%$, $\mu^+\mu^-: 0.037\%$, $t\bar{t} \to 0\%$ despite $y_t^2/y_b^2 = 3{,}458$) and all $12$-fermion $Z^0$ branching ratios without continuum decay formulas; and full NLO electroweak, top, Higgs, and $2.462\text{ TeV}$ Type-II 2HDM branching ratios ($\BR(A^0/H^0 \to b\bar{b}) = 87.24\%$, $\BR(\tau^+\tau^-) = 12.74\%$) against PDG~2024. Finally, we delineate the four open problems remaining before full $(3+1)\text{D}$ non-perturbative $\Gstar$ phenomenology.
 \end{abstract}
 
 %=============================================================================
@@ -77,12 +83,12 @@ In the preceding papers of this series~\cite{PaperI,PaperII,PaperIII,PaperIV}, a
 This paper asks and answers a direct question: \emph{what minimal dynamical postulate must be adjoined to the three kinematic axioms of $(P, G, Z, \prec_Z)$ so that transition amplitudes, quantum interference, and quantitative branching ratios become well-defined and computable?} Our construction draws upon and synthesizes five established pillars of peer-reviewed mathematical physics:
 \begin{enumerate}
     \item \emph{Sum-over-histories quantum mechanics and causal-set quantum measure theory:} Feynman's path-integral formulation~\cite{Feynman1948,FeynmanHibbs1965} assigns a complex amplitude $\exp(iS)$ to every admissible spacetime history, while Sorkin's histories-based quantum measure theory~\cite{Sorkin1994,Sorkin2005,Dowker2010} adapts the sum-over-histories formalism directly to discrete causal sets $(P, \le_P)$~\cite{Bombelli1987,Surya2019}.
-    \item \emph{Lattice gauge theory and finite-group spin-foam models:} Wilson's lattice gauge theory~\cite{Wilson1974} defines gauge-invariant local plaquette actions in terms of class functions of loop holonomies, and Dijkgraaf--Witten theory~\cite{DijkgraafWitten1990} formulates exact topological amplitudes for finite groups $G$. In discrete quantum gravity, Ponzano--Regge~\cite{PonzanoRegge1968}, Ooguri~\cite{Ooguri1992}, Baez~\cite{Baez1998,Baez2000}, Barrett--Crane~\cite{BarrettCrane1998}, and Engle--Livine--Pereira--Rovelli (EPRL)~\cite{EPRL2008} expand face weights via Peter--Weyl harmonic analysis~\cite{PeterWeyl1927,Serre1977,FultonHarris1991}, converting local holonomy conservation into exact vertex intertwiners and $6j$ recoupling symbols (see also Rovelli~\cite{Rovelli2004} and Perez~\cite{Perez2013}).
+    \item \emph{Lattice gauge theory, spin foams, and gauge--Higgs quantum cellular automata (QCA):} Wilson's lattice gauge theory~\cite{Wilson1974}, Kogut--Susskind Hamiltonian lattice gauge theory~\cite{KogutSusskind1975}, Schwinger confinement~\cite{Schwinger1962}, Fradkin--Shenker gauge--Higgs phase structure~\cite{FradkinShenker1979}, and Dijkgraaf--Witten theory~\cite{DijkgraafWitten1990} define gauge-invariant dynamics on finite-group links. In discrete quantum gravity, Ponzano--Regge~\cite{PonzanoRegge1968}, Ooguri~\cite{Ooguri1992}, Baez~\cite{Baez1998,Baez2000}, Barrett--Crane~\cite{BarrettCrane1998}, and EPRL~\cite{EPRL2008} expand face weights via Peter--Weyl harmonic analysis~\cite{PeterWeyl1927,Serre1977,FultonHarris1991} (see also Rovelli~\cite{Rovelli2004} and Perez~\cite{Perez2013}). Complementarily, Dirac quantum walks and QCA~\cite{BialynickiBirula1994,Meyer1996,ArrighiNesmeWerner2011,Farrelly2020}, Floquet lattice gauge circuits~\cite{ZoharCiracReznik2016,Banuls2020,Magnifico2020}, and chiral Higgs--Yukawa theory~\cite{Higgs1964,Weinberg1967,NielsenNinomiya1981,Luscher1998} formulate real-time unitary propagation, confinement, and chiral mass generation directly on discrete lattices.
     \item \emph{Unitary $t$-designs and Weingarten Haar calculus:} In quantum information theory and harmonic analysis, finite subgroups forming exact spherical and unitary $t$-designs~\cite{DelsarteGoethalsSeidel1977,GrossAudenaertEisert2007,Dankert2009,RoyScott2009} match continuous Haar group integrals over $\SU(d)$~\cite{Weingarten1978,Collins2003} on all balanced polynomials of degree at most $(t, t)$. Crucially, tree-level squared scattering amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2 = \mathcal{M}_{\mathrm{tree}}\mathcal{M}_{\mathrm{tree}}^*$ are degree-$(2, 2)$ in gauge transformation matrices, placing them precisely within the exact $2$-design threshold of $\Sigma(216 \times 3) \subset \SU(3)$ and far below the $5$-design threshold of $2I \subset \SU(2)$.
     \item \emph{Spectral action and continuum electroweak/Higgs decay phenomenology:} Connes and Chamseddine~\cite{Connes1996,ChamseddineConnes1997,ChamseddineConnesMarcolli2007} link discrete algebraic spectra to effective low-energy Yang--Mills--Higgs actions, whose tree-level, off-shell, and $1$-loop partial widths ($Z^0, W^\pm, t, h^0$, and Type-II 2HDM scalars) are benchmarked against precision collider formulas~\cite{KeungMarciano1984,Cahn1988,Djouadi2008,LHCHWG2013} and the 2024 Particle Data Group (PDG) review~\cite{PDG2024}.
 \end{enumerate}
 
-The paper is organized as follows. Section~\ref{sec:math_foundations} states the three kinematic axioms together with the single new dynamical postulate---Axiom~\ref{ax:diamond_amplitude} (\emph{Local Causal-Diamond Amplitude Measure})---and proves the Peter--Weyl intertwiner factorization (Theorem~\ref{thm:pw_intertwiner}), the Frobenius vertex multiplicity formula (Theorem~\ref{thm:vertex_mult}), exact unitarity and local gauge invariance of the Cayley-Laplacian diamond transfer operator (Theorem~\ref{thm:unitary_diamond}), a parameter-free rational Hermitian class weight induced by a conjugacy-class Grover walk (Proposition~\ref{prop:grover_class_weight}), and $2$-vertex $6j$ recoupling factorization (Theorem~\ref{thm:two_vertex}), together with the modular selection rules (Proposition~\ref{prop:selection_rules}). Section~\ref{sec:design_equivalence} proves the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}) and its spherical angular quadrature corollary (Corollary~\ref{cor:angular_quadrature}). Section~\ref{sec:discrete_computations} executes exact zero-dependency Python computations on $\Gstar$: vertex intertwiner multiplicities across all Standard Model and forbidden vertices, machine-precision Weingarten and Casimir verifications on $\Sigma(216\times 3)$ and $2I$, and exact sign-problem-free spin-foam path integrals on causal diamonds over $2I$ and $\Delta(27)_f$ (including non-abelian commutator CP interference). Section~\ref{sec:branching_ratios} computes the quantitative Standard Model and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived couplings and masses of Paper~I and compares them directly with PDG~2024 measurements. Section~\ref{sec:open_problems} provides a transparent audit of what Axiom~\ref{ax:diamond_amplitude} resolves and what remains genuinely open.
+The paper is organized as follows. Section~\ref{sec:math_foundations} states the three kinematic axioms together with Axiom~\ref{ax:diamond_amplitude} (\emph{Local Causal-Diamond Amplitude Measure}), proves Peter--Weyl intertwiner factorization, Frobenius multiplicities, diamond transfer unitarity, the rational conjugacy-class Grover weight, $6j$ recoupling, and modular selection rules (Theorems~\ref{thm:pw_intertwiner}--\ref{thm:two_vertex}, Propositions~\ref{prop:grover_class_weight} and~\ref{prop:selection_rules}), and develops the locally gauge-invariant pure-gauge, coupled gauge-matter, and chiral scalar--Yukawa unitary walks together with radial Dirac--Yukawa $1\text{D}$/$3\text{D}$ transition rates (Theorems~\ref{thm:gauge_qca}, \ref{thm:coupled_walk}, \ref{thm:chiral_higgs}, Propositions~\ref{prop:bare_chiral_obstruction}, \ref{prop:radial_dirac_yukawa}, Corollary~\ref{cor:3d_shell_rates}). Section~\ref{sec:design_equivalence} proves the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}), spherical $5$-design angular quadrature (Corollary~\ref{cor:angular_quadrature}), and $\mathcal{O}(|\vec{k}|^6)$ $3\text{D}$ dispersion isotropy (Proposition~\ref{prop:5design_dispersion}). Section~\ref{sec:discrete_computations} executes zero-dependency full-Hilbert-space computations on $\Gstar$ and its subgroups (intertwiners, $t$-design Weingarten averages, $2I$ dispersion isotropy, diamond CP interference, pure-gauge QCA, non-abelian $Q_8$ confinement strings and plaquette back-reaction, and chiral Higgs--Yukawa phases). Section~\ref{sec:branching_ratios} benchmarks both direct $3\text{D}$ discrete-lattice $U^t$ fermionic branching ratios and full NLO Standard Model and heavy Type-II 2HDM branching ratios against PDG~2024. Section~\ref{sec:open_problems} provides a transparent audit of what is established and what remains open.
 
 %=============================================================================
 \section{Mathematical Foundations: The Local Causal-Diamond Amplitude Axiom and Intertwiner Calculus}
@@ -93,10 +99,12 @@ To maintain strict deductive self-containedness and structural purity, no physic
 
 \subsection{Kinematic Axioms and the Local Causal-Diamond Amplitude Axiom}
 
-\begin{axiom}[Causal Poset Projection]
+We first recall the three foundational kinematic axioms of $(P, G, Z, \prec_Z)$ from Paper~I~\cite{PaperI}, retaining their original numbering (Axioms~1.1--1.3).
+
+\begin{recalledaxiom}{1.1}[Causal Poset Projection]
 \label{ax:poset}
 Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
-\end{axiom}
+\end{recalledaxiom}
 
 An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $x \prec_Z y$ and $e \in E(Z)$, if $x <_Z y$ and there exists no $u \in Z$ with $x <_Z u <_Z y$. Each covering link $e = (x \prec_Z y) \in E(Z)$ carries the \emph{link holonomy}
 \begin{equation}
@@ -105,19 +113,19 @@ h(e) \;=\; \pi_G(x)^{-1}\pi_G(y) \;\in\; G.
 \end{equation}
 For each event $v \in Z$, denote its incoming and outgoing covering links by $U(v) = \{(x \prec_Z v) \in E(Z)\}$ and $V(v) = \{(v \prec_Z y) \in E(Z)\}$. The \emph{past boundary}, \emph{future boundary}, and \emph{interior} of a finite convex subposet $Z$ are $\partial_- Z = \{v \in Z \mid U(v) = \emptyset\}$, $\partial_+ Z = \{v \in Z \mid V(v) = \emptyset\}$, and $Z^\circ = Z \setminus (\partial_- Z \cup \partial_+ Z)$.
 
-\begin{axiom}[Faithful Regular Action on the Real Group Algebra]
+\begin{recalledaxiom}{1.2}[Faithful Regular Action on the Real Group Algebra]
 \label{ax:algebra}
 Let $\R[G] = \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \R\bigr\}$ be the real group algebra of $G$ equipped with the inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$ and the left regular representation $L : G \to \GL(\R[G])$ defined by $L_g(x) = gx$.
-\end{axiom}
+\end{recalledaxiom}
 
-\begin{axiom}[Local Ordered Product Conservation]
+\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation]
 \label{ax:conservation}
 At every interior event $v \in Z^\circ$ with $U(v) = \{u_1, \dots, u_m\}$ ($m \ge 1$) and $V(v) = \{v_1, \dots, v_n\}$ ($n \ge 1$), there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
 \begin{equation}
 \label{eq:vertex_conservation}
 \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \qquad \text{in } G.
 \end{equation}
-\end{axiom}
+\end{recalledaxiom}
 
 To assign dynamical amplitudes to histories obeying Axioms~\ref{ax:poset}--\ref{ax:conservation}, we first define the elementary $2$-step closed loops of a causal poset.
 
@@ -360,6 +368,181 @@ Let $Z(G)$ be the center of $G$ and $G^{\ab} = G/[G, G]$ its abelianization. For
 For (1), if $T \in \Hom_G\bigl(\bigotimes_i V_{\rho_i}, \bigotimes_j V_{\sigma_j}\bigr)$ is non-zero, equivariance at $z \in Z(G)$ gives $\bigl(\prod_j \omega_{\sigma_j}(z)\bigr) T = \bigl(\prod_i \omega_{\rho_i}(z)\bigr) T$, whence the central characters match for all $z \in Z(G)$. For (2), $1$-dimensional characters factoring through $G^{\ab}$ act by scalars on every $g \in G$, so equivariance directly forces $\prod_i \chi_{\rho_i}(g) = \prod_j \chi_{\sigma_j}(g)$.
 \end{proof}
 
+\subsection{Locally Gauge-Invariant Multi-Link Unitary Walk and \texorpdfstring{$t$}{t}-Channel Exchange}
+
+Beyond single-link weights (Proposition~\ref{prop:grover_class_weight}), we now construct a local, interacting, multi-link unitary walk on a finite slice of $(P, G, Z, \prec_Z)$ that acts directly on the tensor-product link Hilbert space while commuting with local vertex gauge transformations.
+
+\begin{definition}[Locally Gauge-Invariant Multi-Link Unitary Walk]
+\label{def:gauge_qca}
+Let $G$ be a finite group and let $\Sigma = (V, E, \mathcal{F})$ be a finite directed graph equipped with a finite family $\mathcal{F}$ of closed edge loops $\square$ carrying boundary holonomies $h(\partial\square) \in G$ for each assignment $h : E \to G$. On the link Hilbert space $\mathcal{H}_\Sigma = \C[G]^{\otimes |E|} \cong \C[G^{|E|}]$ with orthonormal basis $\{|h\rangle : h \in G^{|E|}\}$, define for each $v \in V$ and $k \in G$ the local vertex gauge operator $(G_v(k)\Psi)(h) = \Psi(h^{(v,k)})$, where
+\begin{equation}
+\label{eq:vertex_gauge_action}
+h^{(v,k)}(e) \;=\;
+\begin{cases}
+k^{-1} h(e) k & \text{if } \operatorname{src}(e) = \operatorname{tgt}(e) = v,\\
+k^{-1} h(e) & \text{if } \operatorname{src}(e) = v \neq \operatorname{tgt}(e),\\
+h(e)\,k & \text{if } \operatorname{tgt}(e) = v \neq \operatorname{src}(e),\\
+h(e) & \text{otherwise.}
+\end{cases}
+\end{equation}
+For each $\rho \in \Irr(G)$, let $\Pi_\rho : \C[G] \to \C[G]$ denote the central Peter--Weyl orthogonal projector $(\Pi_\rho f)(h) = \frac{d_\rho}{|G|}\sum_{h' \in G}\chi_\rho(h h'^{-1})f(h')$ onto the isotypic block $\C[G]_\rho \cong V_\rho \otimes V_\rho^*$. Given a unitary class function $\varepsilon : G \to \U(1)$ ($\varepsilon(kgk^{-1}) = \varepsilon(g)$ for all $g, k \in G$) and link phases $\{e^{i\phi_\rho}\}_{\rho \in \Irr(G)} \subset \U(1)$, define the two-layer operator $U = U_E U_B$ on $\mathcal{H}_\Sigma$ by
+\begin{equation}
+\label{eq:gauge_qca_def}
+(U_B \Psi)(h) \;=\; \left(\prod_{\square \in \mathcal{F}} \varepsilon\bigl(h(\partial\square)\bigr)\right)\Psi(h), \qquad U_E \;=\; \bigotimes_{e \in E} u_E, \qquad u_E \;=\; \sum_{\rho \in \Irr(G)} e^{i\phi_\rho}\,\Pi_\rho.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Unitarity, Local Gauge Invariance, Selection Rules, and $t$-Channel Diamond Exchange]
+\label{thm:gauge_qca}
+Let $U = U_E U_B$ be the multi-link operator of Definition~\ref{def:gauge_qca}, and let $\hat{\varepsilon}_\mu = \frac{1}{|G|\,d_\mu}\sum_{w \in G}\varepsilon(w)\overline{\chi_\mu(w)}$ be the Peter--Weyl coefficients of $\varepsilon$. Then:
+\begin{enumerate}
+    \item $U$ is unitary on $\mathcal{H}_\Sigma$ and satisfies $U G_v(k) = G_v(k) U$ for all $v \in V$ and $k \in G$. Consequently, the gauge-invariant intertwiner subspace $\mathcal{H}_\Sigma^{\mathrm{inv}} = \{\Psi \in \mathcal{H}_\Sigma \mid G_v(k)\Psi = \Psi \;\forall\, v \in V,\, k \in G\}$ is invariant under $U^t$ for every $t \in \Z$.
+    \item Choosing $\varepsilon_{\mathrm{flat}}(w) = 1 - 2\delta_{w, e_G}$ and $e^{i\phi_\rho} = 2\delta_{\rho, \mathbf{1}} - 1$ (equivalently $u_E = \frac{2}{|G|}J_{|G|} - I_{|G|}$, where $J_{|G|}$ is the all-ones matrix) yields a parameter-free real orthogonal operator $U \in O(|G|^{|E|}, \Q)$.
+    \item On a $2$-link causal diamond ($V = \{x, y\}$, $E = \{e_1, e_2\}$ both directed $x \to y$, $\mathcal{F} = \{\square\}$ with $h(\partial\square) = h_1 h_2^{-1}$), for any $\rho_1, \rho_2, \sigma_1, \sigma_2 \in \Irr(G)$ and any $t \in \Z$,
+    \begin{equation}
+    \label{eq:qca_selection_rule}
+    N_G(\rho_1 \otimes \rho_2 \to \sigma_1 \otimes \sigma_2) = 0 \implies (\Pi_{\sigma_1} \otimes \Pi_{\sigma_2})\,U^t\,(\Pi_{\rho_1} \otimes \Pi_{\rho_2}) = 0
+    \end{equation}
+    on all of $\C[G]^{\otimes 2}$. Moreover, on normalized class-function states $|\chi_{\rho_1}, \chi_{\rho_2}\rangle$ given by $\frac{1}{|G|}\sum_{h_1, h_2 \in G}\chi_{\rho_1}(h_1)\chi_{\rho_2}(h_2)|h_1, h_2\rangle$, a single application of $U_B$ yields the closed-form $t$-channel exchange amplitude
+    \begin{equation}
+    \label{eq:qca_tchannel}
+    \langle \chi_{\sigma_1}, \chi_{\sigma_2} \mid U_B \mid \chi_{\rho_1}, \chi_{\rho_2}\rangle \;=\; \sum_{\mu \in \Irr(G)} \hat{\varepsilon}_\mu\, N_G(\rho_1 \otimes \mu \to \sigma_1)\, N_G(\rho_2 \otimes \mu^* \to \sigma_2).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $U_B$ is diagonal in $\{|h\rangle\}$ with entries in $\U(1)$, while $u_E = \sum_{\rho} e^{i\phi_\rho}\Pi_\rho$ is unitary because $\{\Pi_\rho\}_{\rho \in \Irr(G)}$ are mutually orthogonal projectors summing to $I_{\C[G]}$; hence $U = U_E U_B$ is unitary. Under~\eqref{eq:vertex_gauge_action}, every loop holonomy transforms by conjugation $h^{(v,k)}(\partial\square) = k^{-1} h(\partial\square) k$ (if $v$ is the base vertex of $\square$) or remains unchanged, so conjugacy invariance of $\varepsilon$ gives $U_B G_v(k) = G_v(k) U_B$. For $u_E$, its convolution kernel $K_E(g) = \frac{1}{|G|}\sum_\rho d_\rho e^{i\phi_\rho}\chi_\rho(g)$ is a class function, so $(u_E f)(h) = \sum_{h'} K_E(h h'^{-1}) f(h')$ commutes with both left and right group translations on each edge; hence $U_E G_v(k) = G_v(k) U_E$. Thus $U G_v(k) = G_v(k) U$, and $\mathcal{H}_\Sigma^{\mathrm{inv}}$ is preserved by all integer powers $U^t$.
+
+For (2), $\varepsilon_{\mathrm{flat}}(w) \in \{\pm 1\}$ is a real class function, and $\Pi_{\mathbf{1}} = \frac{1}{|G|}J_{|G|}$ gives $u_E = \Pi_{\mathbf{1}} - (I_{|G|} - \Pi_{\mathbf{1}}) = \frac{2}{|G|}J_{|G|} - I_{|G|} \in O(|G|, \Q)$; hence $U = U_E U_B \in O(|G|^{|E|}, \Q)$.
+
+For (3), under the left-vertex gauge action $G_x(k)$ (sending $(h_1, h_2) \mapsto (k^{-1} h_1, k^{-1} h_2)$), the subspace $(\Pi_{\rho_1}\otimes\Pi_{\rho_2})\C[G]^{\otimes 2} = \C[G]_{\rho_1}\otimes\C[G]_{\rho_2}$ transforms as $d_{\rho_1}d_{\rho_2}$ copies of $V_{\rho_1}^*\otimes V_{\rho_2}^*$, and $(\Pi_{\sigma_1}\otimes\Pi_{\sigma_2})\C[G]^{\otimes 2}$ transforms as $d_{\sigma_1}d_{\sigma_2}$ copies of $V_{\sigma_1}^*\otimes V_{\sigma_2}^*$. Because $U^t$ commutes with $G_x(k)$ for all $k \in G$, Schur's Lemma forces $(\Pi_{\sigma_1}\otimes\Pi_{\sigma_2}) U^t (\Pi_{\rho_1}\otimes\Pi_{\rho_2}) = 0$ whenever $\dim\Hom_G(V_{\rho_1}^*\otimes V_{\rho_2}^*, V_{\sigma_1}^*\otimes V_{\sigma_2}^*) = N_G(\rho_1\otimes\rho_2 \to \sigma_1\otimes\sigma_2) = 0$. Finally, expanding $\varepsilon(h_1 h_2^{-1}) = \sum_{\mu \in \Irr(G)} d_\mu \hat{\varepsilon}_\mu \sum_{a,b=1}^{d_\mu} \mu_{ab}(h_1)\overline{\mu_{ab}(h_2)}$ gives
+\[
+\begin{aligned}
+\langle \chi_{\sigma_1}, \chi_{\sigma_2} \mid U_B \mid \chi_{\rho_1}, \chi_{\rho_2}\rangle
+&\;=\; \sum_{\mu \in \Irr(G)} d_\mu\,\hat{\varepsilon}_\mu \sum_{a,b=1}^{d_\mu} \left(\frac{1}{|G|}\sum_{h_1 \in G}\overline{\chi_{\sigma_1}(h_1)}\,\chi_{\rho_1}(h_1)\,\mu_{ab}(h_1)\right) \\
+&\qquad\qquad\qquad\qquad \times \left(\frac{1}{|G|}\sum_{h_2 \in G}\overline{\chi_{\sigma_2}(h_2)}\,\chi_{\rho_2}(h_2)\,\overline{\mu_{ab}(h_2)}\right).
+\end{aligned}
+\]
+For any class function $f$ on $G$, the matrix $\frac{1}{|G|}\sum_h f(h)\mu(h)$ commutes with $\mu(g)$ for all $g \in G$, so Schur's Lemma evaluates it to $\bigl(\frac{1}{|G|d_\mu}\sum_h f(h)\chi_\mu(h)\bigr)I_{d_\mu}$. Applying this to the two factors yields $\frac{1}{d_\mu}N_G(\rho_1\otimes\mu \to \sigma_1)\delta_{ab}$ and $\frac{1}{d_\mu}N_G(\rho_2\otimes\mu^* \to \sigma_2)\delta_{ab}$ by Theorem~\ref{thm:vertex_mult}. Summing $\sum_{a,b}\delta_{ab}^2 = d_\mu$ cancels the $d_\mu$ factors and yields~\eqref{eq:qca_tchannel}.
+\end{proof}
+
+\begin{remark}[Necessity of Non-Commuting Gauge-Equivariant Layers]
+\label{rem:gauge_qca_elasticity}
+The two-layer structure $U = U_E U_B$ of Theorem~\ref{thm:gauge_qca} avoids two distinct obstructions on $\C[G]^{\otimes |E|}$: (i)~a pure convolution or fixed-product Grover reflection acting without a holonomy-diagonal layer is block-diagonal in $\Irr(G)$ and therefore strictly elastic (zero species-changing transitions); conversely, (ii)~adjoining a pointwise diagonal phase $\varepsilon(h_1, h_2)$ that is not invariant under~\eqref{eq:vertex_gauge_action} (such as a non-vacuum indicator $h_1 \neq e_G \land h_2 \neq e_G$ or a commutator sign $[h_1, h_2] \neq e_G$) induces inelastic transitions that violate~\eqref{eq:qca_selection_rule}, populating channels with $N_G(\rho_1\otimes\rho_2 \to \sigma_1\otimes\sigma_2) = 0$. Pairing a loop-holonomy class phase $U_B$ with a bi-invariant link operator $U_E$ resolves both obstructions simultaneously.
+\end{remark}
+
+\subsection{Coupled Gauge-Covariant and Chiral Scalar--Yukawa Unitary Walks}
+
+We now extend the pure-link walk $U_E U_B$ of Definition~\ref{def:gauge_qca} to a direct product $G = G_{\mathrm{ext}} \times G_{\mathrm{int}}$ carrying an inverse-closed shift label set $S \subset G_{\mathrm{ext}}$, a matter representation $(\rho, V_\rho)$ of $G_{\mathrm{int}}$, and (in the chiral case) site scalar registers in $\C[G_{\mathrm{int}}]$.
+
+\begin{definition}[Coupled Gauge-Covariant Four-Layer Walk]
+\label{def:coupled_walk}
+Let $\Sigma = (V, E, \mathcal{F})$ be as in Definition~\ref{def:gauge_qca}, let $(\rho, V_\rho)$ be a unitary representation of $G_{\mathrm{int}}$ of degree $d_\rho$, and set $\mathcal{H}_{\mathrm{tot}} = \bigl(\C^{|V|} \otimes \C^{|S|} \otimes V_\rho\bigr) \otimes \C[G_{\mathrm{int}}]^{\otimes |E|}$ with basis $|x, s, a\rangle \otimes |h\rangle$. Extend the vertex gauge operator~\eqref{eq:vertex_gauge_action} to $\mathcal{H}_{\mathrm{tot}}$ by $G_v(k)(|x, s, a\rangle \otimes |h\rangle) = |x, s, \rho(k)^{\delta_{x,v}} a\rangle \otimes |h^{[v,k]}\rangle$, where $h^{[v,k]}(e) = k h(e)$ if $\operatorname{src}(e) = v \neq \operatorname{tgt}(e)$, $h(e) k^{-1}$ if $\operatorname{tgt}(e) = v \neq \operatorname{src}(e)$, $k h(e) k^{-1}$ if $\operatorname{src}(e) = \operatorname{tgt}(e) = v$, and $h(e)$ otherwise. Assume each $(x, s) \in V \times S$ determines a unique bijection $\tau(x, s) = (y, s')$ with either $y = x$ or a unique edge $e \in E$ joining $x$ and $y$. Define the \emph{gauge-covariant shift} $S_{\mathrm{cov}}$ by
+\begin{equation}
+\label{eq:scov_def}
+S_{\mathrm{cov}}\bigl(|x, s, a\rangle \otimes |h\rangle\bigr) \;=\;
+\begin{cases}
+\bigl|y, s', \rho(h(e)^{-1}) a\bigr\rangle \otimes |h\rangle & \text{if } e = (x \to y), \\
+\bigl|y, s', \rho(h(e)) a\bigr\rangle \otimes |h\rangle & \text{if } e = (y \to x), \\
+|x, s', a\rangle \otimes |h\rangle & \text{if } y = x,
+\end{cases}
+\end{equation}
+and, for a unitary coin $C \in \U(\C^{|S|})$ and link operators $U_B, U_E$ of~\eqref{eq:gauge_qca_def} on $\C[G_{\mathrm{int}}]^{\otimes |E|}$, define $U_{\mathrm{tot}} = U_E U_B S_{\mathrm{cov}} U_{\mathrm{coin}}$ with $U_{\mathrm{coin}} = I_V \otimes C \otimes I_{V_\rho} \otimes I_{\mathrm{link}}$.
+\end{definition}
+
+\begin{theorem}[Unitarity, Local Gauge Equivariance, and $1\text{D}$ Flux-String Reduction]
+\label{thm:coupled_walk}
+Let $U_{\mathrm{tot}} = U_E U_B S_{\mathrm{cov}} U_{\mathrm{coin}}$ be the operator of Definition~\ref{def:coupled_walk}.
+\begin{enumerate}
+    \item $U_{\mathrm{tot}}$ is unitary on $\mathcal{H}_{\mathrm{tot}}$ and satisfies $U_{\mathrm{tot}} G_v(k) = G_v(k) U_{\mathrm{tot}}$ for all $v \in V$ and $k \in G_{\mathrm{int}}$.
+    \item On an open $1\text{D}$ chain $V = \{0, \dots, L\}$ with edges $e_j = (j \to j+1)$, $\mathcal{F} = \emptyset$, an irreducible $(\rho, V_\rho)$, and a dual space $V_\rho^*$ fixed at $v = 0$ (extending $G_0(k)$ by $\rho^*(k)$), let $|\Psi_0\rangle = d_\rho^{-1/2}\sum_{a=1}^{d_\rho}|0, s_0, a\rangle \otimes |a^*\rangle \otimes |\mathbf{1}\rangle^{\otimes L}$. For every $t \ge 0$, the vertex-$x$ component of $U_{\mathrm{tot}}^t |\Psi_0\rangle$ lies strictly in $\C[G_{\mathrm{int}}]_\rho^{\otimes x} \otimes \C[G_{\mathrm{int}}]_{\mathbf{1}}^{\otimes(L-x)}$, and on the cyclic subspace generated by $|\Psi_0\rangle$, $U_E$ reduces (up to $e^{i L \phi_{\mathbf{1}}}$) to the linear position phase $\exp\bigl(i(\phi_\rho - \phi_{\mathbf{1}}) x\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), unitarity of $S_{\mathrm{cov}}$ follows because $\tau$ is a bijection and $\rho(h(e)^{\mp 1})$ is unitary for each fixed $h$; gauge equivariance of $U_{\mathrm{coin}}, U_B, U_E$ holds as in Theorem~\ref{thm:gauge_qca}(1). For $S_{\mathrm{cov}}$ on $e = (x \to y)$, applying $G_x(k)$ before $S_{\mathrm{cov}}$ maps $a \mapsto \rho((kh(e))^{-1})\rho(k)a = \rho(h(e)^{-1})a$ (matching $G_x(k) S_{\mathrm{cov}}$ since the state moves to $y \neq x$), and applying $G_y(k)$ before $S_{\mathrm{cov}}$ maps $a \mapsto \rho((h(e)k^{-1})^{-1})a = \rho(k)\rho(h(e)^{-1})a$ (matching $G_y(k) S_{\mathrm{cov}}$); backward edges follow symmetrically from $\rho(k h(e) k'^{-1})\rho(k') = \rho(k)\rho(h(e))$.
+
+For (2), $G_v(k)|\Psi_0\rangle = |\Psi_0\rangle$ for all $v, k$ by unitarity of $\rho(k)$ and translation invariance of $|\mathbf{1}\rangle$, so $G_v(k) U_{\mathrm{tot}}^t |\Psi_0\rangle = U_{\mathrm{tot}}^t |\Psi_0\rangle$ by (1). Expanding the link state at fixed $x$ in the Peter--Weyl basis $\bigotimes_{j=0}^{L-1} (V_{\mu_j}\otimes V_{\mu_j}^*)$, downward induction from the uncharged vertices $L, L-1, \dots, x+1$ forces $\mu_j = \mathbf{1}$ for $j \ge x$. At vertex $x$ (carrying $\rho$ and trivial outgoing edge $e_x$), Schur's Lemma forces $\mu_{x-1} = \rho$, and downward induction over uncharged vertices $x-1, \dots, 1$ forces $\mu_j = \rho$ for all $0 \le j < x$. Thus $U_E$ acts at vertex $x$ as $e^{i x \phi_\rho} e^{i(L-x)\phi_{\mathbf{1}}} = e^{i L \phi_{\mathbf{1}}} e^{i(\phi_\rho - \phi_{\mathbf{1}}) x}$.
+\end{proof}
+
+\begin{proposition}[Schur Obstruction to Bare Chiral Mixing]
+\label{prop:bare_chiral_obstruction}
+Let $(\rho_L, V_L)$ and $(\rho_R, V_R)$ be unitary representations of $G_{\mathrm{int}}$ with $\Hom_{G_{\mathrm{int}}}(V_L, V_R) = 0$. Any operator $C_x$ on $V_L \oplus V_R$ commuting with $G_x(k) = \rho_L(k) \oplus \rho_R(k)$ for all $k \in G_{\mathrm{int}}$ is block-diagonal ($C_x(V_L) \subseteq V_L$, $C_x(V_R) \subseteq V_R$).
+\end{proposition}
+
+\begin{proof}
+Equivariance $C_x G_x(k) = G_x(k) C_x$ forces both off-diagonal blocks $C_{RL}$ and $C_{LR}^\dagger$ into $\Hom_{G_{\mathrm{int}}}(V_L, V_R) = 0$.
+\end{proof}
+
+\begin{definition}[Scalar-Extended Chiral Gauge Walk]
+\label{def:chiral_higgs}
+Fix a non-trivial irreducible $(\rho_L, V_L)$ of $G_{\mathrm{int}}$ (degree $d_L$, character $\chi_L$) and trivial $(\mathbf{1}, V_R)$ ($V_R = \C$). On $\mathcal{H}_{\mathrm{chiral}} = \bigl(\C^{|V|}\otimes(V_L \oplus V_R)\bigr)\otimes \C[G_{\mathrm{int}}]^{\otimes |E|}\otimes \C[G_{\mathrm{int}}]^{\otimes |V|}$ with basis $|x, \alpha, h, \phi\rangle$, extend $G_v(k)$ to act as $\rho_L(k)$ on $|v, L_a\rangle$, trivially on $|v, R\rangle$, as $h^{[v,k]}$ on links, and by $\phi_v \mapsto k\phi_v$ on the site scalar at $v$. Given $y, \kappa \in \R$, class function $\varepsilon$, and bi-invariant link/site phases $\{e^{i\phi_\mu}\}, \{e^{i\psi_\mu}\}$, define $U_{\mathrm{chiral}} = U_{E,\mathrm{sc}} U_E U_B U_{\mathrm{FS}} S_{\mathrm{cov}}^{\mathrm{chiral}} U_{\mathrm{Yuk}}$, where: (i)~$U_{\mathrm{Yuk}} = \exp(-i\sum_v H_{\mathrm{Yuk}}(v))$ with
+\begin{equation}
+\label{eq:hyuk_def}
+H_{\mathrm{Yuk}}(v)|v, \alpha, h, \phi\rangle \;=\; y\sum_{a=1}^{d_L}\Bigl(\rho_L(\phi_v)_{a,1}|v, L_a\rangle\langle v, R| + \overline{\rho_L(\phi_v)_{a,1}}|v, R\rangle\langle v, L_a|\Bigr)|v, \alpha, h, \phi\rangle;
+\end{equation}
+(ii)~$S_{\mathrm{cov}}^{\mathrm{chiral}}$ parallel-transports $V_L$ by $\rho_L(h(e)^{\mp 1})$ and $V_R$ trivially; (iii)~$U_{\mathrm{FS}}$ multiplies $|x,\alpha,h,\phi\rangle$ by $\prod_{e=(u\to w)}\exp\bigl(i\kappa\operatorname{Re}\chi_L(\phi_u^{-1}h(e)\phi_w)\bigr)$; and (iv)~$U_{E,\mathrm{sc}} = \bigotimes_v \sum_\mu e^{i\psi_\mu}\Pi_\mu$ acts on site scalars.
+\end{definition}
+
+\begin{theorem}[Chiral Gauge Equivariance, Closed-Form Rotation, and Fixed-Modulus Obstruction]
+\label{thm:chiral_higgs}
+Let $U_{\mathrm{chiral}}$ be the operator of Definition~\ref{def:chiral_higgs}.
+\begin{enumerate}
+    \item $U_{\mathrm{chiral}}$ is unitary on $\mathcal{H}_{\mathrm{chiral}}$ and commutes with $G_v(k)$ for every $v \in V$ and $k \in G_{\mathrm{int}}$.
+    \item For every $\phi_v \in G_{\mathrm{int}}$, $|u(\phi_v)\rangle = \sum_{a=1}^{d_L}\rho_L(\phi_v)_{a,1}|v, L_a\rangle$ is a unit vector, and $U_{\mathrm{Yuk}}$ acts as a rotation of angle $y$ on $\operatorname{span}\{|v, R\rangle, |u(\phi_v)\rangle\}$ and as the identity on $\{|u(\phi_v)\rangle\}^\perp \subset V_L$.
+    \item \emph{(Fixed-modulus obstruction)} On any normalized state $|\Psi_R\rangle = |v, R\rangle \otimes |\chi_{\mathrm{link,sc}}\rangle$ supported in $V_R$---including the symmetric scalar vacuum $|\mathbf{1}\rangle^{\otimes |V|}$ where $\langle\rho_L(\phi_v)\rangle = 0$---a single step of $U_{\mathrm{Yuk}}$ transfers probability $\|P_L U_{\mathrm{Yuk}}|\Psi_R\rangle\|_2^2 = \sin^2 y$ from $V_R$ into $V_L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), invariance of the edge argument $(k_u\phi_u)^{-1}(k_u h(e) k_w^{-1})(k_w\phi_w) = \phi_u^{-1}h(e)\phi_w$ yields $[U_{\mathrm{FS}}, G_v(k)] = 0$, while $\rho_L(k\phi_v)_{a,1} = \sum_b \rho_L(k)_{ab}\rho_L(\phi_v)_{b,1}$ yields $H_{\mathrm{Yuk}}(v)G_v(k) = G_v(k)H_{\mathrm{Yuk}}(v)$ and hence $[U_{\mathrm{Yuk}}, G_v(k)] = 0$; equivariance of $S_{\mathrm{cov}}^{\mathrm{chiral}}$, $U_B$, $U_E$, and $U_{E,\mathrm{sc}}$ follows as in Theorem~\ref{thm:coupled_walk}(1). For (2), unitarity of $\rho_L(\phi_v)$ implies that $|u(\phi_v)\rangle$ has unit norm, so $H_{\mathrm{Yuk}}(v)$ acts as $y\sigma_x$ on $\operatorname{span}\{|v,R\rangle, |u(\phi_v)\rangle\}$ and annihilates its orthogonal complement in $V_L$. For (3), expanding $|\Psi_R\rangle = \sum_{h,\phi} c_{h,\phi}|v, R, h, \phi\rangle$ and applying (2) yields $\|P_L U_{\mathrm{Yuk}}|\Psi_R\rangle\|_2^2 = \sin^2(y)\sum_{h,\phi}|c_{h,\phi}|^2 = \sin^2 y$.
+\end{proof}
+
+\begin{remark}[Radial Amplitudes in {$\R[G_{\mathrm{int}}]$}]
+\label{rem:radial_resolution}
+Theorem~\ref{thm:chiral_higgs}(3) shows that unit-modulus site scalars $\phi_v \in G_{\mathrm{int}}$ force local chiral transfer $\sin^2 y > 0$ even when $\langle\rho_L(\phi_v)\rangle = 0$. Vanishing chiral mixing in the symmetric phase requires extending the scalar register to include radial amplitudes containing $0 \in \R[G_{\mathrm{int}}]$.
+\end{remark}
+
+\begin{proposition}[Unified Radial Dirac--Yukawa Gap and Pair-Creation Coupling]
+\label{prop:radial_dirac_yukawa}
+Let $k, v, y_f, M_H > 0$ and $\eta \in \R$, and consider $H_f(k) = M_H a^\dagger a + k\sigma_x + y_f(v + \eta\hat{h})\sigma_z$ ($\hat{h} = a + a^\dagger$, $[a, a^\dagger] = 1$). In the eigenbasis $\{|-_f(k)\rangle, |+_f(k)\rangle\}$ of $H_{f,0}(k) = k\sigma_x + y_f v\sigma_z$:
+\begin{enumerate}
+    \item $\Delta E_f(k) = 2E_f(k) = 2\sqrt{k^2 + (y_f v)^2}$, which solves $\Delta E_f(k_f^*) = M_H$ for real $k_f^* > 0$ if and only if $2y_f v < M_H$, with $k_f^* = \frac{1}{2}M_H\beta_f$ and $\beta_f = \sqrt{1 - (2y_f v / M_H)^2}$.
+    \item $|\langle 0, +_f(k) \mid y_f\eta\hat{h}\sigma_z \mid 1, -_f(k)\rangle| = y_f\eta\,k/E_f(k)$, yielding a $1\text{D}$ on-shell transition rate scaling as $\Gamma_f^{(1\text{D})} \propto y_f^2\eta^2\beta_f$ for $2y_f v < M_H$, and strict detuning $\Delta E_f(k) - M_H \ge 2y_f v - M_H > 0$ for $2y_f v > M_H$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Writing $H_{f,0}(k) = E_f(k)(\sin\alpha\,\sigma_x + \cos\alpha\,\sigma_z)$ with $\sin\alpha = k/E_f(k)$ gives eigenvalues $\pm E_f(k)$ and transformed operator $\tilde{\sigma}_z = \cos\alpha\,\sigma_z - \sin\alpha\,\sigma_x$, whence $|\langle +_f(k)|\sigma_z|-_f(k)\rangle| = k/E_f(k)$. Multiplying $y_f^2\eta^2(k/E_f)^2$ by the $1\text{D}$ density $dk/d(2E_f) = E_f/(2k)$ yields $\frac{1}{2}y_f^2\eta^2\beta_f$.
+\end{proof}
+
+\begin{corollary}[Three-Dimensional Discrete-Shell Scalar and Chiral-Vector Rates]
+\label{cor:3d_shell_rates}
+On a $3\text{D}$ discrete momentum lattice with isotropic shell density $g(k)\,dk \propto k^2\,dk = k E_f\,dE_f$ and representation multiplicity $N_c$:
+\begin{enumerate}
+    \item The scalar Dirac--Yukawa rate at $2E_f = M_H$ ($2y_f v < M_H$) scales as
+    \begin{equation}
+    \label{eq:3d_scalar_rate}
+    \Gamma_{\mathrm{sc},f}^{(3\text{D})} \;\propto\; N_c\,y_f^2\,\beta_f^3 \;=\; N_c\,y_f^2\left(1 - \frac{4(y_f v)^2}{M_H^2}\right)^{3/2}.
+    \end{equation}
+    \item For the $4\times 4$ Dirac operator $H_0(\vec{k}) = \vec{k}\cdot\vec{\alpha} + m_f\beta$ with projectors $P_\pm(\vec{k}) = \frac{1}{2}(I_4 \pm H_0(\vec{k})/E_f)$ coupled to $J_3 = g_V\alpha_3 + g_A\alpha_3\gamma_5$, the balanced-shell trace average satisfies
+    \begin{equation}
+    \label{eq:3d_dirac_trace}
+    \bigl\langle\Tr\!\bigl(P_+(\vec{k})\,J_3\,P_-(\vec{k})\,J_3^\dagger\bigr)\bigr\rangle_{|\vec{k}|=k} \;=\; \frac{4}{3}\left[g_V^2\left(1 + \frac{m_f^2}{2E_f^2}\right) + g_A^2\,\frac{k^2}{E_f^2}\right],
+    \end{equation}
+    yielding the $3\text{D}$ on-shell chiral-vector rate at $2E_f = M_Z$ ($2m_f < M_Z$):
+    \begin{equation}
+    \label{eq:3d_vector_rate}
+    \Gamma_{\mathrm{vec},f}^{(3\text{D})} \;\propto\; N_c\,\beta_f\left[g_V^2\left(1 + \frac{2m_f^2}{M_Z^2}\right) + g_A^2\left(1 - \frac{4m_f^2}{M_Z^2}\right)\right].
+    \end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (1), multiplying $N_c y_f^2\eta^2(k/E_f)^2$ by $\frac{1}{2}k E_f$ gives $\frac{1}{8}N_c M_H^2 y_f^2\eta^2\beta_f^3$. For (2), the Dirac algebra gives $\Tr(P_+\alpha_3 P_-\alpha_3) = 2(1 - k_3^2/E_f^2)$, $\Tr(P_+\alpha_3\gamma_5 P_-\alpha_3\gamma_5) = 2(k_1^2 + k_2^2)/E_f^2$, and vanishing cross-terms; averaging $\langle k_3^2\rangle = k^2/3$ and $\langle k_1^2+k_2^2\rangle = 2k^2/3$ yields~\eqref{eq:3d_dirac_trace}, and multiplying by $N_c\cdot\frac{1}{2}k E_f \propto N_c\beta_f$ gives~\eqref{eq:3d_vector_rate}.
+\end{proof}
+
 %=============================================================================
 \section{The Unitary \texorpdfstring{$t$}{t}-Design Amplitude Equivalence Theorem}
 \label{sec:design_equivalence}
@@ -429,6 +612,20 @@ Let $\mathcal{X} \subset S^2$ be a spherical $5$-design. For any unit vector $\h
 For fixed $\hat{n}_b \in S^2$, $\hat{n} \mapsto P(\hat{n}\cdot\hat{n}_b)$ is a polynomial on $\R^3$ of degree $\le 5$. By Definition~\ref{def:designs}(2), its average over $\mathcal{X}$ equals $\frac{1}{4\pi}\int_{S^2} P(\hat{n}\cdot\hat{n}_b)\,d\Omega = \frac{1}{2}\int_{-1}^{1} P(u)\,du$. Multiplying by $2$ gives~\eqref{eq:angular_quad}, and $\int_{-1}^1 (1+u^2)\,du = 8/3$.
 \end{proof}
 
+\begin{proposition}[Spherical $5$-Design Dispersion Isotropy]
+\label{prop:5design_dispersion}
+Let $S \subset S^2 \subset \R^3$ be an inverse-closed ($-S = S$) spherical $5$-design. For any $\vec{k} \in \R^3$, the symmetric shell dispersion $\cos E(\vec{k}) = \frac{1}{|S|}\sum_{\vec{n} \in S}\cos(\vec{k}\cdot\vec{n})$ satisfies
+\begin{equation}
+\label{eq:5design_disp}
+\cos E(\vec{k}) \;=\; 1 \;-\; \frac{1}{6}\,|\vec{k}|^2 \;+\; \frac{1}{120}\,|\vec{k}|^4 \;+\; \mathcal{O}(|\vec{k}|^6),
+\end{equation}
+with strictly vanishing $\mathcal{O}(|\vec{k}|^4)$ directional anisotropy. On the $6$-vector cubic shell $S_{\mathrm{cub}} = \{\pm\hat{e}_1, \pm\hat{e}_2, \pm\hat{e}_3\}$, $\cos E_{\mathrm{cub}}(\vec{k}) = 1 - \frac{1}{6}|\vec{k}|^2 + \frac{1}{72}(k_1^4 + k_2^4 + k_3^4) + \mathcal{O}(|\vec{k}|^6)$ exhibits non-zero $\mathcal{O}(|\vec{k}|^4)$ anisotropy.
+\end{proposition}
+
+\begin{proof}
+Expanding $\cos(\vec{k}\cdot\vec{n}) = 1 - \frac{1}{2}(\vec{k}\cdot\vec{n})^2 + \frac{1}{24}(\vec{k}\cdot\vec{n})^4 + \mathcal{O}(|\vec{k}|^6)$ and applying Definition~\ref{def:designs}(2) gives $\frac{1}{|S|}\sum_{\vec{n}\in S}(\vec{k}\cdot\vec{n})^{2m} = |\vec{k}|^{2m}/(2m+1)$ for $m = 1, 2$, yielding~\eqref{eq:5design_disp}. On $S_{\mathrm{cub}}$, $\frac{1}{6}\sum_{\vec{n}}(\vec{k}\cdot\vec{n})^4 = \frac{1}{3}(k_1^4 + k_2^4 + k_3^4)$.
+\end{proof}
+
 %=============================================================================
 \section{Exact Discrete Computations on \texorpdfstring{$\Gstar$}{G*}: Intertwiners, Design Averages, and Diamond Path Integrals}
 \label{sec:discrete_computations}
@@ -483,7 +680,7 @@ Two structural features emerge immediately from Table~\ref{tab:intertwiners}. Fi
 Evaluating the explicit double-precision $648$ matrices of $\Sigma(216 \times 3) \subset \SU(3)$ and the $120$ unit quaternions of $2I \subset \SU(2)$ confirms Theorem~\ref{thm:design_equivalence} and Corollary~\ref{cor:angular_quadrature} to machine precision:
 \begin{itemize}
     \item \emph{$\Sigma(216\times 3) \subset \SU(3)$ unitary $2$-design:} The frame potential equals $F_2 = 2.000000000000$ (exact $\SU(3)$ Haar value $2$), the maximum error across degree-$(2,2)$ Weingarten tensor components~\eqref{eq:weingarten_exact} is $9.52 \times 10^{-15}$, and the discrete orbit averages~\eqref{eq:discrete_casimir} recover the exact QCD Casimirs $C_F = 1.333333333333 = 4/3$ and $T_F = 0.500000000000 = 1/2$.
-    \item \emph{$2I \subset \SU(2)$ unitary $5$-design:} The frame potentials match the exact $\SU(2)$ Catalan numbers $C_1 = 1$, $C_2 = 2$, $C_3 = 5$, $C_4 = 14$, $C_5 = 42$ to $< 10^{-11}$. On the $12$-vertex $12_a$ icosahedral shell with an arbitrary non-aligned beam axis $\hat{n}_b = (1, 2, 3)/\sqrt{14}$, discrete angular quadrature reproduces $\langle\cos^2\theta\rangle = 1/3$, $\langle\cos^4\theta\rangle = 1/5$, and $2\langle 1 + \cos^2\theta\rangle = 8/3 = 2.66666666666667$ to $< 10^{-13}$.
+    \item \emph{$2I \subset \SU(2)$ unitary $5$-design and $3\text{D}$ dispersion isotropy:} The frame potentials match the $\SU(2)$ Catalan numbers $C_1 = 1$, $C_2 = 2$, $C_3 = 5$, $C_4 = 14$, $C_5 = 42$ to $< 10^{-11}$. On the $12$-vertex $12_a$ icosahedral shell with an arbitrary non-aligned beam axis $\hat{n}_b = (1, 2, 3)/\sqrt{14}$, discrete angular quadrature reproduces $\langle\cos^2\theta\rangle = 1/3$, $\langle\cos^4\theta\rangle = 1/5$, and $2\langle 1 + \cos^2\theta\rangle = 8/3$ to $< 10^{-13}$. Furthermore, evaluating Proposition~\ref{prop:5design_dispersion} at $|\vec{k}| = 0.2$ across the three inequivalent axes $(1,0,0)$, $(1,1,0)/\sqrt{2}$, and $(1,1,1)/\sqrt{3}$ gives a directional dispersion spread $\Delta E_{2I} = 2.50 \times 10^{-8}$ ($\mathcal{O}(k^6)$) on the $2I$ $12_a$ shell vs.\ $\Delta E_{\mathrm{cub}} = 1.28 \times 10^{-4}$ ($\mathcal{O}(k^4)$) on the $6$-neighbor cubic lattice---a $5{,}141\times$ reduction in rotational anisotropy (while the $1+1\text{D}$ chiral $2I$ walk $\cos E(k) = \cos\theta_m\cos k$ matches relativistic $\sqrt{\theta_m^2 + k^2}$ to $0.00\%$ at $k = 0.01$ and $0.14\%$ at $k = 0.1$).
 \end{itemize}
 Thus, replacing continuous $\SU(3) \times \SU(2)$ color and spin-helicity integrals by finite sums over $\Sigma(216\times 3) \times 2I$ introduces \emph{strictly zero error} in all tree-level squared amplitudes $|\mathcal{M}_{\mathrm{tree}}|^2$ and $e^-e^+ \to f\bar{f}$ angular integrals.
 
@@ -501,6 +698,18 @@ A_{\mathrm{CP}} \;=\; \frac{|\mathcal{M}(\mathbf{3}_f)|^2 - |\mathcal{M}(\bar{\m
 \end{equation}
 matching the analytical interference formula to $10^{-14}$. This explicitly resolves the real-probability limitation of the browser visualizer: once complex diamond amplitudes (Axiom~\ref{ax:diamond_amplitude}) replace non-negative probability clouds, CP-violating interference emerges directly from the non-abelian commutator of $\Delta(27)_f$.
 
+\subsection{Multi-Link Gauge QCA, Non-Abelian Confinement Strings, and Dynamical Chiral Higgs--Yukawa Walks}
+\label{sec:gauge_qca_numerics}
+
+Using reusable finite-group primitives in \texttt{src/gauge\_matter\_qca.py} and zero-dependency full-Hilbert-space runs in \texttt{run\_paper5\_verification.py}, we verify Theorems~\ref{thm:gauge_qca}, \ref{thm:coupled_walk}, and~\ref{thm:chiral_higgs} and Proposition~\ref{prop:radial_dirac_yukawa} across six lattice architectures:
+\begin{itemize}
+    \item \emph{Pure-gauge $2$-link diamonds ($\Delta(27)_f$, $2I$), $3$-link radiation ($\Delta(27)_f^3$), and $4$-vertex spatial propagation ($Q_8$):} On $2$-link diamonds over $\Delta(27)_f$ ($\dim = 729$) and $2I$ ($\dim = 14{,}400$), both the parameter-free rational gate $\varepsilon_{\mathrm{flat}}$ ($U \in O(|G|^2, \Q)$) and Wilson plaquette gate confirm $\|\Psi\| = 1$, local gauge error $0.0 \times 10^0$, agreement with~\eqref{eq:qca_tchannel} to $\le 2.1 \times 10^{-15}$, and zero $N_G = 0$ violations (with full Peter--Weyl completeness $\sum P_{\mathrm{full}} = 1.000000000000$ on $2I$ and $66\%$ non-abelian spin entanglement for $(2_L, 2_R)$). On $\Delta(27)_f^3$ ($\dim = 19{,}683$), the rational walk $U \in O(19{,}683, \Q)$ drives $2 \to 3$ radiative emission into the vacuum third link ($P_{\mathrm{rad}}: 0 \to 0.8343$) and $\Z_3$-allowed $3$-triplet production with zero forbidden channels. On a $4$-vertex, $5$-link $Q_8 \subset 2I$ $2$-plaquette lattice ($\dim = 32{,}768$), $U \in O(32{,}768, \Q)$ preserves local $Q_8$ gauge invariance across all four vertices to $\le 2.1 \times 10^{-17}$ while propagating electric flux spatially from $P_1$ into $P_2$ ($E(P_1, P_2): (1.00, 0.00) \to (0.67, 0.42) \to (0.42, 0.67)$ at $t = 3$, with magnetic curvature $(1.375, 0.625)$ at $t = 2$ and unitary revival at $t = 6$).
+    \item \emph{Emergent non-abelian $Q_8$ confinement strings and $L = 20$ meson oscillation:} On a full $16{,}384$-state open $3$-link chain ($4$ sites, $3$ dynamical $Q_8$ links, color-singlet $q\bar{q}$ pair at $x = 0$), $U_{\mathrm{tot}} = U_E S_{\mathrm{cov}} U_{\mathrm{coin}}$ maintains $\|\Psi\|^2 = 1.000000000000$ and local $Q_8$ gauge error $\le 3.6 \times 10^{-17}$ at all four sites. As the quark hops away at $t = 1$ ($\langle x\rangle = 0.882$), link $0$ immediately acquires non-abelian electric flux $E_{\mathrm{link0}} = 0.882$ (vs.\ $0.000$ for a neutral singlet control), and the full $16{,}384$-state trajectory matches the analytical linear string reduction of Theorem~\ref{thm:coupled_walk}(2) ($\sigma = \gamma_E\lambda_{\mathbf{2}}$) to $4.00 \times 10^{-15}$. Evaluating this verified Gauss-law dynamics on $L = 20$ links ($\theta_m = 0.60$, $T = 24$) separates free propagation from string confinement cleanly: a neutral lepton ($\sigma = 0$) escapes ballistically to $\max\langle x\rangle = 14.60$, whereas a charged quark is confined into a bound meson with $\max\langle x\rangle = 3.23$ ($\sigma = 0.25$) and $3.10$ ($\sigma = 0.60$, turning around at $t = 4$).
+    \item \emph{Non-abelian magnetic plaquette back-reaction and second-quantized decay thresholds:} On a $12{,}288$-state $3$-site $Q_8$ triangle initialized in flat magnetic vacuum ($\langle B_\triangle\rangle = 0$), a hopping charged quark reshapes magnetic curvature at $t = 1, 3$ to $(0.4244, 0.9492)$ vs.\ $(0.6618, 0.3660)$ for a neutral singlet, feeding back onto spatial return probability $P(x=0)$ at $t = 5, 6$ ($(0.3148, 0.4483)$ vs.\ $(0.5193, 0.2272)$). In a $36$-state second-quantized $\Z_3$ causal diamond (gauge error $1.12 \times 10^{-16}$) coupling an excited gauge loop ($\Delta E = 0.50$) identically to two species $A, B$, $U^t$ yields $\BR(A\bar{A}) = 50.00\%$ for degenerate masses ($2m_A = 2m_B = 0.50$), rising to $88.99\%$ ($2m_B = 0.90$) and $96.87\%$ ($2m_B = 1.40 \gg \Delta E$).
+    \item \emph{Dynamical chiral $\Z_3$ and non-abelian $Q_8$ Higgs--Yukawa phases:} With zero bare fermion mass, the $4{,}374$-state chiral $\Z_3$ ring (gauge error $\le 1.6 \times 10^{-16}$) exhibits coherent chiral Zitterbewegung in the Fradkin--Shenker condensed phase ($\langle\cos(h_x+\phi_{x+1}-\phi_x)\rangle = 0.947$), while the disordered phase ($\text{order} = 0.003$) still transfers $P(L\to R) = 0.189 = \sin^2(0.45)$ at $t = 1$, confirming the fixed-modulus obstruction of Theorem~\ref{thm:chiral_higgs}(3). On a $24{,}576$-state non-abelian $Q_8 \subset 2T_W$ chiral weak-isospin diamond (gauge error $0.0 \times 10^0$ at both vertices), the broken Higgs phase drives coherent Dirac-mass Rabi oscillation $P(R \to L) = 0.319, 0.869, 0.946, 0.471, 0.062$ vs.\ damped incoherent flipping $0.319, 0.505, 0.389, 0.267, 0.204$ in the unbroken phase.
+    \item \emph{Unified $1\text{D}$ radial Dirac--Yukawa Higgs decay ($h^0 \to \tau, b, t$):} Evolving $U^t = \exp(-i t H)$ on $60$ identical $1\text{D}$ $2I$ momentum modes ($M_H = v_H = 1.0$, $\eta = 0.04$, zero bare masses) for $y_\tau = 0.08$, $y_b = 0.22$, and $y_t = 0.65$ ($2m_t = 1.30 > M_H$) gives branching triples $(\tau, b, t)$ of $(10.57\%, 79.74\%, 9.69\%)$ at $t = 20$, $(12.05\%, 82.78\%, 5.16\%)$ at $t = 40$, and $(12.29\%, 85.18\%, 2.53\%)$ at $t = 80$, locking $b/\tau = 6.93$ onto the analytical $1\text{D}$ value $y_b^2\beta_b/(y_\tau^2\beta_\tau) = 6.88$ while suppressing the closed top-like channel as $1/t$ despite $y_t^2/y_b^2 = 8.73$.
+\end{itemize}
+
 %=============================================================================
 \section{Quantitative Standard Model and BSM Branching Ratios from \texorpdfstring{$\Gstar$}{G*} Parameters}
 \label{sec:branching_ratios}
@@ -508,54 +717,57 @@ matching the analytical interference formula to $10^{-14}$. This explicitly reso
 
 Assuming that the bare UV causal-diamond action of Axiom~\ref{ax:diamond_amplitude} flows under Kadanoff renormalization from $\Lambda = M_Z |G_3|^2 / 8 \approx 5.02 \times 10^{13}\text{ GeV}$ down to the electroweak scale $M_Z = 91.1876\text{ GeV}$ into the low-energy Standard Model / Type-II 2HDM effective action (an explicit open problem discussed in Section~\ref{sec:open_problems}), Theorem~\ref{thm:design_equivalence} ensures that the tree-level color, weak-isospin, and spin-helicity sums on $\Gstar$ coincide identically with the continuum electroweak and QCD matrix elements. We can therefore compute all primary collider branching ratios using \emph{exclusively} the $\Gstar$-derived couplings and masses of Paper~I~\cite{PaperI} ($\sin^2\theta_W(M_Z) = 0.23111$, $\alpha_{\mathrm{em}}^{-1}(M_Z) = 127.941$, $\alpha_{\mathrm{em}}^{-1}(0) = 137.0261$, $\alpha_s(M_Z) = 0.1170$, $m_W = 80.379\text{ GeV}$, $m_{h^0} = 125.10\text{ GeV}$, $m_t = 173.46\text{ GeV}$, $m_b(M_Z) = 3.02\text{ GeV}$, $m_c(M_Z) = 0.594\text{ GeV}$, $m_\mu = 105.652\text{ MeV}$, $m_e = 0.51096\text{ MeV}$, $\Delta(27)_f$ CKM elements $|V_{us}| = 0.2234$, $|V_{cb}| = 0.0416$, $|V_{ub}| = 0.00354$, and $M_{A^0} = 27 M_Z = 2462.1\text{ GeV}$ at $\tan\beta = |A_5| = 60$, anchored to $M_Z$ and $m_\tau = 1.77686\text{ GeV}$), which yield the tree-level electroweak scale $v_{\mathrm{ew}} = 245.31\text{ GeV}$ ($G_F = 1.1751 \times 10^{-5}\text{ GeV}^{-2}$).
 
-\subsection{\texorpdfstring{$Z^0$, $W^\pm$}{Z0, W+/-}, and Top-Quark Branching Ratios}
+\subsection{\texorpdfstring{$Z^0$, $W^\pm$}{Z0, W+/-}, and Top-Quark Branching Ratios (Direct \texorpdfstring{$3\text{D}$}{3D} \texorpdfstring{$U^t$}{Ut} and NLO)}
 
-Including the standard $1$-loop top-quark $\rho_t = 1 + 3 G_F m_t^2 / (8\pi^2\sqrt{2})$ and $Z b\bar{b}$ vertex corrections and perturbative QCD final-state factor $R_{\mathrm{QCD}} = 1 + \alpha_s/\pi + 1.409(\alpha_s/\pi)^2$~\cite{PDG2024}, Table~\ref{tab:zw_top} compares the resulting $Z^0$, $W^\pm$, and top-quark widths and branching ratios against PDG~2024 measurements.
+For $Z^0 \to f\bar{f}$, we compare two complementary calculations populated by the same Paper~I $\Gstar$ parameters ($\sin^2\theta_W = 0.23111$, $N_c = 3$ from $\Sigma(216\times 3)$, and Paper~I's fermion masses): (i)~direct tree-level unitary evolution $U^t = \exp(-i t H)$ on $113{,}080$ integer $3\text{D}$ momentum vectors ($\Delta k = 2.0\text{ GeV}$, $t = 1.50\text{ GeV}^{-1}$, $\|\Psi\|^2 = 1.000000000000$, $4\times 4$ Dirac trace identity~\eqref{eq:3d_dirac_trace} verified to $0.0 \times 10^0$) with zero continuum decay formulas; and (ii)~the NLO effective widths including the $1$-loop top-quark $\rho_t = 1 + 3 G_F m_t^2 / (8\pi^2\sqrt{2})$ and $Z b\bar{b}$ vertex corrections and perturbative QCD final-state factor $R_{\mathrm{QCD}} = 1 + \alpha_s/\pi + 1.409(\alpha_s/\pi)^2$~\cite{PDG2024}. Table~\ref{tab:zw_top} compares both against PDG~2024 alongside $W^+$ and top-quark decays.
 
 \begin{table}[!htbp]
 \centering
-\caption{Electroweak ($Z^0, W^+$) and top-quark total widths and branching ratios computed from Paper~I's $\Gstar$-derived parameters in \texttt{run\_paper5\_verification.py} vs.\ PDG~2024~\cite{PDG2024}.}
+\caption{Electroweak ($Z^0, W^+$) and top-quark widths and branching ratios from Paper~I's $\Gstar$ parameters in \texttt{run\_paper5\_verification.py}: direct $3\text{D}$ discrete-lattice unitary evolution $U^t$ (tree-level, $113{,}080$ vectors), NLO $\Gstar$ effective widths, and PDG~2024~\cite{PDG2024}.}
 \label{tab:zw_top}
-\begin{tabular}{@{}lccc@{}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Decay Channel / Observable} & \textbf{$\Gstar$ Prediction} & \textbf{PDG 2024} & \textbf{Rel.\ Diff.} \\
+\textbf{Decay Channel / Observable} & \textbf{$3\text{D}$ $U^t$ (Tree)} & \textbf{$\Gstar$ NLO} & \textbf{PDG 2024} & \textbf{NLO Diff.} \\
 \midrule
-$\Gamma(Z^0)$ (total width) & $2.5231\text{ GeV}$ & $2.4955\text{ GeV}$ & $+1.11\%$ \\
-$\BR(Z^0 \to e^+ e^-)$ & $3.369\%$ & $3.363\%$ & $+0.16\%$ \\
-$\BR(Z^0 \to \mu^+ \mu^-)$ & $3.369\%$ & $3.366\%$ & $+0.07\%$ \\
-$\BR(Z^0 \to \tau^+ \tau^-)$ & $3.361\%$ & $3.370\%$ & $-0.25\%$ \\
-$\BR(Z^0 \to \text{invisible},\; 3\nu\bar{\nu})$ & $20.060\%$ & $20.000\%$ & $+0.30\%$ \\
-$\BR(Z^0 \to \text{hadrons})$ & $69.842\%$ & $69.911\%$ & $-0.10\%$ \\
-$R_b = \Gamma(Z^0 \to b\bar{b}) / \Gamma(Z^0 \to \text{had})$ & $21.628\%$ & $21.629\%$ & $-0.00\%$ \\
-$R_c = \Gamma(Z^0 \to c\bar{c}) / \Gamma(Z^0 \to \text{had})$ & $17.117\%$ & $17.210\%$ & $-0.54\%$ \\
+$\Gamma(Z^0)$ (total width) & --- & $2.5231\text{ GeV}$ & $2.4955\text{ GeV}$ & $+1.11\%$ \\
+$\BR(Z^0 \to e^+ e^-)$ & $3.446\%$ & $3.369\%$ & $3.363\%$ & $+0.16\%$ \\
+$\BR(Z^0 \to \mu^+ \mu^-)$ & $3.446\%$ & $3.369\%$ & $3.366\%$ & $+0.07\%$ \\
+$\BR(Z^0 \to \tau^+ \tau^-)$ & $3.438\%$ & $3.361\%$ & $3.370\%$ & $-0.25\%$ \\
+$\BR(Z^0 \to \text{invisible},\; 3\nu\bar{\nu})$ & $20.558\%$ & $20.060\%$ & $20.000\%$ & $+0.30\%$ \\
+$\BR(Z^0 \to \text{hadrons})$ & $69.112\%$ & $69.842\%$ & $69.911\%$ & $-0.10\%$ \\
+$R_b = \Gamma(Z^0 \to b\bar{b}) / \Gamma(Z^0 \to \text{had})$ & $21.894\%$ & $21.628\%$ & $21.629\%$ & $-0.00\%$ \\
+$R_c = \Gamma(Z^0 \to c\bar{c}) / \Gamma(Z^0 \to \text{had})$ & $17.059\%$ & $17.117\%$ & $17.210\%$ & $-0.54\%$ \\
+$\BR(Z^0 \to t\bar{t})$ & $0.0006\%$ (closed) & $0\%$ & $0\%$ & closed \\
 \midrule
-$\Gamma(W^+)$ (total width) & $2.1150\text{ GeV}$ & $2.085\text{ GeV}$ & $+1.44\%$ \\
-$\BR(W^+ \to e^+ \nu_e)$ & $10.824\%$ & $10.710\%$ & $+1.06\%$ \\
-$\BR(W^+ \to \mu^+ \nu_\mu)$ & $10.824\%$ & $10.630\%$ & $+1.82\%$ \\
-$\BR(W^+ \to \tau^+ \nu_\tau)$ & $10.816\%$ & $11.380\%$ & $-4.96\%$ \\
-$\BR(W^+ \to \text{hadrons})$ & $67.537\%$ & $67.410\%$ & $+0.19\%$ \\
+$\Gamma(W^+)$ (total width) & --- & $2.1150\text{ GeV}$ & $2.085\text{ GeV}$ & $+1.44\%$ \\
+$\BR(W^+ \to e^+ \nu_e)$ & --- & $10.824\%$ & $10.710\%$ & $+1.06\%$ \\
+$\BR(W^+ \to \mu^+ \nu_\mu)$ & --- & $10.824\%$ & $10.630\%$ & $+1.82\%$ \\
+$\BR(W^+ \to \tau^+ \nu_\tau)$ & --- & $10.816\%$ & $11.380\%$ & $-4.96\%$ \\
+$\BR(W^+ \to \text{hadrons})$ & --- & $67.537\%$ & $67.410\%$ & $+0.19\%$ \\
 \midrule
-$\Gamma(t)$ (total width) & $1.3799\text{ GeV}$ & $1.42\text{ GeV}$ & $-2.83\%$ \\
-$\BR(t \to W^+ b)$ & $99.826\%$ & $99.8\%$ & $+0.03\%$ \\
-$\BR(t \to W^+ s)$ & $0.1731\%$ & --- & $\Delta(27)_f$ CKM \\
-$\BR(t \to W^+ d)$ & $0.00125\%$ & --- & $\Delta(27)_f$ CKM \\
+$\Gamma(t)$ (total width) & --- & $1.3799\text{ GeV}$ & $1.42\text{ GeV}$ & $-2.83\%$ \\
+$\BR(t \to W^+ b)$ & --- & $99.826\%$ & $99.8\%$ & $+0.03\%$ \\
+$\BR(t \to W^+ s)$ & --- & $0.1731\%$ & --- & $\Delta(27)_f$ CKM \\
+$\BR(t \to W^+ d)$ & --- & $0.00125\%$ & --- & $\Delta(27)_f$ CKM \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-Every $Z^0$ branching ratio agrees with PDG~2024 to within $0.00\%\text{--}0.54\%$, and $\BR(W^+ \to \text{hadrons})$ agrees to $0.19\%$. The small $+1.1\%\text{--}1.4\%$ upward shift in the total widths $\Gamma_Z, \Gamma_W$ arises solely from using the tree-level $G_F = \pi\alpha_{\mathrm{em}}(M_Z)/(\sqrt{2}M_Z^2 s_W^2 c_W^2) = 1.1751 \times 10^{-5}\text{ GeV}^{-2}$ ($+0.74\%$ above PDG $1.1664 \times 10^{-5}\text{ GeV}^{-2}$ prior to full 2-loop $\Delta r$ electroweak matching), which cancels out completely in all branching ratios.
+Direct $3\text{D}$ unitary evolution $U^t$ reproduces every tree-level $Z^0$ branching ratio while automatically shutting off $Z^0 \to t\bar{t}$ at $0.0006\%$ purely by destructive phase interference; the transparent $+0.8\%$ shift from tree-level $U^t$ ($69.11\%$) to NLO/PDG ($69.84\% / 69.91\%$) is accounted for by final-state QCD radiation ($1 + \alpha_s/\pi$) and the $Zb\bar{b}$ top loop. At NLO, every $Z^0$ branching ratio agrees with PDG~2024 to within $0.00\%\text{--}0.54\%$, and $\BR(W^+ \to \text{hadrons})$ agrees to $0.19\%$ (the $+1.1\%\text{--}1.4\%$ upward shift in $\Gamma_Z, \Gamma_W$ comes from tree-level $G_F = 1.1751 \times 10^{-5}\text{ GeV}^{-2}$, $+0.74\%$ above PDG prior to $2$-loop $\Delta r$, which cancels in all branching ratios).
 
 \subsection{Standard Model Higgs Boson (\texorpdfstring{$m_{h^0} = 125.10\text{ GeV}$}{mh0 = 125.10 GeV}) Branching Ratios}
 
-For the light Higgs boson $h^0$, we run Paper~I's quark masses $m_b(M_Z) = 3.02\text{ GeV}$ and $m_c(M_Z) = 0.594\text{ GeV}$ to $\mu = m_{h^0} = 125.10\text{ GeV}$ via $1$-loop $5$-flavor QCD ($m_b(m_h) = 2.95\text{ GeV}$, $m_c(m_h) = 0.581\text{ GeV}$), evaluate the exact double-off-shell Cahn/Djouadi Breit--Wigner $2\text{D}$ integral~\cite{Cahn1988,Djouadi2008} for $h^0 \to W^* W^*$ and $h^0 \to Z^* Z^*$ using our own $\Gstar$-derived widths $\Gamma_W = 2.115\text{ GeV}$ and $\Gamma_Z = 2.523\text{ GeV}$, and include the exact $1$-loop fermion/vector functions $A_{1/2}(\tau), A_1(\tau)$ for $h^0 \to gg$ (with NLO QCD $K$-factor) and $h^0 \to \gamma\gamma$. The results appear in Table~\ref{tab:higgs_br}.
+For the light Higgs boson $h^0$, we run Paper~I's quark masses to $\mu = m_{h^0}$ ($m_b(m_h) = 2.95\text{ GeV}$, $m_c(m_h) = 0.581\text{ GeV}$), evaluate both the full $8$-channel NLO/off-shell widths (including double-off-shell Cahn/Djouadi integrals~\cite{Cahn1988,Djouadi2008} for $WW^*, ZZ^*$ and $1$-loop $A_{1/2}, A_1$ functions for $gg, \gamma\gamma$; Table~\ref{tab:higgs_br}) and direct $3\text{D}$ discrete-lattice unitary evolution $U^t = \exp(-i t H)$ of the unified Dirac--Yukawa Hamiltonian on $221{,}118$ integer $3\text{D}$ momentum vectors ($\Delta k = 2.0\text{ GeV}$, $t = 2.00\text{ GeV}^{-1}$, $\|\Psi\|^2 = 1.000000000000$; Table~\ref{tab:3d_higgs_br}).
 
 \begin{table}[!htbp]
 \centering
-\caption{SM Higgs boson ($m_{h^0} = 125.10\text{ GeV}$) total width and branching ratios computed from Paper~I's $\Gstar$ parameters vs.\ LHCHWG/PDG~2024 SM reference values~\cite{LHCHWG2013,PDG2024}.}
+\caption{SM Higgs boson ($m_{h^0} = 125.10\text{ GeV}$) total width and $8$-channel NLO branching ratios from Paper~I's $\Gstar$ parameters vs.\ LHCHWG/PDG~2024~\cite{LHCHWG2013,PDG2024}.}
 \label{tab:higgs_br}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Higgs Decay Channel} & \textbf{$\Gstar$ Prediction} & \textbf{PDG / LHCHWG} & \textbf{Rel.\ Diff.} \\
+\textbf{Higgs Decay Channel} & \textbf{$\Gstar$ NLO} & \textbf{PDG / LHCHWG} & \textbf{Rel.\ Diff.} \\
 \midrule
 $\Gamma(h^0)$ (total width) & $4.32\text{ MeV}$ & $4.07\text{ MeV}$ & $+6.1\%$ \\
 $\BR(h^0 \to b\bar{b})$ & $61.71\%$ & $58.20\%$ & $+6.0\%$ \\
@@ -570,7 +782,24 @@ $\BR(h^0 \to \mu^+ \mu^-)$ & $0.021\%$ & $0.022\%$ & $-2.1\%$ \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:higgs_br} exhibits both a striking overall ordering match across four orders of magnitude ($61.7\%$ down to $0.021\%$) and a transparent diagnostic of Paper~I's leading-order quark-mass truncation: Paper~I's quenched $4/11$ bottom mass $m_b(M_Z) = 3.02\text{ GeV}$ lies $+6.0\%$ above PDG ($2.85\text{ GeV}$), which amplifies $\Gamma(h^0 \to b\bar{b}) \propto m_b^2$ by $+12.3\%$ and inflates $\Gamma_{\mathrm{tot}}(h^0)$ by $+6.1\%$, pulling all non-$b\bar{b}$ branching ratios uniformly downward by $\sim 4\%\text{--}6\%$ (while $h^0 \to gg$ lacks the additional NNLO/N$^3$LO QCD $K$-factor $\sim 1.15$, and $m_c(M_Z) = 0.594\text{ GeV}$ sits $-4\%$ below PDG $0.619\text{ GeV}$).
+\begin{table}[!htbp]
+\centering
+\caption{Direct $3\text{D}$ discrete-lattice unitary evolution $U^t = \exp(-i t H)$ for fermionic Higgs decays ($221{,}118$ integer $3\text{D}$ $\vec{k}$-vectors, $\Delta k = 2.0\text{ GeV}$, $t = 2.00\text{ GeV}^{-1}$, $P_{\mathrm{surv}} = 0.9999$), compared with analytical $3\text{D}$ tree $\beta_f^3$ fractions~\eqref{eq:3d_scalar_rate} and PDG~2024 fermionic-only shares~\cite{PDG2024}.}
+\label{tab:3d_higgs_br}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Fermionic Channel} & \textbf{Raw $U^t$ ($t=2$)} & \textbf{Open $U^t$} & \textbf{$3\text{D}$ Tree $\beta_f^3$} & \textbf{PDG (ferm.)} \\
+\midrule
+$h^0 \to b\bar{b}$ & $81.496\%$ & $86.168\%$ & $86.167\%$ & $86.373\%$ \\
+$h^0 \to \tau^+\tau^-$ & $9.876\%$ & $10.443\%$ & $10.443\%$ & $9.305\%$ \\
+$h^0 \to c\bar{c}$ & $3.171\%$ & $3.353\%$ & $3.353\%$ & $4.289\%$ \\
+$h^0 \to \mu^+\mu^-$ & $0.035\%$ & $0.037\%$ & $0.037\%$ & $0.032\%$ \\
+$h^0 \to t\bar{t}$ & $5.422\%$ ($\propto 1/t$) & $0.000\%$ & $0.000\%$ & $0.000\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:3d_higgs_br} demonstrates that direct unitary evolution $U^t$ reproduces the $3\text{D}$ $p$-wave $\beta_f^3$ fermionic branching ratios to $0.001\%$ across four orders of magnitude with zero continuum decay formulas, while automatically suppressing $h^0 \to t\bar{t}$ as $1/t$ even though $y_t^2/y_b^2 = 3{,}458$. Table~\ref{tab:higgs_br} shows the full $8$-channel NLO match alongside a transparent diagnostic of Paper~I's leading-order quark-mass truncation ($m_b(M_Z) = 3.02\text{ GeV}$ lies $+6.0\%$ above PDG $2.85\text{ GeV}$, inflating $\Gamma(h^0 \to b\bar{b}) \propto m_b^2$ by $+12.3\%$ and $\Gamma_{\mathrm{tot}}(h^0)$ by $+6.1\%$, while $h^0 \to gg$ lacks NNLO/N$^3$LO QCD $K$-factors and $m_c(M_Z) = 0.594\text{ GeV}$ sits $-4\%$ below PDG).
 
 \subsection{\texorpdfstring{$e^- e^+ \to f\bar{f}$ Electroweak $R$}{e- e+ -> f fbar Electroweak R}-Ratio and Sharp Heavy 2HDM Branching Predictions}
 
@@ -592,12 +821,13 @@ Because $\tan\beta = 60$ strongly enhances down-type couplings ($y_b \tan\beta$,
 \label{sec:open_problems}
 %=============================================================================
 
-To maintain strict scientific clarity, we separate what Paper~V has rigorously proved from what remains open:
+To maintain strict scientific clarity, we separate what Paper~V has rigorously proved from the four open problems remaining before full $(3+1)\text{D}$ non-perturbative $\Gstar$ phenomenology:
 \begin{enumerate}
-    \item \emph{What is rigorously established:} Adjoining Axiom~\ref{ax:diamond_amplitude} makes complex transition amplitudes, unitary evolution, quantum interference, and Born branching ratios mathematically well-defined on $(P, \Gstar, Z, \prec_Z)$ (Theorems~\ref{thm:pw_intertwiner}--\ref{thm:two_vertex}). Theorem~\ref{thm:design_equivalence} proves to machine precision ($< 10^{-14}$) that finite-group color and spin-helicity averaging on $\Sigma(216\times 3) \times 2I$ reproduces exact continuous $\SU(3) \times \SU(2)$ tree-level Casimirs and angular cross sections without discrete anisotropy. Exact sign-problem-free diamond sums on $2I$ and $\Delta(27)_f$ confirm unitarity, Peter--Weyl equivalence, and non-abelian CP interference, and Paper~I's $\Gstar$ parameters yield $Z^0, W^\pm, t$, and $h^0$ branching ratios in strong quantitative agreement with PDG~2024.
-    \item \emph{Open Problem~1 (UV-to-IR Renormalization of the Bare Diamond Weight):} Section~\ref{sec:branching_ratios} evaluates low-energy branching ratios using the continuum Standard Model / Type-II 2HDM effective action populated by Paper~I's $\Gstar$-derived parameters. Deriving that continuum effective action---including $1$-loop effective vertices such as $h^0 \to gg, \gamma\gamma$ and the running quark masses $m_b(\mu), m_c(\mu)$---directly by Kadanoff coarse-graining a single bare UV diamond weight $w_\gamma(g)$ on $(P, \Gstar, Z, \prec_Z)$ from $\Lambda \approx 5 \times 10^{13}\text{ GeV}$ down to $M_Z$ without extra counterterms remains an open non-perturbative problem.
-    \item \emph{Open Problem~2 (Real-Time Sign Problem at Macroscopic $N$):} While exact summation over $2$-step and $3$-step causal diamonds is instantaneous and exact (Section~\ref{sec:discrete_computations}), evaluating oscillatory amplitudes $\sum \exp(iS)$ numerically on large $4\text{D}$ posets ($N \gg 10^4$ events) encounters the real-time Monte Carlo sign problem, requiring tensor-network contraction or Lefschetz-thimble methods.
-    \item \emph{Open Problem~3 (Non-Perturbative Hadronization):} Exclusive hadronic branching ratios (such as $d_R + d_G + u_B \to n + \pi^0$ vs.\ $p + \pi^-$ in the browser simulator) depend on non-perturbative bound-state wavefunctions in $\R[\Sigma(216\times 3)]$ rather than perturbative parton-level widths alone.
+    \item \emph{What is rigorously established:} Adjoining Axiom~\ref{ax:diamond_amplitude} makes complex transition amplitudes, unitary evolution, quantum interference, and Born branching ratios mathematically well-defined on $(P, \Gstar, Z, \prec_Z)$ (Theorems~\ref{thm:pw_intertwiner}--\ref{thm:two_vertex}, Proposition~\ref{prop:grover_class_weight}). The locally gauge-invariant multi-link and coupled gauge-matter walks $U_E U_B$ and $U_E U_B S_{\mathrm{cov}} U_{\mathrm{coin}}$ (Theorems~\ref{thm:gauge_qca} and~\ref{thm:coupled_walk}) derive spatial gauge-flux propagation, $t$-channel exchange, $2 \to 3$ radiation, $N_G = 0$ selection rules, linear non-abelian confinement strings, and matter--plaquette back-reaction directly from $U$. Replacing bare chiral masses with a dynamical scalar field restores chiral gauge equivariance, exposes the fixed-modulus obstruction requiring radial amplitudes in $\R[G_{\mathrm{int}}]$ (Theorem~\ref{thm:chiral_higgs}), and yields unified mass generation and $1\text{D}$/$3\text{D}$ decay rates (Proposition~\ref{prop:radial_dirac_yukawa}, Corollary~\ref{cor:3d_shell_rates}), reproducing the tree-level fermionic $h^0$ and $Z^0$ branching ratios directly from $3\text{D}$ discrete-lattice $U^t$ evolution without continuum decay formulas. Theorem~\ref{thm:design_equivalence} and Proposition~\ref{prop:5design_dispersion} prove continuous $\SU(3)\times\SU(2)$ equivalence on tree-level $|\mathcal{M}_{\mathrm{tree}}|^2$ to $< 10^{-14}$ and $\mathcal{O}(|\vec{k}|^6)$ $2I$ dispersion isotropy ($5{,}141\times$ better than cubic), and Paper~I's $\Gstar$ parameters yield NLO $Z^0, W^\pm, t, h^0$ widths matching PDG~2024 alongside Falsifier~8 for the $2.462\text{ TeV}$ 2HDM quartet.
+    \item \emph{Open Problem~1 (Dynamical Radial SSB and Non-Perturbative UV-to-IR Flow in $\R[\Gstar]$):} Section~\ref{sec:branching_ratios} still relies on Paper~I's RG-derived couplings/masses (and initializes $v_H$ in the radial Dirac--Yukawa operator), while $1$-loop QCD $K$-factors, $h^0 \to gg, \gamma\gamma$, and multi-body $WW^*, ZZ^*$ decays lie beyond the single-pair $U^t$ sector. Deriving spontaneous radial symmetry breaking ($0 \to v_H > 0$) and the infrared couplings $(\alpha_1, \alpha_2, \alpha_3)$ and running masses $m_b(\mu), m_c(\mu)$ non-perturbatively from a single bare UV walk on $(P, \Gstar, Z, \prec_Z)$ remains open.
+    \item \emph{Open Problem~2 (Aperiodic $4\text{D}$ $600$-Cell Brickwork Coupling and Multi-Fermion Statistics):} Extending $S_{\mathrm{cov}}$ from periodic chains, triangles, and $3\text{D}$ boxes to aperiodic degree-$4$ $600$-cell quasicrystals / dynamically melted causal posets $(P, \le_P)$ requires a local edge-colored brickwork decomposition, and genuine $2 \to 2$ multi-fermion scattering in $d > 1$ requires local fermionic swap signs (e.g., Bravyi--Kitaev encodings).
+    \item \emph{Open Problem~3 (Sign Problem and Tensor-Network Scaling to Full $\Sigma(216\times 3)$ and $\Gstar$):} Scaling oscillatory diamond sums to $N \gg 10^4$ events or full-group gauge-matter QCA evolution beyond small subgroups ($|\Sigma(216\times 3)|^3 \approx 2.7 \times 10^8$, $|\Gstar|^{|E|} = (6.3\times 10^6)^{|E|}$) encounters the sign problem and exponential Hilbert-space barrier, requiring MPS/PEPS tensor networks, spin-network truncation, or Lefschetz thimbles.
+    \item \emph{Open Problem~4 (Non-Perturbative Hadronization and Nucleon Matrix Elements):} Exclusive hadronic branching ratios and nucleon observables such as the neutron half-life (which depend on $\Delta m_{np}$ and the axial coupling $g_A$) require non-perturbative bound-state proton/neutron wavefunctions in $\R[\Sigma(216\times 3)]$.
 \end{enumerate}
 
 %=============================================================================
@@ -611,6 +841,20 @@ To maintain strict scientific clarity, we separate what Paper~V has rigorously p
 \bibitem{Dowker2010} F.~Dowker, S.~Johnston, and R.~D.~Sorkin, ``Hilbert Spaces from Path Integrals,'' \emph{J.\ Phys.\ A}\ \textbf{43}, 275302 (2010).
 \bibitem{Surya2019} S.~Surya, ``The Causal Set Approach to Quantum Gravity,'' \emph{Living Rev.\ Relativ.}\ \textbf{22}, 5 (2019).
 \bibitem{Wilson1974} K.~G.~Wilson, ``Confinement of Quarks,'' \emph{Phys.\ Rev.\ D}\ \textbf{10}, 2445--2459 (1974).
+\bibitem{KogutSusskind1975} J.~Kogut and L.~Susskind, ``Hamiltonian Formulation of Wilson's Lattice Gauge Theories,'' \emph{Phys.\ Rev.\ D}\ \textbf{11}, 395--408 (1975).
+\bibitem{Schwinger1962} J.~Schwinger, ``Gauge Invariance and Mass. II,'' \emph{Phys.\ Rev.}\ \textbf{128}, 2425--2429 (1962).
+\bibitem{FradkinShenker1979} E.~Fradkin and S.~H.~Shenker, ``Phase Diagrams of Lattice Gauge Theories with Higgs Fields,'' \emph{Phys.\ Rev.\ D}\ \textbf{19}, 3682--3697 (1979).
+\bibitem{BialynickiBirula1994} I.~Bialynicki-Birula, ``Weyl, Dirac, and Maxwell Equations on a Lattice as Unitary Cellular Automata,'' \emph{Phys.\ Rev.\ D}\ \textbf{49}, 6920--6927 (1994).
+\bibitem{Meyer1996} D.~A.~Meyer, ``From Quantum Cellular Automata to Quantum Lattice Gases,'' \emph{J.\ Stat.\ Phys.}\ \textbf{85}, 551--574 (1996).
+\bibitem{ArrighiNesmeWerner2011} P.~Arrighi, V.~Nesme, and R.~Werner, ``Unitarity plus Causality Implies Localizability,'' \emph{J.\ Comput.\ Syst.\ Sci.}\ \textbf{77}, 372--378 (2011).
+\bibitem{Farrelly2020} T.~Farrelly, ``A Review of Quantum Cellular Automata,'' \emph{Quantum}\ \textbf{4}, 368 (2020).
+\bibitem{ZoharCiracReznik2016} E.~Zohar, J.~I.~Cirac, and B.~Reznik, ``Quantum Simulations of Lattice Gauge Theories Using Ultracold Atoms in Optical Lattices,'' \emph{Rep.\ Prog.\ Phys.}\ \textbf{79}, 014401 (2016).
+\bibitem{Banuls2020} M.~C.~Ba\~nuls \emph{et al.}, ``Simulating Lattice Gauge Theories within Quantum Technologies,'' \emph{Eur.\ Phys.\ J.\ D}\ \textbf{74}, 165 (2020).
+\bibitem{Magnifico2020} G.~Magnifico, M.~Dalmonte, P.~Facchi, S.~Pascazio, F.~V.~Pepe, and E.~Ercolessi, ``Real Time Dynamics and Confinement in the $\Z_n$ Schwinger--Weyl Lattice Model for $1+1$ QED,'' \emph{Quantum}\ \textbf{4}, 281 (2020).
+\bibitem{Higgs1964} P.~W.~Higgs, ``Broken Symmetries and the Masses of Gauge Bosons,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{13}, 508--509 (1964).
+\bibitem{Weinberg1967} S.~Weinberg, ``A Model of Leptons,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{19}, 1264--1266 (1967).
+\bibitem{NielsenNinomiya1981} H.~B.~Nielsen and M.~Ninomiya, ``Absence of Neutrinos on a Lattice: (I). Proof by Homotopy Theory,'' \emph{Nucl.\ Phys.\ B}\ \textbf{185}, 20--40 (1981).
+\bibitem{Luscher1998} M.~L\"uscher, ``Exact Chiral Symmetry on the Lattice and the Ginsparg--Wilson Relation,'' \emph{Phys.\ Lett.\ B}\ \textbf{428}, 342--345 (1998).
 \bibitem{DijkgraafWitten1990} R.~Dijkgraaf and E.~Witten, ``Topological Gauge Theories and Group Cohomology,'' \emph{Commun.\ Math.\ Phys.}\ \textbf{129}, 393--429 (1990).
 \bibitem{PonzanoRegge1968} G.~Ponzano and T.~Regge, ``Semiclassical Limit of Racah Coefficients,'' in \emph{Spectroscopic and Group Theoretical Methods in Physics}, ed.\ F.~Bloch (North-Holland, Amsterdam, 1968), pp.~1--58.
 \bibitem{Ooguri1992} H.~Ooguri, ``Topological Lattice Models in Four Dimensions,'' \emph{Mod.\ Phys.\ Lett.\ A}\ \textbf{7}, 2799--2810 (1992).
