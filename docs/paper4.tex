@@ -29,7 +29,12 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{manualaxiominner}{Axiom}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand\themanualaxiominner{#1}%
+  \renewcommand\theHmanualaxiominner{recalled.#1}%
+  \manualaxiominner
+}{\endmanualaxiominner}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -79,7 +84,7 @@ A central goal of algebraic and discrete approaches to fundamental physics is to
 
 In companion works~\cite{PaperI,PaperII,PaperIII}, a bottom-up representation-theoretic classification of finite group algebras $\R[G]$ on a causal poset $(P, \le_P)$ established that the four-factor direct product $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ of order $6{,}298{,}560$ is the unique minimal finite group realizing optimal unitary $t$-designs without real collapse or conjugate-pair fusion. In the present paper, we reverse the deductive direction and ask a purely algebraic question: if one starts top-down from the three foundational poset axioms and the seven-generator presentation $\mathcal{S}_\star = \{r, t;\, F, P;\, u_f, v_f;\, q\}$ of $\Gstar$, how are the elementary particle states and interaction vertices of the Standard Model expressed in the word calculus of $\mathcal{S}_\star$?
 
-The paper is organized as follows. Section~\ref{sec:math_axioms_presentation} states the three poset axioms, defines the seven-generator presentation of $\Gstar$, and proves the classical factor structure, explicit unitary matrix realizations, center $Z(\Gstar) \cong \Z_2 \times \Z_3^3$, and abelianization $\Gstar^{\ab} \cong \Z_3^4$ (Proposition~\ref{prop:classical_structure}). Section~\ref{sec:particle_dictionary} maps the seven letters $\mathcal{S}_\star$ and the polyhedral triangle relation $r^2 = s^3 = t^5 = r\,s\,t = z_1$ onto the five relativistic velocity shells of the discrete Cartan soldering map and constructs the complete Standard Model particle word table. Section~\ref{sec:case_studies} analyzes the photon ($r\,F^2$), the electron and positron ($t\,\bar{P}\,u_f\,q$), the quarks and eight gluons ($r\,u_c^a v_c^b$), and the spin-$2$ graviton ($r$ in $2I[7](\mathbf{5}_{+1}) \in M_5(\R)$) in detail, and Section~\ref{sec:interaction_vertices} demonstrates that the fundamental QED, QCD, electroweak, gravitational, and Yukawa interaction vertices are direct algebraic identities of the defining relations of $\Gstar$.
+The paper is organized as follows. Section~\ref{sec:math_axioms_presentation} recalls the three poset axioms of Paper~I (Axioms~1.1--1.3), defines the seven-generator presentation of $\Gstar$, and proves the classical factor structure, explicit unitary matrix realizations, center $Z(\Gstar) \cong \Z_2 \times \Z_3^3$, and abelianization $\Gstar^{\ab} \cong \Z_3^4$ (Proposition~\ref{prop:classical_structure}). Section~\ref{sec:particle_dictionary} maps the seven letters $\mathcal{S}_\star$ and the polyhedral triangle relation $r^2 = s^3 = t^5 = r\,s\,t = z_1$ onto the five relativistic velocity shells of the discrete Cartan soldering map and constructs the complete Standard Model particle word table. Section~\ref{sec:case_studies} analyzes the photon ($r\,F^2$), the electron and positron ($t\,\bar{P}\,u_f\,q$), the quarks and eight gluons ($r\,u_c^a v_c^b$), and the spin-$2$ graviton ($r$ in $2I[7](\mathbf{5}_{+1}) \in M_5(\R)$) in detail, and Section~\ref{sec:interaction_vertices} demonstrates that the fundamental QED, QCD, electroweak, gravitational, and Yukawa interaction vertices are direct algebraic identities of the defining relations of $\Gstar$.
 
 %=============================================================================
 \section{Mathematical Axioms and the Seven-Generator Presentation of \texorpdfstring{$\Gstar$}{G*}}
@@ -88,16 +93,16 @@ The paper is organized as follows. Section~\ref{sec:math_axioms_presentation} st
 
 \subsection{The Decorated Poset System and Local Ordered Product Conservation}
 
-We begin by stating the three foundational postulates defining a causal poset decorated by a finite group $G$. To maintain strict mathematical self-containedness, no physical terminology or continuum assumptions are introduced in Section~\ref{sec:math_axioms_presentation}.
+We begin by recalling the three foundational kinematic axioms of a causal poset decorated by a finite group $G$ from Paper~I~\cite{PaperI}, retaining their original numbering (Axioms~1.1--1.3). To maintain strict mathematical self-containedness, no physical terminology or continuum assumptions are introduced in Section~\ref{sec:math_axioms_presentation}.
 
-\begin{axiom}[Causal Poset Projection]
+\begin{recalledaxiom}{1.1}[Causal Poset Projection]
 \label{ax:poset_projection}
 Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order
 \begin{equation}
 \label{eq:induced_order}
 z_1 <_Z z_2 \quad\Longleftrightarrow\quad \pi_P(z_1) <_P \pi_P(z_2) \qquad (z_1, z_2 \in Z).
 \end{equation}
-\end{axiom}
+\end{recalledaxiom}
 
 An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $x \prec_Z y$ and $e \in E(Z)$, if $x <_Z y$ and there exists no $w \in Z$ such that $x <_Z w <_Z y$. Every covering link $e = (x \prec_Z y) \in E(Z)$ carries a \emph{link holonomy} $h(e) \in G$ (also written $h_e$), defined by
 \begin{equation}
@@ -105,19 +110,19 @@ An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{
 h(e) \;=\; \pi_G(x)^{-1}\,\pi_G(y) \;\in\; G \qquad\Longleftrightarrow\qquad \pi_G(y) \;=\; \pi_G(x)\cdot h(e).
 \end{equation}
 
-\begin{axiom}[Faithful Regular Action on the Real Group Algebra]
+\begin{recalledaxiom}{1.2}[Faithful Regular Action on the Real Group Algebra]
 \label{ax:regular_action}
 Let $\R[G] = \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \R\bigr\}$ be the real group algebra of $G$ equipped with the inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$ and the left regular representation $L : G \to \GL(\R[G])$ defined by $L_g(x) = g x$ for all $g \in G$ and $x \in \R[G]$.
-\end{axiom}
+\end{recalledaxiom}
 
-\begin{axiom}[Local Ordered Product Conservation]
+\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation]
 \label{ax:product_conservation}
 At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
 \begin{equation}
 \label{eq:product_conservation}
 \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \qquad \text{in } G.
 \end{equation}
-\end{axiom}
+\end{recalledaxiom}
 
 Applying the canonical abelianization homomorphism $\ab : G \to G^{\ab} = G/[G, G]$ (written additively) to~\eqref{eq:product_conservation} eliminates the permutation indices $(\sigma, \tau)$ and yields the finite-order Kirchhoff current conservation law
 \begin{equation}
