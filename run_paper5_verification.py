@@ -586,6 +586,65 @@ def verify_section3_spinfoam_diamonds(
     print(f"    |M(3_f)|^2 = {abs(amp_p)**2:.6f}, |M(3bar_f)|^2 = {abs(amp_m)**2:.6f}, "
           f"A_CP = {acp:+.6f} (exact = {acp_exact:+.6f}) [EXACT]")
 
+    # 3C. Parameter-free rational conjugacy-class Grover walk (Proposition 2.11):
+    # Verify exact conjugacy invariance, Hermiticity, sub-unitary l^2 bound,
+    # and closed-form K_2(g) = (2/d^2) N_2(g) - (1/d) R_2(g) on 2I (12_a) and Delta(27)_f.
+    def verify_grover_class_walk(g: FiniteGroup, s_list: List[int], label: str) -> None:
+        d = len(s_list)
+        n = g.order
+        inv_sd = 1.0 / math.sqrt(d)
+        psi = [[0.0] * d for _ in range(n)]
+        psi[0] = [inv_sd] * d
+        n2 = [0] * n
+        r2 = [0] * n
+        for s in s_list:
+            r2[g.mult[s][s]] += 1
+            for t in s_list:
+                n2[g.mult[s][t]] += 1
+        k2_exact = [(2.0 / (d * d)) * n2[x] - (1.0 / d) * r2[x] for x in range(n)]
+        k2 = k4 = None
+        for step in range(1, 5):
+            nxt = [[0.0] * d for _ in range(n)]
+            two_d = 2.0 / d
+            for x in range(n):
+                row = psi[x]
+                avg2 = two_d * sum(row)
+                for b, sb in enumerate(s_list):
+                    val = avg2 - row[b]
+                    if val != 0.0:
+                        nxt[g.mult[x][sb]][b] += val
+            psi = nxt
+            k_vec = [sum(row) * inv_sd for row in psi]
+            c_err = max(max(k_vec[x] for x in cls) - min(k_vec[x] for x in cls) for cls in g.classes)
+            h_err = max(abs(k_vec[g.inv[x]] - k_vec[x]) for x in range(n))
+            l2_sq = sum(v * v for v in k_vec)
+            assert c_err < 1e-14, f"{label} step {step}: class invariance error {c_err}"
+            assert h_err < 1e-14, f"{label} step {step}: Hermiticity error {h_err}"
+            assert l2_sq <= 1.0 + 1e-14, f"{label} step {step}: l2 bound violated {l2_sq}"
+            if step == 2:
+                k2 = k_vec
+            elif step == 4:
+                k4 = k_vec
+        f_err = max(abs(k2[x] - k2_exact[x]) for x in range(n))
+        assert f_err < 1e-14
+        neg2 = sum(1 for v in k2 if v < -1e-12)
+        neg4 = sum(1 for v in k4 if v < -1e-12)
+        print(f"  {label:24s} Grover walk: K2(e)={k2[0]:.6f}, min(K2)={min(k2):+.6f} (neg={neg2}/{n}), "
+              f"K4(e)={k4[0]:.6f} (neg={neg4}/{n}), formula_err={f_err:.1e} [EXACT]")
+
+    s_2i_12a = next(cls for cls in g1.classes if len(cls) == 12 and g1.elem_orders[cls[0]] == 10)
+    u_d27 = g3.elements_repr.index((1, 0, 0))
+    v_d27 = g3.elements_repr.index((0, 1, 0))
+    s_d27_gen = sorted(
+        set(g3.classes[g3.elem_to_class[u_d27]])
+        | set(g3.classes[g3.elem_to_class[g3.inv[u_d27]]])
+        | set(g3.classes[g3.elem_to_class[v_d27]])
+        | set(g3.classes[g3.elem_to_class[g3.inv[v_d27]]])
+    )
+    print("\n  Parameter-free rational conjugacy-class Grover walk (Proposition 2.11):")
+    verify_grover_class_walk(g1, s_2i_12a, "2I (class 12_a, d=12)")
+    verify_grover_class_walk(g3, s_d27_gen, "Delta(27)_f (d=12)")
+
 
 # ---------------------------------------------------------------------------
 # 4. Quantitative Standard Model & BSM Branching Ratios from G_* Parameters

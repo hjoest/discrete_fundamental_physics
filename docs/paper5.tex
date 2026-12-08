@@ -82,7 +82,7 @@ This paper asks and answers a direct question: \emph{what minimal dynamical post
     \item \emph{Spectral action and continuum electroweak/Higgs decay phenomenology:} Connes and Chamseddine~\cite{Connes1996,ChamseddineConnes1997,ChamseddineConnesMarcolli2007} link discrete algebraic spectra to effective low-energy Yang--Mills--Higgs actions, whose tree-level, off-shell, and $1$-loop partial widths ($Z^0, W^\pm, t, h^0$, and Type-II 2HDM scalars) are benchmarked against precision collider formulas~\cite{KeungMarciano1984,Cahn1988,Djouadi2008,LHCHWG2013} and the 2024 Particle Data Group (PDG) review~\cite{PDG2024}.
 \end{enumerate}
 
-The paper is organized as follows. Section~\ref{sec:math_foundations} states the three kinematic axioms together with the single new dynamical postulate---Axiom~\ref{ax:diamond_amplitude} (\emph{Local Causal-Diamond Amplitude Measure})---and proves the Peter--Weyl intertwiner factorization (Theorem~\ref{thm:pw_intertwiner}), the Frobenius vertex multiplicity formula (Theorem~\ref{thm:vertex_mult}), exact unitarity and local gauge invariance of the Cayley-Laplacian diamond transfer operator (Theorem~\ref{thm:unitary_diamond}), and $2$-vertex $6j$ recoupling factorization (Theorem~\ref{thm:two_vertex}), together with the modular selection rules (Proposition~\ref{prop:selection_rules}). Section~\ref{sec:design_equivalence} proves the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}) and its spherical angular quadrature corollary (Corollary~\ref{cor:angular_quadrature}). Section~\ref{sec:discrete_computations} executes exact zero-dependency Python computations on $\Gstar$: vertex intertwiner multiplicities across all Standard Model and forbidden vertices, machine-precision Weingarten and Casimir verifications on $\Sigma(216\times 3)$ and $2I$, and exact sign-problem-free spin-foam path integrals on causal diamonds over $2I$ and $\Delta(27)_f$ (including non-abelian commutator CP interference). Section~\ref{sec:branching_ratios} computes the quantitative Standard Model and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived couplings and masses of Paper~I and compares them directly with PDG~2024 measurements. Section~\ref{sec:open_problems} provides a transparent audit of what Axiom~\ref{ax:diamond_amplitude} resolves and what remains genuinely open.
+The paper is organized as follows. Section~\ref{sec:math_foundations} states the three kinematic axioms together with the single new dynamical postulate---Axiom~\ref{ax:diamond_amplitude} (\emph{Local Causal-Diamond Amplitude Measure})---and proves the Peter--Weyl intertwiner factorization (Theorem~\ref{thm:pw_intertwiner}), the Frobenius vertex multiplicity formula (Theorem~\ref{thm:vertex_mult}), exact unitarity and local gauge invariance of the Cayley-Laplacian diamond transfer operator (Theorem~\ref{thm:unitary_diamond}), a parameter-free rational Hermitian class weight induced by a conjugacy-class Grover walk (Proposition~\ref{prop:grover_class_weight}), and $2$-vertex $6j$ recoupling factorization (Theorem~\ref{thm:two_vertex}), together with the modular selection rules (Proposition~\ref{prop:selection_rules}). Section~\ref{sec:design_equivalence} proves the \emph{Unitary $t$-Design Amplitude Equivalence Theorem} (Theorem~\ref{thm:design_equivalence}) and its spherical angular quadrature corollary (Corollary~\ref{cor:angular_quadrature}). Section~\ref{sec:discrete_computations} executes exact zero-dependency Python computations on $\Gstar$: vertex intertwiner multiplicities across all Standard Model and forbidden vertices, machine-precision Weingarten and Casimir verifications on $\Sigma(216\times 3)$ and $2I$, and exact sign-problem-free spin-foam path integrals on causal diamonds over $2I$ and $\Delta(27)_f$ (including non-abelian commutator CP interference). Section~\ref{sec:branching_ratios} computes the quantitative Standard Model and heavy Type-II 2HDM branching ratios from the $\Gstar$-derived couplings and masses of Paper~I and compares them directly with PDG~2024 measurements. Section~\ref{sec:open_problems} provides a transparent audit of what Axiom~\ref{ax:diamond_amplitude} resolves and what remains genuinely open.
 
 %=============================================================================
 \section{Mathematical Foundations: The Local Causal-Diamond Amplitude Axiom and Intertwiner Calculus}
@@ -267,6 +267,61 @@ h'(\partial\square) &\;=\; \bigl(k(x)^{-1} h(x,y_1) k(y_1)\bigr)\bigl(k(y_1)^{-1
 Since $w_\gamma$ is a class function on $G$, $w_\gamma(h'(\partial\square)) = w_\gamma(h(\partial\square))$ identically.
 \end{proof}
 
+\begin{proposition}[Parameter-Free Rational Hermitian Class Weight from a Conjugacy-Class Grover Walk]
+\label{prop:grover_class_weight}
+Let $G$ be a finite group and let $S \subseteq G \setminus \{e_G\}$ be a non-empty, conjugacy-invariant, inverse-closed subset ($k S k^{-1} = S$ for all $k \in G$, and $S^{-1} = S$) of cardinality $d = |S| \ge 2$. On the real finite-dimensional space $\mathcal{H}_S = \R[G] \otimes_{\R} \R^d$ with orthonormal basis $\{|g, s\rangle \mid g \in G,\, s \in S\}$ and uniform coin vector $|u_S\rangle = d^{-1/2}\sum_{s \in S} |s\rangle$, define the right-Cayley shift $\mathcal{S}_S|g, s\rangle = |gs, s\rangle$, the rational Grover reflection coin $C_{\mathrm{Gr}} = \frac{2}{d}J_d - I_d$ (where $J_d$ is the $d \times d$ all-ones matrix), and the $1$-step walk operator $U_S = \mathcal{S}_S(I_G \otimes C_{\mathrm{Gr}})$. For every integer $k \ge 1$, define the $k$-step induced kernel
+\begin{equation}
+\label{eq:grover_walk_kernel}
+K_k(g) \;\equiv\; \bigl\langle g, u_S \,\big|\, U_S^k \,\big|\, e_G, u_S \bigr\rangle \qquad (g \in G).
+\end{equation}
+Then:
+\begin{enumerate}
+    \item $U_S$ is an orthogonal operator with rational entries ($U_S^T U_S = I$), and $K_k(g) \in \Q$ for all $g \in G$ and $k \ge 1$;
+    \item $K_k$ is a Hermitian class weight on $G$ in the sense of Definition~\ref{def:class_weight}, i.e., $K_k(h g h^{-1}) = K_k(g)$ and $K_k(g^{-1}) = K_k(g) = \overline{K_k(g)}$ for all $g, h \in G$;
+    \item $\sum_{g \in G} |K_k(g)|^2 \le 1$;
+    \item at $k = 2$, $K_2$ admits the closed-form combinatorial expression
+    \begin{equation}
+    \label{eq:grover_k2_closed}
+    K_2(g) \;=\; \frac{2}{d^2}\,N_2(g) \;-\; \frac{1}{d}\,R_2(g),
+    \end{equation}
+    where $N_2(g) = |\{(s, t) \in S^2 \mid st = g\}|$ and $R_2(g) = |\{s \in S \mid s^2 = g\}|$; in particular, $K_2(g) < 0$ whenever $d\,R_2(g) > 2 N_2(g)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $C_{\mathrm{Gr}}$ is symmetric with rational entries and satisfies $C_{\mathrm{Gr}}^2 = \frac{4}{d^2}(d J_d) - \frac{4}{d} J_d + I_d = I_d$, while $\mathcal{S}_S$ permutes the orthonormal basis $\{|g, s\rangle\}$ with inverse $\mathcal{S}_S^{-1}|g, s\rangle = |gs^{-1}, s\rangle$. Thus $U_S = \mathcal{S}_S(I_G \otimes C_{\mathrm{Gr}})$ is orthogonal with entries in $\frac{1}{d}\Z$, and $K_k(g) = \frac{1}{d}\sum_{a, b \in S} \langle g, a | U_S^k | e_G, b \rangle \in \Q$.
+
+For (2), because $h S h^{-1} = S$, the conjugation permutation $\operatorname{Ad}_h|g, s\rangle = |hgh^{-1}, hsh^{-1}\rangle$ is orthogonal on $\mathcal{H}_S$, fixes $|e_G, u_S\rangle$, sends $|g, u_S\rangle$ to $|hgh^{-1}, u_S\rangle$, commutes with $C \equiv I_G \otimes C_{\mathrm{Gr}}$ (since $C_{\mathrm{Gr}}$ commutes with every coin permutation), and satisfies $\operatorname{Ad}_h \mathcal{S}_S |g, s\rangle = |(hgh^{-1})(hsh^{-1}), hsh^{-1}\rangle = \mathcal{S}_S \operatorname{Ad}_h |g, s\rangle$. Hence $\operatorname{Ad}_h U_S^k = U_S^k \operatorname{Ad}_h$, yielding
+\[
+K_k(hgh^{-1}) \;=\; \langle \operatorname{Ad}_h(g, u_S) \mid U_S^k \operatorname{Ad}_h(e_G, u_S)\rangle \;=\; \langle g, u_S \mid U_S^k \mid e_G, u_S\rangle \;=\; K_k(g).
+\]
+For inverse symmetry, left translation $L_h|g, s\rangle = |hg, s\rangle$ commutes with both $\mathcal{S}_S$ and $C$, so $L_h U_S^k = U_S^k L_h$ and therefore
+\[
+K_k(g^{-1}) \;=\; \langle L_{g^{-1}}(e_G, u_S) \mid U_S^k L_{g^{-1}}(g, u_S)\rangle \;=\; \langle e_G, u_S \mid U_S^k \mid g, u_S\rangle \;=\; \langle g, u_S \mid (U_S^k)^T \mid e_G, u_S\rangle.
+\]
+Because $S^{-1} = S$, coin inversion $R|g, s\rangle = |g, s^{-1}\rangle$ satisfies $R^2 = I$, $RC = CR$, $R|g, u_S\rangle = |g, u_S\rangle$, and $R \mathcal{S}_S R = \mathcal{S}_S^{-1}$. Using $C|e_G, u_S\rangle = |e_G, u_S\rangle$, $C^T = C$, and $(U_S^k)^T = (C\mathcal{S}_S^{-1})^k$, we obtain
+\[
+\begin{aligned}
+(U_S^k)^T |e_G, u_S\rangle &\;=\; (C\mathcal{S}_S^{-1})^k C|e_G, u_S\rangle \;=\; C(\mathcal{S}_S^{-1} C)^k |e_G, u_S\rangle \\
+&\;=\; C(R\mathcal{S}_S C R)^k |e_G, u_S\rangle \;=\; C R U_S^k R |e_G, u_S\rangle.
+\end{aligned}
+\]
+Taking the inner product with $\langle g, u_S| = \langle g, u_S| C R$ gives $K_k(g^{-1}) = \langle g, u_S \mid U_S^k \mid e_G, u_S\rangle = K_k(g)$, and since $K_k(g) \in \Q \subset \R$, $K_k(g^{-1}) = \overline{K_k(g)}$.
+
+For (3), $\{|g, u_S\rangle \mid g \in G\}$ is an orthonormal set in $\mathcal{H}_S$ and $U_S^k$ is orthogonal, so Bessel's inequality gives $\sum_{g \in G} |K_k(g)|^2 \le \|U_S^k |e_G, u_S\rangle\|_2^2 = 1$.
+
+For (4), since $C|e_G, u_S\rangle = |e_G, u_S\rangle$, one step gives $U_S|e_G, u_S\rangle = d^{-1/2}\sum_{s \in S} |s, s\rangle$. Applying $U_S = \mathcal{S}_S C$ a second time yields
+\[
+U_S^2 |e_G, u_S\rangle \;=\; d^{-1/2} \sum_{s \in S} \left(\frac{2}{d}\sum_{t \in S} |st, t\rangle - |s^2, s\rangle\right),
+\]
+whose inner product with $\langle g, u_S| = d^{-1/2}\sum_{a \in S} \langle g, a|$ immediately gives~\eqref{eq:grover_k2_closed}.
+\end{proof}
+
+\begin{remark}[Parameter-Free Realization Without Continuum Input]
+\label{rem:grover_class_weight}
+Proposition~\ref{prop:grover_class_weight} demonstrates that Axiom~\ref{ax:diamond_amplitude} does not require postulating an ad-hoc continuous function $w : G \to \C$ or an external coupling parameter $\gamma \in \R$. Given only the finite group $G$ and an inverse-closed conjugacy class (or class union) $S$, the unique permutation-symmetric Grover reflection $C_{\mathrm{Gr}} \in O(d, \Q)$ canonically generates a purely rational Hermitian class weight $w = K_k : G \to \Q$ whose Peter--Weyl coefficients are real (Theorem~\ref{thm:pw_intertwiner}) and whose signed values~\eqref{eq:grover_k2_closed} produce genuine destructive interference rather than purely positive diffusion. Because $K_k$ is real-valued on $G$, it provides signed ($\pm$) real-algebra interference directly in $\R[G]$, whereas continuous phase evolution $e^{-i\gamma\lambda_\chi}$ (Definition~\ref{def:cayley_diamond_weight}) and genuinely complex weights ($w(g) \neq \overline{w(g)}$ on chiral classes) remain encompassed by the general formulation of Axiom~\ref{ax:diamond_amplitude}.
+\end{remark}
+
 \begin{theorem}[$2$-Vertex Channel Factorization and Wigner $6j$ Crossing]
 \label{thm:two_vertex}
 Consider a $2$-vertex interior poset subgraph connecting two incoming boundary representations $(\rho_1, \rho_2)$ to two outgoing boundary representations $(\sigma_1, \sigma_2)$ via an internal link $e_{\mathrm{int}}$ weighted by a class propagator $G(h) = \frac{1}{|G|}\sum_{\mu \in \Irr(G)} d_\mu\,\hat{G}_\mu\,\chi_\mu(h)$.
@@ -438,6 +493,7 @@ For the normalized Cayley Laplacians~\eqref{eq:cayley_lap_eig} on minimal symmet
 \begin{itemize}
     \item \emph{On $\Delta(27)_f$:} $\sum_{g}|w_{\gamma_1}(g)|^2 = 1.00000000000000$, $\max_g |(w_{\gamma_1}*w_{\gamma_2})(g) - w_{\gamma_1+\gamma_2}(g)| = 9.69 \times 10^{-16}$, and local fiber gauge error $0.00 \times 10^0$.
     \item \emph{On $2I$:} $\sum_{g}|w_{\gamma_1}(g)|^2 = 1.00000000000000$, $\max_g |(w_{\gamma_1}*w_{\gamma_2})(g) - w_{\gamma_1+\gamma_2}(g)| = 1.13 \times 10^{-15}$, and local fiber gauge error $0.00 \times 10^0$.
+    \item \emph{Parameter-free rational Grover-walk weight (Proposition~\ref{prop:grover_class_weight}):} Taking $S = 12_a \subset 2I$ ($d = 12$) confirms conjugacy-class invariance and Hermiticity to $0.00 \times 10^0$, reproduces~\eqref{eq:grover_k2_closed} to $2.8 \times 10^{-17}$ with $K_2(e) = 1/6$ and destructive interference $K_2(g) = -5/72 < 0$ on all $12$ elements of $12_b$, and reaches $K_4(e) = 0.328704$ with $54/120$ negative entries at $k = 4$. On $\Delta(27)_f$ with the generating class union $S = [u_f] \cup [u_f^{-1}] \cup [v_f] \cup [v_f^{-1}]$ ($d = 12$), $K_2(e) = 1/6$ and $K_2(g) = -1/24 < 0$ on $12/27$ elements (matching~\eqref{eq:grover_k2_closed} to $< 10^{-16}$ with $0.00 \times 10^0$ class and Hermiticity error).
 \end{itemize}
 Moreover, on a $2$-path causal diamond in $\Delta(27)_f$ whose two interior trajectories traverse $u_f v_f$ and $v_f u_f = w_f^{-1}(u_f v_f)$, the non-abelian central commutator $w_f = [u_f, v_f] \in Z(\Delta(27)_f)$ acts as $\omega = e^{+2\pi i/3}$ on the faithful flavor triplet $\mathbf{3}_f$ and $\omega^* = e^{-2\pi i/3}$ on its CP conjugate $\bar{\mathbf{3}}_f$. Combining this algebraic phase with a relative strong/kinematic phase $\delta_s = \pi/4$ and amplitude ratio $r = 0.5$ produces constructive vs.\ destructive interference directly in Axiom~\ref{ax:diamond_amplitude}: $|\mathcal{M}(\mathbf{3}_f)|^2 = 0.284074$, $|\mathcal{M}(\bar{\mathbf{3}}_f)|^2 = 1.508819$, and an exact CP asymmetry
 \begin{equation}
