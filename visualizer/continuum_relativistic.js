@@ -57,7 +57,7 @@ import {
 //   2. Hard 2*Gamma_X Breit-Wigner window and 1-vertex on-shell kinematics.
 
 const PAPER_V_IR_METADATA = Object.freeze({
-  modeLabel: "IR Semiclassical (Paper V)",
+  modeLabel: "Relativistic Continuum Limit (Paper V)",
   derivedFromDiscrete: [
     "Prop. 3.4: 2I 12_a spherical 5-design dispersion isotropy to O(|k|^6)",
     "Prop. 2.20: Radial chiral Higgs-Yukawa mass gap and discrete Zitterbewegung",

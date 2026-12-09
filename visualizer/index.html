@@ -268,17 +268,17 @@
         <div class="smear-opts" role="radiogroup" aria-label="Simulation Mode">
           <label class="smear-opt" title="Strictly 2I Cayley-graph dynamics: 5 quantized shell speeds, no beam energy sliders, no √s cutoff, raw S³ Cayley directions">
             <input type="radio" name="sim-mode" id="rad-mode-cayley" value="cayley" checked />
-            <span>Pure Cayley-graph (<span class="math-tex" data-tex="2I">2I</span>)</span>
+            <span>Pure (<span class="math-tex" data-tex="2I">2I</span>) Cayley-graph (<a class="paper-link" href="overview.html#papers" onclick="event.stopPropagation()">Paper I</a>)</span>
             <span class="smear-sub">5 shell speeds</span>
           </label>
-          <label class="smear-opt" title="Paper V IR semiclassical limit (|k|a ≪ 1): 2I 5-design isotropy (Prop. 3.4), chiral Yukawa mass gap (Prop. 2.20), unitary t-design & 3D phase-space channel weights (Thm. 3.1, Cor. 2.21), and Breit–Wigner resonance widths; arbitrary lab Lorentz boosts Λ(β_CM) remain an IR continuum approximation">
+          <label class="smear-opt" title="Relativistic continuum limit (|k|a ≪ 1, Paper V): 2I 5-design isotropy (Prop. 3.4), chiral Yukawa mass gap (Prop. 2.20), unitary t-design & 3D phase-space channel weights (Thm. 3.1, Cor. 2.21), and Breit–Wigner resonance widths; arbitrary lab Lorentz boosts Λ(β_CM) remain a continuum approximation">
             <input type="radio" name="sim-mode" id="rad-mode-continuum" value="continuum" />
-            <span>IR semiclassical (Paper V)</span>
+            <span>Relativistic continuum limit (<a class="paper-link" href="overview.html#papers" onclick="event.stopPropagation()">Paper V</a>)</span>
             <span class="smear-sub">t-design 4-p</span>
           </label>
-          <label class="smear-opt" title="Multi-site 2-chirality coherent superposition on the 2I Cartan-diamond poset: unitary QCA U = U_E · S_chiral · U_Yuk(θ_f) · C_Grover (Paper V Prop. 2.8, Thm. 2.15, Thm. 2.18, Prop. 2.20) with continuous unitary overlap scattering (zero Dirac PDE, zero Voronoi, zero QFT); reduces to Cayley-graph (2I) mode as σ₀ → 0">
+          <label class="smear-opt" title="Multi-site 2-chirality coherent superposition on the 2I Cartan-diamond poset: unitary QCA U = U_E · S_chiral · U_Yuk(θ_f) · C_Grover (Paper V Prop. 2.8, Thm. 2.15, Thm. 2.18, Prop. 2.20) with continuous unitary overlap scattering (zero Dirac PDE, zero Voronoi, zero QFT); reduces to Pure (2I) Cayley-graph mode as σ₀ → 0">
             <input type="radio" name="sim-mode" id="rad-mode-wavepacket" value="wavepacket" />
-            <span>Coherent Cartan-diamond walk</span>
+            <span>Coherent Cartan-diamond walk (<a class="paper-link" href="overview.html#papers" onclick="event.stopPropagation()">Paper V</a>)</span>
             <span class="smear-sub">unitary <span class="math-tex" data-tex="\ell^2(P)">ℓ²(P)</span></span>
           </label>
         </div>
@@ -299,9 +299,9 @@
               <span>Color flux string (<span class="math-tex" data-tex="U_E">U_E</span>)</span>
               <span class="smear-sub">Thm. 2.15 <span class="math-tex" data-tex="q\bar{q}">qq̄</span></span>
             </label>
-            <label class="smear-opt" title="Optional Paper V IR semiclassical bridge: combine Mode 2 beam energy sliders, √s thresholds, and balanced 4-momenta with Mode 3 unitary 2I chiral wavepackets (off = pure discrete 2I shells, zero continuum SR)">
+            <label class="smear-opt" title="Optional relativistic continuum bridge (Paper V): combine Mode 2 beam energy sliders, √s thresholds, and balanced 4-momenta with Mode 3 unitary 2I chiral wavepackets (off = pure discrete 2I shells, zero continuum SR)">
               <input type="checkbox" id="chk-wp-use-ir" />
-              <span>IR 4-p &amp; <span class="math-tex" data-tex="\sqrt{s}">√s</span> thresholds</span>
+              <span>Relativistic 4-p &amp; <span class="math-tex" data-tex="\sqrt{s}">√s</span> thresholds</span>
               <span class="smear-sub">Mode 2 + 3</span>
             </label>
           </div>
@@ -1669,7 +1669,7 @@
         cat: "QCD",
         name: "Deep Inelastic Scattering (SLAC–MIT)",
         eq: "e⁻ (16.5 GeV) + p (at rest) → e⁻' + p + π⁰ (π⁰ → γγ) / e⁻' + n + π⁺ [√s ≈ 5.6 GeV]",
-        history: "<strong>First observed (1968–1969):</strong> High-energy electrons (7–20 GeV) scattered off a stationary liquid-hydrogen proton target by the SLAC–MIT collaboration (Jerome Friedman, Henry Kendall, and Richard Taylor, Stanford), revealing Bjorken scaling and pointlike charged partons (quarks) inside the proton (1990 Nobel Prize in Physics).<br><strong>Simulator note:</strong> Defaults to the inelastic electroproduction branch <code>e⁻ + p → e⁻* + p + π⁰</code> (with <code>π⁰ → γγ</code>) rather than full superposition, since equal Cayley-ray weights do not apply <code>1/(Q²+M_W²)²</code> suppression to weak <code>ν_e</code> channels and the vertex solver caps final states at 3 bodies (omitting multi-hadron <em>X</em> / Δ-resonance fragmentation). In <em>Continuum relativistic</em> mode outgoing products are Lorentz-boosted into the forward lab cone with conserved 4-momentum; switch to <em>Pure Cayley-graph (2I)</em> to inspect raw discrete 2I shell dynamics.",
+        history: "<strong>First observed (1968–1969):</strong> High-energy electrons (7–20 GeV) scattered off a stationary liquid-hydrogen proton target by the SLAC–MIT collaboration (Jerome Friedman, Henry Kendall, and Richard Taylor, Stanford), revealing Bjorken scaling and pointlike charged partons (quarks) inside the proton (1990 Nobel Prize in Physics).<br><strong>Simulator note:</strong> Defaults to the inelastic electroproduction branch <code>e⁻ + p → e⁻* + p + π⁰</code> (with <code>π⁰ → γγ</code>) rather than full superposition, since equal Cayley-ray weights do not apply <code>1/(Q²+M_W²)²</code> suppression to weak <code>ν_e</code> channels and the vertex solver caps final states at 3 bodies (omitting multi-hadron <em>X</em> / Δ-resonance fragmentation). In <em>Relativistic continuum limit (Paper V)</em> mode outgoing products are Lorentz-boosted into the forward lab cone with conserved 4-momentum; switch to <em>Pure (2I) Cayley-graph (Paper I)</em> to inspect raw discrete 2I shell dynamics.",
         wiki: [
           ["Deep inelastic scattering", "https://en.wikipedia.org/wiki/Deep_inelastic_scattering"],
           ["Parton (particle physics)", "https://en.wikipedia.org/wiki/Parton_(particle_physics)"],
@@ -2300,13 +2300,13 @@
               ? `v \\neq 0\\;(\\theta_{\\max}=${(wm.maxThetaMass || 0).toFixed(2)})`
               : `v = 0\\;(\\text{Thm. 2.18 chiral})`;
             const fluxTex = wm.colorFluxOn ? `\\;\\cdot\\; U_E\\text{ string ON}` : "";
-            const irTex = wm.useIR ? `\\;\\cdot\\; \\text{IR 4-p ON}` : "";
+            const irTex = wm.useIR ? `\\;\\cdot\\; \\text{Rel. 4-p ON}` : "";
             return `<div style="color:#38bdf8;margin-top:3px;font-size:0.67rem">${tex(
               `\\ell^2(P) \\otimes \\mathbb{C}^2 \\otimes \\mathcal{H}_{2I}: ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; ${phaseTex}${fluxTex}${irTex}`
             )}</div>`;
           })()
         : (state.simMode === "continuum"
-          ? `<div style="color:#a5b4fc;margin-top:3px;font-size:0.67rem">Paper V IR Limit (${tex("|\\vec{k}|a \\ll 1")}): ${tex("2I")} 5-design isotropy, ${tex("t")}-design &amp; 3D ${tex("\\beta_f")} weights (lab boosts approx.)</div>`
+          ? `<div style="color:#a5b4fc;margin-top:3px;font-size:0.67rem">Relativistic Continuum Limit (${tex("|\\vec{k}|a \\ll 1")}): ${tex("2I")} 5-design isotropy, ${tex("t")}-design &amp; 3D ${tex("\\beta_f")} weights (lab boosts approx.)</div>`
           : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
