@@ -710,12 +710,57 @@ function wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken) {
     }
   }
 
+  // 2 -> 1 s-channel neutral Higgs fusion (f + fbar -> h^0 / H^0 / A^0):
+  // Exact Yukawa suppression y_f^2 = (m_f / v_ew)^2 (broken phase) or 0 (symmetric phase, Prop. 2.16)
+  if (Array.isArray(incomingStates) && incomingStates.length === 2 && ray.length === 1) {
+    const outSp = ray[0].species;
+    const outId = outSp?.id || "";
+    const in0 = incomingStates[0].species, in1 = incomingStates[1].species;
+    if (outSp?.spin2 === 0 && (outId === "higgs_00" || outId.startsWith("heavy_higgs_")) &&
+        in0?.spin2 === 1 && in1?.spin2 === 1 &&
+        Math.abs(in0.baryon || 0) < 0.5 && Math.abs(in1.baryon || 0) < 0.5) {
+      if (!higgsBroken) return 0.0;
+      const mf = Math.max(in0.restMassGeV || 0, in1.restMassGeV || 0);
+      return Math.max(1e-14, Math.pow(mf / vEw, 2));
+    }
+  }
+
   const hasGraviton = ray.some(r => r.species?.id === "graviton");
   const hasQCD = ray.some(r => G2_IS_COLOR_TRIPLET[r.species?.c2] || (r.species?.id || "").startsWith("gluon"));
   const coupling = hasGraviton ? 1e-6 : (hasQCD ? alphaS : alphaEm);
   let ps = 1.0;
   for (const r of ray) ps *= Math.max(0.1, getPureCayleyBeta(r.c1));
   return Math.max(1e-10, spinMult * coupling * ps);
+}
+
+// Paper V Proposition 2.16 (Schur Obstruction to Bare Chiral Mixing):
+// Strictly isolated in Mode 3 (wavepacket_propagation.js), never polluting the pure
+// Cayley-graph algebraic core (discrete_fundamental_physics.js).
+// In the symmetric Higgs phase (v = 0, higgsBroken === false), a neutral singlet Higgs
+// (h^0, H^0, A^0) cannot couple to a same-weak-chirality elementary fermion pair
+// (e.g. e_L^- + e_R^+ or e_R^- + e_L^+) without VEV-induced L <-> R mixing.
+function wpIsNeutralHiggsSpecies(sp) {
+  if (!sp || sp.spin2 !== 0) return false;
+  return sp.id === "higgs_00" || sp.id === "heavy_higgs_H0" || sp.id === "heavy_higgs_A0";
+}
+
+function wpIsSameChiralityFermionPair(f1, f2) {
+  if (!f1 || !f2 || f1.spin2 !== 1 || f2.spin2 !== 1) return false;
+  if (Math.abs(f1.baryon || 0) > 0.5 || Math.abs(f2.baryon || 0) > 0.5) return false;
+  const isDoublet1 = Math.abs(f1.t3L || 0) > 0.1;
+  const isDoublet2 = Math.abs(f2.t3L || 0) > 0.1;
+  return isDoublet1 === isDoublet2;
+}
+
+function wpIsForbiddenBySymmetricSchurObstruction(inSpeciesList, outSpeciesList, higgsBroken = true) {
+  if (higgsBroken) return false;
+  if (inSpeciesList.length === 2 && outSpeciesList.length === 1) {
+    return wpIsNeutralHiggsSpecies(outSpeciesList[0]) && wpIsSameChiralityFermionPair(inSpeciesList[0], inSpeciesList[1]);
+  }
+  if (inSpeciesList.length === 1 && outSpeciesList.length === 2) {
+    return wpIsNeutralHiggsSpecies(inSpeciesList[0]) && wpIsSameChiralityFermionPair(outSpeciesList[0], outSpeciesList[1]);
+  }
+  return false;
 }
 
 // Find color-charged q-qbar partner pairs among active tracks for Theorem 2.15 flux-string phase.
@@ -772,11 +817,26 @@ function runWavepacketSimulation() {
     incomingStates.push({ species: sp, c1, tuple, slotIdx: i, kinematics: kin, energySlider: state.slots[i].energySlider });
   }
 
-  // 2. Axiom 1.3 G_* vertex factorizations
+  // 2. Axiom 1.3 G_* vertex factorizations (plus Paper V Prop. 2.16 Schur filter in symmetric phase v = 0)
   const solved = solveCayleyVertexFactorizations(incomingStates);
+  if (!higgsBroken && Array.isArray(solved.factorizations)) {
+    const inSpArr = incomingStates.map(st => st.species);
+    solved.factorizations = solved.factorizations.filter(fact => {
+      const r0 = fact.rays?.[0];
+      if (!r0) return true;
+      const outSpArr = r0.map(r => r.species);
+      return !wpIsForbiddenBySymmetricSchurObstruction(inSpArr, outSpArr, false);
+    });
+  }
   solved.sqrtSGeV = incomingStates.reduce((s, st) => s + st.kinematics.energyGeV, 0);
 
   const secondaryResInfo = collectSecondaryResInfo(solved, solved.sqrtSGeV, false);
+  if (secondaryResInfo && !higgsBroken && wpIsNeutralHiggsSpecies(secondaryResInfo.resSpecies)) {
+    secondaryResInfo.channels = secondaryResInfo.channels.filter(ch => {
+      const r0 = ch.rays?.[0];
+      return !(r0 && r0.length === 2 && wpIsForbiddenBySymmetricSchurObstruction([secondaryResInfo.resSpecies], [r0[0].species, r0[1].species], false));
+    });
+  }
   setLastDefaultSecondaryChannel((secondaryResInfo && secondaryResInfo.channels.length > 0) ? "all" : "");
   if (secondaryResInfo && state.secondaryDecayChannel !== "off" && state.secondaryDecayChannel !== "all") {
     const validKeys = new Set(secondaryResInfo.channels.map(c => c.key));
@@ -1029,9 +1089,15 @@ function runWavepacketSimulation() {
       if (!isShell0 && !state.selectedBranch) continue;
       if ((step - (oc.birthStep ?? 0)) < secDecaySteps) continue;
 
-      const exactChannels = isShell0
+      let exactChannels = isShell0
         ? findExactShell0DecayChannels(oc.species, oc.tuple)
         : findExactSecondaryDecayChannels(oc.species, oc.tuple);
+      if (!higgsBroken && isShell0 && wpIsNeutralHiggsSpecies(oc.species) && Array.isArray(exactChannels)) {
+        exactChannels = exactChannels.filter(ch => {
+          const r0 = ch.rays?.[0];
+          return !(r0 && r0.length === 2 && wpIsForbiddenBySymmetricSchurObstruction([oc.species], [r0[0].species, r0[1].species], false));
+        });
+      }
       if (!exactChannels || exactChannels.length === 0) continue;
 
       const parentOv = wpComputeCoherentOverlap([oc], oc.kern.h);
@@ -1177,6 +1243,7 @@ if (typeof registerWavepacketEngine === "function") {
     wpComputeCoherentOverlap,
     wpExtractCoherentCloud,
     wpComputePaperVChannelWeight,
+    wpIsForbiddenBySymmetricSchurObstruction,
     runWavepacketSimulation
   });
 }
@@ -1193,5 +1260,6 @@ export {
   wpComputeCoherentOverlap,
   wpExtractCoherentCloud,
   wpComputePaperVChannelWeight,
+  wpIsForbiddenBySymmetricSchurObstruction,
   runWavepacketSimulation
 };

@@ -90,6 +90,8 @@ import {
   wpInitCoherent2IPacket,
   wpStepUnitary2ICartans,
   wpApplyColorFluxStringPhase,
+  wpComputePaperVChannelWeight,
+  wpIsForbiddenBySymmetricSchurObstruction,
   wpExtractCoherentCloud
 } from "./wavepacket_propagation.js";
 import "./t_channel_exchange.js";
@@ -887,6 +889,9 @@ test("discrete_fundamental_physics.js is strictly free of continuum SR code and 
     "function boostFourMomentum",
     "function wpApply2IHamiltonian",
     "function runWavepacketSimulation",
+    "function wpComputePaperVChannelWeight",
+    "function isNeutralHiggsSpecies",
+    "function isForbiddenBySymmetricSchurObstruction",
     "function findExactTChannelExchangePlan"
   ]) {
     assert.ok(!src.includes(forbidden), `discrete_fundamental_physics.js must not define ${forbidden}`);
@@ -1173,6 +1178,44 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
     assert.ok(sepFree > 6.0, `Unconfined d-dbar must separate freely (>6.0), got ${sepFree.toFixed(2)}`);
     assert.ok(sepConf < 2.5, `Flux-string confined d-dbar must stay bound (<2.5), got ${sepConf.toFixed(2)}`);
     assert.ok(protSepConf > 4.5, `Color-neutral protons must escape freely (>4.5), got ${protSepConf.toFixed(2)}`);
+
+    // 5. Paper V Prop. 2.16 (Schur Obstruction, isolated in wavepacket_propagation.js):
+    //    symmetric phase (v=0) forbids e_L^- + e_R^+ <-> h^0 in Mode 3 while keeping pure
+    //    Cayley-graph solveCayleyVertexFactorizations untouched; broken phase (v!=0) allows
+    //    s-channel e^- + e^+ -> h^0 with exact Yukawa suppression y_e^2 << alpha_em
+    const eSp = PARTICLE_DICTIONARY.electron;
+    const pSp = PARTICLE_DICTIONARY.positron;
+    const hSp = PARTICLE_DICTIONARY.higgs_00;
+    const gSp = PARTICLE_DICTIONARY.photon;
+    const epIn = [
+      { species: eSp, c1: eSp.orbitG1[0], tuple: [eSp.orbitG1[0], eSp.c2, eSp.c3, eSp.c4] },
+      { species: pSp, c1: pSp.orbitG1[0], tuple: [pSp.orbitG1[0], pSp.c2, pSp.c3, pSp.c4] }
+    ];
+    applyPresetToState("annihilation", null);
+    state.simMode = "wavepacket";
+    state.wpHiggsBroken = true;
+    const simEpBrk = runCayleySimulation();
+    const hasH0Brk = simEpBrk.solved.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "higgs_00");
+    assert.equal(hasH0Brk, true, "Broken phase (v!=0) must allow s-channel e^- + e^+ -> h^0");
+
+    const wH0Mode2 = computePaperVChannelWeight([{ species: hSp, c1: 0 }], hSp.restMassGeV, epIn).weight;
+    const wGGMode2 = computePaperVChannelWeight([{ species: gSp, c1: 1 }, { species: gSp, c1: 1 }], hSp.restMassGeV, epIn).weight;
+    const wH0Mode3 = wpComputePaperVChannelWeight([{ species: hSp, c1: 0 }], epIn, true);
+    const wGGMode3 = wpComputePaperVChannelWeight([{ species: gSp, c1: 1 }, { species: gSp, c1: 1 }], epIn, true);
+    assert.ok(wH0Mode2 / wGGMode2 < 1e-8, `Mode 2 e^-e^+->h^0 must be Yukawa-suppressed (<1e-8), got ${wH0Mode2 / wGGMode2}`);
+    assert.ok(wH0Mode3 / wGGMode3 < 1e-8, `Mode 3 e^-e^+->h^0 must be Yukawa-suppressed (<1e-8), got ${wH0Mode3 / wGGMode3}`);
+
+    state.wpHiggsBroken = false;
+    const simEpSym = runCayleySimulation();
+    const hasH0Sym = simEpSym.solved.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "higgs_00");
+    const hasGGSym = simEpSym.solved.factorizations.some(f => f.rays[0].length === 2 && f.rays[0].every(r => r.species.id === "photon"));
+    assert.equal(hasH0Sym, false, "Symmetric phase (v=0) in Mode 3 must forbid bare e_L^- + e_R^+ -> h^0 (Paper V Prop. 2.16)");
+    assert.equal(hasGGSym, true, "Symmetric phase (v=0) in Mode 3 must keep gauge e_L^- + e_R^+ -> gamma + gamma open");
+    assert.equal(wpIsForbiddenBySymmetricSchurObstruction([hSp], [eSp, pSp], false), true, "Symmetric phase (v=0) must forbid bare h^0 -> e_L^- + e_R^+");
+    assert.equal(wpIsForbiddenBySymmetricSchurObstruction([hSp], [gSp, gSp], false), false, "Symmetric phase (v=0) must keep h^0 -> gamma + gamma open");
+    // Pure Cayley-graph core solver remains strictly unaffected by Mode 3 toggles
+    const pureCoreSol = solveCayleyVertexFactorizations(epIn);
+    assert.equal(pureCoreSol.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "higgs_00"), true, "Pure Cayley-graph solver must stay purely algebraic");
   } finally {
     state.simMode = prevMode;
     state.wpColorFlux = prevFlux;

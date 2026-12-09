@@ -411,6 +411,21 @@ function computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas) {
     }
   }
 
+  // 2d. 2 -> 1 s-channel neutral Higgs fusion (f + fbar -> h^0 / H^0 / A^0):
+  //     Suppressed by exact Yukawa coupling squared y_f^2 = (m_f / v_ew)^2 (e.g. ~4e-12 for e^- e^+ -> h^0).
+  if (Array.isArray(incomingStates) && incomingStates.length === 2 && ray.length === 1) {
+    const outSp = ray[0].species;
+    const outId = outSp?.id || "";
+    const in0 = incomingStates[0].species, in1 = incomingStates[1].species;
+    if (outSp?.spin2 === 0 && (outId === "higgs_00" || outId.startsWith("heavy_higgs_")) &&
+        in0?.spin2 === 1 && in1?.spin2 === 1 &&
+        Math.abs(in0.baryon || 0) < 0.5 && Math.abs(in1.baryon || 0) < 0.5) {
+      const mf = Math.max(in0.restMassGeV || 0, in1.restMassGeV || 0);
+      const ySq = Math.pow(mf / vEw, 2);
+      return { weight: Math.max(1e-14, ySq), regime: "s_channel_yukawa" };
+    }
+  }
+
   // 3. General 2 -> N or multi-body channels: t-design gauge coupling x 3D phase space
   const hasGraviton = ray.some(r => r.species?.id === "graviton");
   const hasQCD = ray.some(r => G2_IS_COLOR_TRIPLET[r.species?.c2] || (r.species?.id || "").startsWith("gluon"));
