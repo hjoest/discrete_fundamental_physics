@@ -997,6 +997,219 @@ def integrate_two_loop_gstar_rges(
     }
 
 
+def audit_upward_pdg_rde(n_steps_per_seg: int = 600) -> Dict[str, float]:
+    """Upward 2-loop + 3-loop QCD audit of bare determinant unification det M_d(Lambda) = det M_e(Lambda)
+    anchored strictly to exact PDG 2024 inputs at mu = M_Z (alpha_s(M_Z) = 0.11800), eliminating any
+    UV gauge-threshold ambiguity. Also tests the strictly perturbative Parseval 9-flavon asymmetry
+    (y_e^(p,q)(Lambda) = 1/3, y_d^(p,q)(Lambda) = 3^(-p)/3) on [M_fl, Lambda].
+    """
+    m_z = 91.1876
+    m_t = 172.5
+    g3_ord = 120 * 648 * 27
+    m_a0 = 27.0 * m_z
+    m_fl = m_z * g3_ord * 27.0
+    lam_uv = m_z * (g3_ord ** 2) / 8.0
+    inv_16pi2 = 1.0 / (16.0 * math.pi * math.pi)
+    inv_16pi2_sq = inv_16pi2 * inv_16pi2
+
+    # Exact PDG 2024 / Huang-Zhou MS-bar running masses and couplings at M_Z:
+    a_em_mz_inv = 127.951
+    sin2_mz = 0.23122
+    a_s_mz = 0.11800
+    g1_mz = math.sqrt(4.0 * math.pi / ((3.0 / 5.0) * a_em_mz_inv * (1.0 - sin2_mz)))
+    g2_mz = math.sqrt(4.0 * math.pi / (a_em_mz_inv * sin2_mz))
+    g3_mz = math.sqrt(4.0 * math.pi * a_s_mz)
+
+    v_s2 = 246.22 / math.sqrt(2.0)
+    yt_mz = 171.7 / v_s2
+    yb_mz = 2.839 / v_s2
+    ytau_mz = 1.74617 / v_s2
+    r3_exp = 2.839 / 1.74617
+    r2_exp_x3 = 3.0 * (53.16 / 102.718)
+    r1_exp_div3 = (2.67 / 0.48657) / 3.0
+    det_exp = (r3_exp * r2_exp_x3 * r1_exp_div3) ** (1.0 / 3.0)
+
+    tan_beta = 60.0
+    cos_b = 1.0 / math.sqrt(1.0 + tan_beta * tan_beta)
+    sin_b = tan_beta * cos_b
+
+    st = (g1_mz, g2_mz, g3_mz, yt_mz, yb_mz, ytau_mz, 0.0)
+
+    def rhs_up(s, n_h: int, top_act: bool):
+        g1, g2, g3, yt, yb, ytau, ln_r12 = s
+        b1 = 4.0 + 0.1 * n_h - (0.0 if top_act else 17.0 / 30.0)
+        b2 = -10.0 / 3.0 + (1.0 / 6.0) * n_h - (0.0 if top_act else 0.5)
+        b3 = -7.0 - (0.0 if top_act else 2.0 / 3.0)
+        B = [
+            [3.8 + 0.18 * n_h, 1.8 + 0.9 * n_h, 8.8],
+            [0.6 + 0.3 * n_h, 11.0 / 3.0 + (13.0 / 6.0) * n_h, 12.0],
+            [1.1, 4.5, -26.0 if top_act else -116.0 / 3.0],
+        ]
+        gs = (g1, g2, g3)
+        g2s = (g1 * g1, g2 * g2, g3 * g3)
+        yt2, yb2, ytau2 = yt * yt, yb * yb, ytau * ytau
+        cy = (
+            1.7 * yt2 + 0.5 * yb2 + 1.5 * ytau2,
+            1.5 * yt2 + 1.5 * yb2 + 0.5 * ytau2,
+            2.0 * yt2 + 2.0 * yb2,
+        )
+        bs = (b1, b2, b3)
+        dg = [
+            inv_16pi2 * bs[i] * gs[i] ** 3
+            + inv_16pi2_sq * gs[i] ** 3 * (sum(B[i][j] * g2s[j] for j in range(3)) - cy[i])
+            for i in range(3)
+        ]
+        if n_h >= 2:
+            b1_yt = 4.5 * yt2 + 0.5 * yb2 - (0.85 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            b1_yb = 4.5 * yb2 + 0.5 * yt2 + ytau2 - (0.25 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            b1_ytau = 2.5 * ytau2 + 3.0 * yb2 - (2.25 * g2s[0] + 2.25 * g2s[1])
+        else:
+            b1_yt = 4.5 * yt2 + 1.5 * yb2 + ytau2 - (0.85 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            b1_yb = 4.5 * yb2 + 1.5 * yt2 + ytau2 - (0.25 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            b1_ytau = 2.5 * ytau2 + 3.0 * yt2 + 3.0 * yb2 - (2.25 * g2s[0] + 2.25 * g2s[1])
+        b1_r12 = 2.0 * g2s[0] - 8.0 * g2s[2]
+
+        nf = 6.0 if top_act else 5.0
+        qcd2 = -(404.0 / 3.0 - (40.0 / 9.0) * nf)
+        b2_yt = (
+            qcd2 * g2s[2] ** 2 + 9.0 * g2s[2] * g2s[1] + (19.0 / 15.0) * g2s[2] * g2s[0]
+            - 5.75 * g2s[1] ** 2 + (1187.0 / 600.0) * g2s[0] ** 2
+            + 36.0 * g2s[2] * yt2 + (225.0 / 16.0) * g2s[1] * yt2 + (393.0 / 80.0) * g2s[0] * yt2
+            - 12.0 * yt2 ** 2 - 2.75 * yt2 * yb2
+        )
+        b2_yb = (
+            qcd2 * g2s[2] ** 2 + 9.0 * g2s[2] * g2s[1] + (31.0 / 15.0) * g2s[2] * g2s[0]
+            - 5.75 * g2s[1] ** 2 - (127.0 / 600.0) * g2s[0] ** 2
+            + 36.0 * g2s[2] * yb2 + (225.0 / 16.0) * g2s[1] * yb2 + (237.0 / 80.0) * g2s[0] * yb2
+            - 12.0 * yb2 ** 2 - 2.75 * yt2 * yb2 - 2.25 * yb2 * ytau2
+        )
+        b2_ytau = (
+            -5.75 * g2s[1] ** 2 + (1371.0 / 200.0) * g2s[0] ** 2 + 1.35 * g2s[0] * g2s[1]
+            + (165.0 / 16.0) * g2s[1] * ytau2 + (537.0 / 80.0) * g2s[0] * ytau2
+            + 20.0 * g2s[2] * yb2 - 3.0 * ytau2 ** 2 - 6.75 * yb2 * ytau2
+        )
+        b2_r12 = (
+            qcd2 * g2s[2] ** 2 + 9.0 * g2s[2] * g2s[1] + (31.0 / 15.0) * g2s[2] * g2s[0]
+            - (127.0 / 600.0 + 1371.0 / 200.0) * g2s[0] ** 2 - 1.35 * g2s[0] * g2s[1]
+        )
+        # 3-loop QCD quark mass anomalous dimension (Tarasov 1982; Larin 1993)
+        z3 = 1.202056903
+        gam2 = (1249.0 / 64.0) - (277.0 / 216.0 + 5.0 * z3 / 6.0) * nf - (35.0 / 1296.0) * nf * nf
+        qcd3 = -64.0 * gam2 * (g2s[2] ** 3) * (inv_16pi2 ** 3)
+
+        return (
+            dg[0], dg[1], dg[2],
+            yt * (inv_16pi2 * b1_yt + inv_16pi2_sq * b2_yt + qcd3),
+            yb * (inv_16pi2 * b1_yb + inv_16pi2_sq * b2_yb + qcd3),
+            ytau * (inv_16pi2 * b1_ytau + inv_16pi2_sq * b2_ytau),
+            inv_16pi2 * b1_r12 + inv_16pi2_sq * b2_r12 + qcd3,
+        )
+
+    mu_cross = float("nan")
+    segs = [
+        (m_z, m_t, 1, False, False),
+        (m_t, m_a0, 1, True, True),
+        (m_a0, m_fl, 2, True, False),
+        (m_fl, lam_uv, 18, True, False),
+    ]
+    for mu_lo, mu_hi, nh, ta, match_2hdm in segs:
+        dt = (math.log(mu_hi) - math.log(mu_lo)) / n_steps_per_seg
+        t = math.log(mu_lo)
+        for _ in range(n_steps_per_seg):
+            k1 = rhs_up(st, nh, ta)
+            k2 = rhs_up(tuple(st[i] + 0.5 * dt * k1[i] for i in range(7)), nh, ta)
+            k3 = rhs_up(tuple(st[i] + 0.5 * dt * k2[i] for i in range(7)), nh, ta)
+            k4 = rhs_up(tuple(st[i] + dt * k3[i] for i in range(7)), nh, ta)
+            prev_r = st[4] / st[5]
+            st = tuple(st[i] + (dt / 6.0) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(7))
+            t += dt
+            if prev_r >= 1.0 >= (st[4] / st[5]) and math.isnan(mu_cross):
+                mu_cross = math.exp(t)
+        if match_2hdm:
+            g1, g2, g3, yt, yb, ytau, ln_r12 = st
+            st = (g1, g2, g3, yt / sin_b, yb / cos_b, ytau / cos_b, ln_r12)
+
+    yb_ytau_lam = st[4] / st[5]
+    r3_pred_mz = r3_exp / yb_ytau_lam
+    r12_pred_mz = math.exp(-st[6])
+    det_pred_mz = (r3_pred_mz * r12_pred_mz * r12_pred_mz) ** (1.0 / 3.0)
+    det_req_lam = det_exp / det_pred_mz
+
+    # Perturbative Parseval 9-flavon asymmetry check on [M_fl, Lambda]:
+    # y_e^(p,q)(Lambda) = 1/3, y_d^(p,q)(Lambda) = 3^(-p)/3 (so max coupling y_d^(-1) = 1.0),
+    # y_u^(p,q)(Lambda) = 1/3, y_nu = 0; compare ratio r0(M_fl) with pure-gauge r0_gauge(M_fl).
+    g_lam = (st[0], st[1], st[2])
+
+    def run_flavon_uv_factor(y0: float) -> float:
+        s_uv = [g_lam[0], g_lam[1], g_lam[2], y0, y0 / 3.0, 3.0 * y0, y0, y0, y0, y0]
+        dt_dn = (math.log(m_fl) - math.log(lam_uv)) / 1200
+
+        def f_rhs(s):
+            g1, g2, g3, yd0, ydP, ydM, ye0, yeP, yeM, yu = s
+            g2s = (g1 * g1, g2 * g2, g3 * g3)
+            Sd = 3.0 * (yd0 * yd0 + ydP * ydP + ydM * ydM)
+            Se = 3.0 * (ye0 * ye0 + yeP * yeP + yeM * yeM)
+            Su = 9.0 * yu * yu
+            b1, b2, b3 = 4.0 + 1.8, -10.0 / 3.0 + 3.0, -7.0
+            B = [[3.8 + 3.24, 1.8 + 16.2, 8.8], [0.6 + 5.4, 11.0 / 3.0 + 39.0, 12.0], [1.1, 4.5, -26.0]]
+            cy = (5.1 * Su + 1.5 * Sd + 4.5 * Se, 4.5 * Su + 4.5 * Sd + 1.5 * Se, 6.0 * Su + 6.0 * Sd)
+            gs = (g1, g2, g3)
+            bs = (b1, b2, b3)
+            dg = [inv_16pi2 * bs[i] * gs[i] ** 3 + inv_16pi2_sq * gs[i] ** 3 * (sum(B[i][j] * g2s[j] for j in range(3)) - cy[i]) for i in range(3)]
+            qcd2_q = -(404.0 / 3.0 - (40.0 / 9.0) * 6.0) * (g2s[2] ** 2) * inv_16pi2_sq
+            gd1 = -(0.25 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            ge1 = -(2.25 * g2s[0] + 2.25 * g2s[1])
+            gu1 = -(0.85 * g2s[0] + 2.25 * g2s[1] + 8.0 * g2s[2])
+            gq, gl, gu = 1.5 * Sd + 0.5 * Su, 1.5 * Se, 1.5 * Su + 0.5 * Sd
+            h0 = 3.0 * (3.0 * yd0 * yd0 + ye0 * ye0)
+            hP = 3.0 * (3.0 * ydP * ydP + yeP * yeP)
+            hM = 3.0 * (3.0 * ydM * ydM + yeM * yeM)
+            hu = 9.0 * yu * yu
+            return [
+                dg[0], dg[1], dg[2],
+                yd0 * (inv_16pi2 * (gq + h0 + gd1) + qcd2_q),
+                ydP * (inv_16pi2 * (gq + hP + gd1) + qcd2_q),
+                ydM * (inv_16pi2 * (gq + hM + gd1) + qcd2_q),
+                ye0 * (inv_16pi2 * (gl + h0 + ge1)),
+                yeP * (inv_16pi2 * (gl + hP + ge1)),
+                yeM * (inv_16pi2 * (gl + hM + ge1)),
+                yu * (inv_16pi2 * (gu + hu + gu1) + qcd2_q),
+            ]
+
+        for _ in range(1200):
+            k1 = f_rhs(s_uv)
+            k2 = f_rhs([s_uv[i] + 0.5 * dt_dn * k1[i] for i in range(10)])
+            k3 = f_rhs([s_uv[i] + 0.5 * dt_dn * k2[i] for i in range(10)])
+            k4 = f_rhs([s_uv[i] + dt_dn * k3[i] for i in range(10)])
+            s_uv = [s_uv[i] + (dt_dn / 6.0) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(10)]
+        return s_uv[3] / s_uv[6]
+
+    r_uv_gauge = run_flavon_uv_factor(1e-3)
+    r_uv_parseval = run_flavon_uv_factor(1.0 / 3.0)
+    parseval_suppression = r_uv_parseval / r_uv_gauge
+    det_pred_parseval_mz = det_pred_mz * parseval_suppression
+
+    # Running-independent inter-generation ratios at Lambda:
+    # (y_b/y_tau)_Lam / (y_s/y_mu)_Lam and (y_d/y_e)_Lam / (y_b/y_tau)_Lam
+    ys_ymu_lam = (53.16 / 102.718) / r12_pred_mz
+    yd_ye_lam = (2.67 / 0.48657) / r12_pred_mz
+    gj_32_lam = yb_ytau_lam / ys_ymu_lam
+    gj_13_lam = yd_ye_lam / yb_ytau_lam
+
+    return {
+        "yb_ytau_req_lam": yb_ytau_lam,
+        "det_req_lam": det_req_lam,
+        "R3_pred_MZ": r3_pred_mz,
+        "R12_pred_MZ": r12_pred_mz,
+        "det_pred_MZ": det_pred_mz,
+        "mu_cross_gev": mu_cross,
+        "parseval_suppression": parseval_suppression,
+        "det_pred_parseval_MZ": det_pred_parseval_mz,
+        "gj_32_lam": gj_32_lam,
+        "gj_13_lam": gj_13_lam,
+    }
+
+
 def audit_radiative_strong_cp() -> Dict[str, float]:
     """Explicit 1-loop and 2-loop radiative Strong-CP shift Delta(theta_bar_QCD) audit
     starting from Paper I's tree-level Hermitian Yukawa ansatz in R[Delta(27)_f].

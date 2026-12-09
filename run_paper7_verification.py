@@ -33,6 +33,7 @@ import sys
 from src.discrete_gravity import build_2i_quaternions
 from src.nonperturbative_qft import (
     audit_radiative_strong_cp,
+    audit_upward_pdg_rde,
     build_aperiodic_600cell_patch,
     build_sigma648_su3_matrices,
     compare_migdal_kadanoff_2i_vs_su2,
@@ -138,6 +139,17 @@ def experiment4_two_loop_rge_and_strong_cp() -> None:
     print(f"  {'m_b(M_Z) from m_tau (GeV)':<26} {rge['1L_m_b_pred_from_tau_gev']:>18.4f} {rge['2L_m_b_pred_from_tau_gev']:>18.4f} {'2.8500':>14}")
     print(f"  {'m_tau^pole from m_b (MeV)':<26} {rge['1L_m_tau_pole_from_mb_mev']:>18.2f} {rge['2L_m_tau_pole_from_mb_mev']:>18.2f} {'1776.86':>14}")
     print(f"  {'Lambda_QCD^(5) (MeV)':<26} {rge['1L_lambda_qcd5_mev']:>18.2f} {rge['2L_lambda_qcd5_mev']:>18.2f} {'~210.0':>14}")
+
+    up = audit_upward_pdg_rde(n_steps_per_seg=600)
+    print("\nPDG-anchored upward 2L+3L-QCD audit (exact alpha_s(M_Z)=0.11800 -> Lambda):")
+    print(f"  Required (y_b/y_tau)_Lambda                     = {up['yb_ytau_req_lam']:.4f}  (bare 1.000)")
+    print(f"  Required (det M_d/det M_e)_Lambda^(1/3)         = {up['det_req_lam']:.4f}  (bare 1.000)")
+    print(f"  Predicted R_3(M_Z) from bare y_b=y_tau          = {up['R3_pred_MZ']:.4f}  (exp 1.6258)")
+    print(f"  Predicted (det M_d/det M_e)_MZ^(1/3)            = {up['det_pred_MZ']:.4f}  (exp 1.6652)")
+    print(f"  Scale mu where y_b(mu) = y_tau(mu)              = {up['mu_cross_gev']:.3e} GeV")
+    print(f"  Parseval 9-flavon suppression factor            = {up['parseval_suppression']:.4f}  -> det_MZ = {up['det_pred_parseval_MZ']:.4f}")
+    print(f"  Inter-generation GJ ratios at Lambda            = {up['gj_32_lam']:.2f} (3rd/2nd), {up['gj_13_lam']:.2f} (1st/3rd)  [pred 3.00]")
+    assert up["R3_pred_MZ"] > 2.25 and up["det_pred_parseval_MZ"] > 1.90
 
     cp = audit_radiative_strong_cp()
     print("\nRadiative Strong-CP Audit (Hermitian Yukawas in R[Delta(27)_f], Type-II Z_3^PQ 2HDM):")
