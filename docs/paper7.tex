@@ -1,0 +1,493 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=0.95in}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Non-Perturbative Gauge-Higgs-Fermion Dynamics, Aperiodic Brickwork Quantum Walks, Two-Loop Flavon-Higgs Running, and Bound-State QCD on (P, G*, Z, <Z)},
+    pdfauthor={Holger Joest}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem*{recalledaxiominner}{Axiom \recalledaxiomnumber}
+\newcommand{\recalledaxiomnumber}{}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand{\recalledaxiomnumber}{#1}%
+  \begin{recalledaxiominner}%
+}{%
+  \end{recalledaxiominner}%
+}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Gthree}{G_3}
+\newcommand{\Gstar}{G_\star}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\Sym}{\operatorname{Sym}}
+
+\title{\textbf{Non-Perturbative Gauge--Higgs--Fermion Dynamics, Aperiodic Brickwork Quantum Walks, Two-Loop Flavon--Higgs Running, and Bound-State QCD on $(P, G_\star, Z, \prec_Z)$}}
+\author{Holger Joest\thanks{Repository and verification suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
+\date{December 9, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ with minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$, earlier companion papers established the algebraic Standard Model spectrum, flat $(3+1)\text{D}$ Cartan soldering, locally gauge-invariant quantum walks on periodic lattices, and discrete Einstein--Cartan gravity. Four central non-perturbative questions in the matter and gauge sectors remained open: lifting coupled gauge--fermion quantum walks to aperiodic $4\text{D}$ $600$-cell quasicrystals with local $d > 1$ fermionic exchange signs, testing dynamical radial symmetry breaking ($0 \to v_H > 0$) and the finite-group trace-gap freezing barrier, evaluating full two-loop gauge and $N_H = 1 \to 2 \to 18$ flavon--Higgs Yukawa running alongside radiative strong-CP stability, and computing exact $\Sigma(216 \times 3)$ confinement string tensions and bound-state hadron spectroscopy. Working strictly from the existing five axioms without adjoining any new postulate, we prove five structural theorems: (i)~a Vizing--K\H{o}nig edge-colored brickwork construction yielding strictly local, unitary, and $\Sigma(216 \times 3)$ gauge-invariant quantum cellular automata on arbitrary bounded-degree aperiodic posets (Theorem~\ref{thm:aperiodic_brickwork}); (ii)~a local $d > 1$ fermionic swap-sign algebra utilizing the central spinor parity $Z(2I) \cong \Z_2$ on covering links without nonlocal Jordan--Wigner strings (Theorem~\ref{thm:local_fermions}); (iii)~radiative instability of the symmetric radial vacuum ($0 \to v_H > 0$) driven by the top-quark loop on the discrete $2I$ Brillouin zone despite a strictly positive bare mass-squared (Theorem~\ref{thm:radial_ssb}); (iv)~exact finite-group character transfer and Migdal--Kadanoff comparison quantifying the continuum-scaling window and bulk freezing threshold for $2I \subset \SU(2)$ and $\Sigma(216 \times 3) \subset \SU(3)$ (Theorem~\ref{thm:spectral_gap_rg}); and (v)~exact Peter--Weyl Wilson area-law string tensions, $\Z_3$ triality confinement, and color-singlet Casimir binding in $\R[\Sigma(216 \times 3)]$ (Theorem~\ref{thm:sigma_wilson_hadrons}). Six numerical experiments verify unitarity and $\Sigma(216 \times 3)$ gauge invariance on an aperiodic $4\text{D}$ $600$-cell patch to $\le 4.4 \times 10^{-14}$ and $2\text{D}$ fermionic braiding/Pauli exclusion to $\le 10^{-15}$, demonstrate real-time radial rolling from $r(0) = 10^{-4}$ to $v_H = 1.078$, prove $1.7 \times 10^{-12}$ ($2I$) and $8.1 \times 10^{-6}$ ($\Sigma(216 \times 3)$) agreement with continuous $\SU(2)$ and $\SU(3)$ at Paper~I's channel-melted coupling $\beta_{\mathrm{ch}}(4) = 0.7692$ versus strong freezing above $\beta \gtrsim 6$, and confirm exact one-loop vanishing and $\le 1.2 \times 10^{-11}$ two-loop radiative stability of $\bar{\theta}_{\mathrm{QCD}}$. Simultaneously, full two-loop Machacek--Vaughn integration shows that continuum two-loop QCD running shifts $\alpha_s(M_Z)$ to $0.1250$ and increases $R_{d/e}(M_Z)$ to $2.179$ (vs.\ experimental $1.671$), demonstrating that two-loop perturbation theory alone does not resolve the unquenched $b\text{--}\tau$ offset without finite-cutoff threshold matching or non-perturbative UV suppression. We conclude with four remaining open problems for non-perturbative lattice and tensor-network studies.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%=============================================================================
+
+A central test of any discrete approach to fundamental physics is whether its microscopic ultraviolet rules can be evolved non-perturbatively into the infrared Standard Model without relying on continuum crutches. In Papers~I--VI of this series~\cite{PaperI,PaperII,PaperIII,PaperIV,PaperV,PaperVI}, a finitist framework was developed on a locally finite causal poset $(P, \le_P)$ decorated by the minimal four-factor finite group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$). That program derived the $48$-fermion three-generation Standard Model algebra and $d = 4$ channel melting~\cite{PaperI}, benchmarked $4\text{D}$ aperiodic $600$-cell quasicrystals and Kadanoff Plancherel convolution~\cite{PaperII}, reconstructed flat $(3+1)\text{D}$ Minkowski coordinates via discrete Cartan soldering on $2I \subset \SU(2)$~\cite{PaperIII}, formulated the seven-letter generator word calculus~\cite{PaperIV}, adjoined Axiom~2.3 to derive coupled gauge--Higgs quantum walks, unitary $t$-design amplitude equivalence, and electroweak/Higgs branching ratios~\cite{PaperV}, and derived discrete Einstein--Cartan gravity and two independent routes to the nonlinear Einstein field equations~\cite{PaperVI}.
+
+Across the matter and gauge sectors, however, four major open problems remained explicitly unresolved (Paper~I Open Problems~2--4, Paper~II Frontiers~2--3, and Paper~V Open Problems~1--4):
+\begin{enumerate}
+    \item \emph{Aperiodic $4\text{D}$ brickwork quantum walks and $d > 1$ fermionic exchange statistics:} Paper~V constructed locally gauge-invariant covariant shifts $S_{\mathrm{cov}}$ on periodic chains, triangles, and $3\text{D}$ cubic boxes, leaving open how to preserve exact unitarity, strict locality, and non-abelian gauge invariance on aperiodic $4\text{D}$ $600$-cell quasicrystals or melted posets without global Cartesian axes, and how to enforce local $d > 1$ fermionic swap signs without nonlocal Jordan--Wigner strings.
+    \item \emph{Dynamical radial symmetry breaking and the finite-group spectral gap:} Paper~V Theorem~2.18 showed that chiral gauge equivariance requires radial Higgs amplitudes $r(x) \ge 0$ in $\R[G_{\mathrm{int}}]$ rather than fixed-modulus group elements, while initializing $v_H > 0$ externally. Simultaneously, Paper~II Frontier~2 asked how the finite-group trace gap $\Delta E_{\min} > 0$ of $2I \subset \SU(2)$ and $\Sigma(216 \times 3) \subset \SU(3)$ governs the continuum-scaling window versus bulk freezing.
+    \item \emph{Full two-loop flavon--Higgs running ($R_{d/e}(M_Z)$) and radiative strong-CP stability:} Paper~I obtained $R_{d/e}^{\mathrm{YM}}(M_Z) = 1.7313$ under a quenched $4/11$ exponent versus an unquenched pure-gauge baseline of $2.170$ (reduced to $1.910$ at one loop in Paper~II), while leaving the full coupled two-loop $N_H = 1 \to 2 \to 18$ Machacek--Vaughn integration and the one-loop/two-loop radiative stability of $\bar{\theta}_{\mathrm{QCD}}^{\mathrm{tree}} = 0$ open.
+    \item \emph{Exact $\Sigma(216 \times 3)$ confinement, bound-state spectroscopy, and nucleon observables:} Because $|\Sigma(216 \times 3)|^3 \approx 2.7 \times 10^8$, brute-force group-element simulation on even a single triangle encounters an exponential Hilbert-space barrier. Computing the exact $\Sigma(216 \times 3)$ Wilson area-law string tension against continuous $\SU(3)$, diagonalizing gauge-invariant meson and baryon states, and auditing the relativistic $2I$-shell nucleon axial-vector coupling $g_A$ remained open.
+\end{enumerate}
+
+This paper addresses all four problems without introducing any new axiom, drawing upon six established lines of peer-reviewed mathematical and lattice physics:
+\begin{enumerate}
+    \item \emph{Quantum cellular automata and graph-theoretic brickwork decompositions:} Unitary discrete-time Dirac walks and quantum cellular automata~\cite{BialynickiBirula1994,Meyer1996,SchumacherWerner2004,Arrighi2019,Farrelly2020} extend to irregular and aperiodic graphs via Vizing's edge-coloring theorem~\cite{Vizing1964,Diestel2017} and staggered local unitary layers~\cite{ArrighiNesmeForets2014}.
+    \item \emph{Local fermion-to-qubit encodings in $d > 1$:} Eliminating nonlocal Jordan--Wigner strings in higher dimensions using auxiliary $\Z_2$ gauge-link parity operators and local plaquette stabilizers was established by Bravyi and Kitaev~\cite{BravyiKitaev2002}, Ball~\cite{Ball2005}, Verstraete and Cirac~\cite{VerstraeteCirac2005}, and Derby and Klassen~\cite{DerbyKlassen2021}.
+    \item \emph{Radiative symmetry breaking and effective potentials:} Coleman and Weinberg~\cite{ColemanWeinberg1973} showed that radiative loops can destabilize a symmetric scalar origin; in top-dominated electroweak models and two-Higgs-doublet models (2HDM), top-quark fluctuations drive $V''_{\mathrm{eff}}(0) < 0$~\cite{Sher1989,Branco2012,Buttazzo2013}.
+    \item \emph{Finite-subgroup lattice gauge theory and Migdal--Kadanoff RG:} Discrete subgroups of $\SU(2)$ and $\SU(3)$ (including $2I$ and $\Sigma(216 \times 3)$) exhibit first-order bulk freezing transitions at finite $\beta_f(H)$ while matching continuous $\SU(N)$ accurately in the melted scaling window~\cite{Wilson1974,KogutSusskind1975,Migdal1975,Kadanoff1976,PetcherWeingarten1980,BhanotRebbi1981,Bhanot1982,HasenfratzHasenfratz1980,Alexandru2019,JiLammZhu2020,DrouffeZuber1983,MontvayMunster1994}.
+    \item \emph{Two-loop RGEs and radiative strong-CP bounds:} Two-loop gauge and Yukawa renormalization group equations were derived by Machacek and Vaughn~\cite{MachacekVaughn1983,MachacekVaughn1984} (extended to multi-Higgs 2HDM systems~\cite{FerreiraJones2009,Bednyakov2013}), while radiative renormalization of $\bar{\theta}_{\mathrm{QCD}}$ in the SM and Hermitian/Nelson--Barr models was analyzed by Ellis and Gaillard~\cite{EllisGaillard1979}, Nelson~\cite{Nelson1984}, Barr~\cite{Barr1984}, Khriplovich~\cite{Khriplovich1986}, and Abel \emph{et al.}~\cite{Abel2020nEDM}.
+    \item \emph{Strong-coupling lattice spectroscopy, Casimir scaling, and relativistic $g_A$:} Character-basis transfer matrices and strong-coupling Kogut--Susskind Hamiltonians establish area-law confinement, $\Z_3$ triality selection, and meson/baryon binding~\cite{KogutSusskind1975,KlubergStern1981,Bali2000,DelDebbio2002,Banuls2020}, while relativistic Melosh--Wigner spinor rotations quantify the reduction of the constituent quark-model axial charge $g_A = 5/3$ toward the experimental value $1.2754(13)$~\cite{Melosh1974,DeRujulaGeorgiGlashow1975,PDG2024}.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:brickwork_ssb} recalls Axioms~1.1--1.3 and Axiom~2.3 and proves the aperiodic brickwork QCA theorem (Theorem~\ref{thm:aperiodic_brickwork}), the $Z(2I)$ local $d > 1$ fermionic swap-sign theorem (Theorem~\ref{thm:local_fermions}), the discrete $2I$ radiative radial SSB theorem (Theorem~\ref{thm:radial_ssb}), and the finite-group Migdal--Kadanoff crossover theorem (Theorem~\ref{thm:spectral_gap_rg}). Section~\ref{sec:rge_qcd} proves the radiative strong-CP loop protection properties (Theorem~\ref{thm:strong_cp_loops}) and the exact Peter--Weyl $\Sigma(216 \times 3)$ Wilson area-law and color-singlet binding theorem (Theorem~\ref{thm:sigma_wilson_hadrons}). Section~\ref{sec:numerics} presents all six computational verification experiments, including the negative two-loop $R_{d/e}$ finding. Section~\ref{sec:summary_open} compiles a summary table of strictly new Paper~VII results and delineates four remaining open problems.
+
+%=============================================================================
+\section{Aperiodic Brickwork Quantum Walks, Local Fermions, Radial SSB, and Spectral-Gap RG}
+\label{sec:brickwork_ssb}
+%=============================================================================
+
+To maintain strict deductive self-containedness and statement--proof separation, Sections~\ref{sec:brickwork_ssb}--\ref{sec:rge_qcd} formulate all claims in terms of finite posets, bounded-degree graphs, finite-group representations, and finite-dimensional Hilbert spaces.
+
+\subsection{Recalled Axioms}
+
+We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and the local dynamical amplitude postulate of Paper~V~\cite{PaperV}, retaining their original numbers without introducing any new axiom.
+
+\begin{recalledaxiom}{1.1}[Causal Poset Projection~\cite{PaperI}]
+\label{ax:poset}
+Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.2}[Finite Antichain Fibers~\cite{PaperI}]
+\label{ax:fibers}
+For every $p \in P$, the fiber $Z_p = \pi_P^{-1}(p) \subseteq \{p\} \times G$ is finite and forms an antichain in $(Z, <_Z)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation Law~\cite{PaperI}]
+\label{ax:conservation}
+Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering links of $(Z, <_Z)$, with link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$ (or a discrete $G$-connection $h : E(Z) \to G$). At every non-boundary element $z \in Z$ with incoming links $U(z) = \{u_1, \dots, u_m\}$ and outgoing links $V(z) = \{v_1, \dots, v_n\}$, there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+\begin{equation}
+\label{eq:product_conservation}
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
+\end{equation}
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{2.3}[Local Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\label{ax:diamond_amplitude}
+Fix a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$ with boundary holonomies $h(\partial\square) = h(x, y_1)h(y_1, w)h(y_2, w)^{-1}h(x, y_2)^{-1}$, and a Hermitian class weight $w : G \to \C$ ($w(kgk^{-1}) = w(g)$, $w(g^{-1}) = \overline{w(g)}$). Every holonomy assignment $h : E(Z) \to G$ carries amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right).
+\end{equation}
+\end{recalledaxiom}
+
+\subsection{Edge-Colored Brickwork Unitary QCA on Aperiodic \texorpdfstring{$4\text{D}$}{4D} Posets}
+
+Let $\mathcal{G}_P = (V, E)$ be the undirected Hasse covering graph of a finite convex region of $(P, \le_P)$ (for instance, a $4\text{D}$ $E_8 \to H_4^\parallel \oplus H_4^\perp$ $600$-cell quasicrystal patch or a coordinate-free melted poset) with finite maximum vertex degree $\Delta = \max_{v \in V} \deg(v) < \infty$. Equip each oriented link $e = (u \to v) \in E$ with a gauge holonomy $U_e \in G_{\mathrm{int}}$ (represented unitarily by $\rho(U_e) \in \U(d_\rho)$, e.g., $G_{\mathrm{int}} = \Sigma(216 \times 3) \subset \SU(3)$, $d_\rho = 3$) and each vertex $v \in V$ with matter Hilbert space $\mathcal{H}_v = \C^{d_\rho}$.
+
+\begin{definition}[Edge-Colored Covariant Brickwork Gate]
+\label{def:brickwork_gate}
+Let $c : E \to \{1, \dots, K\}$ be a proper edge coloring of $\mathcal{G}_P = (V, E)$, so each color class $E_c = c^{-1}(c)$ is a vertex-disjoint matching. For each link $e = (u \to v) \in E_c$ and hopping angle $\theta \in \R$, define the local two-vertex covariant gate $W_e(\theta)$ on $(\mathcal{H}_u \oplus \mathcal{H}_v) \subset \bigoplus_{x \in V} \mathcal{H}_x$ by
+\begin{equation}
+\label{eq:brickwork_link_gate}
+W_e(\theta)\,\bigl(\psi_u, \psi_v\bigr) \;=\; \Bigl(\cos\theta\,\psi_u - i\sin\theta\,\rho(U_e^\dagger)\psi_v,\; \cos\theta\,\psi_v - i\sin\theta\,\rho(U_e)\psi_u\Bigr),
+\end{equation}
+acting as the identity on all $\mathcal{H}_x$ with $x \notin \{u, v\}$, and define the layer and full brickwork operators
+\begin{equation}
+\label{eq:brickwork_full}
+U_c(\theta) \;\equiv\; \prod_{e \in E_c} W_e(\theta), \qquad U_{\mathrm{bw}}(\theta; U) \;\equiv\; \prod_{c=1}^K U_c(\theta).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Existence, Unitarity, Locality, and Gauge Invariance of Aperiodic Brickwork QCA]
+\label{thm:aperiodic_brickwork}
+For every finite or locally finite bounded-degree Hasse graph $\mathcal{G}_P = (V, E)$ with maximum degree $\Delta < \infty$ (including aperiodic $4\text{D}$ $600$-cell quasicrystals and melted causal posets):
+\begin{enumerate}
+    \item \emph{Bounded layer depth:} There exists a proper edge coloring with $K \le \Delta + 1$ colors (and $K = \Delta$ whenever $\mathcal{G}_P$ is bipartite).
+    \item \emph{Strict locality and exact unitarity:} Within each color layer $E_c$, all gates $W_e(\theta)$ act on pairwise disjoint vertex pairs and commute identically; every $U_c(\theta)$ and the full brickwork step $U_{\mathrm{bw}}(\theta; U)$ are strictly unitary ($U_{\mathrm{bw}}^\dagger U_{\mathrm{bw}} = I$) with strict causal propagation speed at most $1$ link per color layer ($K$ links per full step).
+    \item \emph{Exact local $G_{\mathrm{int}}$ gauge equivariance:} Under any local vertex gauge transformation $g : V \to G_{\mathrm{int}}$ acting as $(G_g \psi)_v = \rho(g_v)\psi_v$ and $U_{(u \to v)}^g = g_v U_{(u \to v)} g_u^{-1}$,
+    \begin{equation}
+    \label{eq:brickwork_gauge}
+    G_g\,U_{\mathrm{bw}}(\theta; U)\,G_g^\dagger \;=\; U_{\mathrm{bw}}(\theta; U^g).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is Vizing's theorem for simple graphs of maximum degree $\Delta$ (and K\H{o}nig's theorem when $\mathcal{G}_P$ is bipartite)~\cite{Vizing1964,Diestel2017}. For (2), because $E_c$ is a matching, distinct links $e, e' \in E_c$ share no vertex, so $[W_e(\theta), W_{e'}(\theta)] = 0$. On each matched pair $(u, v)$, $W_e(\theta)$ has $2 \times 2$ block matrix
+\[
+W_e(\theta) \;=\; \begin{pmatrix} \cos\theta\,I & -i\sin\theta\,\rho(U_e^\dagger) \\ -i\sin\theta\,\rho(U_e) & \cos\theta\,I \end{pmatrix},
+\]
+whose product $W_e(\theta)^\dagger W_e(\theta)$ equals $(\cos^2\theta + \sin^2\theta)I = I$ on both diagonal blocks, while the off-diagonal blocks vanish as $i\cos\theta\sin\theta\,(\rho(U_e^\dagger) - \rho(U_e^\dagger)) = 0$. Thus each $U_c(\theta)$ and their ordered product $U_{\mathrm{bw}}(\theta; U)$ are unitary, and each layer transports support by at most one graph edge. For (3), conjugating $W_e(\theta)$ by $\operatorname{diag}(\rho(g_u), \rho(g_v))$ leaves the diagonal blocks invariant and maps the off-diagonal blocks to $\rho(g_v)\rho(U_e)\rho(g_u)^\dagger = \rho(g_v U_e g_u^{-1}) = \rho(U_e^g)$ and its adjoint $\rho((U_e^g)^\dagger)$. Applying this identity to every gate in every color layer proves~\eqref{eq:brickwork_gauge}.
+\end{proof}
+
+\subsection{Local \texorpdfstring{$d > 1$}{d > 1} Fermionic Swap-Sign Algebra from \texorpdfstring{$Z(2I) \cong \Z_2$}{Z(2I) = Z2}}
+
+In $(P, \Gstar, Z, \prec_Z)$, every covering link carries a $2I$ holonomy whose central element $z_1 = -I_2 \in Z(2I) \cong \Z_2$ implements the fermion-number parity $(-1)^F$ (Paper~I~\cite{PaperI}). This built-in $\Z_2$ link variable eliminates nonlocal Jordan--Wigner strings in $d > 1$ dimensions via the Ball--Verstraete--Cirac / Derby--Klassen local encoding~\cite{BravyiKitaev2002,Ball2005,VerstraeteCirac2005,DerbyKlassen2021}.
+
+\begin{theorem}[Local $d > 1$ Fermionic Exchange Algebra and Pauli Exclusion via $Z(2I)$ Links]
+\label{thm:local_fermions}
+Let $\mathcal{G}_P = (V, E)$ be an oriented locally finite graph with planar/embedded face plaquettes $\mathcal{F}$, carrying local vertex Majorana pairs $(\gamma_v, \bar{\gamma}_v)$ ($\{\gamma_u, \gamma_v\} = 2\delta_{uv}$, $\{\bar{\gamma}_u, \bar{\gamma}_v\} = 2\delta_{uv}$, $\{\gamma_u, \bar{\gamma}_v\} = 0$) and auxiliary link parity operators $Z_e \in Z(2I) = \{\pm 1\}$ ($Z_e^2 = 1$, commuting with vertex operators and with each other) on every edge $e \in E$. Define local vertex parity $V_v \equiv -i\gamma_v\bar{\gamma}_v = (-1)^{n_v}$ and local edge hopping operators $E_{uv} \equiv -i\gamma_u\gamma_v Z_{(u,v)}$ for $(u, v) \in E$.
+\begin{enumerate}
+    \item \emph{Exact local fermionic algebra on the stabilizer subspace:} On the gauge-invariant subspace defined by the local plaquette stabilizers $B_f \equiv \prod_{e \in \partial f} E_e = +1$ (equivalently fixing the $Z(2I)$ plaquette flux $\prod_{e \in \partial f} Z_e = (-1)^{|\partial f|/2 + 1}$, the $\Z_2$ center of Axiom~\ref{ax:diamond_amplitude}), the operators $\{V_v, E_{uv}\}$ satisfy the exact canonical fermionic even-operator algebra generated by $\{c_v, c_v^\dagger\}$ with $\{c_u, c_v^\dagger\} = \delta_{uv}$ and $\{c_u, c_v\} = 0$, with strictly $O(1)$-local support on single vertices and edges.
+    \item \emph{Exact Pauli exclusion and $(-1)$ plaquette braiding sign:} Replacing the single-particle brickwork gate~\eqref{eq:brickwork_link_gate} by the local fermionic gate $W_e^{(F)}(\theta) = \exp(-i\theta(c_u^\dagger c_v + c_v^\dagger c_u))$ (expressible locally via $E_{uv}$ and $V_u, V_v$) preserves exact antisymmetry $\psi(x, y) = -\psi(y, x)$, enforces zero double occupancy $P(x = y) \equiv 0$, and produces the exact topological $(-1)$ exchange phase when two fermions trade positions around any closed plaquette.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), direct Clifford algebra verification gives $V_v^2 = 1$, $E_{uv}^2 = 1$, $E_{uv} = -E_{vu}$, $E_{uv} V_u = -V_u E_{uv}$, and $E_{uv} E_{vw} = -E_{vw} E_{uv}$ for distinct edges sharing a vertex, while $[E_{uv}, E_{xy}] = 0$ for disjoint edges. Along any closed plaquette boundary $\partial f$, every vertex Majorana $\gamma_v$ appears twice and squares to $1$; imposing $B_f = +1$ ensures that multiplying $E_e$ around any contractible loop yields $+1$, matching the exact relations of $c_u^\dagger c_v + c_v^\dagger c_u = \frac{i}{2}(V_u - V_v)E_{uv}$ on the physical Fock space~\cite{VerstraeteCirac2005,DerbyKlassen2021}. For (2), $H_e = c_u^\dagger c_v + c_v^\dagger c_u$ satisfies $H_e^3 = H_e$ and preserves total particle number $N_F$ and antisymmetry of the $N_F$-fermion wedge space $\bigwedge^{N_F} \mathcal{H}_1$, so $P(x = y) = |\psi(x, x)|^2 = 0$ identically. On a $4$-site plaquette $(0, 1, 2, 3)$ initialized in $|0, 2\rangle = c_0^\dagger c_2^\dagger |0\rangle$, four sequential $\theta = \pi/2$ swaps $(0,1), (2,3), (1,2), (3,0)$ accumulate dynamical phase $(-i)^4 = +1$ while permuting the two creation operators to $c_2^\dagger c_0^\dagger |0\rangle = -c_0^\dagger c_2^\dagger |0\rangle = -|0, 2\rangle$.
+\end{proof}
+
+\subsection{Dynamical Radial Symmetry Breaking (\texorpdfstring{$0 \to v_H > 0$}{0 -> v\_H > 0}) on the \texorpdfstring{$2I$}{2I} Brillouin Zone}
+
+Paper~V Theorem~2.18 proved that chiral gauge equivariance forbids fixed-modulus Higgs group elements from relaxing continuously to $v_H = 0$, requiring radial scalar amplitudes $r(x) \ge 0$ in the real group algebra $\R[G_{\mathrm{int}}]$. We now determine when radiative loops on the discrete $2I$ Brillouin zone destabilize $r = 0$ dynamically.
+
+\begin{theorem}[Top-Driven Radiative Radial Symmetry Breaking on the $2I$ Brillouin Zone]
+\label{thm:radial_ssb}
+Consider a radial scalar field $r \in \R_{\ge 0}$ in $\R[G_{\mathrm{int}}]$ with strictly positive bare mass-squared $m_0^2 > 0$ and quartic coupling $\lambda > 0$ ($V_{\mathrm{tree}}(r) = \frac{1}{2}m_0^2 r^2 + \frac{1}{4}\lambda r^4$), coupled on a $3\text{D}$ $2I$ $12_a$-shell periodic lattice of volume $V = N^3$ (discrete dispersion $K^2(\vec{k}) = \frac{6}{|S|}\sum_{\hat{n} \in \mathcal{X}(12_a)} (1 - \cos(\vec{k}\cdot\hat{n}))$) to Paper~V's chiral top quark ($n_f = 4 N_c = 12$, $m_t^2(r) = \frac{1}{2}y_t^2 r^2$), electroweak gauge bosons ($n_W = 6$, $m_W^2(r) = \frac{1}{4}g_2^2 r^2$; $n_Z = 3$, $m_Z^2(r) = \frac{1}{4}(g_2^2 + g_Y^2)r^2$), and scalar doublet fluctuations ($m_h^2 = m_0^2 + 3\lambda r^2$, $m_G^2 = m_0^2 + \lambda r^2$).
+\begin{enumerate}
+    \item \emph{UV supertrace cancellation and critical bare mass-squared:} Under Paper~I's spin-graded supertrace balance $\mathrm{STr}_{z_{\mathrm{spin}}}(1) = 0$, the $r$-independent $\mathcal{O}(\Lambda^4)$ vacuum zero-point divergence cancels identically. The one-loop discrete effective potential
+    \[
+    V_{\mathrm{eff}}(r) \;=\; V_{\mathrm{tree}}(r) + \frac{1}{2V}\sum_{\vec{k} \neq \vec{0}}\left[\sum_b n_b\bigl(\sqrt{K^2 + m_b^2(r)} - \sqrt{K^2}\bigr) - n_f\bigl(\sqrt{K^2 + m_t^2(r)} - \sqrt{K^2}\bigr)\right]
+    \]
+    has curvature at the symmetric origin
+    \begin{equation}
+    \label{eq:veff_origin_curv}
+    \left.\frac{\partial^2 V_{\mathrm{eff}}}{\partial r^2}\right|_{r = 0} \;=\; m_0^2 \;-\; m_{0,c}^2, \qquad m_{0,c}^2 \;\equiv\; \Bigl(3 y_t^2 - \frac{3}{4}g_2^2 - \frac{3}{8}(g_2^2 + g_Y^2) - 3\lambda\Bigr)\frac{1}{V}\sum_{\vec{k} \neq \vec{0}} \frac{1}{\sqrt{K^2(\vec{k})}}.
+    \end{equation}
+    \item \emph{Dynamical instability and broken minimum:} Whenever $3 y_t^2 > \frac{9}{8}g_2^2 + \frac{3}{8}g_Y^2 + 3\lambda$ (satisfied in the Standard Model, where $3 y_t^2 \approx 2.97$ dominates the bosonic sum $\approx 0.91$) and $0 < m_0^2 < m_{0,c}^2$, the symmetric state $r = 0$ is radiatively unstable ($V''_{\mathrm{eff}}(0) < 0$), and $V_{\mathrm{eff}}(r)$ attains a global symmetry-breaking minimum at $r = v_H > 0$, dynamically generating both the Higgs mass $m_H = \sqrt{V''_{\mathrm{eff}}(v_H)}$ and the chiral fermion mass gap $m_t = y_t v_H / \sqrt{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $\sqrt{K^2 + c r^2} - \sqrt{K^2} = \frac{c r^2}{2\sqrt{K^2}} + \mathcal{O}(r^4)$ for each mode and differentiating twice at $r = 0$ gives $\frac{1}{2} n c / \sqrt{K^2}$ per mode. Summing $+6(\frac{g_2^2}{4}) + 3(\frac{g_2^2 + g_Y^2}{4}) + 1(3\lambda) + 3(\lambda) - 12(\frac{y_t^2}{2})$ divided by $2$ yields $-\bigl(3 y_t^2 - \frac{3}{4}g_2^2 - \frac{3}{8}(g_2^2 + g_Y^2) - 3\lambda\bigr)$, proving~\eqref{eq:veff_origin_curv}. For (2), because $\lambda > 0$, $V_{\mathrm{eff}}(r) = \frac{1}{4}\lambda r^4 + \mathcal{O}(r^3) \to +\infty$ as $r \to \infty$ (the discrete sum over $N^3$ modes grows only linearly in $r$ for $r \gg \Lambda$, so the quartic term strictly dominates at large $r$ without a Landau instability on the finite lattice). Since $V_{\mathrm{eff}}(0) = 0$ and $V''_{\mathrm{eff}}(0) = m_0^2 - m_{0,c}^2 < 0$, $V_{\mathrm{eff}}(r)$ must achieve a strictly negative global minimum at some $v_H > 0$.
+\end{proof}
+
+We note explicitly the scope of Theorem~\ref{thm:radial_ssb}: it establishes that radiative symmetry breaking ($0 \to v_H > 0$) occurs dynamically on the discrete $2I$ Brillouin zone even when the bare scalar mass-squared is strictly positive ($m_0^2 > 0$). However, obtaining the observed $11$-decade separation $v_H / \Lambda \approx 4.9 \times 10^{-12}$ still requires $1 - m_0^2/m_{0,c}^2 \sim \mathcal{O}(10^{-23})$ unless fixed non-perturbatively by Paper~I's criticality boundary condition $\lambda(M_{\mathrm{fl}}) = 0$.
+
+\subsection{Finite-Group Trace Gaps and the Migdal--Kadanoff Scaling Window}
+
+Paper~II Frontier~2 asked how the positive trace gap $\Delta E_{\min}(H) > 0$ of a finite subgroup $H \subset \SU(N)$ affects renormalization-group flow from $\Lambda$ to $M_Z$.
+
+\begin{theorem}[Finite-Group Spectral-Gap Crossover and Channel-Melting Necessity]
+\label{thm:spectral_gap_rg}
+Let $H \subset \SU(N)$ be a finite subgroup carrying fundamental character $\chi_F$ of degree $N$, minimal non-identity trace gap $\Delta E_{\min}(H) \equiv 1 - \frac{1}{N}\max_{g \in H \setminus \{I\}} \operatorname{Re}\chi_F(g) > 0$, and Wilson plaquette weight $w_\beta(g) = \exp(\frac{\beta}{N}\operatorname{Re}\chi_F(g))$. Define the fundamental character transfer ratio $u_H(\beta) \equiv c_F(\beta)/c_1(\beta)$, where $c_R(\beta) = \frac{1}{|H|}\sum_{g \in H} \frac{\operatorname{Re}\chi_R(g)}{d_R} w_\beta(g)$, and its continuous $\SU(N)$ Haar counterpart $u_{\SU(N)}(\beta)$.
+\begin{enumerate}
+    \item \emph{Exact unitary $t$-design asymptotic agreement at weak/melted $\beta$:} If $H \subset \SU(N)$ is a unitary $t$-design ($t = 5$ for $2I \subset \SU(2)$, $t = 2$ for $\Sigma(216 \times 3) \subset \SU(3)$), then the Taylor expansions of $u_H(\beta)$ and $u_{\SU(N)}(\beta)$ coincide identically through order $\beta^{2t - 1}$, yielding
+    \begin{equation}
+    \label{eq:tdesign_mk_error}
+    \bigl|u_H(\beta) - u_{\SU(N)}(\beta)\bigr| \;=\; \mathcal{O}\!\left(\frac{\beta^{2t}}{(2t)!}\right) \qquad (\beta \to 0).
+    \end{equation}
+    \item \emph{Exponential freezing separation at large $\beta \gg \Delta E_{\min}(H)^{-1}$:} As $\beta \to \infty$, the discrete sum $u_H(\beta)$ approaches $1$ exponentially fast ($1 - u_H(\beta) \sim |S_{\min}|\,\Delta E_{\min}(H)\,e^{-\beta \Delta E_{\min}(H)}$), whereas continuous $\SU(N)$ approaches $1$ only algebraically ($1 - u_{\SU(N)}(\beta) \sim \frac{N^2 - 1}{2\beta}$). Consequently, single-plaquette Migdal--Kadanoff blocking $u \mapsto u^{b^2}$ reproduces continuous $\SU(N)$ running inside the melted window $\beta \lesssim \beta_f(H)$ (which includes Paper~I's $d = 4$ channel-diluted bare coupling $\beta_{\mathrm{ch}}(4) = 18.4615 / 24 = 0.7692$) but freezes into the trivial identity phase at the undiluted coupling $\beta_{\mathrm{tot}} = 18.4615$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), expanding $w_\beta(g) = \sum_{n=0}^\infty \frac{(\beta/N)^n}{n!}(\operatorname{Re}\chi_F(g))^n$ gives $c_1(\beta)$ as a sum of polynomial moments of degree $n$ and $c_F(\beta)$ as a sum of moments of degree $n + 1$. Because a unitary $t$-design matches all continuous $\SU(N)$ Haar polynomial integrals up to total degree $2t$~\cite{GrossAudenaertEisert2007,PaperV}, every term of $c_1(\beta)$ up to $n \le 2t$ and every term of $c_F(\beta)$ up to $n \le 2t - 1$ matches $\SU(N)$ identically, proving~\eqref{eq:tdesign_mk_error}. For (2), factoring out $e^\beta$ from $c_1(\beta)$ and $c_F(\beta)$ leaves $1 + |S_{\min}| e^{-\beta\Delta E_{\min}(H)} + \cdots$ in the denominator and $1 + |S_{\min}|(1 - \Delta E_{\min}(H)) e^{-\beta\Delta E_{\min}(H)} + \cdots$ in the numerator, yielding $1 - u_H(\beta) \sim |S_{\min}|\Delta E_{\min}(H) e^{-\beta\Delta E_{\min}(H)}$, whereas Gaussian saddle-point integration over the $(N^2 - 1)$-dimensional Lie algebra $\mathfrak{su}(N)$ around $U = I$ yields $1 - u_{\SU(N)}(\beta) = \frac{N^2 - 1}{2\beta} + \mathcal{O}(\beta^{-2})$~\cite{PetcherWeingarten1980,BhanotRebbi1981}.
+\end{proof}
+
+%=============================================================================
+\section{Radiative Strong-CP Protection and Exact \texorpdfstring{$\Sigma(216 \times 3)$}{Sigma(216 x 3)} Wilson Confinement}
+\label{sec:rge_qcd}
+%=============================================================================
+
+\subsection{One-Loop and Two-Loop Radiative Strong-CP Protection in the Type-II \texorpdfstring{$\Z_3^{\mathrm{PQ}}$}{Z3\^{}PQ} 2HDM}
+
+In Paper~I~\cite{PaperI}, tree-level strong-CP vanishing ($\bar{\theta}_{\mathrm{QCD}}^{\mathrm{tree}} = \arg\det(Y_u Y_d) = 0$) followed from the Hermitian flavon ansatz $c_{-p,-q} = \omega^{pq} c_{p,q}^*$ in $\R[\Delta(27)_f]$, leaving radiative stability open (Paper~I Open Problem~3 and Paper~II Frontier~3).
+
+\begin{theorem}[One-Loop Vanishing and Two-Loop Suppression of $\Delta\bar{\theta}_{\mathrm{QCD}}$]
+\label{thm:strong_cp_loops}
+Let $Y_u, Y_d \in M_3(\C)$ be invertible Hermitian quark Yukawa matrices ($Y_u^\dagger = Y_u$, $Y_d^\dagger = Y_d$, $\det(Y_u Y_d) > 0$) in Paper~I's Type-II $\Z_3^{\mathrm{PQ}}$ two-Higgs-doublet model ($H_u$ coupled exclusively to $u_R$, $H_d$ coupled exclusively to $d_R$).
+\begin{enumerate}
+    \item \emph{Exact one-loop vanishing:} Every one-loop electroweak, QCD, and Type-II 2HDM Yukawa renormalization takes the form $\delta Y_u^{(1)} = (c_0 I + c_1 Y_u^2 + c_2 Y_d^2) Y_u$ and $\delta Y_d^{(1)} = (d_0 I + d_1 Y_d^2 + d_2 Y_u^2) Y_d$ with real loop coefficients $c_k, d_k \in \R$, yielding
+    \begin{equation}
+    \label{eq:theta_1loop_zero}
+    \Delta\bar{\theta}_{\mathrm{QCD}}^{(1)} \;=\; \operatorname{Im}\Tr\!\bigl(\delta Y_u^{(1)} Y_u^{-1} + \delta Y_d^{(1)} Y_d^{-1}\bigr) \;=\; 0 \qquad \text{identically.}
+    \end{equation}
+    \item \emph{Exact vanishing of symmetric two-loop traces and higher-order bounds:} Every two-loop trace of the form $\operatorname{Im}\Tr(Y_u^{2p} Y_d^{2q})$ ($p, q \in \Z_{\ge 0}$) vanishes identically by cyclicity and Hermiticity. If the $\Z_3^{\mathrm{PQ}}$-graded Higgs potential is real, the leading Standard-Model-like shift arises only at three loops (Ellis--Gaillard order $\sim 10^{-18}$); even if an $\mathcal{O}(1)$ soft CP-violating quartic enters the heavy 2HDM sector at $M_{A^0} = 27\,M_Z = 2.462\text{ TeV}$ ($\tan\beta = 60$), the induced two-loop shift satisfies $\Delta\bar{\theta}_{\mathrm{QCD}}^{(2)} \lesssim \frac{|J_{\mathrm{CP}}|}{(16\pi^2)^2} y_t^2 (y_b^{\mathrm{SM}}\tan\beta)^2 (v_{\mathrm{ew}}/M_{A^0})^2 \approx 1.2 \times 10^{-11} < 10^{-10}$, while flavon-sector loops at $M_{\mathrm{fl}} = 5.17 \times 10^9\text{ GeV}$ are suppressed to $\mathcal{O}(10^{-24})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), because $Y_u = Y_u^\dagger$ and $Y_d = Y_d^\dagger$, the products $Y_u^2$ and $Y_d^2$ are Hermitian with real traces; hence $\Tr(\delta Y_u^{(1)} Y_u^{-1}) = 3 c_0 + c_1\Tr(Y_u^2) + c_2\Tr(Y_d^2) \in \R$, and identically for $\delta Y_d^{(1)} Y_d^{-1}$, proving~\eqref{eq:theta_1loop_zero}. For (2), $(\Tr(Y_u^{2p} Y_d^{2q}))^* = \Tr((Y_u^{2p} Y_d^{2q})^\dagger) = \Tr(Y_d^{2q} Y_u^{2p}) = \Tr(Y_u^{2p} Y_d^{2q}) \in \R$, so $\operatorname{Im}\Tr(Y_u^{2p} Y_d^{2q}) = 0$. The first non-vanishing Jarlskog CP-odd invariant requires at least three powers of each Yukawa squared (generating the three-loop Ellis--Gaillard suppression~\cite{EllisGaillard1979}), while soft CP violation in the decoupled $M_{A^0} = 27 M_Z$ doublet introduces a $(v_{\mathrm{ew}}/M_{A^0})^2 \approx 10^{-2}$ suppression on top of $(16\pi^2)^{-2}|J_{\mathrm{CP}}|$, yielding the stated bounds.
+\end{proof}
+
+\subsection{Exact Peter--Weyl Wilson Area Law and Color-Singlet Binding on \texorpdfstring{$\Sigma(216 \times 3)$}{Sigma(216 x 3)}}
+
+Transforming from the $648$-element group basis to the Peter--Weyl character basis of $\Sigma(216 \times 3) \subset \SU(3)$ diagonalizes the $2\text{D}$ plaquette transfer matrix exactly and circumvents the $|\Sigma|^3 \approx 2.7 \times 10^8$ basis barrier on strong-coupling chains.
+
+\begin{theorem}[Exact $\Sigma(216 \times 3)$ Wilson Area Law, $\Z_3$ Triality Confinement, and Color-Singlet Binding]
+\label{thm:sigma_wilson_hadrons}
+Let $\Sigma(216 \times 3) \subset \SU(3)$ be equipped with the Wilson plaquette weight $w_\beta(g) = \exp(\frac{\beta}{3}\operatorname{Re}\chi_{\mathbf{3}}(g))$, character ratios $u_R(\beta) = c_R(\beta)/c_{\mathbf{1}}(\beta)$, and minimal-shell Cayley Casimir eigenvalues $C_2^{\Sigma}(R) = 1 - \frac{1}{|S_{\min}|}\sum_{g \in S_{\min}}\frac{\operatorname{Re}\chi_R(g)}{d_R}$.
+\begin{enumerate}
+    \item \emph{Exact Wilson area law:} On a $2\text{D}$ plaquette lattice (or the strong-coupling expansion in $d \ge 2$), the expectation value of a rectangular $R \times T$ Wilson loop in irreducible representation $R$ satisfies
+    \begin{equation}
+    \label{eq:sigma_area_law}
+    \langle W_R(R, T)\rangle_{\Sigma} \;=\; u_R(\beta)^{R T} \;=\; \exp\!\bigl(-\sigma_R^{\Sigma}(\beta)\,R T\bigr), \qquad \sigma_R^{\Sigma}(\beta) \;=\; -\ln u_R(\beta) \;>\; 0 \quad (R \neq \mathbf{1}),
+    \end{equation}
+    with $\sigma_{\mathbf{3}}^{\Sigma}(\beta)$ matching continuous $\SU(3)$ to $\mathcal{O}(\beta^4 / 4!)$ by Theorem~\ref{thm:spectral_gap_rg}(1) ($t = 2$ unitary design).
+    \item \emph{$\Z_3$ center triality selection and color-singlet ground state:} Under the center $Z(\Sigma(216 \times 3)) = \{I_3, \omega I_3, \omega^2 I_3\} \cong \Z_3$ ($\omega = e^{2\pi i/3}$), every fundamental quark ($\mathbf{3}$, triality $z = 1$) carries strictly positive string tension $\sigma_{\mathbf{3}}^{\Sigma}(\beta) > 0$, whereas color-singlet mesons ($\mathbf{3}\otimes\bar{\mathbf{3}} \supset \mathbf{1}$, $z = 0$) and color-singlet baryons ($\mathbf{3}\otimes\mathbf{3}\otimes\mathbf{3} = \mathbf{1} \oplus \mathbf{8} \oplus \mathbf{8} \oplus \mathbf{10}$, $z = 0$) satisfy $\sigma_{\mathbf{1}}^{\Sigma}(\beta) = 0$ and $C_2^{\Sigma}(\mathbf{1}) = 0 < C_2^{\Sigma}(\mathbf{3}) < C_2^{\Sigma}(\mathbf{8}) < C_2^{\Sigma}(\mathbf{10})$, uniquely selecting color singlets as the minimum electric-flux bound states.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), expanding each plaquette weight in the Peter--Weyl character basis, $w_\beta(g) = \sum_R d_R c_R(\beta)\chi_R(g)$, and integrating every interior shared link via $\frac{1}{|\Sigma|}\sum_{g \in \Sigma} \chi_R(a g)\chi_{R'}(g^{-1} b) = \frac{\delta_{R, R'}}{d_R}\chi_R(ab)$ collapses all $RT$ plaquettes inside the loop to the representation $R$ and all exterior plaquettes to $\mathbf{1}$, yielding $\langle W_R(R, T)\rangle_\Sigma = (c_R(\beta)/c_{\mathbf{1}}(\beta))^{RT} = \exp(-\sigma_R^\Sigma(\beta) RT)$~\cite{Wilson1974,DrouffeZuber1983}. Since $w_\beta(g) > 0$ and $|\operatorname{Re}\chi_R(g)| < d_R$ for non-trivial $R$ on non-central elements, $u_R(\beta) < 1$ and $\sigma_R^\Sigma(\beta) > 0$. For (2), $C_2^\Sigma(\mathbf{1}) = 0$ identically while $\operatorname{Re}\chi_R(g) < d_R$ on the minimal non-identity shell $S_{\min}$ enforces $C_2^\Sigma(R) > 0$ for all $R \neq \mathbf{1}$; the explicit ordering $0 = C_2^\Sigma(\mathbf{1}) < C_2^\Sigma(\mathbf{3}) < C_2^\Sigma(\mathbf{8}) < C_2^\Sigma(\mathbf{10})$ is evaluated directly on the $24$-element shell $S_{\min} \subset \Sigma(216 \times 3)$ in Experiment~6.
+\end{proof}
+
+%=============================================================================
+\section{Non-Perturbative Computational Experiments}
+\label{sec:numerics}
+%=============================================================================
+
+We now test Theorems~\ref{thm:aperiodic_brickwork}--\ref{thm:sigma_wilson_hadrons} across six computational experiments executed directly on $2I \subset \SU(2)$ ($120$ elements), $\Sigma(216 \times 3) \subset \SU(3)$ ($648$ exact $3 \times 3$ matrices), aperiodic $4\text{D}$ $600$-cell patches, $2\text{D}$/$3\text{D}$ lattices, and coupled two-loop RGE trajectories.
+
+\subsection{Experiment 1: Aperiodic \texorpdfstring{$4\text{D}$}{4D} \texorpdfstring{$600$}{600}-Cell Brickwork QCA and Local \texorpdfstring{$d > 1$}{d > 1} Fermions}
+
+Constructing a finite cut-and-project $4\text{D}$ $600$-cell quasicrystal patch ($E_8 \to H_4^\parallel \oplus H_4^\perp$ with the $12_a$ icosahedral steps and perpendicular acceptance radius $R_\perp = 1.08$) yields $|V| = 32$ vertices, $|E| = 60$ induced covering links, and maximum vertex degree $\Delta_{\max} = 24$. Proper edge coloring produces $K = 24 \le \Delta_{\max} + 1$ pairwise vertex-disjoint matching layers. Assigning uniformly random $\Sigma(216 \times 3) \subset \SU(3)$ holonomies $U_e$ to all $60$ links and building the $96$-dimensional brickwork operator $U_{\mathrm{bw}}(\theta = 0.37; U)$ confirms Theorem~\ref{thm:aperiodic_brickwork} to machine precision:
+\begin{itemize}
+    \item exact unitarity: $\max\|U_{\mathrm{bw}}^\dagger U_{\mathrm{bw}} - I\| = 4.363 \times 10^{-14}$;
+    \item exact local $\Sigma(216 \times 3)$ gauge equivariance across $10$ random normalized states and random local vertex gauge transformations $g_v \in \Sigma(216 \times 3)$: $\max\|G_g U_{\mathrm{bw}}(U)\psi - U_{\mathrm{bw}}(U^g)G_g\psi\| = 8.922 \times 10^{-15}$.
+\end{itemize}
+Testing Theorem~\ref{thm:local_fermions} on a $2 \times 2$ plaquette ($16$-dimensional Fock space) and an interacting $3 \times 3$ periodic $2\text{D}$ brickwork walk ($12$ time steps, $\theta = 0.45$, nearest-neighbor phase $e^{-0.25i}$) yields:
+\begin{itemize}
+    \item canonical anticommutation error ($\{c_u, c_v^\dagger\} - \delta_{uv}$, $\{c_u, c_v\}$): $0.000 \times 10^0$;
+    \item $2$-fermion plaquette braid exchange overlap $\langle 0, 2|U_{\mathrm{braid}}|0, 2\rangle = -1.000000 + 0.000000i$;
+    \item $12$-step interacting $2\text{D}$ walk: maximum Pauli double-occupancy probability $1.844 \times 10^{-32}$, antisymmetry error $\max|\psi + \psi^T| = 1.626 \times 10^{-16}$, and norm drift $4.219 \times 10^{-15}$.
+\end{itemize}
+
+\subsection{Experiment 2: Dynamical Radial Symmetry Breaking (\texorpdfstring{$0 \to v_H > 0$}{0 -> v\_H > 0}) on the \texorpdfstring{$2I$}{2I} Brillouin Zone}
+
+Evaluating the discrete one-loop effective potential $V_{\mathrm{eff}}(r)$ of Theorem~\ref{thm:radial_ssb} on a $12^3$ $2I$ $12_a$-shell Brillouin zone ($y_t = 0.995$, $g_2 = 0.652$, $g_Y = 0.357$, $\lambda = 0.129$) yields critical bare mass-squared $m_{0,c}^2 = +0.955041$ (in cutoff units). Selecting a strictly positive bare mass-squared $m_0^2 = 0.75\,m_{0,c}^2 = +0.716281 > 0$, the top-quark loop flips the origin curvature negative ($V''_{\mathrm{eff}}(0) = -0.238760 < 0$) and generates a global broken minimum at $v_H = 1.077981$ ($V_{\mathrm{eff}}(v_H) = -6.726 \times 10^{-2}$), dynamically producing a Higgs mass $m_H = 0.665495$ and a chiral top-quark mass $m_t = 0.758437$. Integrating the damped real-time radial equation of motion from the symmetric state $r(0) = 10^{-4}$ rolls spontaneously to $r(T) = 1.077981$ (matching the exact minimum to $7.95 \times 10^{-7}$).
+
+\subsection{Experiment 3: Finite-Group Spectral Gap and Migdal--Kadanoff RG on \texorpdfstring{$2I$}{2I} vs.\ \texorpdfstring{$\SU(2)$}{SU(2)}}
+
+Evaluating the exact $120$-element $2I$ fundamental ratio $u_{2I}(\beta)$ and $b = 2$ Migdal--Kadanoff blocked effective coupling $\beta_{\mathrm{eff}}(2I)$ against continuous $\SU(2)$ across $\beta \in [0.5, 18.4615]$ yields Table~\ref{tab:mk_rg_and_wilson} (top). At Paper~I's $d = 4$ channel-melted bare coupling $\beta_{\mathrm{ch}}(4) = 18.4615 / 24 = 0.7692$, $2I$ matches continuous $\SU(2)$ to $1.69 \times 10^{-12}$ in $u_{1/2}$ and $7.15 \times 10^{-12}$ in $\beta_{\mathrm{eff}}$, remaining within $0.09\%$ even at $\beta = 6.0$. By contrast, at the undiluted coupling $\beta_{\mathrm{tot}} = 18.4615$, the $2I$ trace gap $\Delta E_{\min}(2I) = 1 - \phi/2 = 0.190983$ induces a $56.15\%$ freezing divergence in $\beta_{\mathrm{eff}}$ ($7.710$ vs.\ $4.938$), confirming quantitatively why Paper~I's $d = 4$ channel-melting dilution is essential to keep the ultraviolet dynamics inside the unfrozen scaling window.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~3 (top): exact $120$-element $2I$ vs.\ continuous $\SU(2)$ Migdal--Kadanoff character blocking ($b = 2$). Experiment~5 (bottom): exact $648$-element $\Sigma(216 \times 3)$ vs.\ continuous $\SU(3)$ Wilson area-law string tensions $\sigma_{\mathbf{3}}(\beta)$ and adjoint-to-fundamental ratios $\sigma_{\mathbf{8}}/\sigma_{\mathbf{3}}$.}
+\label{tab:mk_rg_and_wilson}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textbf{Coupling $\beta$ ($2I$ vs.\ $\SU(2)$)} & \textbf{$u_{2I}(\beta)$} & \textbf{$u_{\SU(2)}(\beta)$} & \textbf{Rel.\ Err.\ ($u$)} & \textbf{$\beta_{\mathrm{eff}}(2I)$} & \textbf{$\beta_{\mathrm{eff}}(\SU(2))$} & \textbf{Rel.\ Err.\ ($\beta_{\mathrm{eff}}$)} \\
+\midrule
+$0.7692$ ($\beta_{\mathrm{ch}}(4)$ melted) & $0.187728$ & $0.187728$ & $1.69 \times 10^{-12}$ & $0.0050$ & $0.0050$ & $7.15 \times 10^{-12}$ \\
+$2.5000$ & $0.507195$ & $0.507195$ & $1.46 \times 10^{-7}$ & $0.2655$ & $0.2655$ & $5.86 \times 10^{-7}$ \\
+$4.0000$ & $0.658053$ & $0.658047$ & $8.77 \times 10^{-6}$ & $0.7683$ & $0.7683$ & $3.68 \times 10^{-5}$ \\
+$6.0000$ & $0.762873$ & $0.762726$ & $1.93 \times 10^{-4}$ & $1.4719$ & $1.4706$ & $9.10 \times 10^{-4}$ \\
+$10.0000$ & $0.857631$ & $0.854185$ & $4.03 \times 10^{-3}$ & $2.7658$ & $2.6951$ & $2.62 \times 10^{-2}$ \\
+$18.4615$ ($\beta_{\mathrm{tot}}$ undiluted) & $0.949491$ & $0.919914$ & $3.22 \times 10^{-2}$ & $7.7102$ & $4.9376$ & $5.62 \times 10^{-1}$ \\
+\midrule
+\textbf{Coupling $\beta$ ($\Sigma(216\times 3)$ vs.\ $\SU(3)$)} & \textbf{$\sigma_{\mathbf{3}}(\Sigma)$} & \textbf{$\sigma_{\mathbf{3}}(\SU(3))$} & \textbf{Rel.\ Err.\ ($\sigma_{\mathbf{3}}$)} & \textbf{$\sigma_{\mathbf{8}}/\sigma_{\mathbf{3}}(\Sigma)$} & \textbf{$\sigma_{\mathbf{8}}/\sigma_{\mathbf{3}}(\SU(3))$} & \textbf{Phase Regime} \\
+\midrule
+$0.7692$ ($\beta_{\mathrm{ch}}(4)$ melted) & $3.091065$ & $3.091090$ & $8.10 \times 10^{-6}$ & $1.9741$ & $1.9755$ & Exact $2$-design \\
+$1.5000$ & $2.370019$ & $2.370412$ & $1.66 \times 10^{-4}$ & $1.9765$ & $1.9840$ & Melted scaling \\
+$2.5000$ & $1.796559$ & $1.799850$ & $1.83 \times 10^{-3}$ & $1.9763$ & $2.0047$ & Melted scaling \\
+$4.0000$ & $1.251955$ & $1.274327$ & $1.76 \times 10^{-2}$ & $1.9495$ & $2.0477$ & Crossover onset \\
+$6.5000$ & $0.662905$ & $0.789747$ & $1.61 \times 10^{-1}$ & $1.8290$ & $2.1254$ & Bulk freezing \\
+$9.0000$ & $0.280654$ & $0.544080$ & $4.84 \times 10^{-1}$ & $1.7215$ & $2.1808$ & Frozen $\Sigma$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 4: Full Coupled Two-Loop Flavon--Higgs RGEs and Radiative Strong-CP Audit}
+
+We integrate the full coupled Machacek--Vaughn two-loop RGEs for $(g_1, g_2, g_3, y_t, y_b, y_\tau)$ downward from $\Lambda = 5.0244 \times 10^{13}\text{ GeV}$ ($\alpha_U^{-1}(\Lambda) = 116/3$, determinant unification $R_{d/e}(\Lambda) = 1$) across $N_H = 18$ ($[\Lambda, M_{\mathrm{fl}}]$), Type-II 2HDM $N_H = 2$ with $\tan\beta = 60$ ($[M_{\mathrm{fl}}, M_{A^0}]$), and SM $N_H = 1$ ($[M_{A^0}, M_Z]$ with top decoupling at $m_t = 172.5\text{ GeV}$). Table~\ref{tab:rge_2loop_and_qcd} (top) compares the coupled one-loop and two-loop trajectories against PDG~2024~\cite{PDG2024}.
+
+Two clear conclusions emerge:
+\begin{enumerate}
+    \item \emph{Negative diagnostic on continuum two-loop closure of $R_{d/e}(M_Z)$:} Including the two-loop gauge beta matrix ($B_{33} = -26$) and two-loop QCD mass anomalous dimension ($-108 g_3^4$) without UV threshold matching at $\Lambda$ shifts $\alpha_s(M_Z)$ from $0.11793$ (one loop) upward to $0.12501$ ($+5.9\%$), shifts $\sin^2\theta_W(M_Z)$ from $0.23097$ to $0.23245$ ($+0.53\%$), shifts $\alpha_{\mathrm{em}}^{-1}(0)$ from $136.86$ to $137.58$ ($+0.39\%$), and \emph{increases} the unquenched $b\text{--}\tau$ ratio $R_{d/e}(M_Z)$ from $2.0360$ to $2.1786$ (versus experimental $1.6709$, giving $m_\tau^{\mathrm{pole}} = 1350.2\text{ MeV}$). Thus, perturbative two-loop running in the continuum does not close the $R_{d/e}$ offset; resolving it requires either finite-cutoff UV threshold matching at $\Lambda$ (which shifts $\alpha_U^{-1}(\Lambda)$ by $\mathcal{O}(1)$ from the $N_H = 18$ flavon threshold) or a non-perturbative discrete suppression of the quark anomalous dimension (as in Paper~I's quenched $4/11$ causal-diamond exponent).
+    \item \emph{Radiative strong-CP stability:} Evaluating explicit $3 \times 3$ Hermitian Yukawa matrices $(Y_u, Y_d)$ in $\R[\Delta(27)_f]$ reproducing quark masses and $J_{\mathrm{CP}} = 3.095 \times 10^{-5}$ confirms $\bar{\theta}_{\mathrm{QCD}}^{\mathrm{tree}} = 0.000 \times 10^0$, exact one-loop vanishing ($\operatorname{Im}\Tr(Y_q^2) = 8.41 \times 10^{-25}$), and exact vanishing of $\operatorname{Im}\Tr(Y_u^2 Y_d^2) = 1.01 \times 10^{-25}$. Even under an $\mathcal{O}(1)$ soft CP-violating quartic in the $2.462\text{ TeV}$ Type-II 2HDM ($\tan\beta = 60$), the two-loop shift is $\Delta\bar{\theta}_{\mathrm{QCD}}^{(2)} \approx 1.17 \times 10^{-11}$ (nearly an order of magnitude below the neutron EDM limit $|\bar{\theta}_{\mathrm{QCD}}| < 10^{-10}$~\cite{Abel2020nEDM}), while the protected three-loop Ellis--Gaillard shift is $7.18 \times 10^{-19}$ and the flavon-sector shift at $M_{\mathrm{fl}} = 5.17 \times 10^9\text{ GeV}$ is $2.82 \times 10^{-24}$.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~4 (top): coupled one-loop vs.\ two-loop $N_H = 1 \to 2 \to 18$ running from $\alpha_U^{-1}(\Lambda) = 116/3$ to $M_Z$ without UV threshold matching. Experiment~6 (bottom): exact Jacobi eigenvalues of the $2$-site $\Sigma(216 \times 3)$ color-singlet meson Hamiltonian ($E_{\mathrm{str}} = 1.7257$) and relativistic $2I$-shell nucleon axial-vector coupling $g_A$.}
+\label{tab:rge_2loop_and_qcd}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{RGE Observable (at $M_Z$ or $0$)} & \textbf{1-Loop Coupled} & \textbf{2-Loop Coupled} & \textbf{PDG 2024} & \textbf{2-Loop Diff.} \\
+\midrule
+$\sin^2\theta_W(M_Z)$ & $0.23097$ & $0.23245$ & $0.23122$ & $+0.53\%$ \\
+$\alpha_s(M_Z)$ & $0.11793$ & $0.12501$ & $0.11800$ & $+5.94\%$ \\
+$\alpha_{\mathrm{em}}^{-1}(0)$ & $136.8616$ & $137.5755$ & $137.0360$ & $+0.39\%$ \\
+$R_{d/e}(M_Z) = y_b/y_\tau$ & $2.0360$ & $2.1786$ & $1.6709$ & $+30.4\%$ \\
+$m_\tau^{\mathrm{pole}}$ from $m_b$ (MeV) & $1444.77$ & $1350.23$ & $1776.86$ & $-24.0\%$ \\
+$\Lambda_{\mathrm{QCD}}^{(5)}$ (MeV) & $225.32$ & $327.83$ & $\approx 210$ & $+56\%$ (no UV match) \\
+\midrule
+\textbf{Meson / Nucleon Observable ($\Sigma(216\times 3)$ \& $2I$)} & \textbf{Parameter / Shell} & \textbf{Eigenvalue / $|\chi_1|/2$} & \textbf{Gap $M_1$ / $g_A$} & \textbf{Gap $M_2$ / Benchmark} \\
+\midrule
+$2$-site $\Sigma$ singlet meson ($g^2 = 2$) & $m_q = 0.000$ & $E_{\mathrm{vac}} = -0.7592$ & $1.3636$ & $2.6397$ (flux excited) \\
+$2$-site $\Sigma$ singlet meson ($g^2 = 2$) & $m_q = 0.200$ & $E_{\mathrm{vac}} = -0.5700$ & $1.3891$ & $2.8465$ (flux excited) \\
+$2$-site $\Sigma$ singlet meson ($g^2 = 2$) & $m_q = 0.400$ & $E_{\mathrm{vac}} = -0.4347$ & $1.5212$ & $3.1085$ (flux excited) \\
+Relativistic $2I$ nucleon $g_A$ & Shell~0 ($1_a/1_b$, rest) & $1.000000$ & $1.6667$ & Non-rel.\ $\SU(6) = 5/3$ \\
+Relativistic $2I$ nucleon $g_A$ & Shell~1 ($12_a$, $\sin\frac{\pi}{5}$) & $0.809017$ & $1.4545$ & Upper bracket \\
+Relativistic $2I$ nucleon $g_A$ & Shell~2 ($20_a$, $\frac{\sqrt{3}}{2}$) & $0.500000$ & $1.1111$ & Lower bracket (exp.\ $1.2754$) \\
+Relativistic $2I$ nucleon $g_A$ & Shell~3 ($12_b$, $\sin\frac{2\pi}{5}$) & $0.309017$ & $0.8989$ & Ultrarelativistic \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiments 5 and 6: Exact \texorpdfstring{$\Sigma(216 \times 3)$}{Sigma(216 x 3)} Wilson Area Law, Spectroscopy, and \texorpdfstring{$2I$}{2I}-Shell \texorpdfstring{$g_A$}{g\_A}}
+
+Evaluating all $648$ exact $3 \times 3$ $\SU(3)$ matrices of $\Sigma(216 \times 3)$ directly against continuous $\SU(3)$ Weyl-torus Haar integration yields the bottom panel of Table~\ref{tab:mk_rg_and_wilson}. At Paper~I's channel-melted coupling $\beta_{\mathrm{ch}}(4) = 0.7692$, the fundamental Wilson area-law string tension $\sigma_{\mathbf{3}}(\Sigma) = 3.091065$ agrees with continuous $\SU(3)$ ($3.091090$) to $8.10 \times 10^{-6}$, and remains within $1.76\%$ up to $\beta = 4.0$ (tracking the adjoint-to-fundamental ratio $\sigma_{\mathbf{8}}/\sigma_{\mathbf{3}} \approx 1.97\text{--}1.95$). Above $\beta \approx 5.5\text{--}6.5$, the minimal trace gap of $\Sigma(216 \times 3)$ ($\max_{g \neq I}\operatorname{Re}\Tr(g) = 1.705737$ on the $24$-element minimal shell $S_{\min}$, giving $\Delta E_{\min}(\Sigma) = 0.431421$) induces bulk freezing, separating $\sigma_{\mathbf{3}}(\Sigma)$ from $\SU(3)$ by $16.1\%$ at $\beta = 6.5$ and $48.4\%$ at $\beta = 9.0$.
+
+On $S_{\min}$, exact Cayley Casimir evaluation confirms the strict color-singlet binding hierarchy of Theorem~\ref{thm:sigma_wilson_hadrons}(2):
+\[
+C_2^{\Sigma}(\mathbf{1}) = 0.0000 < C_2^{\Sigma}(\mathbf{3}) = 0.4314 < C_2^{\Sigma}(\mathbf{8}) = 0.7500 < C_2^{\Sigma}(\mathbf{6}) = 0.8144 < C_2^{\Sigma}(\mathbf{10}) = 1.0500,
+\]
+with discrete Casimir ratio $C_2^{\Sigma}(\mathbf{8})/C_2^{\Sigma}(\mathbf{3}) = 1.7384$ (vs.\ continuous $\SU(3)$'s $9/4 = 2.2500$, reflecting the finite angle of $S_{\min}$). Exact Jacobi diagonalization of the gauge-invariant $2$-site color-singlet meson Hamiltonian ($E_{\mathrm{str}} = 1.7257$) confirms a positive bound-state gap rising monotonically with bare quark mass $m_q$ (Table~\ref{tab:rge_2loop_and_qcd}, bottom). Finally, evaluating the relativistic Melosh--Wigner axial-charge reduction $g_A = \frac{5}{3}\frac{1 + 2\sqrt{1 - v^2}}{3}$ on the four timelike Cartan soldering shells of $2I$ ($\sqrt{1 - v^2} = |\chi_1(h)|/2 \in \{1, \phi/2, 1/2, 1/(2\phi)\}$) yields $g_A \in \{1.6667, 1.4545, 1.1111, 0.8989\}$, bracketing the experimental neutron decay value $g_A = 1.2754(13)$~\cite{PDG2024} between the two lowest timelike shells $12_a$ and $20_a$ (while fixing the exact quark shell-occupancy distribution and the proton-to-$\Lambda_{\mathrm{QCD}}$ ratio $m_p / \Lambda_{\mathrm{QCD}}^{(5)}$ requires $4\text{D}$ non-perturbative $\Sigma(216 \times 3)$ lattice QCD).
+
+%=============================================================================
+\section{Summary of New Results and Remaining Open Problems}
+\label{sec:summary_open}
+%=============================================================================
+
+Table~\ref{tab:paper7_summary} compiles strictly the new non-perturbative gauge, Higgs, fermion, and QCD results established in Paper~VII without duplicating the tables of Papers~I, V, or~VI.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new non-perturbative QFT, brickwork QCA, two-loop RGE, strong-CP, and $\Sigma(216 \times 3)$ QCD results derived in Paper~VII (excluding Papers~I, V, and~VI tables).}
+\label{tab:paper7_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Observable / Structural Result} & \textbf{Paper~VII Basis} & \textbf{Paper~VII Value} & \textbf{Benchmark / Exp.} & \textbf{Status} \\
+\midrule
+Aperiodic $4\text{D}$ $600$-cell brickwork QCA & Thm.~\ref{thm:aperiodic_brickwork}, Exp.~1 ($|V|=32, K=24$) & Unitarity $4.4 \times 10^{-14}$; gauge $8.9 \times 10^{-15}$ & $0$ (exact) & Machine precision \\
+Local $d > 1$ $Z(2I)$ fermion swap algebra & Thm.~\ref{thm:local_fermions}, Exp.~1 ($3\times 3$ walk) & CAR $0$; braid $-1$; Pauli $1.8 \times 10^{-32}$ & Exact fermion & Machine precision \\
+Discrete $2I$ radiative radial SSB ($0 \to v_H$) & Thm.~\ref{thm:radial_ssb}, Exp.~2 ($m_0^2 > 0$) & $V''(0) = -0.239 \to v_H = 1.0780$ & Dynamic roll ($8 \times 10^{-7}$) & Proven (hierarchy open) \\
+$2I$ vs.\ $\SU(2)$ Migdal--Kadanoff RG & Thm.~\ref{thm:spectral_gap_rg}, Exp.~3 & $1.69 \times 10^{-12}$ ($\beta_{\mathrm{ch}}$); $56\%$ ($\beta_{\mathrm{tot}}$) & Continuous $\SU(2)$ & Melting required \\
+\midrule
+Coupled $2$-loop $\sin^2\theta_W$, $\alpha_s$, $\alpha_{\mathrm{em}}^{-1}$ & Exp.~4 ($N_H: 1 \to 2 \to 18$) & $0.23245,\; 0.12501,\; 137.58$ & $0.23122,\; 0.1180,\; 137.04$ & Needs UV threshold match \\
+Coupled $2$-loop unquenched $R_{d/e}(M_Z)$ & Exp.~4 ($\det M_d = \det M_e$ at $\Lambda$) & $2.1786$ ($m_\tau = 1350\text{ MeV}$) & $1.6709$ ($1776.9\text{ MeV}$) & Negative diagnostic \\
+Radiative strong-CP $\Delta\bar{\theta}_{\mathrm{QCD}}$ & Thm.~\ref{thm:strong_cp_loops}, Exp.~4 (Type-II 2HDM) & $1$-loop $0$; $2$-loop $\le 1.17 \times 10^{-11}$ & $< 10^{-10}$ (nEDM)~\cite{Abel2020nEDM} & Protected \\
+\midrule
+$\Sigma(216\times 3)$ vs.\ $\SU(3)$ Wilson $\sigma_{\mathbf{3}}$ & Thm.~\ref{thm:sigma_wilson_hadrons}, Exp.~5 & $8.10 \times 10^{-6}$ ($\beta_{\mathrm{ch}}$); freezes $\beta \gtrsim 6$ & Continuous $\SU(3)$ & Scaling window fixed \\
+$\Sigma(216\times 3)$ Casimir \& $2$-site meson & Thm.~\ref{thm:sigma_wilson_hadrons}, Exp.~6 ($\Delta E_{\min} = 0.4314$) & $0 = C_2(\mathbf{1}) < 0.431 < 0.750 < 1.050$ & Singlet ground state & Exact Jacobi gap \\
+Relativistic $2I$-shell nucleon $g_A$ & Exp.~6 (Shells $0\text{--}3$) & $1.667,\; 1.455,\; 1.111,\; 0.899$ & $1.2754(13)$~\cite{PDG2024} & Bracketed ($12_a$--$20_a$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+We conclude by stating the four open problems remaining in the non-perturbative matter and gauge sectors of $(P, \Gstar, Z, \prec_Z)$:
+\begin{enumerate}
+    \item \emph{Open Problem~1 (UV Threshold Matching at $\Lambda$ and Resolution of the Unquenched $R_{d/e}(M_Z)$ Tension):} Experiment~4 proves that bare continuum two-loop running from $\alpha_U^{-1}(\Lambda) = 116/3$ worsens $\alpha_s(M_Z)$ ($0.1250$) and $R_{d/e}(M_Z)$ ($2.179$). Computing the exact discrete-to-continuum threshold corrections at $M_{\mathrm{fl}}$ and $\Lambda$ (from the $N_H = 18$ flavon--Higgs multiplet and $2I \times \Sigma(216 \times 3)$ plaquette matching) and determining whether non-perturbative UV dynamics reproduces the quenched $4/11$ exponent or falsifies exact determinant unification $\det M_d(\Lambda) = \det M_e(\Lambda)$ remain open.
+    \item \emph{Open Problem~2 (Naturalness of the $11$-Decade Electroweak Hierarchy $v_H / \Lambda$):} Theorem~\ref{thm:radial_ssb} proves dynamical radiative SSB ($0 \to v_H > 0$) from a positive bare mass-squared on the $2I$ Brillouin zone, but does not explain why $1 - m_0^2/m_{0,c}^2 \sim 10^{-23}$ without fine-tuning. Deriving the scale ratio $v_H/\Lambda$ non-perturbatively from the $\Gstar$ partition function remains open.
+    \item \emph{Open Problem~3 ($4\text{D}$ Tensor-Network Scaling to Full $\Sigma(216 \times 3)$ Lattice QCD and $m_p/m_e$, $g_A$):} Experiment~5 establishes exact $\Sigma(216 \times 3)$ string tension agreement with $\SU(3)$ in $2\text{D}$ / strong coupling up to $\beta \lesssim 5.5$. Extending gauge-invariant tensor-network (MPS/PEPS) or spin-network-truncated simulations to $(3+1)\text{D}$ $\Sigma(216 \times 3)$ lattice QCD to extract $m_p/\Lambda_{\mathrm{QCD}}$, exclusive hadronization, and the exact $2I$-shell occupancy weight fixing $g_A$ and the neutron lifetime $\tau_n$ remains open.
+    \item \emph{Open Problem~4 (Multi-Loop Dynamical Coupling of Brickwork Matter to Fluctuating Gravity):} Combining Theorem~\ref{thm:aperiodic_brickwork}'s aperiodic brickwork QCA and Theorem~\ref{thm:local_fermions}'s $Z(2I)$ fermions with Paper~VI's dynamical $2I$ spin-foam geometry on fluctuating causal posets $(P, \le_P)$ remains open.
+\end{enumerate}
+
+\paragraph{Code Availability and Reproducibility.}
+{\sloppy All six numerical experiments, aperiodic $4\text{D}$ $600$-cell brickwork and $Z(2I)$ fermion checks, discrete $2I$ Coleman--Weinberg radial SSB simulations, $2I$ and $\Sigma(216 \times 3)$ Migdal--Kadanoff and Wilson area-law comparisons, coupled two-loop Machacek--Vaughn RGE integrations, radiative strong-CP audits, and $\Sigma(216 \times 3)$ spectroscopy calculations reported in Section~\ref{sec:numerics} and Tables~\ref{tab:mk_rg_and_wilson}--\ref{tab:paper7_summary} are reproduced by the Python~3 verification script \texttt{run\_paper7\_verification.py} and helper module \texttt{src/nonperturbative\_qft.py}, available at \url{https://github.com/hjoest/discrete_fundamental_physics}.\par}
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Vizing1964} V.~G.~Vizing, ``On an estimate of the chromatic class of a $p$-graph,'' \emph{Diskret.\ Analiz} \textbf{3}, 25--30 (1964).
+\bibitem{ColemanWeinberg1973} S.~Coleman and E.~Weinberg, ``Radiative corrections as the origin of spontaneous symmetry breaking,'' \emph{Phys.\ Rev.\ D} \textbf{7}, 1888--1910 (1973).
+\bibitem{Melosh1974} H.~J.~Melosh, ``Quarks: Currents and constituents,'' \emph{Phys.\ Rev.\ D} \textbf{9}, 1095--1112 (1974).
+\bibitem{Wilson1974} K.~G.~Wilson, ``Confinement of quarks,'' \emph{Phys.\ Rev.\ D} \textbf{10}, 2445--2459 (1974).
+\bibitem{DeRujulaGeorgiGlashow1975} A.~De R\'ujula, H.~Georgi, and S.~L.~Glashow, ``Hadron masses in a gauge theory,'' \emph{Phys.\ Rev.\ D} \textbf{12}, 147--162 (1975).
+\bibitem{KogutSusskind1975} J.~Kogut and L.~Susskind, ``Hamiltonian formulation of Wilson's lattice gauge theories,'' \emph{Phys.\ Rev.\ D} \textbf{11}, 395--408 (1975).
+\bibitem{Migdal1975} A.~A.~Migdal, ``Recursion equations in gauge field theories,'' \emph{Zh.\ Eksp.\ Teor.\ Fiz.} \textbf{69}, 810--822 (1975) [\emph{Sov.\ Phys.\ JETP} \textbf{42}, 413--418 (1975)].
+\bibitem{Kadanoff1976} L.~P.~Kadanoff, ``Notes on Migdal's recursion formulas,'' \emph{Ann.\ Phys.\ (N.Y.)} \textbf{100}, 359--394 (1976).
+\bibitem{EllisGaillard1979} J.~Ellis and M.~K.~Gaillard, ``Strong and weak CP violation,'' \emph{Nucl.\ Phys.\ B} \textbf{150}, 141--162 (1979).
+\bibitem{HasenfratzHasenfratz1980} A.~Hasenfratz and P.~Hasenfratz, ``The connection between the $\Lambda$ parameters of continuum and lattice QCD,'' \emph{Phys.\ Lett.\ B} \textbf{93}, 165--169 (1980).
+\bibitem{PetcherWeingarten1980} D.~Petcher and D.~H.~Weingarten, ``Monte Carlo calculations and a model of the phase structure for gauge theories on discrete subgroups of $\SU(2)$,'' \emph{Phys.\ Rev.\ D} \textbf{22}, 2465--2477 (1980).
+\bibitem{BhanotRebbi1981} G.~Bhanot and C.~Rebbi, ``Monte Carlo simulations of lattice models with finite subgroups of $\SU(3)$ as gauge groups,'' \emph{Phys.\ Rev.\ D} \textbf{24}, 3319--3322 (1981).
+\bibitem{KlubergStern1981} H.~Kluberg-Stern, A.~Morel, O.~Napoly, and B.~Petersson, ``Spontaneous chiral symmetry breaking for a $\U(N)$ gauge theory on a lattice,'' \emph{Nucl.\ Phys.\ B} \textbf{190}, 504--518 (1981).
+\bibitem{Bhanot1982} G.~Bhanot, ``$\SU(3)$ lattice gauge theory in $4$ dimensions with a modified Wilson action,'' \emph{Phys.\ Lett.\ B} \textbf{108}, 337--340 (1982).
+\bibitem{DrouffeZuber1983} J.-M.~Drouffe and J.-B.~Zuber, ``Strong coupling and mean field methods in lattice gauge theories,'' \emph{Phys.\ Rep.} \textbf{102}, 1--119 (1983).
+\bibitem{MachacekVaughn1983} M.~E.~Machacek and M.~T.~Vaughn, ``Two-loop renormalization group equations in a general quantum field theory: (I). Wave function renormalization,'' \emph{Nucl.\ Phys.\ B} \textbf{222}, 83--103 (1983).
+\bibitem{MachacekVaughn1984} M.~E.~Machacek and M.~T.~Vaughn, ``Two-loop renormalization group equations in a general quantum field theory: (II). Yukawa couplings,'' \emph{Nucl.\ Phys.\ B} \textbf{236}, 221--232 (1984).
+\bibitem{Barr1984} S.~M.~Barr, ``Solving the strong CP problem without the Peccei--Quinn symmetry,'' \emph{Phys.\ Rev.\ Lett.} \textbf{53}, 329--332 (1984).
+\bibitem{Nelson1984} A.~Nelson, ``Naturally weak CP violation,'' \emph{Phys.\ Lett.\ B} \textbf{136}, 387--391 (1984).
+\bibitem{Khriplovich1986} I.~B.~Khriplovich, ``Quark electric dipole moment and induced $\theta$ term in the Kobayashi--Maskawa model,'' \emph{Phys.\ Lett.\ B} \textbf{173}, 193--196 (1986).
+\bibitem{Sher1989} M.~Sher, ``Electroweak Higgs potentials and vacuum stability,'' \emph{Phys.\ Rep.} \textbf{179}, 273--418 (1989).
+\bibitem{BialynickiBirula1994} I.~Bialynicki-Birula, ``Weyl, Dirac, and Maxwell equations on a lattice as unitary cellular automata,'' \emph{Phys.\ Rev.\ D} \textbf{49}, 6920--6927 (1994).
+\bibitem{MontvayMunster1994} I.~Montvay and G.~M\"unster, \emph{Quantum Fields on a Lattice} (Cambridge University Press, Cambridge, 1994).
+\bibitem{Meyer1996} D.~A.~Meyer, ``From quantum cellular automata to quantum lattice gases,'' \emph{J.\ Stat.\ Phys.} \textbf{85}, 551--574 (1996).
+\bibitem{Bali2000} G.~S.~Bali, ``Casimir scaling of $\SU(3)$ static potentials,'' \emph{Phys.\ Rev.\ D} \textbf{62}, 114503 (2000).
+\bibitem{BravyiKitaev2002} S.~B.~Bravyi and A.~Y.~Kitaev, ``Fermionic quantum computation,'' \emph{Ann.\ Phys.\ (N.Y.)} \textbf{298}, 210--226 (2002).
+\bibitem{DelDebbio2002} L.~Del Debbio, H.~Panagopoulos, P.~Rossi, and E.~Vicari, ``$k$-string tensions in $\SU(N)$ gauge theories,'' \emph{Phys.\ Rev.\ D} \textbf{65}, 021501 (2002).
+\bibitem{SchumacherWerner2004} B.~Schumacher and R.~F.~Werner, ``Reversible quantum cellular automata,'' arXiv:quant-ph/0405174 (2004).
+\bibitem{Ball2005} R.~C.~Ball, ``Fermions without fermion fields,'' \emph{Phys.\ Rev.\ Lett.} \textbf{95}, 176407 (2005).
+\bibitem{VerstraeteCirac2005} F.~Verstraete and J.~I.~Cirac, ``Mapping local Hamiltonians of fermions to local Hamiltonians of spins,'' \emph{J.\ Stat.\ Mech.} \textbf{2005}, P09012 (2005).
+\bibitem{GrossAudenaertEisert2007} D.~Gross, K.~Audenaert, and J.~Eisert, ``Evenly distributed unitaries: on the structure of unitary designs,'' \emph{J.\ Math.\ Phys.} \textbf{48}, 052104 (2007).
+\bibitem{FerreiraJones2009} P.~M.~Ferreira and D.~R.~T.~Jones, ``Bounds on scalar masses in two Higgs doublet models,'' \emph{JHEP} \textbf{08} (2009) 069.
+\bibitem{Branco2012} G.~C.~Branco, P.~M.~Ferreira, L.~Lavoura, M.~N.~Rebelo, M.~Sher, and J.~P.~Silva, ``Theory and phenomenology of two-Higgs-doublet models,'' \emph{Phys.\ Rep.} \textbf{516}, 1--102 (2012).
+\bibitem{Bednyakov2013} A.~V.~Bednyakov, A.~F.~Pikelner, and V.~N.~Velizhanin, ``Anomalous dimensions of gauge fields and gauge coupling beta-functions in the Standard Model at three loops,'' \emph{JHEP} \textbf{01} (2013) 017.
+\bibitem{Buttazzo2013} D.~Buttazzo, G.~Degrassi, P.~P.~Giardino, G.~F.~Giudice, F.~Sala, A.~Salvio, and A.~Strumia, ``Investigating the near-criticality of the Higgs boson,'' \emph{JHEP} \textbf{12} (2013) 089.
+\bibitem{ArrighiNesmeForets2014} P.~Arrighi, V.~Nesme, and M.~Forets, ``The Dirac equation as a quantum walk: higher dimensions, observational convergence,'' \emph{J.\ Phys.\ A: Math.\ Theor.} \textbf{47}, 465302 (2014).
+\bibitem{Diestel2017} R.~Diestel, \emph{Graph Theory}, 5th ed.\ (Springer, Berlin, 2017).
+\bibitem{Alexandru2019} A.~Alexandru, P.~F.~Bedaque, S.~Harmalkar, H.~Lamm, S.~Lawrence, and N.~C.~Warrington, ``Gluon field digitization for quantum computers,'' \emph{Phys.\ Rev.\ D} \textbf{100}, 114501 (2019).
+\bibitem{Arrighi2019} P.~Arrighi, ``An overview of quantum cellular automata,'' \emph{Nat.\ Comput.} \textbf{18}, 885--899 (2019).
+\bibitem{Abel2020nEDM} C.~Abel \emph{et al.} (nEDM Collaboration), ``Measurement of the permanent electric dipole moment of the neutron,'' \emph{Phys.\ Rev.\ Lett.} \textbf{124}, 081803 (2020).
+\bibitem{Banuls2020} M.~C.~Ba\~nuls \emph{et al.}, ``Simulating lattice gauge theories within quantum technologies,'' \emph{Eur.\ Phys.\ J.\ D} \textbf{74}, 165 (2020).
+\bibitem{Farrelly2020} T.~Farrelly, ``A review of quantum cellular automata,'' \emph{Quantum} \textbf{4}, 368 (2020).
+\bibitem{JiLammZhu2020} Y.~Ji, H.~Lamm, and S.~Zhu, ``Gluon field digitization via group space decimation for quantum computers,'' \emph{Phys.\ Rev.\ D} \textbf{102}, 114513 (2020).
+\bibitem{DerbyKlassen2021} C.~Derby, J.~Klassen, J.~Bausch, and T.~Cubitt, ``Compact fermion to qubit mappings,'' \emph{Phys.\ Rev.\ B} \textbf{104}, 035118 (2021).
+\bibitem{PDG2024} S.~Navas \emph{et al.} (Particle Data Group), ``Review of Particle Physics,'' \emph{Phys.\ Rev.\ D} \textbf{110}, 030001 (2024).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24639033}{doi:10.5281/zenodo.24639033}.
+\bibitem{PaperII} H.~Joest, ``Numerical Poset Collider Simulations, 4D Aperiodic $600$-Cell Quasicrystals, and Kadanoff Renormalization on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24515067}{doi:10.5281/zenodo.24515067}.
+\bibitem{PaperIII} H.~Joest, ``The Causal Set Inverse Problem on $(P, \Gstar, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24544608}{doi:10.5281/zenodo.24544608}.
+\bibitem{PaperIV} H.~Joest, ``The Seven-Letter Word Calculus of the Standard Model on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperV} H.~Joest, ``Causal-Diamond Spin-Foam Amplitudes, Coupled Gauge--Higgs Quantum Walks, Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperVI} H.~Joest, ``Discrete Einstein--Cartan Gravity, Palatini--Regge Dynamics, and Matter Back-Reaction from Causal-Diamond Spin Foams on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\end{thebibliography}
+
+\end{document}
