@@ -1121,6 +1121,65 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
   }
   assert.ok(Math.abs(rawNorm(mFlux) - 1.0) < 1e-12, "Thm. 2.15 flux-string phase U_E must preserve norm to <1e-12");
   assert.ok(maxFlux < 0.6 * maxFree, `Flux string must confine colored quark excursion (maxFlux=${maxFlux.toFixed(3)} vs maxFree=${maxFree.toFixed(3)})`);
+
+  // 4. Regression: multi-grid Shell-0 -> Shell-2 Higgs decay (h^0 -> d dbar) never inflates norm (>1.0)
+  //    and Thm. 2.15 flux string confines d-dbar while neutral protons escape freely
+  const prevMode = state.simMode;
+  const prevFlux = state.wpColorFlux;
+  const prevHiggs = state.wpHiggsBroken;
+  const prevSec = state.secondaryDecayChannel;
+  const prevDec = state.posetDecayTime;
+  try {
+    applyPresetToState("lhc_pp_collider", { factIdx: 2, rayIdx: 0 });
+    state.simMode = "wavepacket";
+    state.wpHiggsBroken = true;
+    state.posetDecayTime = 2.5;
+    state.secondaryDecayChannel = "antiquark_dG_boosted+quark_dG_boosted";
+
+    state.wpColorFlux = false;
+    const simFree = runCayleySimulation();
+    state.wpColorFlux = true;
+    const simConf = runCayleySimulation();
+
+    for (const sim of [simFree, simConf]) {
+      for (const sl of sim.posetHistory) {
+        for (const oc of sl.outgoing) {
+          assert.ok(oc.stats.totalProb <= 1.001, `Norm blow-up detected on ${oc.species.id}: p=${oc.stats.totalProb}`);
+        }
+      }
+    }
+    const slFree30 = simFree.posetHistory[30];
+    const slConf30 = simConf.posetHistory[30];
+    const pairDist = (sl, ids) => {
+      const a = sl.outgoing.find(o => o.species.id === ids[0]);
+      const b = sl.outgoing.find(o => o.species.id === ids[1]);
+      if (!a || !b) return 0;
+      return Math.hypot(
+        a.stats.centroid[0] - b.stats.centroid[0],
+        a.stats.centroid[1] - b.stats.centroid[1],
+        a.stats.centroid[2] - b.stats.centroid[2]
+      );
+    };
+    const sepFree = pairDist(slFree30, ["quark_dG_boosted", "antiquark_dG_boosted"]);
+    const sepConf = pairDist(slConf30, ["quark_dG_boosted", "antiquark_dG_boosted"]);
+    const protsConf = slConf30.outgoing.filter(o => o.species.id === "proton");
+    const protSepConf = protsConf.length === 2
+      ? Math.hypot(
+          protsConf[0].stats.centroid[0] - protsConf[1].stats.centroid[0],
+          protsConf[0].stats.centroid[1] - protsConf[1].stats.centroid[1],
+          protsConf[0].stats.centroid[2] - protsConf[1].stats.centroid[2]
+        )
+      : 0;
+    assert.ok(sepFree > 6.0, `Unconfined d-dbar must separate freely (>6.0), got ${sepFree.toFixed(2)}`);
+    assert.ok(sepConf < 2.5, `Flux-string confined d-dbar must stay bound (<2.5), got ${sepConf.toFixed(2)}`);
+    assert.ok(protSepConf > 4.5, `Color-neutral protons must escape freely (>4.5), got ${protSepConf.toFixed(2)}`);
+  } finally {
+    state.simMode = prevMode;
+    state.wpColorFlux = prevFlux;
+    state.wpHiggsBroken = prevHiggs;
+    state.secondaryDecayChannel = prevSec;
+    state.posetDecayTime = prevDec;
+  }
 });
 
 test("Optional scripted two-vertex t-channel exchange plugin is OFF by default and obeys Axiom 1.3 when switched ON", () => {

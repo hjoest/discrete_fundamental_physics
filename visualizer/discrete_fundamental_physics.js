@@ -2788,27 +2788,62 @@ function drawArena() {
 
   // 6. State labels positioned at emergent expectation values <x(t_n)> (or interpolated <x(t)>)
   if (state.showLabels) {
+    const placedLabels = [];
+    const drawDeconflictedLabel = (text, x, y, font, fillStyle, alpha) => {
+      let ly = y;
+      for (let tries = 0; tries < 8; tries++) {
+        const clash = placedLabels.some(pl => Math.abs(pl.x - x) < 115 && Math.abs(pl.y - ly) < 12);
+        if (!clash) break;
+        ly += 13;
+      }
+      placedLabels.push({ x, y: ly });
+      ctx.font = font;
+      ctx.fillStyle = fillStyle;
+      ctx.globalAlpha = alpha;
+      ctx.fillText(text, x, ly);
+    };
+
+    const showCollapsedOut = state.selectedBranch || (interp.outgoing.length > 0 && interp.outgoing.every(e => e.cloud.isCollapsedBranch));
+    const outMinProb = useInterp ? 0.02 : 0.03;
+
+    // Suppress duplicate incoming label when a transmitted incoming wavepacket coincides with
+    // an active outgoing cloud carrying the exact same species & 2I element c1.
     const inMinProb = useInterp ? 0.02 : 0.04;
     interp.incoming.forEach((entry, idx) => {
       if (entry.interpProb < inMinProb) return;
       const ic = entry.cloud;
+      if (showCollapsedOut) {
+        const shadowedByOut = interp.outgoing.some(oe => {
+          if (oe.interpProb < outMinProb) return false;
+          const oc = oe.cloud;
+          if (oc.species.id !== ic.state.species.id || oc.c1 !== ic.state.c1) return false;
+          const d = Math.hypot(
+            oe.centroid[0] - entry.centroid[0],
+            oe.centroid[1] - entry.centroid[1],
+            oe.centroid[2] - entry.centroid[2]
+          );
+          return d < 0.85;
+        });
+        if (shadowedByOut) return;
+      }
       const cp = project3D(entry.centroid, W, H);
-      ctx.font = TH.lblFont;
-      ctx.fillStyle = TH.lblCol;
-      if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / 0.14);
-      ctx.fillText(T.stLbl(ic.state.species.symbol, ic.state.tuple, ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
+      const alpha = useInterp ? Math.min(1.0, entry.interpProb / 0.14) : 1.0;
+      drawDeconflictedLabel(
+        T.stLbl(ic.state.species.symbol, ic.state.tuple, ic.beta ?? 1.0, ic.state.species.restMassGeV <= 0),
+        cp.x + 25, cp.y - 7 + idx * 13, TH.lblFont, TH.lblCol, alpha
+      );
     });
 
-    if (state.selectedBranch || (interp.outgoing.length > 0 && interp.outgoing.every(e => e.cloud.isCollapsedBranch))) {
-      const outMinProb = useInterp ? 0.02 : 0.03;
+    if (showCollapsedOut) {
       interp.outgoing.forEach((entry, idx) => {
         if (entry.interpProb < outMinProb) return;
         const oc = entry.cloud;
         const cp = project3D(entry.centroid, W, H);
-        ctx.font = TH.lblFont;
-        ctx.fillStyle = TH.lblCol;
-        if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / 0.14);
-        ctx.fillText(T.stLbl(oc.species.symbol, oc.tuple, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 25, cp.y - 7 + idx * 13);
+        const alpha = useInterp ? Math.min(1.0, entry.interpProb / 0.14) : 1.0;
+        drawDeconflictedLabel(
+          T.stLbl(oc.species.symbol, oc.tuple, oc.beta ?? 1.0, oc.species.restMassGeV <= 0),
+          cp.x + 25, cp.y - 7 + idx * 13, TH.lblFont, TH.lblCol, alpha
+        );
       });
     } else if (interp.outgoing.length > 0 && curSlice.cumulativeReactedProb > 0.05) {
       const labeledSpecies = new Set();
@@ -2818,10 +2853,11 @@ function drawArena() {
         if (labeledSpecies.has(oc.species.id) || entry.interpProb < minLabelProb) continue;
         labeledSpecies.add(oc.species.id);
         const cp = project3D(entry.centroid, W, H);
-        ctx.font = TH.cloudFont;
-        ctx.fillStyle = oc.species.color;
-        if (useInterp) ctx.globalAlpha = Math.min(1.0, entry.interpProb / Math.max(0.06, minLabelProb * 4));
-        ctx.fillText(T.clLbl(oc.species.symbol, oc.c1, oc.isOnShell, oc.beta ?? 1.0, oc.species.restMassGeV <= 0), cp.x + 22, cp.y - 5);
+        const alpha = useInterp ? Math.min(1.0, entry.interpProb / Math.max(0.06, minLabelProb * 4)) : 1.0;
+        drawDeconflictedLabel(
+          T.clLbl(oc.species.symbol, oc.c1, oc.isOnShell, oc.beta ?? 1.0, oc.species.restMassGeV <= 0),
+          cp.x + 22, cp.y - 5, TH.cloudFont, oc.species.color, alpha
+        );
       }
     }
     ctx.globalAlpha = 1.0;

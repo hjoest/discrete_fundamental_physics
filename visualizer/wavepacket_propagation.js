@@ -305,48 +305,80 @@ function wpInitCoherent2IPacket(kern, x0, sigma0, targetProb = 1.0, chirality = 
   return map;
 }
 
-// Coherently inject outgoing amplitude from overlapping poset sites (supports continuous multi-step transfer).
-// Coordinates of ovNodes are in physical space (px, py, pz) so different shell grids align cleanly.
+// Coherently inject outgoing amplitude from overlapping poset sites with exact norm conservation:
+//   1. Aggregates fine-grid probability density per target voxel (eliminating multi-site grid-ratio
+//      constructive blow-up, e.g. Shell-0 h = 0.055 -> Shell-2 h = 0.18).
+//   2. Solves ||u + alpha * v||^2 = ||u||^2 + DeltaP at each occupied target voxel so total norm
+//      increases by exactly addProb to machine precision (~1e-14) across multi-step overlaps.
 function wpAddCoherentFromOverlap(kern, dstMap, ovNodes, ovCenter, addProb, phaseOffset = 0.0) {
   const { M, s, h, c1 } = kern;
   const map = dstMap || new Map();
   if (!ovNodes || ovNodes.length === 0 || addProb <= 1e-14) return map;
 
-  const dir = normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
-  const kPhase = Math.max(0.35, kern.alpha);
-  let norm2 = 0;
-  for (let idx = 0; idx < ovNodes.length; idx++) {
-    const e = ovNodes[idx].amp;
-    if (e > 1e-9) norm2 += e * e;
-  }
-  if (norm2 <= 1e-14) return map;
-  const sc = Math.sqrt(addProb / norm2);
-
+  // Step 1: Bin probability density onto target voxel grid (exact norm-preserving re-binning)
+  const bins = new Map();
+  let binProbSum = 0;
   for (let idx = 0; idx < ovNodes.length; idx++) {
     const ov = ovNodes[idx];
-    const env = ov.amp * sc;
-    if (env < 1e-9) continue;
+    const e = ov.amp;
+    if (e < 1e-9) continue;
+    const p = e * e;
     const px = ov.px !== undefined ? ov.px : (ov.ix * h);
     const py = ov.py !== undefined ? ov.py : (ov.iy * h);
     const pz = ov.pz !== undefined ? ov.pz : (ov.iz * h);
     const ix = Math.round(px / h);
     const iy = Math.round(py / h);
     const iz = Math.round(pz / h);
-    const rx = px - ovCenter[0];
-    const ry = py - ovCenter[1];
-    const rz = pz - ovCenter[2];
+    const key = `${ix},${iy},${iz}`;
+    let b = bins.get(key);
+    if (!b) {
+      b = { ix, iy, iz, p: 0 };
+      bins.set(key, b);
+    }
+    b.p += p;
+    binProbSum += p;
+  }
+  if (binProbSum <= 1e-14) return map;
+
+  const dir = normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
+  const kPhase = Math.max(0.35, kern.alpha);
+  const probScale = addProb / binProbSum;
+
+  // Step 2: Inject into each target voxel with exact quadratic norm preservation
+  //   ||u + alpha * v||^2 = ||u||^2 + dP  =>  alpha = (-b + sqrt(b^2 + 4 dP)) / 2,  b = 2 Re<u, v>.
+  for (const [key, b] of bins.entries()) {
+    const dP = b.p * probScale;
+    if (dP <= 1e-18) continue;
+    const rx = b.ix * h - ovCenter[0];
+    const ry = b.iy * h - ovCenter[1];
+    const rz = b.iz * h - ovCenter[2];
     const ph = kPhase * (dir[0] * rx + dir[1] * ry + dir[2] * rz) + phaseOffset;
     const cp = Math.cos(ph), sp = Math.sin(ph);
-    const key = `${ix},${iy},${iz}`;
+
     let node = map.get(key);
     if (!node) {
-      node = { ix, iy, iz, amp: new Float64Array(M * 4) };
+      node = { ix: b.ix, iy: b.iy, iz: b.iz, amp: new Float64Array(M * 4) };
       map.set(key, node);
-    }
-    const a = node.amp;
-    for (let t = 0; t < M; t++) {
-      a[2 * t]     += env * s[t] * cp;
-      a[2 * t + 1] += env * s[t] * sp;
+      const env = Math.sqrt(dP);
+      const a = node.amp;
+      for (let t = 0; t < M; t++) {
+        a[2 * t]     = env * s[t] * cp;
+        a[2 * t + 1] = env * s[t] * sp;
+      }
+    } else {
+      const a = node.amp;
+      let dot = 0;
+      for (let t = 0; t < M; t++) {
+        const vr = s[t] * cp;
+        const vi = s[t] * sp;
+        dot += a[2 * t] * vr + a[2 * t + 1] * vi;
+      }
+      const b2 = 2.0 * dot;
+      const alpha = 0.5 * (-b2 + Math.sqrt(Math.max(0, b2 * b2 + 4.0 * dP)));
+      for (let t = 0; t < M; t++) {
+        a[2 * t]     += alpha * s[t] * cp;
+        a[2 * t + 1] += alpha * s[t] * sp;
+      }
     }
   }
   return map;
