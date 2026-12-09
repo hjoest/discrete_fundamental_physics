@@ -27,6 +27,7 @@ import sys
 
 from src.discrete_gravity import build_2i_quaternions, classify_2i_shells
 from src.quantum_gravity_nonpert import (
+    audit_4valent_zm2i_gravity_and_nonmanifold_phases,
     compute_2i_aliasing_and_haar_convergence,
     compute_horizon_microstate_entropy,
     construct_cubic_graviton_anomaly_tensors,
@@ -140,6 +141,20 @@ def experiment4_unweighted_measure_and_axiom23_frustration(qs) -> None:
         flag = "DEFEATS KR" if row["defeats_KR"] > 0.5 else "below 2 ln 2"
         print(f"  beta = {row['beta']:>7.4f}  ->  alpha_eff(2I) = {row['alpha_eff_2I']:.4f}  [{flag}]")
     assert res["beta_KR_2I"] < 3.0
+
+    d_aud = audit_4valent_zm2i_gravity_and_nonmanifold_phases(qs)
+    print("\n4d. Axiom 2.3(1) Z_M[2I] Gravitational Freezing, 4-Valent Aliasing & Sparse 3-Layer Phases:")
+    for r in d_aud["four_valent_rows"]:
+        print(f"  4-valent j = {r['j']:.1f}: N_2I = {r['N_2I']} vs N_SU2 = {r['N_SU2']}")
+    print(f"  2I 4x4 real Schur covariance (exact 1/4 I_4): diag err = {d_aud['schur_2i_diag_err']:.2e}, offdiag = {d_aud['schur_2i_max_offdiag']:.2e}")
+    print(f"  Bare UV gravitational coupling beta_grav(Lambda) = {d_aud['beta_grav_lambda']:.3e}")
+    print(f"  Z_M[2I] melting scale: sigma = {d_aud['sigma_melt']:.1f}, M = {d_aud['m_bound']} ({d_aud['bits_per_slot']} bits/slot)")
+    for lbl, sp in d_aud["sparse_phases"].items():
+        print(f"  Sparse 3-layer saddle ({lbl}): p* = {sp['p_star']:.4e}, f(p*) = {sp['f_star']:.6e} (< 0 without d_v<=4)")
+    assert d_aud["four_valent_rows"][2]["N_2I"] == 5 and d_aud["four_valent_rows"][2]["N_SU2"] == 4
+    assert d_aud["schur_2i_diag_err"] < 1e-14 and d_aud["schur_2i_max_offdiag"] < 1e-14
+    assert d_aud["bits_per_slot"] == 16
+    assert d_aud["sparse_phases"]["2I"]["f_star"] < 0.0 and d_aud["sparse_phases"]["G_star"]["err"] < 1e-15
     print("  [PASS] Experiment 4 verified.\n")
 
 

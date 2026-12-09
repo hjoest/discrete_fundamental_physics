@@ -338,6 +338,7 @@ def audit_wimp_multiplet_unification_and_portal(n_steps: int = 600) -> Dict[str,
         aU_inv: float,
         db_ma: Tuple[float, float, float],
         dB_ma: Tuple[float, float, float],
+        yd_over_ye_uv: float = 1.0,
     ) -> Dict[str, float]:
         g_u = math.sqrt(4.0 * math.pi / aU_inv)
 
@@ -404,7 +405,7 @@ def audit_wimp_multiplet_unification_and_portal(n_steps: int = 600) -> Dict[str,
         sin_b = 60.0 * cos_b
 
         def run_once(yt0: float, yb0: float):
-            st = (g_u, g_u, g_u, yt0, yb0, yb0)
+            st = (g_u, g_u, g_u, yt0, yb0 * yd_over_ye_uv, yb0)
             segs = [
                 (LAMBDA_UV_GEV, MFL_GEV, 18, True, True, False),
                 (MFL_GEV, MA0_GEV, 2, True, True, True),
@@ -449,10 +450,12 @@ def audit_wimp_multiplet_unification_and_portal(n_steps: int = 600) -> Dict[str,
         ("Case 8: +Phi_DM + 2x S^+- + Omega_8", 37.0, (0.4, 1.0 / 3.0, 0.5), (72.0 / 25.0, 28.0 / 3.0, 21.0)),
     ]
     unif_rows = []
+    inv_sqrt2 = 1.0 / math.sqrt(2.0)
     for name, au, db, dB in model_specs:
         up = run_upward(db, dB)
-        dn = run_downward(au, db, dB)
-        unif_rows.append({"name": name, "aU_inv": au, **up, **dn})
+        dn = run_downward(au, db, dB, yd_over_ye_uv=1.0)
+        dn_rw = run_downward(au, db, dB, yd_over_ye_uv=inv_sqrt2)
+        unif_rows.append({"name": name, "aU_inv": au, **up, **dn, "R_de_rw": dn_rw["R_de"]})
 
     # Coupled 2-loop Higgs criticality & WIMP portal scan (Case 8 multiplet)
     gY_mt = 0.35830

@@ -78,12 +78,12 @@ def main() -> None:
     print("=" * 80)
     e4 = audit_wimp_multiplet_unification_and_portal(n_steps=600)
     print(f"  |Sigma(216)| = {e4['sigma216_order']}, Wedderburn blocks = {e4['sigma216_blocks']}")
-    print(f"  {'Model (2.462 TeV)':<38s} {'aU^-1':>6s} {'Upward (a1,a2,a3)@Lam':>23s} {'sprd':>5s} "
-          f"{'sin2_tW':>8s} {'alpha_s':>8s} {'a_em^-1':>8s} {'R_de':>6s}")
+    print(f"  {'Model (2.462 TeV)':<36s} {'aU^-1':>5s} {'Upward (a1,a2,a3)@Lam':>22s} {'sprd':>5s} "
+          f"{'sin2_tW':>8s} {'alpha_s':>8s} {'a_em^-1':>8s} {'R_bare':>6s} {'R_Ax23':>6s}")
     for r in e4["unif_rows"]:
         triple = f"({r['a1_lam']:.2f},{r['a2_lam']:.2f},{r['a3_lam']:.2f})"
-        print(f"  {r['name']:<38s} {r['aU_inv']:>6.2f} {triple:>23s} {r['spread']:>5.2f} "
-              f"{r['sin2']:>8.5f} {r['alpha_s']:>8.5f} {r['alpha_em0']:>8.3f} {r['R_de']:>6.3f}")
+        print(f"  {r['name']:<36s} {r['aU_inv']:>5.2f} {triple:>22s} {r['spread']:>5.2f} "
+              f"{r['sin2']:>8.5f} {r['alpha_s']:>8.5f} {r['alpha_em0']:>8.3f} {r['R_de']:>6.3f} {r['R_de_rw']:>6.3f}")
 
     print("\n  Coupled 2-loop Higgs Criticality & WIMP Portal Scan (Case 8 multiplet):")
     print(f"  {'lam_HP(M_DM)':>12s} {'lHP(M_fl)':>10s} {'m_h0(crit)':>11s} {'lam(M_fl)@125':>14s} "
@@ -101,6 +101,7 @@ def main() -> None:
     assert abs(u_c8["sin2"] - 0.23122) < 0.0005
     assert abs(u_c8["alpha_s"] - 0.11800) < 0.0006
     assert abs(u_c8["alpha_em0"] - 137.0360) < 0.02
+    assert abs(u_c8["R_de_rw"] - 1.653) < 0.02
     p0 = e4["portal_rows"][0]
     p425 = e4["portal_rows"][-1]
     assert abs(p0["mh_crit_gev"] - 124.10) < 0.5 and p0["lam_fl_at_125"] > 0.0

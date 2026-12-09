@@ -813,3 +813,72 @@ def construct_cubic_graviton_anomaly_tensors(
         "t2_so3_break": t2_so3_break,
         "pheno_rows": pheno_rows,
     }
+
+
+def audit_4valent_zm2i_gravity_and_nonmanifold_phases(
+    qs: Sequence[Tuple[float, float, float, float]],
+) -> Dict[str, object]:
+    """Verify Axiom 2.3(1) Z_M[2I] gravitational freezing resolution, 4-valent tetrahedral
+    aliasing onset at j = 3/2, and sparse 3-layer non-manifold free energy saddle point.
+    """
+    n_g = len(qs)
+    # 1. Exact 4-valent tetrahedral intertwiner multiplicity N_{2I}(j, j, j, j) vs N_{SU(2)} = 2j+1
+    # Character chi_j(theta) = sin((2j+1)*theta/2) / sin(theta/2)
+    def chi_j(j_doubled: int, q: Tuple[float, float, float, float]) -> float:
+        w = max(-1.0, min(1.0, q[0]))
+        half_th = math.acos(w)
+        s = math.sin(half_th)
+        if abs(s) < 1e-12:
+            sign = 1.0 if w > 0.0 else ((-1.0) ** j_doubled)
+            return sign * (j_doubled + 1)
+        return math.sin((j_doubled + 1) * half_th) / s
+
+    four_valent_rows = []
+    for j2 in (1, 2, 3, 4):
+        n_2i = sum(chi_j(j2, q) ** 4 for q in qs) / n_g
+        n_su2 = j2 + 1
+        four_valent_rows.append({
+            "j": j2 / 2.0,
+            "N_2I": int(round(n_2i)),
+            "N_SU2": n_su2,
+            "err": abs(n_2i - round(n_2i)),
+        })
+
+    # 2. Exact 4x4 real Schur covariance of 2I on H ~ R^4: (1/120) sum q q^T = (1/4) I_4
+    cov = [[sum(q[a] * q[b] for q in qs) / n_g for b in range(4)] for a in range(4)]
+    max_diag_err = max(abs(cov[a][a] - 0.25) for a in range(4))
+    max_offdiag = max(abs(cov[a][b]) for a in range(4) for b in range(4) if a != b)
+
+    # 3. Bare UV Palatini-Regge coupling beta_grav(Lambda) = (1 / 8pi) (M_Pl / Lambda)^2
+    # and Z_M[2I] melting scale sigma_eff = sqrt(30) * sigma >= sqrt(beta_grav)
+    m_pl_gev = 1.22089e19
+    lambda_gev = 91.1876 * ((120 * 648 * 27) ** 2) / 8.0
+    beta_grav_lambda = (m_pl_gev / lambda_gev) ** 2 / (8.0 * math.pi)
+    sigma_melt = math.sqrt(beta_grav_lambda / (n_g / 4.0))
+    m_bound = int(math.ceil(3.5 * sigma_melt))
+    bits_per_slot = math.ceil(math.log2(2 * m_bound + 1))
+
+    # 4. Sparse 3-layer poset saddle point under bare P_flat = |G|^{-b_1} without valence cap:
+    # f(p) = p ln|G| + p ln p + (1-p) ln(1-p) minimized at p* = 1 / (|G| + 1) -> f(p*) = -ln(1 + 1/|G|)
+    sparse_phases = {}
+    for label, g_ord in (("2I", 120), ("G_star", 120 * 648 * 27 * 3)):
+        p_star = 1.0 / (g_ord + 1.0)
+        f_star = p_star * math.log(g_ord) + p_star * math.log(p_star) + (1.0 - p_star) * math.log(1.0 - p_star)
+        exact_f = -math.log(1.0 + 1.0 / g_ord)
+        sparse_phases[label] = {
+            "p_star": p_star,
+            "f_star": f_star,
+            "exact_f": exact_f,
+            "err": abs(f_star - exact_f),
+        }
+
+    return {
+        "four_valent_rows": four_valent_rows,
+        "schur_2i_diag_err": max_diag_err,
+        "schur_2i_max_offdiag": max_offdiag,
+        "beta_grav_lambda": beta_grav_lambda,
+        "sigma_melt": sigma_melt,
+        "m_bound": m_bound,
+        "bits_per_slot": bits_per_slot,
+        "sparse_phases": sparse_phases,
+    }
