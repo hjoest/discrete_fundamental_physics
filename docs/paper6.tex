@@ -43,6 +43,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\quat}{\mathbb{H}}
+\newcommand{\Hbb}{\mathbb{H}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Tr}{\operatorname{Tr}}
@@ -119,14 +120,23 @@ Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering l
 \end{equation}
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{2.3}[Local Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\begin{recalledaxiom}{2.3}[Strictly Finitist Group-Ring Causal-Diamond Amplitude Measure~\cite{PaperV}]
 \label{ax:diamond_amplitude}
-Fix a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$ with boundary holonomies $h(\partial\square) = h(x, y_1)h(y_1, w)h(y_2, w)^{-1}h(x, y_2)^{-1}$, and a Hermitian class weight $w : G \to \C$ ($w(kgk^{-1}) = w(g)$, $w(g^{-1}) = \overline{w(g)}$). Every holonomy assignment $h : E(Z) \to G$ carries amplitude
-\begin{equation}
-\label{eq:spinfoam_amplitude}
-\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right).
-\end{equation}
+Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), its real Wedderburn decomposition $\R[G] = \bigoplus_A \mathcal{B}_A$ into simple real matrix ideals $\mathcal{B}_A \cong M_{m_A}(\mathbb{D}_A)$ ($\mathbb{D}_A \in \{\R, \C, \Hbb\}$), an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$ ($w(k c k^{-1}) = w(c)$, $w(c^*) = \overline{w(c)}$).
+\begin{enumerate}
+    \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by $W_\sigma(c) = \prod_{e \in E(Z)} \exp\bigl(-\frac{1}{2\sigma^2}\sum_{g \in G} c_g(e)^2\bigr)$.
+    \item Every configuration $c : E(Z) \to \Z_M[G]$ carries amplitude
+    \begin{equation}
+    \label{eq:spinfoam_amplitude}
+    \mathcal{A}_w(Z, c) \;=\; W_\sigma(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
+    \end{equation}
+    with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^*\,c(x, y_2)^* \in \Z[G]$.
+    \item Every simple real ideal $\mathcal{B}_A \subset \R[G]$ carries uniform Frobenius weight, scaling normalized transition operators $\mathcal{B}_{\mathrm{in}} \to \mathcal{B}_{\mathrm{out}}$ by $\sqrt{\dim_{\R}\mathcal{B}_{\mathrm{out}} / \dim_{\R}\mathcal{B}_{\mathrm{in}}}$.
+    \item Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}})$ sum $\overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ over $c : E(Z) \to \Z_M[G]$ and determine branching ratios by the Born rule.
+\end{enumerate}
 \end{recalledaxiom}
+
+On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $W_\sigma(c)$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued causal-diamond amplitude $\prod_{\square} w(h(\partial\square))$ subject to Axiom~\ref{ax:conservation}, on which the discrete Plebanski, Palatini--Regge, and spin-foam theorems below are formulated.
 
 Let $2I \subset \SU(2)$ be the binary icosahedral group of order $120$. Writing any element $h \in 2I$ in the fundamental spin-$1/2$ representation as $h = h_0 I_2 - i\,\vec{h} \cdot \vec{\sigma}$ with $h_0 = \frac{1}{2}\chi_1(h) = \cos(\theta/2) \in \R$ and $\vec{h} \in \R^3$ ($h_0^2 + \|\vec{h}\|_2^2 = 1$), the discrete Cartan soldering map~\cite{PaperIII} assigns to each covering link $e \in E(Z)$ of scale $\ell > 0$ the Hermitian matrix $X_e \in H_2(\C)$ and its parity conjugate $\bar{X}_e$:
 \begin{equation}

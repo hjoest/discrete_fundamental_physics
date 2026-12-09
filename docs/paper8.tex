@@ -44,6 +44,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Hbb}{\mathbb{H}}
 \newcommand{\SU}{\mathrm{SU}}
 \newcommand{\SO}{\mathrm{SO}}
 \newcommand{\U}{\mathrm{U}}
@@ -121,14 +122,23 @@ Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering l
 \end{equation}
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{2.3}[Local Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\begin{recalledaxiom}{2.3}[Strictly Finitist Group-Ring Causal-Diamond Amplitude Measure~\cite{PaperV}]
 \label{ax:diamond_amplitude}
-Fix a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$ with boundary holonomies $h(\partial\square) = h(x, y_1)h(y_1, w)h(y_2, w)^{-1}h(x, y_2)^{-1}$, and a Hermitian class weight $w : G \to \C$ ($w(kgk^{-1}) = w(g)$, $w(g^{-1}) = \overline{w(g)}$). Every holonomy assignment $h : E(Z) \to G$ carries amplitude
-\begin{equation}
-\label{eq:spinfoam_amplitude}
-\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right).
-\end{equation}
+Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), its real Wedderburn decomposition $\R[G] = \bigoplus_A \mathcal{B}_A$ into simple real matrix ideals $\mathcal{B}_A \cong M_{m_A}(\mathbb{D}_A)$ ($\mathbb{D}_A \in \{\R, \C, \Hbb\}$), an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$ ($w(k c k^{-1}) = w(c)$, $w(c^*) = \overline{w(c)}$).
+\begin{enumerate}
+    \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by $W_\sigma(c) = \prod_{e \in E(Z)} \exp\bigl(-\frac{1}{2\sigma^2}\sum_{g \in G} c_g(e)^2\bigr)$.
+    \item Every configuration $c : E(Z) \to \Z_M[G]$ carries amplitude
+    \begin{equation}
+    \label{eq:spinfoam_amplitude}
+    \mathcal{A}_w(Z, c) \;=\; W_\sigma(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
+    \end{equation}
+    with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^*\,c(x, y_2)^* \in \Z[G]$.
+    \item Every simple real ideal $\mathcal{B}_A \subset \R[G]$ carries uniform Frobenius weight, scaling normalized transition operators $\mathcal{B}_{\mathrm{in}} \to \mathcal{B}_{\mathrm{out}}$ by $\sqrt{\dim_{\R}\mathcal{B}_{\mathrm{out}} / \dim_{\R}\mathcal{B}_{\mathrm{in}}}$.
+    \item Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}})$ sum $\overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ over $c : E(Z) \to \Z_M[G]$ and determine branching ratios by the Born rule.
+\end{enumerate}
 \end{recalledaxiom}
+
+On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $W_\sigma(c)$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued amplitude on which Theorems~\ref{thm:spinfoam_aliasing}--\ref{thm:cubic_tensor_pheno} (and in particular $\mathbb{P}_{\mathrm{flat}}(G, P) = |G|^{-b_1(P)}$) are established, while the multi-count sector $\Z_M[2I]$ governs the large-coupling gravitational regime $\beta_{\mathrm{grav}}(\Lambda) = \frac{1}{8\pi}(M_{\mathrm{Pl}}/\Lambda)^2 \approx 2.35 \times 10^9$ discussed in Section~\ref{sec:summary_open}.
 
 \subsection{Coarse-Grained Multi-Link \texorpdfstring{$2I$}{2I} Large-Spin Asymptotics and Klein Aliasing}
 
@@ -220,7 +230,7 @@ Let $P = (V, E)$ be a finite poset on $N = |V|$ vertices with $c(P)$ connected c
     \mathbb{P}_{\mathrm{flat}}(G, P) \;\equiv\; \frac{1}{|G|^{|E|}}\sum_{h : E \to G} \prod_{\square \in \mathcal{D}_2(P)} \delta_G\bigl(h(\partial\square)\bigr) \;=\; \frac{|G|^{N - c(P)}}{|G|^{|E|}} \;=\; |G|^{-b_1(P)},
     \end{equation}
     automatically generating an $\mathcal{O}(N^2)$ cycle-frustration action $S_{\mathrm{eff}}(P) = (\ln|G|)\,b_1(P)$ with zero added degree penalty.
-    \item \emph{Exact KR suppression threshold $2\ln 2$ and finite-$\beta$ critical coupling:} Because $b_1(\mathrm{KR}) = \frac{1}{8}N^2 - N + o(N)$ while $S_{\mathrm{KR}}(N) = \frac{\ln 2}{4}N^2 + \frac{3\ln 2}{2}N + o(N)$, a per-cycle frustration penalty $\alpha_{\mathrm{eff}}$ defeats KR entropy globally ($\Delta F(N) \to +\infty$) if and only if
+    \item \emph{Exact dense-KR suppression threshold $2\ln 2$ and finite-$\beta$ critical coupling:} Because a typical dense ($p = 1/2$) $3$-layer KR poset satisfies $b_1(\mathrm{KR}) = \frac{1}{8}N^2 - N + o(N)$ while $S_{\mathrm{KR}}(N) = \frac{\ln 2}{4}N^2 + \frac{3\ln 2}{2}N + o(N)$, a per-cycle frustration penalty $\alpha_{\mathrm{eff}}$ defeats dense $3$-layer KR entropy globally ($\Delta F(N) \to +\infty$) if and only if
     \begin{equation}
     \label{eq:two_ln2_threshold}
     \alpha_{\mathrm{eff}} \;>\; 2\ln 2 \;\approx\; 1.3863.
@@ -366,9 +376,9 @@ Anomalous $A_5$ cubic tensor $T^{(2)}$ (Falsifier~10) & Thm.~\ref{thm:cubic_tens
 
 We conclude by stating the four non-perturbative quantum-gravity frontiers remaining beyond this work:
 \begin{enumerate}
-    \item \emph{Open Problem~1 (Full $4\text{D}$ Coarse-Grained $15j$ EPRL-Type Spin-Foam Saddle Point on $2I$):} Theorem~\ref{thm:spinfoam_aliasing} establishes Ponzano--Regge $6j$ asymptotics and Klein $j = 6$ aliasing suppression in $3\text{D}$/tetrahedral building blocks. Extending the coarse-grained multi-link bundle proof to full $4\text{D}$ $4$-simplex ($15j$/EPRL) vertex amplitudes with Lorentzian Plebanski simplicity and computing the exact non-perturbative effective Newton constant $1/(16\pi G_N)$ remain open.
+    \item \emph{Open Problem~1 (Full $4\text{D}$ Coarse-Grained $15j$ Spin-Foam Saddle Point on $\Z_M[2I]$):} Theorem~\ref{thm:spinfoam_aliasing} establishes Ponzano--Regge $6j$ asymptotics and Klein $j = 6$ aliasing suppression in $3\text{D}$/tetrahedral building blocks. In $4\text{D}$, however, rigid $4$-valent tetrahedral aliasing on $2I$ already occurs at $j = 3/2$ ($N_{2I}(\frac{3}{2},\frac{3}{2},\frac{3}{2},\frac{3}{2}) = 5$ vs.\ $4$ for $\SU(2)$), transcendental $\gamma_{2I} = \ln 2/(\pi\sqrt{3})$ admits no exact Euclidean EPRL rational spin pair, and the bare ultraviolet Palatini--Regge coupling $\beta_{\mathrm{grav}}(\Lambda) = \frac{1}{8\pi}(M_{\mathrm{Pl}}/\Lambda)^2 \approx 2.35 \times 10^9$ lies far above the $4\text{D}$ single-link $2I$ freezing point $\beta_f^{(4\mathrm{D})}(2I) \approx 5.7$. Under Axiom~\ref{ax:diamond_amplitude}(1), lifting $2I$ holonomies to the bounded signed-integer group ring $\Z_M[2I]$ melts $\beta_{\mathrm{grav}}(\Lambda) = 2.35 \times 10^9$ at Plancherel width $\sigma \approx 8{,}851$ and $M \approx 3.1 \times 10^4$ ($16$ bits per slot, scaling as $\sqrt{K} \sim 10^5$ alongside Open Problem~2's $K \sim 10^{10}$ horizon link density). Extending the coarse-grained proof to full $4\text{D}$ $4$-simplex ($15j$/Lorentzian Plebanski) vertex amplitudes on $\Z_M[2I]$ and computing the non-perturbative effective Newton constant $1/(16\pi G_N)$ remain open.
     \item \emph{Open Problem~2 (Microscopic Origin of the $(M_{\mathrm{Pl}}/\Lambda)^2 \sim 10^{10}$ Horizon Link Density):} Theorem~\ref{thm:horizon_entropy}(2) quantifies the exact gap between single-layer $\ell_\Lambda$-scale horizons and $S_{\mathrm{BH}} = A/(4\ell_{\mathrm{Pl}}^2)$. Explaining microscopically how Paper~I's Plancherel scaling $\alpha_G(m_p) = \frac{1}{2}|G_3|^{-6}$ generates $\sim 10^9\text{--}10^{10}$ horizon degrees of freedom per $\ell_\Lambda^2$ (or renormalizes the horizon area quantum) remains open.
-    \item \emph{Open Problem~3 (Dynamical Multi-Factor Finite-$\beta$ Poset Monte Carlo at $N \gg 10^3$):} Experiment~4c shows that on $2I$ alone, $\beta_{\mathrm{ch}}(4) = 0.7692 < \beta_{\mathrm{KR}}(2I) = 1.7457$, whereas combining all factors of $\Gstar$ or flat-diamond constraints easily exceeds $2\ln 2$. Performing full $\Gstar$ finite-$\beta$ causal-poset Monte Carlo without any explicit degree penalty to verify spontaneous $d = 4$ manifold emergence at $N \gg 10^3$ remains open.
+    \item \emph{Open Problem~3 (Non-Manifold Poset Phases and Dynamical Multi-Factor Finite-$\beta$ Monte Carlo at $N \gg 10^3$):} Theorem~\ref{thm:axiom23_kr} proves that the elementary-sector flat-diamond weight $\mathbb{P}_{\mathrm{flat}} = |G|^{-b_1}$ defeats dense ($p = 1/2$) $3$-layer KR posets without an explicit degree penalty (and Experiment~4c shows that on $2I$ alone $\beta_{\mathrm{ch}}(4) = 0.7692 < \beta_{\mathrm{KR}}(2I) = 1.7457$, requiring the internal $\Gstar$ factors in the melted phase). However, bare $\mathbb{P}_{\mathrm{flat}}$ alone leaves three other non-manifold classes unpenalized: $2$-layer bipartite posets ($\mathcal{D}_2(P) = \emptyset$), sparse $3$-layer posets at optimal link density $p^* = 1/(|G|+1)$ (free energy $F = -\frac{N^2}{4}\ln(1 + 1/|G|) < 0$), and zero-cycle trees ($b_1(P) = 0$). Enforcing Paper~I's bounded interior valence ($d_v \le 4$, hence $|E| \le 4N$) eliminates all $\mathcal{O}(N^2)$ $2$-layer and sparse $3$-layer entropies (and $d_v = 4$ excludes trees), leaving the dynamical selection of $4\text{D}$ manifold-like causal posets over generic $4$-regular random graphs to full $\Gstar$ finite-$\beta$ Monte Carlo simulations at $N \gg 10^3$.
     \item \emph{Open Problem~4 (Quantitative Calculation of $c_{2I}$ in $\Delta\mathcal{L}_{A_5}$ and Dynamical Black-Hole Mergers):} Computing the exact dimensionless Wilson coefficient $c_{2I}$ of the dimension-$10$ anomalous cubic-graviton operator (Theorem~\ref{thm:cubic_tensor_pheno}) from $2I$ spin-foam loop diagrams, and coupling unitary horizon evaporation (Theorem~\ref{thm:page_curve}) to dynamical curved $4\text{D}$ causal posets, remain open.
 \end{enumerate}
 

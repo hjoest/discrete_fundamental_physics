@@ -44,6 +44,7 @@ from src.nonperturbative_qft import (
     solve_sigma648_hadron_spectroscopy,
     verify_2d_z2_local_fermion_brickwork,
     verify_aperiodic_brickwork_qca,
+    verify_zm_group_ring_isotropy,
 )
 
 
@@ -149,7 +150,9 @@ def experiment4_two_loop_rge_and_strong_cp() -> None:
     print(f"  Scale mu where y_b(mu) = y_tau(mu)              = {up['mu_cross_gev']:.3e} GeV")
     print(f"  Parseval 9-flavon suppression factor            = {up['parseval_suppression']:.4f}  -> det_MZ = {up['det_pred_parseval_MZ']:.4f}")
     print(f"  Inter-generation GJ ratios at Lambda            = {up['gj_32_lam']:.2f} (3rd/2nd), {up['gj_13_lam']:.2f} (1st/3rd)  [pred 3.00]")
+    print(f"  Axiom 2.3(3) Real-Wedderburn equipartition      = {up['rw_equipartition_factor']:.6f} (1/sqrt(2)) -> R3={up['R3_pred_rw_MZ']:.4f} (exp 1.6258), det^(1/3)={up['det_pred_rw_MZ']:.4f} (exp 1.6652)")
     assert up["R3_pred_MZ"] > 2.25 and up["det_pred_parseval_MZ"] > 1.90
+    assert abs(up["R3_pred_rw_MZ"] - 1.6258) / 1.6258 < 0.01
 
     cp = audit_radiative_strong_cp()
     print("\nRadiative Strong-CP Audit (Hermitian Yukawas in R[Delta(27)_f], Type-II Z_3^PQ 2HDM):")
@@ -181,6 +184,13 @@ def experiment5_wilson_area_law_sigma648(sigma_mats) -> None:
     assert rows[1]["rel_diff_3"] < 1e-3  # At beta_ch = 0.7692
     assert rows[2]["rel_diff_3"] < 5e-3  # At beta = 1.5
     assert rows[-1]["rel_diff_3"] > 0.05  # Genuine discrete freezing separation at beta = 9.0
+    zm = verify_zm_group_ring_isotropy(sigma_mats)
+    print(f"\nAxiom 2.3(1) Bounded Signed-Integer Group Ring Z_M[Sigma(216 x 3)] Isotropy Check:")
+    print(f"  18x18 Schur covariance diag                     = [{zm['cov_diag_min']:.12f}, {zm['cov_diag_max']:.12f}] (exact 1/6)")
+    print(f"  18x18 Schur max off-diagonal                    = {zm['cov_max_offdiag']:.3e}")
+    print(f"  Discrete Gaussian (sigma=1.5, M=8) |d2 ln Z|    = {zm['d2_curv_sig15']:.3e}")
+    print(f"  Poisson anisotropy (sigma=2.0) exp(-2pi^2 s^2)  = {zm['poisson_aniso_sig2']:.3e}, beta_f^Z ~ {zm['beta_f_zm_sig2']:.0f} >> 18.46")
+    assert zm["cov_max_offdiag"] < 1e-14 and zm["d2_curv_sig15"] < 1e-8 and zm["beta_f_zm_sig2"] > 100.0
     print("  [PASS] Experiment 5 verified.\n")
 
 

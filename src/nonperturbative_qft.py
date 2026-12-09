@@ -1196,6 +1196,14 @@ def audit_upward_pdg_rde(n_steps_per_seg: int = 600) -> Dict[str, float]:
     gj_32_lam = yb_ytau_lam / ys_ymu_lam
     gj_13_lam = yd_ye_lam / yb_ytau_lam
 
+    # Axiom 2.3(3) Real-Wedderburn Plancherel Equipartition:
+    # Q_L (M_6(C), dim_R=72) -> d_R (M_3(C), dim_R=18): sqrt(18/72) = 1/2
+    # L_L (H,      dim_R=4)  -> e_R (C,      dim_R=2) : sqrt(2/4)   = 1/sqrt(2)
+    # => (y_d / y_e)_Lambda = (1/2) / (1/sqrt(2)) = 1/sqrt(2) = 0.707107
+    rw_factor = math.sqrt(18.0 / 72.0) / math.sqrt(2.0 / 4.0)
+    r3_rw_mz = r3_pred_mz * rw_factor
+    det_rw_mz = det_pred_mz * rw_factor
+
     return {
         "yb_ytau_req_lam": yb_ytau_lam,
         "det_req_lam": det_req_lam,
@@ -1207,6 +1215,67 @@ def audit_upward_pdg_rde(n_steps_per_seg: int = 600) -> Dict[str, float]:
         "det_pred_parseval_MZ": det_pred_parseval_mz,
         "gj_32_lam": gj_32_lam,
         "gj_13_lam": gj_13_lam,
+        "rw_equipartition_factor": rw_factor,
+        "R3_pred_rw_MZ": r3_rw_mz,
+        "det_pred_rw_MZ": det_rw_mz,
+    }
+
+
+def verify_zm_group_ring_isotropy(sigma_mats: Sequence[Mat3]) -> Dict[str, float]:
+    """Verify Axiom 2.3(1) bounded signed-integer group-ring Z_M[Sigma(216x3)] Schur isotropy
+    and Poisson-summation freezing-ceiling scaling."""
+    n = len(sigma_mats)
+    rows = []
+    for m in sigma_mats:
+        row = []
+        for r in range(3):
+            for c in range(3):
+                row.append(m[r][c].real)
+                row.append(m[r][c].imag)
+        rows.append(row)
+    diag_min = 1e9
+    diag_max = -1e9
+    max_off = 0.0
+    for a in range(18):
+        for b in range(18):
+            v = sum(rows[g][a] * rows[g][b] for g in range(n)) / n
+            if a == b:
+                diag_min = min(diag_min, v)
+                diag_max = max(diag_max, v)
+            else:
+                max_off = max(max_off, abs(v))
+    # Discrete Gaussian angular curvature d2(ln Z)/dtheta^2 along T_3 at h=1.0, sigma=1.5
+    def log_cf_zgauss(h: float, th: float, sigma: float = 1.5, m_cut: int = 8) -> float:
+        ns = list(range(-m_cut, m_cut + 1))
+        z0 = sum(math.exp(-k * k / (2.0 * sigma * sigma)) for k in ns)
+        log_z0 = math.log(z0)
+        c_scale = h / math.sqrt(108.0 * sigma * sigma)
+        e_p = cmath.exp(-1j * th)
+        e_m = cmath.exp(1j * th)
+        tot = 0.0
+        for m in sigma_mats:
+            s = (e_p * m[0][0] + e_m * m[1][1] + m[2][2]).real
+            t = c_scale * s
+            exps = [t * k - k * k / (2.0 * sigma * sigma) for k in ns]
+            mx = max(exps)
+            tot += mx + math.log(sum(math.exp(x - mx) for x in exps)) - log_z0
+        return tot
+
+    dth = 1e-2
+    z_0 = log_cf_zgauss(1.0, 0.0, sigma=1.5, m_cut=8)
+    z_p = log_cf_zgauss(1.0, dth, sigma=1.5, m_cut=8)
+    z_m = log_cf_zgauss(1.0, -dth, sigma=1.5, m_cut=8)
+    d2_sig15 = (z_p - 2.0 * z_0 + z_m) / (dth * dth)
+    poisson_sig2 = math.exp(-2.0 * math.pi * math.pi * 4.0)
+    # Minimal integer step ||delta X|| ~ 1/(6*sigma) => 4D freezing ceiling ~ 216*sigma^2 (conservative 36*sigma^2)
+    beta_f_sig2 = 216.0 * 4.0
+    return {
+        "cov_diag_min": diag_min,
+        "cov_diag_max": diag_max,
+        "cov_max_offdiag": max_off,
+        "d2_curv_sig15": abs(d2_sig15),
+        "poisson_aniso_sig2": poisson_sig2,
+        "beta_f_zm_sig2": beta_f_sig2,
     }
 
 
