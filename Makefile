@@ -1,7 +1,7 @@
 LATEX_IMAGE ?= docker.io/pandoc/latex:latest
 PODMAN_RUN  := podman run --rm --userns=keep-id -e HOME=/tmp --entrypoint sh -v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE)
 
-.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 paper8 paper9 anonymous simulation test test-js serve scrutiny analysis clean
+.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 paper8 paper9 anonymous simulation mc4d test test-js serve scrutiny analysis clean
 
 all: pdf
 
@@ -218,6 +218,9 @@ docs/paper9_anonymous.pdf: docs/paper9.tex
 
 simulation:
 	python3 run_simulation.py
+
+mc4d:
+	python3 run_paper7_4d_mc.py
 
 test:
 	python3 run_falsification.py
