@@ -129,21 +129,20 @@ At every interior event $v \in Z^\circ$ with $U(v) = \{u_1, \dots, u_m\}$ ($m \g
 
 To assign dynamical amplitudes to histories obeying Axioms~\ref{ax:poset}--\ref{ax:conservation}, we first define the elementary $2$-step closed loops of a causal poset.
 
-\begin{definition}[$2$-Step Causal Diamond and Boundary Holonomy]
+\begin{definition}[{Causal Diamonds and Hermitian Class Functionals on $\Z[G]$}]
 \label{def:causal_diamond}
-A \emph{$2$-step causal diamond} in $Z$ is a $4$-tuple $\square = (x; y_1, y_2; w)$ of distinct elements of $Z$ such that $(x \prec_Z y_1)$, $(y_1 \prec_Z w)$, $(x \prec_Z y_2)$, and $(y_2 \prec_Z w)$ are covering links in $E(Z)$. Let $\mathcal{D}_2(Z)$ denote the set of $2$-step causal diamonds of $Z$. For any link-holonomy assignment $h : E(Z) \to G$, the \emph{boundary holonomy} of $\square = (x; y_1, y_2; w)$ is
-\begin{equation}
-\label{eq:diamond_holonomy}
-h(\partial\square) \;\equiv\; h(x, y_1)\,h(y_1, w)\,h(y_2, w)^{-1}\,h(x, y_2)^{-1} \;\in\; G.
-\end{equation}
+Let $Z$ be a finite convex poset with covering links $E(Z)$ and finite group $G$.
+\begin{enumerate}
+    \item \emph{$2$-step causal diamond and boundary holonomy:} A \emph{$2$-step causal diamond} in $Z$ is a $4$-tuple $\square = (x; y_1, y_2; w)$ of distinct elements of $Z$ such that $(x \prec_Z y_1)$, $(y_1 \prec_Z w)$, $(x \prec_Z y_2)$, and $(y_2 \prec_Z w)$ are covering links in $E(Z)$. Let $\mathcal{D}_2(Z)$ denote the set of $2$-step causal diamonds of $Z$. For any link-holonomy assignment $h : E(Z) \to G$, the \emph{boundary holonomy} of $\square = (x; y_1, y_2; w)$ is
+    \begin{equation}
+    \label{eq:diamond_holonomy}
+    h(\partial\square) \;\equiv\; h(x, y_1)\,h(y_1, w)\,h(y_2, w)^{-1}\,h(x, y_2)^{-1} \;\in\; G.
+    \end{equation}
+    \item \emph{Hermitian class functional on $\Z[G]$:} Let $\Z[G] \subset \R[G]$ denote the integral group ring of $G$, equipped with the involution $c^* = \sum_{g \in G} c_g\,g^{-1}$, and for $M \in \Z_{\ge 1}$ let $\Z_M[G] \equiv \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \{-M, \dots, M\} \subset \Z\bigr\}$ denote its finite bounded subset. A function $w : \Z[G] \to \C$ is a \emph{Hermitian class functional} if $w(k c k^{-1}) = w(c)$ and $w(c^*) = \overline{w(c)}$ for all $c \in \Z[G]$ and $k \in G$; its restriction to $G \subset \Z[G]$ is a Hermitian class weight $w : G \to \C$.
+\end{enumerate}
 \end{definition}
 
 Note that when $h(e) = \pi_G(x)^{-1}\pi_G(y)$ is exact on a single global section $\pi_G : Z \to G$,~\eqref{eq:diamond_holonomy} evaluates to $e_G$ identically; allowing independent link holonomies $h : E(Z) \to G$ subject to Axiom~\ref{ax:conservation} (a discrete $G$-connection on the Hasse diagram of $Z$, reducing to exact projections on flat histories $h(\partial\square) = e_G$) introduces non-trivial diamond curvature $h(\partial\square) \neq e_G$.
-
-\begin{definition}[{Hermitian Class Functional on $\Z[G]$}]
-\label{def:class_weight}
-Let $\Z[G] \subset \R[G]$ denote the integral group ring of a finite group $G$, equipped with the involution $c^* = \sum_{g \in G} c_g\,g^{-1}$, and for $M \in \Z_{\ge 1}$ let $\Z_M[G] \equiv \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \{-M, \dots, M\} \subset \Z\bigr\}$ denote its finite bounded subset. A function $w : \Z[G] \to \C$ is a \emph{Hermitian class functional} if $w(k c k^{-1}) = w(c)$ and $w(c^*) = \overline{w(c)}$ for all $c \in \Z[G]$ and $k \in G$; its restriction to $G \subset \Z[G]$ is a Hermitian class weight $w : G \to \C$.
-\end{definition}
 
 We now adjoin the single dynamical postulate enabling transition amplitudes and branching ratios.
 
@@ -185,7 +184,7 @@ Let $\Irr(G)$ denote a complete set of pairwise non-isomorphic irreducible unita
 
 \begin{theorem}[Peter--Weyl Character Expansion and Vertex Intertwiner Factorization]
 \label{thm:pw_intertwiner}
-Let $G$ be a finite group and let $w : G \to \C$ be a Hermitian class weight (Definition~\ref{def:class_weight}).
+Let $G$ be a finite group and let $w : G \to \C$ be a Hermitian class weight (Definition~\ref{def:causal_diamond}(2)).
 \begin{enumerate}
     \item The class weight $w$ admits the unique character expansion
     \begin{equation}
@@ -298,7 +297,7 @@ K_k(g) \;\equiv\; \bigl\langle g, u_S \,\big|\, U_S^k \,\big|\, e_G, u_S \bigr\r
 Then:
 \begin{enumerate}
     \item $U_S$ is an orthogonal operator with rational entries ($U_S^T U_S = I$), and $K_k(g) \in \Q$ for all $g \in G$ and $k \ge 1$;
-    \item $K_k$ is a Hermitian class weight on $G$ in the sense of Definition~\ref{def:class_weight}, i.e., $K_k(h g h^{-1}) = K_k(g)$ and $K_k(g^{-1}) = K_k(g) = \overline{K_k(g)}$ for all $g, h \in G$;
+    \item $K_k$ is a Hermitian class weight on $G$ in the sense of Definition~\ref{def:causal_diamond}(2), i.e., $K_k(h g h^{-1}) = K_k(g)$ and $K_k(g^{-1}) = K_k(g) = \overline{K_k(g)}$ for all $g, h \in G$;
     \item $\sum_{g \in G} |K_k(g)|^2 \le 1$;
     \item at $k = 2$, $K_2$ admits the closed-form combinatorial expression
     \begin{equation}

@@ -192,7 +192,7 @@ def experiment5_wilson_area_law_sigma648(sigma_mats) -> None:
     assert rows[2]["rel_diff_3"] < 5e-3  # At beta = 1.5
     assert rows[-1]["rel_diff_3"] > 0.05  # Genuine discrete freezing separation at beta = 9.0
     zm = verify_zm_group_ring_isotropy(sigma_mats)
-    print(f"\nAxiom 2.3(1) Bounded Signed-Integer Group Ring Z_M[Sigma(216 x 3)] Isotropy Check:")
+    print(f"\nAxiom 2.2(1) Bounded Signed-Integer Group Ring Z_M[Sigma(216 x 3)] Isotropy Check:")
     print(f"  18x18 Schur covariance diag                     = [{zm['cov_diag_min']:.12f}, {zm['cov_diag_max']:.12f}] (exact 1/6)")
     print(f"  18x18 Schur max off-diagonal                    = {zm['cov_max_offdiag']:.3e}")
     print(f"  Discrete Gaussian (sigma=1.5, M=8) |d2 ln Z|    = {zm['d2_curv_sig15']:.3e}")

@@ -38,7 +38,7 @@ def main() -> None:
     print("  [PASS] Experiment 1 verified.\n")
 
     print("=" * 80)
-    print("EXPERIMENT 2: AXIOM 2.3 SIMPLICIAL BETTI-WEIGHT HIERARCHIES & K_4 CHECK")
+    print("EXPERIMENT 2: AXIOM 2.2 SIMPLICIAL BETTI-WEIGHT HIERARCHIES & K_4 CHECK")
     print("=" * 80)
     print(f"  {'Complex Gamma':<28s} {'V':>3s} {'E':>3s} {'b1':>3s} {'|G_3|^-b1':>13s} {'|G_*|^-b1':>13s}")
     for row in (e2 := verify_simplicial_betti_hierarchies())["table"]:

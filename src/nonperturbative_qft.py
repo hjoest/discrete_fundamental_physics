@@ -1196,7 +1196,7 @@ def audit_upward_pdg_rde(n_steps_per_seg: int = 600) -> Dict[str, float]:
     gj_32_lam = yb_ytau_lam / ys_ymu_lam
     gj_13_lam = yd_ye_lam / yb_ytau_lam
 
-    # Axiom 2.3(3) Real-Wedderburn Plancherel Equipartition:
+    # Axiom 1.2 R[Sigma(216 x 3)] Hilbert-Schmidt per-left-block RMS ratio:
     # Q_L (M_6(C), dim_R=72) -> d_R (M_3(C), dim_R=18): sqrt(18/72) = 1/2
     # L_L (H,      dim_R=4)  -> e_R (C,      dim_R=2) : sqrt(2/4)   = 1/sqrt(2)
     # => (y_d / y_e)_Lambda = (1/2) / (1/sqrt(2)) = 1/sqrt(2) = 0.707107
@@ -1222,7 +1222,7 @@ def audit_upward_pdg_rde(n_steps_per_seg: int = 600) -> Dict[str, float]:
 
 
 def verify_zm_group_ring_isotropy(sigma_mats: Sequence[Mat3]) -> Dict[str, float]:
-    """Verify Axiom 2.3(1) bounded signed-integer group-ring Z_M[Sigma(216x3)] Schur isotropy
+    """Verify Axiom 2.2(1) bounded signed-integer group-ring Z_M[Sigma(216x3)] Schur isotropy
     and Poisson-summation freezing-ceiling scaling."""
     n = len(sigma_mats)
     rows = []

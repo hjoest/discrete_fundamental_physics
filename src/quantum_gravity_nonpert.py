@@ -6,7 +6,7 @@
      horizon link-density calibration against Paper I alpha_G(m_p).
   3. Strictly unitary 2I-scrambled finite-Hilbert-space black-hole evaporation, thermal
      early Hawking radiation, and exact Jacobi von Neumann Page curve.
-  4. Unweighted poset measure no-go vs. exact normalized Axiom 2.3 flat-diamond
+  4. Unweighted poset measure no-go vs. exact normalized Axiom 2.2 flat-diamond
      cycle-frustration Peierls theorem (b_1(KR) ~ N^2/4 vs. b_1(d=4) <= 3N).
   5. Explicit 5x5x5 spin-2 cubic tensor projection on Sym^3(5) separating the isotropic
      SO(3) tensor T^(1) and the anomalous A_5/2I icosahedral tensor T^(2) (N_{2I}(2,2,2)=2).
@@ -420,7 +420,7 @@ def simulate_unitary_2i_page_curve(
 
 
 # ---------------------------------------------------------------------------
-# 4. Unweighted Poset Measure No-Go vs. Exact Normalized Axiom 2.3 Peierls Theorem
+# 4. Unweighted Poset Measure No-Go vs. Exact Normalized Axiom 2.2 Peierls Theorem
 # ---------------------------------------------------------------------------
 
 def _connected_components(n: int, edges: Sequence[Tuple[int, int]]) -> int:
@@ -514,13 +514,13 @@ def verify_flat_holonomy_exact_count_small_graph() -> Dict[str, float]:
     }
 
 
-def evaluate_axiom23_kr_cycle_frustration(
+def evaluate_axiom22_kr_cycle_frustration(
     qs: Sequence[Tuple[float, float, float, float]],
     n_sizes: Sequence[int] = (16, 24, 32, 48, 64),
     seed: int = 202804,
 ) -> Dict[str, object]:
     """Measure exact first Betti number b_1(P) = |E| - N + c(P) on random 3-layer KR posets
-    and compute the exact normalized Axiom 2.3 finite-beta frustration penalty alpha_eff(beta)
+    and compute the exact normalized Axiom 2.2 finite-beta frustration penalty alpha_eff(beta)
     on 2I:
         alpha_eff(beta) = -ln( (1/120) sum_{g in 2I} exp(-beta * (1 - q0(g))) ).
     Finds the exact critical coupling beta_KR where alpha_eff(beta_KR) = ln 2 (defeating KR
@@ -568,7 +568,7 @@ def evaluate_axiom23_kr_cycle_frustration(
             "Delta_F_Gstar_flat": df_gstar_flat,
         })
 
-    # Finite-beta normalized Axiom 2.3 penalty on 2I:
+    # Finite-beta normalized Axiom 2.2 penalty on 2I:
     # alpha_eff(beta) = -ln( (1/120) sum_{g in 2I} exp(-beta * (1 - q0)) )
     def alpha_eff_2i(beta: float) -> float:
         avg_w = sum(math.exp(-beta * (1.0 - q[0])) for q in qs) / 120.0
@@ -818,7 +818,7 @@ def construct_cubic_graviton_anomaly_tensors(
 def audit_4valent_zm2i_gravity_and_nonmanifold_phases(
     qs: Sequence[Tuple[float, float, float, float]],
 ) -> Dict[str, object]:
-    """Verify Axiom 2.3(1) Z_M[2I] gravitational freezing resolution, 4-valent tetrahedral
+    """Verify Axiom 2.2(1) Z_M[2I] gravitational freezing resolution, 4-valent tetrahedral
     aliasing onset at j = 3/2, and sparse 3-layer non-manifold free energy saddle point.
     """
     n_g = len(qs)

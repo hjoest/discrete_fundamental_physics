@@ -12,7 +12,7 @@ Verifies all theorems and five computational experiments in docs/paper8.tex:
      Bekenstein-Hawking 1/4 calibration (gamma_{2I} and horizon link density vs. alpha_G).
   3. Strictly unitary 10-qubit 2I-scrambled black-hole evaporation: global purity = 1,
      thermal early Hawking radiation, and exact Jacobi von Neumann Page curve.
-  4. Unweighted poset measure no-go vs. exact normalized Axiom 2.3 flat-diamond
+  4. Unweighted poset measure no-go vs. exact normalized Axiom 2.2 flat-diamond
      cycle-frustration Peierls theorem (exact Z_3/Q_8 enumeration P_flat = |G|^{-b_1},
      KR poset b_1 ~ N^2/4, and exact finite-beta threshold beta_KR on 2I).
   5. Explicit 35-dimensional Sym^3(5) projector Pi_{2I} separating the isotropic SO(3)
@@ -31,7 +31,7 @@ from src.quantum_gravity_nonpert import (
     compute_2i_aliasing_and_haar_convergence,
     compute_horizon_microstate_entropy,
     construct_cubic_graviton_anomaly_tensors,
-    evaluate_axiom23_kr_cycle_frustration,
+    evaluate_axiom22_kr_cycle_frustration,
     exact_racah_6j,
     ponzano_regge_equilateral_asymptotic,
     simulate_unitary_2i_page_curve,
@@ -114,9 +114,9 @@ def experiment3_unitary_2i_page_curve(qs) -> None:
     print("  [PASS] Experiment 3 verified.\n")
 
 
-def experiment4_unweighted_measure_and_axiom23_frustration(qs) -> None:
+def experiment4_unweighted_measure_and_axiom22_frustration(qs) -> None:
     print("=" * 78)
-    print("EXPERIMENT 4: UNWEIGHTED MEASURE NO-GO VS. AXIOM 2.3 CYCLE FRUSTRATION")
+    print("EXPERIMENT 4: UNWEIGHTED MEASURE NO-GO VS. AXIOM 2.2 CYCLE FRUSTRATION")
     print("=" * 78)
     ex_small = verify_flat_holonomy_exact_count_small_graph()
     print("4a. Exact Brute-Force Flat-Diamond Probability P_flat = |G|^{-b_1(P)}:")
@@ -126,8 +126,8 @@ def experiment4_unweighted_measure_and_axiom23_frustration(qs) -> None:
           f"P_flat = {ex_small['p_flat_Q8']:.8f} vs 8^-1 = {ex_small['exact_Q8']:.8f} (err = {ex_small['err_Q8']:.2e})")
     assert ex_small["err_Z3"] < 1e-15 and ex_small["err_Q8"] < 1e-15
 
-    res = evaluate_axiom23_kr_cycle_frustration(qs)
-    print(f"\n4b. First Betti Number b_1(KR) & Bare Normalized Axiom 2.3 Free-Energy Gap:")
+    res = evaluate_axiom22_kr_cycle_frustration(qs)
+    print(f"\n4b. First Betti Number b_1(KR) & Bare Normalized Axiom 2.2 Free-Energy Gap:")
     print(f"  {'N':>4} {'<|E_KR|>':>9} {'<b1(KR)>':>10} {'b1(d=4)':>9} {'S_KR':>8} {'dF(2I)':>10} {'dF(G_*)':>11}")
     for r in res["poset_rows"]:
         print(f"  {int(r['N']):>4d} {r['avg_E_KR']:>9.1f} {r['avg_b1_KR']:>10.1f} {r['b1_d4']:>9.1f} "
@@ -135,7 +135,7 @@ def experiment4_unweighted_measure_and_axiom23_frustration(qs) -> None:
     assert res["poset_rows"][-1]["Delta_F_2I_flat"] > 400.0
     assert res["poset_rows"][-1]["Delta_F_Gstar_flat"] > 3000.0
 
-    print(f"\n4c. Finite-beta Normalized Axiom 2.3 Frustration Penalty on 2I (exact KR threshold 2 ln 2 = {2*math.log(2):.4f}):")
+    print(f"\n4c. Finite-beta Normalized Axiom 2.2 Frustration Penalty on 2I (exact KR threshold 2 ln 2 = {2*math.log(2):.4f}):")
     print(f"  Exact critical coupling beta_KR(2I) = {res['beta_KR_2I']:.4f}")
     for row in res["beta_scan"]:
         flag = "DEFEATS KR" if row["defeats_KR"] > 0.5 else "below 2 ln 2"
@@ -143,7 +143,7 @@ def experiment4_unweighted_measure_and_axiom23_frustration(qs) -> None:
     assert res["beta_KR_2I"] < 3.0
 
     d_aud = audit_4valent_zm2i_gravity_and_nonmanifold_phases(qs)
-    print("\n4d. Axiom 2.3(1) Z_M[2I] Gravitational Freezing, 4-Valent Aliasing & Sparse 3-Layer Phases:")
+    print("\n4d. Axiom 2.2(1) Z_M[2I] Gravitational Freezing, 4-Valent Aliasing & Sparse 3-Layer Phases:")
     for r in d_aud["four_valent_rows"]:
         print(f"  4-valent j = {r['j']:.1f}: N_2I = {r['N_2I']} vs N_SU2 = {r['N_SU2']}")
     print(f"  2I 4x4 real Schur covariance (exact 1/4 I_4): diag err = {d_aud['schur_2i_diag_err']:.2e}, offdiag = {d_aud['schur_2i_max_offdiag']:.2e}")
@@ -184,7 +184,7 @@ def main() -> int:
     experiment1_spinfoam_large_spin_and_aliasing(qs, classes)
     experiment2_horizon_microstate_entropy(qs)
     experiment3_unitary_2i_page_curve(qs)
-    experiment4_unweighted_measure_and_axiom23_frustration(qs)
+    experiment4_unweighted_measure_and_axiom22_frustration(qs)
     experiment5_cubic_graviton_anomaly_tensors(qs)
     print("ALL PAPER VIII NON-PERTURBATIVE QUANTUM GRAVITY VERIFICATIONS PASSED.")
     return 0
