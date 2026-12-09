@@ -1,11 +1,11 @@
 LATEX_IMAGE ?= docker.io/pandoc/latex:latest
 PODMAN_RUN  := podman run --rm --userns=keep-id -e HOME=/tmp --entrypoint sh -v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE)
 
-.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 anonymous simulation test test-js serve scrutiny analysis clean
+.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 paper8 anonymous simulation test test-js serve scrutiny analysis clean
 
 all: pdf
 
-pdf: docs/paper.pdf docs/paper2.pdf docs/paper3.pdf docs/paper4.pdf docs/paper5.pdf docs/paper6.pdf docs/paper7.pdf
+pdf: docs/paper.pdf docs/paper2.pdf docs/paper3.pdf docs/paper4.pdf docs/paper5.pdf docs/paper6.pdf docs/paper7.pdf docs/paper8.pdf
 
 paper: docs/paper.pdf
 
@@ -21,7 +21,9 @@ paper6: docs/paper6.pdf
 
 paper7: docs/paper7.pdf
 
-anonymous: docs/paper2_anonymous.pdf docs/paper3_anonymous.pdf docs/paper4_anonymous.pdf docs/paper5_anonymous.pdf docs/paper6_anonymous.pdf docs/paper7_anonymous.pdf
+paper8: docs/paper8.pdf
+
+anonymous: docs/paper2_anonymous.pdf docs/paper3_anonymous.pdf docs/paper4_anonymous.pdf docs/paper5_anonymous.pdf docs/paper6_anonymous.pdf docs/paper7_anonymous.pdf docs/paper8_anonymous.pdf
 
 docs/paper.pdf: docs/paper.tex
 	$(PODMAN_RUN) \
@@ -57,6 +59,11 @@ docs/paper7.pdf: docs/paper7.tex
 	$(PODMAN_RUN) \
 		-c "cp /work/paper7.tex /tmp/ && pdflatex -interaction=nonstopmode paper7.tex && pdflatex -interaction=nonstopmode paper7.tex && pdflatex -interaction=nonstopmode paper7.tex && cat /tmp/paper7.pdf > /work/paper7.pdf"
 	rm -f docs/paper7.aux docs/paper7.log docs/paper7.out docs/paper7.toc
+
+docs/paper8.pdf: docs/paper8.tex
+	$(PODMAN_RUN) \
+		-c "cp /work/paper8.tex /tmp/ && pdflatex -interaction=nonstopmode paper8.tex && pdflatex -interaction=nonstopmode paper8.tex && pdflatex -interaction=nonstopmode paper8.tex && cat /tmp/paper8.pdf > /work/paper8.pdf"
+	rm -f docs/paper8.aux docs/paper8.log docs/paper8.out docs/paper8.toc
 
 docs/paper2_anonymous.pdf: docs/paper2.tex
 	$(PODMAN_RUN) \
@@ -161,6 +168,26 @@ docs/paper7_anonymous.pdf: docs/paper7.tex
 		    pdflatex -interaction=nonstopmode paper7_anonymous.tex && \
 		    cat /tmp/paper7_anonymous.tex > /work/paper7_anonymous.tex && \
 		    cat /tmp/paper7_anonymous.pdf > /work/paper7_anonymous.pdf"
+
+docs/paper8_anonymous.pdf: docs/paper8.tex
+	$(PODMAN_RUN) \
+		-c "sed -e 's/pdfauthor={Holger Joest}/pdfauthor={}/g' \
+		        -e 's|\\\\author{Holger Joest\\\\thanks{.*}|\\\\author{\\\\textit{Author name(s) and repository URL anonymized for double-anonymous peer review}\\\\thanks{Zero-dependency verification suite provided as supplementary material (repository URL anonymized for double-anonymous peer review).}}|g' \
+		        -e 's|available at \\\\url{https://github.com/hjoest/discrete_fundamental_physics}\\.|provided as supplementary material (repository URL anonymized for double-anonymous peer review).|g' \
+		        -e 's|\\\\url{https://github.com/hjoest/discrete_fundamental_physics}|[repository URL anonymized for double-anonymous review]|g' \
+		        -e 's|H.~Joest, \`\`Discrete|[Author(s) anonymized], \`\`Discrete|g' \
+		        -e 's|H.~Joest, \`\`Numerical|[Author(s) anonymized], \`\`Numerical|g' \
+		        -e 's|H.~Joest, \`\`The Causal|[Author(s) anonymized], \`\`The Causal|g' \
+		        -e 's|H.~Joest, \`\`The Seven|[Author(s) anonymized], \`\`The Seven|g' \
+		        -e 's|H.~Joest, \`\`Causal-Diamond|[Author(s) anonymized], \`\`Causal-Diamond|g' \
+		        -e 's|H.~Joest, \`\`Non-Perturbative|[Author(s) anonymized], \`\`Non-Perturbative|g' \
+		        -e 's|, \\\\href{https://doi.org/10.5281/zenodo.[0-9]*}{doi:10.5281/zenodo.[0-9]*}| [DOI anonymized for double-anonymous review]|g' \
+		        /work/paper8.tex > /tmp/paper8_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper8_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper8_anonymous.tex && \
+		    pdflatex -interaction=nonstopmode paper8_anonymous.tex && \
+		    cat /tmp/paper8_anonymous.tex > /work/paper8_anonymous.tex && \
+		    cat /tmp/paper8_anonymous.pdf > /work/paper8_anonymous.pdf"
 
 simulation:
 	python3 run_simulation.py
