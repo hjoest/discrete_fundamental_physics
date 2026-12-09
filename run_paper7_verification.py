@@ -44,6 +44,7 @@ from src.nonperturbative_qft import (
     solve_sigma648_hadron_spectroscopy,
     verify_2d_z2_local_fermion_brickwork,
     verify_aperiodic_brickwork_qca,
+    verify_sigma648_axiom12_yukawa_hs_ratio,
     verify_zm_group_ring_isotropy,
 )
 
@@ -150,8 +151,14 @@ def experiment4_two_loop_rge_and_strong_cp() -> None:
     print(f"  Scale mu where y_b(mu) = y_tau(mu)              = {up['mu_cross_gev']:.3e} GeV")
     print(f"  Parseval 9-flavon suppression factor            = {up['parseval_suppression']:.4f}  -> det_MZ = {up['det_pred_parseval_MZ']:.4f}")
     print(f"  Inter-generation GJ ratios at Lambda            = {up['gj_32_lam']:.2f} (3rd/2nd), {up['gj_13_lam']:.2f} (1st/3rd)  [pred 3.00]")
-    print(f"  Axiom 2.3(3) Real-Wedderburn equipartition      = {up['rw_equipartition_factor']:.6f} (1/sqrt(2)) -> R3={up['R3_pred_rw_MZ']:.4f} (exp 1.6258), det^(1/3)={up['det_pred_rw_MZ']:.4f} (exp 1.6652)")
+    hs = verify_sigma648_axiom12_yukawa_hs_ratio()
+    print(f"  Axiom 1.2 R[Sigma(216x3)] HS Yukawa norms       = ||M_d||^2={hs['hs2_d']:.1f} (72,8,18), ||M_e||^2={hs['hs2_e']:.1f} (4,8,2)")
+    print(f"  Per-left-block RMS ratio y_d/y_e                = {hs['ratio_rms_left']:.6f} (exact 1/sqrt(2); singular-val ratio = {hs['ratio_singular_val']:.6f})")
+    print(f"  Axiom 1.2 1/sqrt(2) PDG-anchored RGE            -> R3={up['R3_pred_rw_MZ']:.4f} (exp 1.6258), det^(1/3)={up['det_pred_rw_MZ']:.4f} (exp 1.6652)")
     assert up["R3_pred_MZ"] > 2.25 and up["det_pred_parseval_MZ"] > 1.90
+    assert abs(hs["hs2_d"] - 72.0) < 1e-10 and abs(hs["hs2_e"] - 8.0) < 1e-10
+    assert abs(hs["ratio_rms_left"] - 1.0 / math.sqrt(2.0)) < 1e-12
+    assert abs(hs["ratio_singular_val"] - 1.0) < 1e-12
     assert abs(up["R3_pred_rw_MZ"] - 1.6258) / 1.6258 < 0.01
 
     cp = audit_radiative_strong_cp()

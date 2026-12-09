@@ -79,7 +79,7 @@ def main() -> None:
     e4 = audit_wimp_multiplet_unification_and_portal(n_steps=600)
     print(f"  |Sigma(216)| = {e4['sigma216_order']}, Wedderburn blocks = {e4['sigma216_blocks']}")
     print(f"  {'Model (2.462 TeV)':<36s} {'aU^-1':>5s} {'Upward (a1,a2,a3)@Lam':>22s} {'sprd':>5s} "
-          f"{'sin2_tW':>8s} {'alpha_s':>8s} {'a_em^-1':>8s} {'R_bare':>6s} {'R_Ax23':>6s}")
+          f"{'sin2_tW':>8s} {'alpha_s':>8s} {'a_em^-1':>8s} {'R_bare':>6s} {'R_Ax12':>6s}")
     for r in e4["unif_rows"]:
         triple = f"({r['a1_lam']:.2f},{r['a2_lam']:.2f},{r['a3_lam']:.2f})"
         print(f"  {r['name']:<36s} {r['aU_inv']:>5.2f} {triple:>22s} {r['spread']:>5.2f} "

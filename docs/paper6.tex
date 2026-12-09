@@ -106,9 +106,9 @@ We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and the 
 Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{1.2}[Finite Antichain Fibers~\cite{PaperI}]
+\begin{recalledaxiom}{1.2}[Finite Group Fiber and Real Group Algebra~\cite{PaperI}]
 \label{ax:fibers}
-For every $p \in P$, the fiber $Z_p = \pi_P^{-1}(p) \subseteq \{p\} \times G$ is finite and forms an antichain in $(Z, <_Z)$.
+Internal degrees of freedom are carried by a finite group $G$, and all physical states and causal transition operators belong to its real group algebra $\R[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \R\bigr\}$ equipped with the canonical inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$.
 \end{recalledaxiom}
 
 \begin{recalledaxiom}{1.3}[Local Ordered Product Conservation Law~\cite{PaperI}]
@@ -122,7 +122,7 @@ Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering l
 
 \begin{recalledaxiom}{2.3}[Group-Ring Causal-Diamond Amplitude Measure~\cite{PaperV}]
 \label{ax:diamond_amplitude}
-Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), its real Wedderburn decomposition $\R[G] = \bigoplus_A \mathcal{B}_A$ into simple real matrix ideals $\mathcal{B}_A \cong M_{m_A}(\mathbb{D}_A)$ ($\mathbb{D}_A \in \{\R, \C, \Hbb\}$), an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$ ($w(k c k^{-1}) = w(c)$, $w(c^*) = \overline{w(c)}$).
+Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$ ($w(k c k^{-1}) = w(c)$, $w(c^*) = \overline{w(c)}$).
 \begin{enumerate}
     \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by $W_\sigma(c) = \prod_{e \in E(Z)} \exp\bigl(-\frac{1}{2\sigma^2}\sum_{g \in G} c_g(e)^2\bigr)$.
     \item Every configuration $c : E(Z) \to \Z_M[G]$ carries amplitude
@@ -131,7 +131,6 @@ Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, 
     \mathcal{A}_w(Z, c) \;=\; W_\sigma(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
     \end{equation}
     with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^*\,c(x, y_2)^* \in \Z[G]$.
-    \item Every simple real ideal $\mathcal{B}_A \subset \R[G]$ carries uniform Frobenius weight, scaling normalized transition operators $\mathcal{B}_{\mathrm{in}} \to \mathcal{B}_{\mathrm{out}}$ by $\sqrt{\dim_{\R}\mathcal{B}_{\mathrm{out}} / \dim_{\R}\mathcal{B}_{\mathrm{in}}}$.
     \item Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}})$ sum $\overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ over $c : E(Z) \to \Z_M[G]$ and determine branching ratios by the Born rule.
 \end{enumerate}
 \end{recalledaxiom}

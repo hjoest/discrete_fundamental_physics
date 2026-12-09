@@ -1549,3 +1549,69 @@ def solve_sigma648_hadron_spectroscopy(
         "meson_spectrum": meson_spectrum,
         "ga_table": ga_table,
     }
+
+
+def verify_sigma648_axiom12_yukawa_hs_ratio() -> Dict[str, float]:
+    """Exact Axiom 1.2 canonical real inner-product computation on R[Sigma(216 x 3)]:
+    computes the Hilbert-Schmidt norm ||M||_HS^2 of the pointwise Yukawa product
+    M : B_{f_L} x B_{H_d} -> B_{f_R} for down-type quarks (6_0 x 2_0 -> 3_0) and
+    charged leptons (2_-1 x 2_0 -> 1_0), proving that the per-left-block RMS ratio
+    is exactly 1/sqrt(2) while the singular-value ratio (and full G_* ratio) is 1.
+    """
+    from src.finite_groups import build_sigma648
+    from src.wedderburn_and_spectra import solve_character_table
+
+    g_sig = build_sigma648()
+    ct = solve_character_table(g_sig)
+    n = ct.order
+    irreps = ct.irreps
+    sizes = ct.class_sizes
+
+    def k_real_cls(idx: int) -> Tuple[List[float], int]:
+        ir = irreps[idx]
+        d = ir.degree
+        fs = ir.frobenius_schur
+        if fs == 0:
+            return [2.0 * d * val.real for val in ir.class_values], 2 * d * d
+        return [d * val.real for val in ir.class_values], d * d
+
+    def find_channel(d_a: int, fs_a: int, d_b: int, fs_b: int, d_c: int, fs_c: int) -> Tuple[float, int, int, int]:
+        for a, ia in enumerate(irreps):
+            if ia.degree != d_a or ia.frobenius_schur != fs_a:
+                continue
+            ka, dim_a = k_real_cls(a)
+            for b, ib in enumerate(irreps):
+                if ib.degree != d_b or ib.frobenius_schur != fs_b:
+                    continue
+                kb, dim_b = k_real_cls(b)
+                for c, ic in enumerate(irreps):
+                    if ic.degree != d_c or ic.frobenius_schur != fs_c:
+                        continue
+                    kc, dim_c = k_real_cls(c)
+                    hs2 = sum(sz * ka[k] * kb[k] * kc[k] for k, sz in enumerate(sizes)) / n
+                    if hs2 > 1e-6:
+                        return hs2, dim_a, dim_b, dim_c
+        raise RuntimeError("Yukawa channel not found in Sigma(216 x 3)")
+
+    hs2_d, dl_d, dh_d, dr_d = find_channel(6, 0, 2, 0, 3, 0)
+    hs2_e, dl_e, dh_e, dr_e = find_channel(2, -1, 2, 0, 1, 0)
+
+    rms_left_d = math.sqrt(hs2_d / (dl_d * dh_d))
+    rms_left_e = math.sqrt(hs2_e / (dl_e * dh_e))
+    sing_d = math.sqrt(hs2_d / (dr_d * dh_d))
+    sing_e = math.sqrt(hs2_e / (dr_e * dh_e))
+
+    return {
+        "hs2_d": hs2_d,
+        "dim_d_L": float(dl_d),
+        "dim_d_H": float(dh_d),
+        "dim_d_R": float(dr_d),
+        "hs2_e": hs2_e,
+        "dim_e_L": float(dl_e),
+        "dim_e_H": float(dh_e),
+        "dim_e_R": float(dr_e),
+        "rms_left_d": rms_left_d,
+        "rms_left_e": rms_left_e,
+        "ratio_rms_left": rms_left_d / rms_left_e,
+        "ratio_singular_val": sing_d / sing_e,
+    }
