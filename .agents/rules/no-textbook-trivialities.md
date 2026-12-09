@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Workspace Rules: Avoid Lengthy Textbook-Level Trivialities
 
 When writing or editing papers, theorems, and proofs in this repository:

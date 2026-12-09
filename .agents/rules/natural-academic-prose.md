@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Workspace Rules: Natural Academic Physics Prose (No LLM Stylistic Tics)
 
 When writing or editing LaTeX papers (`docs/*.tex`) in this repository, write in natural, understated academic theoretical-physics prose that never triggers editorial or referee "AI-generated text" filters:
