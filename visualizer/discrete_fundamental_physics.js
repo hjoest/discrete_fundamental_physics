@@ -2957,6 +2957,10 @@ function setLastDefaultSecondaryChannel(val) {
   lastDefaultSecondaryChannel = val;
 }
 
+function setCurrentSimulation(sim) {
+  currentSimulation = sim;
+}
+
 function setCustomProfiles(list) {
   customProfiles = Array.isArray(list) ? list : [];
 }
@@ -3087,6 +3091,7 @@ export {
   solveCayleyVertexFactorizations,
   state,
   currentSimulation,
+  setCurrentSimulation,
   lastDefaultSecondaryChannel,
   setLastDefaultSecondaryChannel,
   G1_POS_SHEET_CLASSES,

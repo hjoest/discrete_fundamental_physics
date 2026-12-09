@@ -115,6 +115,7 @@
         <span class="subtitle copyright"><a href="overview.html">Papers &amp; Overview</a> · Copyright Holger Joest <a href="https://mit-license.org/" target="_blank" rel="noopener noreferrer">(MIT Licensed)</a></span>
       </div>
       <div class="header-badges">
+        <span class="badge" id="sim-worker-badge" style="display:none;border-color:rgba(251,191,36,0.5);background:rgba(251,191,36,0.14);color:var(--warn)" aria-live="polite">⏳ Computing…</span>
         <span class="badge cayley" id="badge-tc">|G★| = 120 × 648 × 27 × 3 = 6,298,560</span>
         <span class="badge ok" id="badge-axiom">Axiom 1.3: ∏ h_in = ∏ h_out</span>
         <div class="share-menu-wrap">
@@ -1032,7 +1033,10 @@
       resizeCanvas,
       runCayleySimulation,
       setArenaBounds,
+      setCollisionT,
+      setCurrentSimulation,
       setCustomProfiles,
+      setLastDefaultSecondaryChannel,
       sliceHasActiveParticles,
       solveCayleyVertexFactorizations,
       state
@@ -1949,14 +1953,161 @@
     }
 
 
-    function updateCayleySimulationAndUI() {
+    // ============================================================================
+    // DEDICATED WEB WORKER DISPATCHER (keeps UI event loop 100% non-blocking)
+    // ============================================================================
+    let simWorker = null;
+    let simWorkerBroken = false;
+    let simWorkerBusy = false;
+    let simReqSeq = 0;
+    let latestSimReqId = 0;
+    let pendingWorkerJob = null;
+
+    function setSimComputingIndicator(busy) {
+      const badge = document.getElementById("sim-worker-badge");
+      if (badge) badge.style.display = busy ? "inline-flex" : "none";
+      const metaEl = document.getElementById("wp-poset-meta");
+      if (metaEl && busy && state.simMode === "wavepacket") {
+        metaEl.textContent = "Computing QCA in worker…";
+      }
+    }
+
+    function captureSimWorkerSnapshot() {
+      return {
+        arenaL: ARENA_L,
+        timeHorizonFactor: TIME_HORIZON_FACTOR,
+        customProfiles: customProfiles.map(p => ({ ...p })),
+        activePreset: state.activePreset,
+        particleCount: state.particleCount,
+        slots: state.slots.map(s => ({ species: s.species, orbitIdx: s.orbitIdx, energySlider: s.energySlider })),
+        selectedBranch: state.selectedBranch ? { ...state.selectedBranch } : null,
+        simMode: state.simMode,
+        wpSigma: state.wpSigma,
+        wpHiggsBroken: state.wpHiggsBroken !== false,
+        wpColorFlux: Boolean(state.wpColorFlux),
+        wpUseIRKinematics: Boolean(state.wpUseIRKinematics),
+        enableTChannelExchange: Boolean(state.enableTChannelExchange),
+        voxelBinning: state.voxelBinning !== false,
+        posetDecayTime: state.posetDecayTime,
+        secondaryDecayChannel: state.secondaryDecayChannel
+      };
+    }
+
+    function ensureSimWorker() {
+      if (simWorker || simWorkerBroken || typeof Worker === "undefined") return simWorker;
+      try {
+        const w = new Worker(new URL("./sim_worker.js", import.meta.url), { type: "module" });
+        w.addEventListener("message", (ev) => {
+          const msg = ev.data;
+          if (!msg) return;
+          simWorkerBusy = false;
+          if (pendingWorkerJob) {
+            const nextJob = pendingWorkerJob;
+            pendingWorkerJob = null;
+            launchWorkerJob(nextJob);
+            return;
+          }
+          setSimComputingIndicator(false);
+          if (msg.id !== latestSimReqId) return;
+          if (msg.type === "error") {
+            console.error("Simulation worker error:", msg.message);
+            const fallbackSim = runCayleySimulation();
+            applySimulationResult(fallbackSim, msg.onComplete);
+            return;
+          }
+          if (msg.type === "result" && msg.sim) {
+            setCollisionT(msg.collisionT);
+            setLastDefaultSecondaryChannel(msg.lastDefaultSecondaryChannel || "");
+            if (typeof msg.secondaryDecayChannel === "string") {
+              state.secondaryDecayChannel = msg.secondaryDecayChannel;
+            }
+            if (Array.isArray(msg.slots)) {
+              for (let i = 0; i < Math.min(state.slots.length, msg.slots.length); i++) {
+                state.slots[i].species = msg.slots[i].species;
+                state.slots[i].orbitIdx = msg.slots[i].orbitIdx;
+              }
+            }
+            setCurrentSimulation(msg.sim);
+            applySimulationResult(msg.sim, activeWorkerOnComplete);
+          }
+        });
+        w.addEventListener("error", (err) => {
+          console.warn("Web Worker unavailable; falling back to synchronous execution:", err?.message || err);
+          simWorkerBroken = true;
+          simWorkerBusy = false;
+          simWorker = null;
+          setSimComputingIndicator(false);
+          const pending = pendingWorkerJob;
+          pendingWorkerJob = null;
+          const fallbackSim = runCayleySimulation();
+          applySimulationResult(fallbackSim, pending ? pending.onComplete : activeWorkerOnComplete);
+        });
+        simWorker = w;
+      } catch (_err) {
+        simWorkerBroken = true;
+      }
+      return simWorker;
+    }
+
+    let activeWorkerOnComplete = null;
+
+    function launchWorkerJob(job) {
+      const w = ensureSimWorker();
+      if (!w) {
+        setSimComputingIndicator(false);
+        const sim = runCayleySimulation();
+        applySimulationResult(sim, job.onComplete);
+        return;
+      }
+      simWorkerBusy = true;
+      activeWorkerOnComplete = job.onComplete;
+      setSimComputingIndicator(true);
+      w.postMessage({ type: "run", id: job.id, snapshot: job.snapshot });
+    }
+
+    function dispatchSimulation(onComplete = null, forceSync = false) {
+      const reqId = ++simReqSeq;
+      latestSimReqId = reqId;
+      // Keep fast single-site modes responsive while running heavy wavepacket QCA (and all browser runs when Worker is ready) off-thread
+      const w = forceSync ? null : ensureSimWorker();
+      if (!w) {
+        const sim = runCayleySimulation();
+        applySimulationResult(sim, onComplete);
+        return;
+      }
+      const job = { id: reqId, snapshot: captureSimWorkerSnapshot(), onComplete };
+      if (simWorkerBusy) {
+        // Coalesce rapid slider/mode changes: always keep only the newest state
+        pendingWorkerJob = job;
+        setSimComputingIndicator(true);
+      } else {
+        launchWorkerJob(job);
+      }
+    }
+
+    function applySimulationResult(sim, onComplete) {
+      if (state.selectedBranch && sim && sim.solved) {
+        const numFacts = sim.solved.factorizations.length;
+        if (numFacts === 0 || state.selectedBranch.factIdx >= numFacts) {
+          state.selectedBranch = null;
+          dispatchSimulation(onComplete);
+          return;
+        }
+      }
+      if (typeof onComplete === "function") {
+        onComplete(sim);
+      } else {
+        renderSimulationResultsUI(sim);
+      }
+      drawArena();
+    }
+
+    function syncImmediateControlsUI() {
       document.querySelectorAll(".count-btn").forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.count) === state.particleCount);
       });
 
-      const decayRow = document.getElementById("poset-decay-row");
       const decaySlider = document.getElementById("poset-decay-slider");
-      const decayLabel = document.getElementById("poset-decay-label");
       const maxDecayT = Math.max(2.0, Math.round(ARENA_T_MAX * 0.8 * 2) / 2);
       if (state.posetDecayTime > maxDecayT) {
         state.posetDecayTime = maxDecayT;
@@ -1966,9 +2117,39 @@
         decaySlider.value = String(state.posetDecayTime);
       }
 
-      const sim = runCayleySimulation();
-      const { incomingStates, solved, secondaryResInfo, tChannelPlan } = sim;
-      const sqrtSGeV = solved.sqrtSGeV;
+      const isPureCayley = state.simMode === "cayley";
+      const isWavepacket = state.simMode === "wavepacket";
+      const radCay = document.getElementById("rad-mode-cayley");
+      const radCon = document.getElementById("rad-mode-continuum");
+      const radWp = document.getElementById("rad-mode-wavepacket");
+      if (radCay) radCay.checked = isPureCayley;
+      if (radCon) radCon.checked = state.simMode === "continuum";
+      if (radWp) radWp.checked = isWavepacket;
+      const chkTChanUi = document.getElementById("chk-tchannel-exchange");
+      if (chkTChanUi) chkTChanUi.checked = Boolean(state.enableTChannelExchange);
+      const tChanSub = document.getElementById("tchannel-sub-label");
+      if (tChanSub) {
+        tChanSub.textContent = isWavepacket ? "Cayley / Continuum" : (state.enableTChannelExchange ? "scripted 2-vertex" : "off = local vertex");
+      }
+      const wpRow = document.getElementById("wp-controls-row");
+      if (wpRow) wpRow.style.display = isWavepacket ? "block" : "none";
+      const wpSigLbl = document.getElementById("wp-sigma-label");
+      if (wpSigLbl && isWavepacket) {
+        wpSigLbl.innerHTML = tex(`\\text{Superposition Width } \\sigma_0 = ${(state.wpSigma ?? 1.2).toFixed(1)}\\;\\ell`);
+      }
+      const chkWpHiggsUi = document.getElementById("chk-wp-higgs-broken");
+      if (chkWpHiggsUi) chkWpHiggsUi.checked = state.wpHiggsBroken !== false;
+      const wpHiggsSub = document.getElementById("wp-higgs-sub-label");
+      if (wpHiggsSub) {
+        wpHiggsSub.innerHTML = state.wpHiggsBroken !== false
+          ? `mass gap ${tex("\\theta_f")}`
+          : `symmetric ${tex("v = 0")}`;
+      }
+      const chkWpFluxUi = document.getElementById("chk-wp-color-flux");
+      if (chkWpFluxUi) chkWpFluxUi.checked = Boolean(state.wpColorFlux);
+      const chkWpIrUi = document.getElementById("chk-wp-use-ir");
+      if (chkWpIrUi) chkWpIrUi.checked = Boolean(state.wpUseIRKinematics);
+      const useIRMode = state.simMode === "continuum" || (isWavepacket && Boolean(state.wpUseIRKinematics));
 
       for (let i = 0; i < 3; i++) {
         const box = document.getElementById(`slot-box-${i}`);
@@ -1984,48 +2165,6 @@
         const editBtn = document.getElementById(`slot-edit-${i}`);
         if (editBtn) editBtn.style.display = sp.isCustom ? "inline-block" : "none";
         populateOrbitDropdown(i);
-
-        const isPureCayley = state.simMode === "cayley";
-        const isWavepacket = state.simMode === "wavepacket";
-        const radCay = document.getElementById("rad-mode-cayley");
-        const radCon = document.getElementById("rad-mode-continuum");
-        const radWp = document.getElementById("rad-mode-wavepacket");
-        if (radCay) radCay.checked = isPureCayley;
-        if (radCon) radCon.checked = state.simMode === "continuum";
-        if (radWp) radWp.checked = isWavepacket;
-        const chkTChanUi = document.getElementById("chk-tchannel-exchange");
-        if (chkTChanUi) chkTChanUi.checked = Boolean(state.enableTChannelExchange);
-        const tChanSub = document.getElementById("tchannel-sub-label");
-        if (tChanSub) {
-          tChanSub.textContent = isWavepacket ? "Cayley / Continuum" : (state.enableTChannelExchange ? "scripted 2-vertex" : "off = local vertex");
-        }
-        const wpRow = document.getElementById("wp-controls-row");
-        if (wpRow) wpRow.style.display = isWavepacket ? "block" : "none";
-        const wpSigLbl = document.getElementById("wp-sigma-label");
-        if (wpSigLbl && isWavepacket) {
-          wpSigLbl.innerHTML = tex(`\\text{Superposition Width } \\sigma_0 = ${(state.wpSigma ?? 1.2).toFixed(1)}\\;\\ell`);
-        }
-        const chkWpHiggsUi = document.getElementById("chk-wp-higgs-broken");
-        if (chkWpHiggsUi) chkWpHiggsUi.checked = state.wpHiggsBroken !== false;
-        const wpHiggsSub = document.getElementById("wp-higgs-sub-label");
-        if (wpHiggsSub) {
-          wpHiggsSub.innerHTML = state.wpHiggsBroken !== false
-            ? `mass gap ${tex("\\theta_f")}`
-            : `symmetric ${tex("v = 0")}`;
-        }
-        const chkWpFluxUi = document.getElementById("chk-wp-color-flux");
-        if (chkWpFluxUi) chkWpFluxUi.checked = Boolean(state.wpColorFlux);
-        const chkWpIrUi = document.getElementById("chk-wp-use-ir");
-        if (chkWpIrUi) chkWpIrUi.checked = Boolean(state.wpUseIRKinematics);
-        const useIRMode = state.simMode === "continuum" || (isWavepacket && Boolean(state.wpUseIRKinematics));
-        const pickBranchBtn = document.getElementById("btn-pick-branch");
-        if (pickBranchBtn) pickBranchBtn.style.display = "";
-        const diamBtn = document.getElementById("btn-toggle-diamonds");
-        if (diamBtn) diamBtn.style.display = "";
-        const brModeHint = document.getElementById("branch-mode-hint");
-        if (brModeHint) {
-          brModeHint.innerHTML = tex(`G_\\star \\text{ Factorizations}`);
-        }
 
         const c1 = sp.orbitG1[state.slots[i].orbitIdx] ?? sp.c1;
         const tuple = [c1, sp.c2, sp.c3, sp.c4];
@@ -2061,6 +2200,33 @@
               : tex(`v_{${i + 1}} = ${vDisp}\\,c\\;(\\gamma = ${kin.gamma < 1000 ? kin.gamma.toFixed(1) : Math.round(kin.gamma)})`);
           }
         }
+      }
+      syncSliderCSS();
+    }
+
+    function updateCayleySimulationAndUI() {
+      syncImmediateControlsUI();
+      dispatchSimulation((sim) => {
+        renderSimulationResultsUI(sim);
+      });
+    }
+
+    function renderSimulationResultsUI(sim) {
+      const decayRow = document.getElementById("poset-decay-row");
+      const decaySlider = document.getElementById("poset-decay-slider");
+      const decayLabel = document.getElementById("poset-decay-label");
+      const maxDecayT = Math.max(2.0, Math.round(ARENA_T_MAX * 0.8 * 2) / 2);
+
+      const { incomingStates, solved, secondaryResInfo, tChannelPlan } = sim;
+      const sqrtSGeV = solved.sqrtSGeV;
+
+      const pickBranchBtn = document.getElementById("btn-pick-branch");
+      if (pickBranchBtn) pickBranchBtn.style.display = "";
+      const diamBtn = document.getElementById("btn-toggle-diamonds");
+      if (diamBtn) diamBtn.style.display = "";
+      const brModeHint = document.getElementById("branch-mode-hint");
+      if (brModeHint) {
+        brModeHint.innerHTML = tex(`G_\\star \\text{ Factorizations}`);
       }
 
       if (decayRow && decaySlider && decayLabel) {
@@ -2140,9 +2306,7 @@
             )}</div>`;
           })()
         : (state.simMode === "continuum"
-          ? `<div style="color:#a5b4fc;margin-top:3px;font-size:0.67rem">${tex(
-              `\\text{Paper V IR Limit }(|\\vec{k}|a \\ll 1): 2I\\text{ 5-design isotropy, }t\\text{-design & 3D }\\beta_f\\text{ weights (lab boosts approx.)}`
-            )}</div>`
+          ? `<div style="color:#a5b4fc;margin-top:3px;font-size:0.67rem">Paper V IR Limit (${tex("|\\vec{k}|a \\ll 1")}): ${tex("2I")} 5-design isotropy, ${tex("t")}-design &amp; 3D ${tex("\\beta_f")} weights (lab boosts approx.)</div>`
           : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
@@ -2272,8 +2436,9 @@
               syncRangeInputCSS(slider);
               const valSpan = delayTop.querySelector("span:first-child");
               if (valSpan) valSpan.innerHTML = tex(`\\Delta t_{\\mathrm{decay}} = ${state.posetDecayTime.toFixed(1)}\\;\\ell_\\Lambda`);
-              runCayleySimulation();
-              updateTimeLabels();
+              dispatchSimulation(() => {
+                updateTimeLabels();
+              });
               syncStateToUrl();
             });
             delayWrap.appendChild(delayTop);
@@ -2821,8 +2986,9 @@
 
     document.getElementById("chk-voxel-binning").addEventListener("change", e => {
       state.voxelBinning = e.currentTarget.checked;
-      runCayleySimulation();
-      drawArena();
+      dispatchSimulation(() => {
+        updateTimeLabels();
+      });
       syncStateToUrl();
     });
 

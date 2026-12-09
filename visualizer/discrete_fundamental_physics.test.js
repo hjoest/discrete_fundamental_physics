@@ -1306,6 +1306,47 @@ test("Optional scripted two-vertex t-channel exchange plugin is OFF by default a
 // ---------------------------------------------------------------------------
 // 6. HTML/UI consistency
 // ---------------------------------------------------------------------------
+test("Web Worker (sim_worker.js) applies snapshot and returns structuredClone-safe results across all 3 modes", async () => {
+  const workerPath = path.join(VIS_DIR, "sim_worker.js");
+  assert.doesNotThrow(() => execFileSync(process.execPath, ["--check", workerPath], { stdio: "pipe" }));
+  const { applyWorkerSnapshot } = await import("./sim_worker.js");
+  const prevMode = state.simMode;
+  const prevBranch = state.selectedBranch;
+  try {
+    for (const mode of ["cayley", "continuum", "wavepacket"]) {
+      applyWorkerSnapshot({
+        arenaL: 10,
+        timeHorizonFactor: 3,
+        customProfiles: [],
+        activePreset: "annihilation",
+        particleCount: 2,
+        slots: [
+          { species: "electron", orbitIdx: 0, energySlider: 34 },
+          { species: "positron", orbitIdx: 0, energySlider: 34 },
+          { species: "photon", orbitIdx: 0, energySlider: 34 }
+        ],
+        selectedBranch: { factIdx: 1, rayIdx: 0 },
+        simMode: mode,
+        wpSigma: 1.4,
+        wpHiggsBroken: true,
+        wpColorFlux: false,
+        wpUseIRKinematics: false,
+        enableTChannelExchange: false,
+        voxelBinning: true,
+        posetDecayTime: 5.0,
+        secondaryDecayChannel: ""
+      });
+      const sim = runCayleySimulation();
+      const cloned = structuredClone(sim);
+      assert.ok(cloned.posetHistory.length > 10, `Worker result for ${mode} must be structuredClone-safe`);
+      assert.equal(cloned.incomingStates.length, 2);
+    }
+  } finally {
+    state.simMode = prevMode;
+    state.selectedBranch = prevBranch;
+  }
+});
+
 test("visualizer/index.html inline module script compiles cleanly and SM tiles match PARTICLE_DICTIONARY", () => {
   const html = fs.readFileSync(path.join(VIS_DIR, "index.html"), "utf8");
   const scripts = [...html.matchAll(/<script\s+type="module">([\s\S]*?)<\/script>/g)];

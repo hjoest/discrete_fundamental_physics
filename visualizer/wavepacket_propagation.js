@@ -90,6 +90,15 @@ import {
 
 const WP_COIN_CACHE = new Map();
 
+// Zero-allocation packed integer voxel key (fast 30-bit SMI for -512 <= i < 512; exact double fallback beyond)
+function wpVoxelKey(ix, iy, iz) {
+  const ax = ix + 512, ay = iy + 512, az = iz + 512;
+  if ((ax | ay | az) >= 0 && ax < 1024 && ay < 1024 && az < 1024) {
+    return (ax << 20) | (ay << 10) | az;
+  }
+  return (ix + 8192) * 268435456 + (iy + 8192) * 16384 + (iz + 8192);
+}
+
 // Paper V Proposition 2.20 / Theorem 2.18 parameter-free chiral Higgs-Yukawa coin angle:
 //   sin(theta_f) = min(sin(pi/3), m_f / v_ew) in the broken phase (v != 0);
 //   theta_f = 0 identically in the symmetric phase (v = 0) or for massless species.
@@ -181,7 +190,7 @@ function build2ICoherentKernel(c1, cellH = 0.16, opts = null) {
   const k = G1_CAYLEY_KERNEL[c1];
   const isShell0 = k.rawSpeed <= 1e-4;
   // Prevent Shell-0 Cartan diamonds (|dx| ~ 0.056..0.082) from collapsing to (0,0,0) on coarse grids
-  const effH = isShell0 ? Math.min(cellH, 0.055) : cellH;
+  const effH = isShell0 ? Math.min(cellH, 0.09) : cellH;
   const thetaKey = thetaMass === 0 ? "0" : thetaMass.toExponential(6);
   const key = `${c1}:${Math.round(effH * 10000)}:${thetaKey}`;
   if (WP_COIN_CACHE.has(key)) return WP_COIN_CACHE.get(key);
@@ -428,7 +437,7 @@ function wpInitCoherent2IPacket(kern, x0, sigma0, targetProb = 1.0, chirality = 
         }
         norm2 += env * env;
         const ix = cx + dx, iy = cy + dy, iz = cz + dz;
-        map.set(`${ix},${iy},${iz}`, { ix, iy, iz, amp });
+        map.set(wpVoxelKey(ix, iy, iz), { ix, iy, iz, amp });
       }
     }
   }
@@ -465,7 +474,7 @@ function wpAddCoherentFromOverlap(kern, dstMap, ovNodes, ovCenter, addProb, phas
     const ix = Math.round(px / h);
     const iy = Math.round(py / h);
     const iz = Math.round(pz / h);
-    const key = `${ix},${iy},${iz}`;
+    const key = wpVoxelKey(ix, iy, iz);
     let b = bins.get(key);
     if (!b) {
       b = { ix, iy, iz, p: 0 };
@@ -582,8 +591,9 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
     }
 
     // 1. Apply unitary 2I chirality phase diag(exp(i phi_t)) + Paper V Prop. 2.8 Grover coin (2|s><s| - I)
-    //    independently to left-chiral (L) and right-chiral (R) spinor blocks.
+    //    independently to left-chiral (L) and right-chiral (R) spinor blocks (skipping empty R blocks).
     let dotLR = 0, dotLI = 0, dotRR = 0, dotRI = 0;
+    let rEnergy = 0;
     for (let t = 0; t < M; t++) {
       const pc = phCos[t], ps = phSin[t];
       const alr = a[2 * t], ali = a[2 * t + 1];
@@ -595,13 +605,20 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
       dotLI += s[t] * pli;
 
       const arr = a[offR + 2 * t], ari = a[offR + 2 * t + 1];
-      const prr = arr * pc - ari * ps;
-      const pri = arr * ps + ari * pc;
-      tmpRR[t] = prr;
-      tmpRI[t] = pri;
-      dotRR += s[t] * prr;
-      dotRI += s[t] * pri;
+      if (arr !== 0 || ari !== 0) {
+        rEnergy += arr * arr + ari * ari;
+        const prr = arr * pc - ari * ps;
+        const pri = arr * ps + ari * pc;
+        tmpRR[t] = prr;
+        tmpRI[t] = pri;
+        dotRR += s[t] * prr;
+        dotRI += s[t] * pri;
+      } else {
+        tmpRR[t] = 0;
+        tmpRI[t] = 0;
+      }
     }
+    const activeR = hasMassMix || rEnergy > 1e-24;
 
     // 2. Apply Paper V Theorem 2.18 / Prop. 2.20 unitary chiral Higgs-Yukawa rotation U_Yuk(theta_f):
     //      L' = cos(theta) * gL - i * sin(theta) * gR
@@ -612,12 +629,11 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
       const st2 = 2.0 * s[t];
       const gLR = st2 * dotLR - tmpLR[t];
       const gLI = st2 * dotLI - tmpLI[t];
-      const gRR = st2 * dotRR - tmpRR[t];
-      const gRI = st2 * dotRI - tmpRI[t];
+      const gRR = activeR ? (st2 * dotRR - tmpRR[t]) : 0;
+      const gRI = activeR ? (st2 * dotRI - tmpRI[t]) : 0;
 
       let outLR, outLI, outRR, outRI;
       if (hasMassMix) {
-        // -i * (x + i y) = y - i x
         outLR = cosMass * gLR + sinMass * gRI;
         outLI = cosMass * gLI - sinMass * gRR;
         outRR = cosMass * gRR + sinMass * gLI;
@@ -632,7 +648,7 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
         const ny = node.iy + dny[t];
         const nz = node.iz + dnz[t];
         if (!clipWall || (nx >= 0 && nx <= maxI && ny >= 0 && ny <= maxI && nz >= 0 && nz <= maxI)) {
-          const key = `${nx},${ny},${nz}`;
+          const key = wpVoxelKey(nx, ny, nz);
           let dst = nextMap.get(key);
           if (!dst) {
             dst = { ix: nx, iy: ny, iz: nz, amp: new Float64Array(M * 4) };
@@ -643,12 +659,12 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
         }
       }
 
-      if (outRR * outRR + outRI * outRI >= 1e-20) {
+      if (activeR && outRR * outRR + outRI * outRI >= 1e-20) {
         const nx = node.ix + (kern.dnxR ? kern.dnxR[t] : -dnx[t]);
         const ny = node.iy + (kern.dnyR ? kern.dnyR[t] : -dny[t]);
         const nz = node.iz + (kern.dnzR ? kern.dnzR[t] : -dnz[t]);
         if (!clipWall || (nx >= 0 && nx <= maxI && ny >= 0 && ny <= maxI && nz >= 0 && nz <= maxI)) {
-          const key = `${nx},${ny},${nz}`;
+          const key = wpVoxelKey(nx, ny, nz);
           let dst = nextMap.get(key);
           if (!dst) {
             dst = { ix: nx, iy: ny, iz: nz, amp: new Float64Array(M * 4) };
@@ -721,7 +737,7 @@ function wpComputeCoherentOverlap(packets, cellH) {
       const pkH = packets[k].kern ? packets[k].kern.h : cellH;
       const otherKey = Math.abs(pkH - baseH) < 1e-9
         ? key
-        : `${Math.round(px / pkH)},${Math.round(py / pkH)},${Math.round(pz / pkH)}`;
+        : wpVoxelKey(Math.round(px / pkH), Math.round(py / pkH), Math.round(pz / pkH));
       const other = packets[k].map.get(otherKey);
       if (!other) { ok = false; break; }
       matchedKeys[k] = otherKey;
@@ -947,7 +963,9 @@ function wpFindColoredQQbarPairs(tracks) {
 // G_* multi-site coherent poset superposition runner (zero Dirac PDE, zero Voronoi, zero continuum SR).
 function runWavepacketSimulation() {
   const halfL = ARENA_L * 0.5;
-  const cellH = 0.18 * (ARENA_L / 10.0);
+  // Adaptive voxel spacing: 0.22 for multi-channel superposition (8-10 concurrent tracks),
+  // 0.18 for single selected branch (crisp high-resolution view)
+  const cellH = (state.selectedBranch ? 0.18 : 0.22) * (ARENA_L / 10.0);
   const higgsBroken = state.wpHiggsBroken !== false;
   const colorFluxOn = Boolean(state.wpColorFlux);
   const irEngine = typeof getContinuumRelativisticEngine === "function" ? getContinuumRelativisticEngine() : null;
@@ -1067,7 +1085,7 @@ function runWavepacketSimulation() {
   if (!solved.isFreePropagation && solved.factorizations.length > 0) {
     const chosenFacts = state.selectedBranch && solved.factorizations[state.selectedBranch.factIdx]
       ? [solved.factorizations[state.selectedBranch.factIdx]]
-      : solved.factorizations.slice(0, Math.min(useIR ? 16 : 6, solved.factorizations.length));
+      : solved.factorizations.slice(0, Math.min(useIR ? 12 : 4, solved.factorizations.length));
 
     const rawWeights = [];
     for (const fact of chosenFacts) {
@@ -1096,6 +1114,8 @@ function runWavepacketSimulation() {
 
     for (const item of rawWeights) {
       const chanWeight = item.w / wSum;
+      // Skip negligibly weighted channels in uncollapsed superposition (e.g. y_e^2 ~ 1e-10 vs alpha_em)
+      if (!state.selectedBranch && chanWeight < 1e-5) continue;
       const tracks = item.ray.map((outSt, idx) => {
         const irBeta = item.irKin ? item.irKin.itemBetas[idx] : null;
         const irDir = item.irKin ? (item.irKin.itemDirs[idx] || G1_VEC[outSt.c1]) : null;
@@ -1149,7 +1169,7 @@ function runWavepacketSimulation() {
   const activeOut = [];
   let cumulativeTransferredProb = 0;
   let primaryStarted = false;
-  const pruneRel = 1.5e-5;
+  const pruneRel = state.selectedBranch ? 2.5e-5 : 8.0e-5;
 
   const mapNorm = (m) => {
     if (!m) return 0;
