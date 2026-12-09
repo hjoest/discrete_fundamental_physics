@@ -26,21 +26,49 @@ SOFTWARE.
 import {
   G1_CAYLEY_KERNEL,
   G1_VEC,
+  G2_IS_COLOR_TRIPLET,
   GSTAR_DERIVED_SCALES,
   M_Z_ANCHOR_GEV,
   STEP_DT,
+  intertwiner2I,
   normVec3,
   registerContinuumRelativisticEngine,
   state
 } from "./discrete_fundamental_physics.js";
 
 // ============================================================================
-// CONTINUUM RELATIVISTIC KINEMATICS PLUGIN (strictly separated from pure 2I)
+// PAPER V IR SEMICLASSICAL / CONTINUUM RELATIVISTIC PLUGIN
+// (Strictly separated from pure 2I Cayley-graph core engine)
 // ============================================================================
-// Loaded after discrete_fundamental_physics.js. Provides optional continuum
-// special-relativistic 4-momentum (E, p), sqrt(s) on-shell & Breit-Wigner
-// threshold checks, Lorentz boosts Lambda(beta), and beta-rescaled / rest-clock
-// Zitterbewegung cloud propagation when state.simMode === "continuum".
+// Loaded after discrete_fundamental_physics.js. Implements the long-wavelength
+// (|k|a << 1) IR semiclassical limit justified by Paper V:
+//   - Prop. 3.4: 2I 12_a-shell dispersion is rotationally isotropic through O(|k|^4)
+//                (5,141x lower anisotropy than a cubic lattice).
+//   - Prop. 2.20: Chiral Higgs-Yukawa coin opens mass gap m_f = y_f v / sqrt(2)
+//                 with continuous group velocity beta = |p|/E and discrete Zitterbewegung.
+//   - Thm. 3.1:  Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)
+//                matches tree-level spin/color averages to SU(2) x SU(3) Haar integrals.
+//   - Cor. 2.21: Direct 3D U^t phase-space factors (beta^3 scalar, beta(3-beta^2)/2 vector)
+//                and 1/t suppression of sub-threshold channels (sqrt(s) < sum m_out).
+//
+// Disclosed IR continuum approximations still used in this layer:
+//   1. Exact continuous Lorentz boosts Lambda(beta_CM) for arbitrary lab frames
+//      (discrete 2I lattice breaks continuous boost symmetry at UV scales |k|a ~ 1).
+//   2. Hard 2*Gamma_X Breit-Wigner window and 1-vertex on-shell kinematics.
+
+const PAPER_V_IR_METADATA = Object.freeze({
+  modeLabel: "IR Semiclassical (Paper V)",
+  derivedFromDiscrete: [
+    "Prop. 3.4: 2I 12_a spherical 5-design dispersion isotropy to O(|k|^6)",
+    "Prop. 2.20: Radial chiral Higgs-Yukawa mass gap and discrete Zitterbewegung",
+    "Thm. 3.1: Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)",
+    "Cor. 2.21: 3D discrete-lattice U^t phase space (beta^3, beta(3-beta^2)/2) & 1/t threshold cutoff"
+  ],
+  continuumApproximations: [
+    "Continuous Lorentz boosts Lambda(beta_CM) for arbitrary lab frame velocities",
+    "Sharp 2*Gamma_X Breit-Wigner pole window instead of multi-step Fock-space lineshape"
+  ]
+});
 
 // Paper V physical Breit-Wigner total widths Gamma_X (GeV) for unstable resonances:
 const RESONANCE_WIDTH_GEV = {
@@ -291,8 +319,137 @@ function computeContinuumIncomingLaunchParams(k, kRest, st, solved, baseRefSteps
   return { beta, isSlowIn, seedInKernel, effScale, seedScale, launchSpan };
 }
 
-// Continuum primary outgoing 4-momentum kinematics (CM energies + lab Lorentz boost when |beta_CM| > 0).
-function computeContinuumPrimaryOutKinematics(ray, solved, sqrtSGeV) {
+// Paper V unitary t-design + 3D discrete-lattice phase-space channel weight
+// (Theorem 2.3 intertwiner, Theorem 3.1 t-design equivalence, Corollary 2.21 & Section 5).
+// Returns a strictly positive relative rate weight for any kinematically on-shell ray.
+function computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas) {
+  if (!ray || ray.length === 0) return { weight: 1.0, regime: "identity" };
+  const alphaEm = 1.0 / (GSTAR_DERIVED_SCALES.alpha_em_inv_MZ || 127.95);
+  const alphaS = GSTAR_DERIVED_SCALES.alpha_s_MZ || 0.118;
+  const sin2W = GSTAR_DERIVED_SCALES.sin2_tw_MZ || 0.2312;
+  const vEw = GSTAR_DERIVED_SCALES.v_ew || 245.31;
+
+  // 1. 2I Frobenius spin intertwiner multiplicity N_{2I}(in -> out) (Paper V Thm. 2.3)
+  let spinMult = 1.0;
+  if (Array.isArray(incomingStates) && incomingStates.length > 0) {
+    const inS = incomingStates.map(s => s.species?.spin2 ?? 0);
+    const outS = ray.map(r => r.species?.spin2 ?? 0);
+    if (inS.every(v => v === 0 || v === 1 || v === 2 || v === 4) &&
+        outS.every(v => v === 0 || v === 1 || v === 2 || v === 4)) {
+      const n2I = intertwiner2I(inS, outS);
+      if (n2I > 0) spinMult = n2I;
+    }
+  }
+
+  // Compute rest-frame beta for 2-body final state from sqrtSGeV and rest masses
+  const twoBodyBeta = () => {
+    if (ray.length !== 2 || sqrtSGeV <= 1e-9) return 1.0;
+    const m0 = ray[0].species?.restMassGeV || 0;
+    const m1 = ray[1].species?.restMassGeV || 0;
+    const s = sqrtSGeV * sqrtSGeV;
+    const lam = Math.max(0, (s - (m0 + m1) * (m0 + m1)) * (s - (m0 - m1) * (m0 - m1)));
+    const pStar = Math.sqrt(lam) / (2.0 * sqrtSGeV);
+    const eAvg = 0.5 * sqrtSGeV;
+    return Math.min(1.0, Math.max(1e-4, pStar / Math.max(1e-9, eAvg)));
+  };
+
+  // Helper: recover weak isospin T_3L of a fermion flavor (even for right-handed particle dictionary tags)
+  const fermionT3L = (sp) => {
+    if (!sp) return 0;
+    if (Math.abs(sp.t3L || 0) > 0.1) return Math.abs(sp.t3L);
+    const qAbs = Math.abs(sp.qEm3 || 0);
+    if (qAbs === 0 && Math.abs(sp.lepton || 0) > 0) return 0.5;   // neutrino
+    if (qAbs === 3 && Math.abs(sp.lepton || 0) > 0) return -0.5;  // charged lepton
+    if (qAbs === 2 && G2_IS_COLOR_TRIPLET[sp.c2]) return 0.5;     // up-type quark
+    if (qAbs === 1 && G2_IS_COLOR_TRIPLET[sp.c2]) return -0.5;    // down-type quark
+    return 0;
+  };
+
+  const parentSp = (Array.isArray(incomingStates) && incomingStates.length === 1)
+    ? incomingStates[0].species
+    : null;
+
+  // 2. Single-particle 2-body decays: Paper V Corollary 2.21 & Section 5 exact tree rates
+  if (parentSp && ray.length === 2) {
+    const pId = parentSp.id || "";
+    const r0 = ray[0].species, r1 = ray[1].species;
+    const bothFerm = (r0?.spin2 === 1) && (r1?.spin2 === 1);
+    const beta = twoBodyBeta();
+
+    // 2a. Scalar / Pseudoscalar decays (h^0, H^0, A^0, H^+/-) -> f fbar, gamma gamma, g g
+    if (parentSp.spin2 === 0 && (pId === "higgs_00" || pId.startsWith("heavy_higgs_"))) {
+      if (bothFerm) {
+        const mf = Math.max(r0.restMassGeV || 0, r1.restMassGeV || 0);
+        const ySq = Math.pow(mf / vEw, 2);
+        const ps = (pId === "heavy_higgs_A0") ? beta : (beta * beta * beta);
+        return { weight: Math.max(1e-12, ySq * ps), regime: "scalar_yukawa_3D" };
+      }
+      if (r0?.id === "photon" && r1?.id === "photon") {
+        const loopSq = Math.pow(alphaEm / (4.0 * Math.PI), 2);
+        return { weight: Math.max(1e-12, loopSq), regime: "scalar_loop_em" };
+      }
+      if ((r0?.id || "").startsWith("gluon") && (r1?.id || "").startsWith("gluon")) {
+        const loopSq = Math.pow(alphaS / (3.0 * Math.PI), 2);
+        return { weight: Math.max(1e-12, loopSq), regime: "scalar_loop_qcd" };
+      }
+    }
+
+    // 2b. Z^0 -> f fbar chiral vector-axial rate (Paper V Cor. 2.21, Table 4)
+    if (pId === "z_boson" && bothFerm) {
+      const t3 = fermionT3L(r0);
+      const qEm = Math.abs(r0.qEm3 || 0) / 3.0 * (t3 >= 0 ? 1 : -1);
+      const gV = t3 - 2.0 * qEm * sin2W;
+      const gA = t3;
+      const rate = beta * (gV * gV * 0.5 * (3.0 - beta * beta) + gA * gA * beta * beta);
+      return { weight: Math.max(1e-12, rate), regime: "z_chiral_3D" };
+    }
+
+    // 2c. W^+/- -> f fbar' V-A rate (Paper V Section 5)
+    if ((pId === "w_plus" || pId === "w_minus") && bothFerm) {
+      const rate = 0.5 * beta * (3.0 - beta * beta);
+      return { weight: Math.max(1e-12, rate), regime: "w_va_3D" };
+    }
+  }
+
+  // 3. General 2 -> N or multi-body channels: t-design gauge coupling x 3D phase space
+  const hasGraviton = ray.some(r => r.species?.id === "graviton");
+  const hasQCD = ray.some(r => G2_IS_COLOR_TRIPLET[r.species?.c2] || (r.species?.id || "").startsWith("gluon"));
+  const hasWeak = ray.some(r => {
+    const id = r.species?.id || "";
+    return id === "z_boson" || id === "w_plus" || id === "w_minus" || id === "higgs_00" || id.startsWith("heavy_higgs_");
+  });
+
+  let coupling = alphaEm;
+  if (hasGraviton) {
+    // Gravitational coupling (E / M_Pl)^2, floored so explicitly selected graviton channels stay renderable
+    const mPl = 1.2209e19;
+    coupling = Math.max(1e-9, Math.pow(Math.max(1.0, sqrtSGeV) / mPl, 2));
+  } else if (hasQCD) {
+    coupling = alphaS;
+  } else if (hasWeak) {
+    coupling = alphaEm / Math.max(0.1, sin2W);
+  }
+
+  // Higher-multiplicity radiation penalty (alpha / pi)^(N - 2)
+  const multPenalty = ray.length > 2 ? Math.pow(Math.max(alphaEm, hasQCD ? alphaS : alphaEm) / Math.PI, ray.length - 2) : 1.0;
+
+  let phaseSpace = 1.0;
+  if (ray.length === 2) {
+    phaseSpace = twoBodyBeta();
+  } else if (Array.isArray(itemBetas) && itemBetas.length === ray.length) {
+    for (let i = 0; i < itemBetas.length; i++) {
+      phaseSpace *= Math.max(0.05, itemBetas[i]);
+    }
+  }
+  return {
+    weight: Math.max(1e-12, spinMult * coupling * multPenalty * phaseSpace),
+    regime: hasGraviton ? "gravity_tdesign" : (hasQCD ? "qcd_tdesign" : "ew_tdesign")
+  };
+}
+
+// Continuum primary outgoing 4-momentum kinematics (CM energies + lab Lorentz boost when |beta_CM| > 0)
+// weighted by Paper V unitary t-design + 3D phase-space branching factors.
+function computeContinuumPrimaryOutKinematics(ray, solved, sqrtSGeV, incomingStates = null) {
   const kinCheck = checkContinuumChannelKinematics(ray, sqrtSGeV, solved.isFreePropagation);
   const threshGeV = kinCheck.threshGeV;
   if (!kinCheck.isOnShell) {
@@ -302,7 +459,8 @@ function computeContinuumPrimaryOutKinematics(ray, solved, sqrtSGeV) {
       itemDirs: ray.map(() => null),
       kinWeight: 0.0,
       threshGeV,
-      blockReason: kinCheck.reason
+      blockReason: kinCheck.reason,
+      paperVWeightRegime: "sub_threshold"
     };
   }
   const labCM = (solved.labFourMomentum && solved.labFourMomentum.betaCMMag > 1e-4)
@@ -313,10 +471,29 @@ function computeContinuumPrimaryOutKinematics(ray, solved, sqrtSGeV) {
     const boosted = restMoms.map(rm => boostFourMomentum(rm.E, rm.p, labCM));
     const itemBetas = boosted.map(b => b.beta);
     const itemDirs = boosted.map(b => b.dir);
-    return { outBeta: Math.max(...itemBetas, 0.0), itemBetas, itemDirs, kinWeight: 1.0, threshGeV, blockReason: null };
+    const pv = computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas);
+    return {
+      outBeta: Math.max(...itemBetas, 0.0),
+      itemBetas,
+      itemDirs,
+      kinWeight: pv.weight,
+      threshGeV,
+      blockReason: null,
+      paperVWeightRegime: pv.regime
+    };
   }
   if (threshGeV <= 0) {
-    return { outBeta: 1.0, itemBetas: ray.map(() => 1.0), itemDirs: ray.map(() => null), kinWeight: 1.0, threshGeV: 0, blockReason: null };
+    const itemBetas = ray.map(() => 1.0);
+    const pv = computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas);
+    return {
+      outBeta: 1.0,
+      itemBetas,
+      itemDirs: ray.map(() => null),
+      kinWeight: pv.weight,
+      threshGeV: 0,
+      blockReason: null,
+      paperVWeightRegime: pv.regime
+    };
   }
   const mElecFloor = GSTAR_DERIVED_SCALES.leptonGenMassGeV[0];
   const rad = Math.max(0.0, 1.0 - (threshGeV * threshGeV) / (sqrtSGeV * sqrtSGeV));
@@ -339,7 +516,16 @@ function computeContinuumPrimaryOutKinematics(ray, solved, sqrtSGeV) {
     const gamma = Math.max(1.0, eOut / m0);
     return Math.sqrt(Math.max(0.0, 1.0 - 1.0 / (gamma * gamma)));
   });
-  return { outBeta: Math.sqrt(rad), itemBetas, itemDirs: ray.map(() => null), kinWeight: 1.0, threshGeV, blockReason: null };
+  const pv = computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas);
+  return {
+    outBeta: Math.sqrt(rad),
+    itemBetas,
+    itemDirs: ray.map(() => null),
+    kinWeight: pv.weight,
+    threshGeV,
+    blockReason: null,
+    paperVWeightRegime: pv.regime
+  };
 }
 
 // Continuum secondary decay kinematics: rest-frame 4-momenta + Lorentz boost by parent lab velocity.
@@ -385,6 +571,7 @@ function computeContinuumSecondaryDecayKinematics(decayRay, oc, isUnstableResona
 
 if (typeof registerContinuumRelativisticEngine === "function") {
   registerContinuumRelativisticEngine({
+    PAPER_V_IR_METADATA,
     RESONANCE_WIDTH_GEV,
     sliderToEnergyGeV,
     computeBeamKinematics,
@@ -392,6 +579,7 @@ if (typeof registerContinuumRelativisticEngine === "function") {
     computeLabFourMomentum,
     solveBalancedRestMomenta,
     boostFourMomentum,
+    computePaperVChannelWeight,
     computeCloudStepParams: computeContinuumCloudStepParams,
     computeIncomingLaunchParams: computeContinuumIncomingLaunchParams,
     computePrimaryOutKinematics: computeContinuumPrimaryOutKinematics,
@@ -400,6 +588,7 @@ if (typeof registerContinuumRelativisticEngine === "function") {
 }
 
 export {
+  PAPER_V_IR_METADATA,
   RESONANCE_WIDTH_GEV,
   sliderToEnergyGeV,
   computeBeamKinematics,
@@ -407,6 +596,7 @@ export {
   computeLabFourMomentum,
   solveBalancedRestMomenta,
   boostFourMomentum,
+  computePaperVChannelWeight,
   computeContinuumCloudStepParams,
   computeContinuumIncomingLaunchParams,
   computeContinuumPrimaryOutKinematics,

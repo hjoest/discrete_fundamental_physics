@@ -717,6 +717,10 @@ const GSTAR_DERIVED_SCALES = (function deriveScalesFromMZAndGStarOrders() {
     M_H0,
     M_DM: M_A0,
     M_DM_pm,
+    v_ew,
+    sin2_tw_MZ,
+    alpha_em_inv_MZ,
+    alpha_s_MZ: 1.0 / a3_inv_MZ,
     Lambda_QCD,
     m_proton,
     m_neutron,
@@ -1658,9 +1662,14 @@ const state = {
   ],
   // null = show all Cayley solutions; { factIdx, rayIdx } = highlight single Cayley solution
   selectedBranch: null,
-  // Simulation kinematics mode: "cayley" (default: pure 2I Cayley-graph), "continuum" (conserved 4-p), or "wavepacket" (l^2(P) coherent Cartan-diamond walk)
+  // Simulation kinematics mode: "cayley" (default: pure 2I Cayley-graph), "continuum" (Paper V IR semiclassical limit), or "wavepacket" (l^2(P) coherent Cartan-diamond walk)
   simMode: "cayley",
   wpSigma: 1.6,
+  // Paper V Mode 3 (coherent Cartan-diamond walk) switches:
+  //   wpHiggsBroken: true = broken chiral Higgs-Yukawa phase (v != 0, mass gap theta_f > 0); false = symmetric phase (v = 0, Theorem 2.18)
+  //   wpColorFlux:   true = Theorem 2.15 Gauss-law electric-flux string phase U_E for colored q-qbar pairs
+  wpHiggsBroken: true,
+  wpColorFlux: false,
   // Optional scripted two-vertex t-channel virtual-photon exchange plugin (off by default)
   enableTChannelExchange: false,
   showDiamonds: false,
@@ -2048,7 +2057,7 @@ function evolveCausalPosetArena(incomingStates, solved, selectedBranch) {
   if (!solved.isFreePropagation && solved.factorizations.length > 0) {
     const computeOutBetaAndWeight = (ray) => {
       if (useContinuum) {
-        return CONTINUUM_RELATIVISTIC.computePrimaryOutKinematics(ray, solved, sqrtSGeV);
+        return CONTINUUM_RELATIVISTIC.computePrimaryOutKinematics(ray, solved, sqrtSGeV, incomingStates);
       }
       const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
       const itemBetas = ray.map(r => getPureCayleyBeta(r.c1));

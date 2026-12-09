@@ -77,14 +77,19 @@ import {
   runCayleySimulation
 } from "./discrete_fundamental_physics.js";
 import {
+  PAPER_V_IR_METADATA,
   computeBeamKinematics,
+  computePaperVChannelWeight,
   solveBalancedRestMomenta,
   boostFourMomentum
 } from "./continuum_relativistic.js";
 import {
+  computeYukawaCoinAngle,
+  compute2I12aDispersionIsotropy,
   build2ICoherentKernel,
   wpInitCoherent2IPacket,
   wpStepUnitary2ICartans,
+  wpApplyColorFluxStringPhase,
   wpExtractCoherentCloud
 } from "./wavepacket_propagation.js";
 import "./t_channel_exchange.js";
@@ -1002,6 +1007,120 @@ test("Coherent Cartan-diamond walk mode uses exact unitary 2I walk U = S(I x C) 
   } finally {
     state.simMode = prevMode;
   }
+});
+
+test("Paper V Mode 2 IR semiclassical weights match 3D scalar Yukawa and Z0 chiral branching ratios", () => {
+  assert.ok(PAPER_V_IR_METADATA.derivedFromDiscrete.length >= 4);
+  assert.ok(PAPER_V_IR_METADATA.continuumApproximations.length >= 2);
+
+  // 1. h^0 -> b bbar, tau+ tau-, c cbar, gamma gamma (Paper V Cor. 2.21, Table 2)
+  const h0 = PARTICLE_DICTIONARY.higgs_00;
+  const hIn = [{ species: h0, c1: h0.c1, tuple: h0.baseTuple }];
+  const wB = 3.0 * computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.quark_bR, c1: 10 }, { species: PARTICLE_DICTIONARY.antiquark_bR, c1: 10 }],
+    h0.restMassGeV, hIn
+  ).weight;
+  const wTau = computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.tau, c1: 10 }, { species: PARTICLE_DICTIONARY.tau_plus, c1: 10 }],
+    h0.restMassGeV, hIn
+  ).weight;
+  const wC = 3.0 * computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.quark_cR, c1: 10 }, { species: PARTICLE_DICTIONARY.antiquark_cR, c1: 10 }],
+    h0.restMassGeV, hIn
+  ).weight;
+  const wGam = computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.photon, c1: 1 }, { species: PARTICLE_DICTIONARY.photon, c1: 1 }],
+    h0.restMassGeV, hIn
+  ).weight;
+  const sumF = wB + wTau + wC;
+  const brB = (100 * wB) / sumF;
+  const brTau = (100 * wTau) / sumF;
+  const brC = (100 * wC) / sumF;
+  assert.ok(brB > 84 && brB < 89, `Expected h0->bb BR in 84-89%, got ${brB.toFixed(2)}%`);
+  assert.ok(brTau > 8.5 && brTau < 11.5, `Expected h0->tautau BR in 8.5-11.5%, got ${brTau.toFixed(2)}%`);
+  assert.ok(brC > 3.0 && brC < 4.5, `Expected h0->cc BR in 3.0-4.5%, got ${brC.toFixed(2)}%`);
+  assert.ok(wGam < 0.01 * wB, "Loop-induced h0->gamma gamma must be strongly suppressed relative to b bbar");
+
+  // 2. Z^0 -> nu nubar vs e+ e- vs d dbar (Paper V Cor. 2.21, Table 4)
+  const z0 = PARTICLE_DICTIONARY.z_boson;
+  const zIn = [{ species: z0, c1: z0.c1, tuple: z0.baseTuple }];
+  const wNu = computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.nu_e, c1: 10 }, { species: PARTICLE_DICTIONARY.anti_nu_e, c1: 10 }],
+    z0.restMassGeV, zIn
+  ).weight;
+  const wEl = computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.electron, c1: 10 }, { species: PARTICLE_DICTIONARY.positron, c1: 10 }],
+    z0.restMassGeV, zIn
+  ).weight;
+  const wD = 3.0 * computePaperVChannelWeight(
+    [{ species: PARTICLE_DICTIONARY.quark_dR, c1: 10 }, { species: PARTICLE_DICTIONARY.antiquark_dR, c1: 10 }],
+    z0.restMassGeV, zIn
+  ).weight;
+  const nuOverE = wNu / wEl;
+  assert.ok(wD > wNu && wNu > wEl, `Expected Z0 rates d dbar (${wD}) > nu nubar (${wNu}) > e+e- (${wEl})`);
+  assert.ok(nuOverE > 1.85 && nuOverE < 2.15, `Expected Z0 nu/e ratio ~1.99, got ${nuOverE.toFixed(3)}`);
+});
+
+test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 mass gap, and unitary Thm. 2.15 flux string", () => {
+  // Strict plugin isolation: wavepacket_propagation.js must never import continuum_relativistic.js
+  const wpSrc = fs.readFileSync(path.join(VIS_DIR, "wavepacket_propagation.js"), "utf8");
+  assert.ok(!/from\s+["'][^"']*continuum_relativistic/.test(wpSrc), "wavepacket_propagation.js must not import continuum_relativistic.js");
+
+  // 1. Paper V Prop. 3.4: 2I 12_a spherical 5-design dispersion isotropy
+  const iso = compute2I12aDispersionIsotropy(0.20);
+  assert.equal(iso.shellSize, 12, "2I 12_a conjugacy class must contain 12 icosahedral vectors");
+  assert.ok(iso.improvementRatio > 3000, `Expected >3000x isotropy gain on 2I 12_a at |k|=0.20, got ${iso.improvementRatio.toFixed(1)}x`);
+
+  // 2. Paper V Thm. 2.18 & Prop. 2.20: symmetric phase (v=0) vs broken phase (v!=0) on top quark
+  const top = PARTICLE_DICTIONARY.quark_tR;
+  const c1T = top.orbitG1[0];
+  const thetaSym = computeYukawaCoinAngle(top, false);
+  const thetaBrk = computeYukawaCoinAngle(top, true);
+  assert.equal(thetaSym, 0.0, "Symmetric Higgs phase (v=0) must have zero Yukawa angle");
+  assert.ok(Math.abs(thetaBrk - Math.PI / 4) < 1e-6, `Top quark y_t = 1 must yield theta_t = pi/4, got ${thetaBrk}`);
+
+  const rawNorm = (m) => {
+    let s = 0;
+    for (const nd of m.values()) for (let i = 0; i < nd.amp.length; i++) s += nd.amp[i] * nd.amp[i];
+    return s;
+  };
+  const kSym = build2ICoherentKernel(c1T, 0.18, { species: top, higgsBroken: false });
+  const kBrk = build2ICoherentKernel(c1T, 0.18, { species: top, higgsBroken: true });
+  let mSym = wpInitCoherent2IPacket(kSym, [5, 5, 5], 0.4, 1.0, "L");
+  let mBrk = wpInitCoherent2IPacket(kBrk, [5, 5, 5], 0.4, 1.0, "L");
+  const c0Sym = wpExtractCoherentCloud(kSym, mSym, 5000).stats.centroid;
+  const c0Brk = wpExtractCoherentCloud(kBrk, mBrk, 5000).stats.centroid;
+  for (let s = 0; s < 8; s++) {
+    mSym = wpStepUnitary2ICartans(kSym, mSym, false, 0.0, 10.0);
+    mBrk = wpStepUnitary2ICartans(kBrk, mBrk, false, 0.0, 10.0);
+  }
+  assert.ok(Math.abs(rawNorm(mSym) - 1.0) < 1e-12, "Symmetric-phase walk must preserve norm to <1e-12");
+  assert.ok(Math.abs(rawNorm(mBrk) - 1.0) < 1e-12, "Broken-phase chiral Yukawa walk must preserve norm to <1e-12");
+  const stSym = wpExtractCoherentCloud(kSym, mSym, 5000).stats;
+  const stBrk = wpExtractCoherentCloud(kBrk, mBrk, 5000).stats;
+  const dSym = Math.hypot(stSym.centroid[0] - c0Sym[0], stSym.centroid[1] - c0Sym[1], stSym.centroid[2] - c0Sym[2]);
+  const dBrk = Math.hypot(stBrk.centroid[0] - c0Brk[0], stBrk.centroid[1] - c0Brk[1], stBrk.centroid[2] - c0Brk[2]);
+  assert.ok(Math.abs(stSym.chiralAsym - 1.0) < 1e-12, "v=0 must preserve 100% left chirality (Thm. 2.18)");
+  assert.ok(stBrk.chiralAsym < 0.85, `v!=0 must induce chiral L<->R Zitterbewegung, got chiralAsym=${stBrk.chiralAsym}`);
+  assert.ok(dBrk < 0.5 * dSym, `Broken Higgs mass gap must slow top quark (dBrk=${dBrk.toFixed(3)} vs dSym=${dSym.toFixed(3)})`);
+
+  // 3. Paper V Thm. 2.15: Strictly unitary Gauss-law electric-flux string phase confines colored quark
+  const q = PARTICLE_DICTIONARY.quark_uR;
+  const kQ = build2ICoherentKernel(q.orbitG1[0], 0.18, { species: q, higgsBroken: true, colorConfined: true });
+  let mFree = wpInitCoherent2IPacket(kQ, [5, 5, 5], 0.45, 1.0, "L");
+  let mFlux = wpInitCoherent2IPacket(kQ, [5, 5, 5], 0.45, 1.0, "L");
+  let maxFree = 0, maxFlux = 0;
+  for (let s = 0; s < 14; s++) {
+    mFree = wpStepUnitary2ICartans(kQ, mFree, false, 0.0, 10.0);
+    mFlux = wpStepUnitary2ICartans(kQ, mFlux, false, 0.0, 10.0);
+    wpApplyColorFluxStringPhase(mFlux, [5, 5, 5], kQ.h, 0.72);
+    const cf = wpExtractCoherentCloud(kQ, mFree, 5000).stats.centroid;
+    const cx = wpExtractCoherentCloud(kQ, mFlux, 5000).stats.centroid;
+    maxFree = Math.max(maxFree, Math.hypot(cf[0] - 5, cf[1] - 5, cf[2] - 5));
+    maxFlux = Math.max(maxFlux, Math.hypot(cx[0] - 5, cx[1] - 5, cx[2] - 5));
+  }
+  assert.ok(Math.abs(rawNorm(mFlux) - 1.0) < 1e-12, "Thm. 2.15 flux-string phase U_E must preserve norm to <1e-12");
+  assert.ok(maxFlux < 0.6 * maxFree, `Flux string must confine colored quark excursion (maxFlux=${maxFlux.toFixed(3)} vs maxFree=${maxFree.toFixed(3)})`);
 });
 
 test("Optional scripted two-vertex t-channel exchange plugin is OFF by default and obeys Axiom 1.3 when switched ON", () => {

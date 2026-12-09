@@ -270,12 +270,12 @@
             <span>Pure Cayley-graph (<span class="math-tex" data-tex="2I">2I</span>)</span>
             <span class="smear-sub">5 shell speeds</span>
           </label>
-          <label class="smear-opt" title="Exact G★ algebraic vertices combined with conserved continuum relativistic 4-momentum (E, p) and Lorentz boosts">
+          <label class="smear-opt" title="Paper V IR semiclassical limit (|k|a ≪ 1): 2I 5-design isotropy (Prop. 3.4), chiral Yukawa mass gap (Prop. 2.20), unitary t-design & 3D phase-space channel weights (Thm. 3.1, Cor. 2.21), and Breit–Wigner resonance widths; arbitrary lab Lorentz boosts Λ(β_CM) remain an IR continuum approximation">
             <input type="radio" name="sim-mode" id="rad-mode-continuum" value="continuum" />
-            <span>Continuum relativistic</span>
-            <span class="smear-sub">conserved 4-p</span>
+            <span>IR semiclassical (Paper V)</span>
+            <span class="smear-sub">t-design 4-p</span>
           </label>
-          <label class="smear-opt" title="Multi-site coherent superposition on the 2I Cartan-diamond poset: exact unitary quantum walk U = S(I ⊗ C) built strictly from G1_CAYLEY_KERNEL[c1] (zero Dirac PDE, zero Voronoi, zero QFT); reduces to Cayley-graph (2I) mode as σ₀ → 0">
+          <label class="smear-opt" title="Multi-site 2-chirality coherent superposition on the 2I Cartan-diamond poset: unitary QCA U = U_E · S_chiral · U_Yuk(θ_f) · C_Grover (Paper V Prop. 2.8, Thm. 2.15, Thm. 2.18, Prop. 2.20) with continuous unitary overlap scattering (zero Dirac PDE, zero Voronoi, zero QFT); reduces to Cayley-graph (2I) mode as σ₀ → 0">
             <input type="radio" name="sim-mode" id="rad-mode-wavepacket" value="wavepacket" />
             <span>Coherent Cartan-diamond walk</span>
             <span class="smear-sub">unitary <span class="math-tex" data-tex="\ell^2(P)">ℓ²(P)</span></span>
@@ -287,6 +287,18 @@
             <span style="font-family:var(--font-mono);font-size:0.63rem;color:var(--text-2)" id="wp-poset-meta">2I Cartan-diamond walk</span>
           </div>
           <input type="range" class="slot-energy-slider" id="wp-sigma-slider" min="0.0" max="3.0" step="0.1" value="1.2" aria-label="Initial coherent superposition width sigma_0" />
+          <div class="smear-opts" style="margin-top:6px">
+            <label class="smear-opt" title="Paper V Thm. 2.18 & Prop. 2.20: Broken Higgs phase (v ≠ 0) applies unitary chiral Yukawa coin U_Yuk(θ_f) with sin(θ_f) = m_f / v_ew; uncheck for symmetric phase (v = 0, θ_f = 0, massless chiral propagation)">
+              <input type="checkbox" id="chk-wp-higgs-broken" checked />
+              <span>Higgs VEV (<span class="math-tex" data-tex="v \neq 0">v ≠ 0</span>)</span>
+              <span class="smear-sub" id="wp-higgs-sub-label">mass gap <span class="math-tex" data-tex="\theta_f">θ_f</span></span>
+            </label>
+            <label class="smear-opt" title="Paper V Thm. 2.15: Strictly unitary Gauss-law electric-flux string phase U_E = exp(-i α_E C₂(3) |x_q - x_q̄|) for colored quark-antiquark pairs (C₂ = 0 for color singlets)">
+              <input type="checkbox" id="chk-wp-color-flux" />
+              <span>Color flux string (<span class="math-tex" data-tex="U_E">U_E</span>)</span>
+              <span class="smear-sub">Thm. 2.15 <span class="math-tex" data-tex="q\bar{q}">qq̄</span></span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -1185,6 +1197,10 @@
         document.getElementById("rad-mode-wavepacket").checked = state.simMode === "wavepacket";
         const wpSigSlider = document.getElementById("wp-sigma-slider");
         if (wpSigSlider) wpSigSlider.value = String(state.wpSigma ?? 1.6);
+        const chkWpHiggs = document.getElementById("chk-wp-higgs-broken");
+        if (chkWpHiggs) chkWpHiggs.checked = state.wpHiggsBroken !== false;
+        const chkWpFlux = document.getElementById("chk-wp-color-flux");
+        if (chkWpFlux) chkWpFlux.checked = Boolean(state.wpColorFlux);
         document.getElementById("chk-render-glow").checked = state.renderGlow !== false;
         document.getElementById("chk-render-sqrt").checked = state.renderSqrtLift !== false;
         document.getElementById("chk-voxel-binning").checked = state.voxelBinning !== false;
@@ -1982,6 +1998,16 @@
         if (wpSigLbl && isWavepacket) {
           wpSigLbl.innerHTML = tex(`\\text{Superposition Width } \\sigma_0 = ${(state.wpSigma ?? 1.2).toFixed(1)}\\;\\ell`);
         }
+        const chkWpHiggsUi = document.getElementById("chk-wp-higgs-broken");
+        if (chkWpHiggsUi) chkWpHiggsUi.checked = state.wpHiggsBroken !== false;
+        const wpHiggsSub = document.getElementById("wp-higgs-sub-label");
+        if (wpHiggsSub) {
+          wpHiggsSub.innerHTML = state.wpHiggsBroken !== false
+            ? `mass gap ${tex("\\theta_f")}`
+            : `symmetric ${tex("v = 0")}`;
+        }
+        const chkWpFluxUi = document.getElementById("chk-wp-color-flux");
+        if (chkWpFluxUi) chkWpFluxUi.checked = Boolean(state.wpColorFlux);
         const pickBranchBtn = document.getElementById("btn-pick-branch");
         if (pickBranchBtn) pickBranchBtn.style.display = "";
         const diamBtn = document.getElementById("btn-toggle-diamonds");
@@ -2092,12 +2118,21 @@
         ? (() => {
             const wm = solved.wavepacketMeta;
             const metaEl = document.getElementById("wp-poset-meta");
-            if (metaEl) metaEl.textContent = `${wm.avgDiamonds.toFixed(0)} diamonds/state · h = ${wm.cellH.toFixed(2)}`;
+            const isoStr = wm.isotropyRatio2I ? `${Math.round(wm.isotropyRatio2I)}× iso` : "";
+            if (metaEl) metaEl.textContent = `${wm.avgDiamonds.toFixed(0)} diamonds · ${isoStr}`;
+            const phaseTex = wm.higgsBroken
+              ? `v \\neq 0\\;(\\theta_{\\max}=${(wm.maxThetaMass || 0).toFixed(2)})`
+              : `v = 0\\;(\\text{Thm. 2.18 chiral})`;
+            const fluxTex = wm.colorFluxOn ? `\\;\\cdot\\; U_E\\text{ string ON}` : "";
             return `<div style="color:#38bdf8;margin-top:3px;font-size:0.67rem">${tex(
-              `\\ell^2(P) \\otimes \\mathcal{H}_{\\mathrm{coin}}(2I) \\text{ Unitary } U = S(I \\otimes C): ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; \\sigma_0 = ${wm.sigma0.toFixed(2)}`
+              `\\ell^2(P) \\otimes \\mathbb{C}^2 \\otimes \\mathcal{H}_{2I}: ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; ${phaseTex}${fluxTex}`
             )}</div>`;
           })()
-        : "";
+        : (state.simMode === "continuum"
+          ? `<div style="color:#a5b4fc;margin-top:3px;font-size:0.67rem">${tex(
+              `\\text{Paper V IR Limit }(|\\vec{k}|a \\ll 1): 2I\\text{ 5-design isotropy, }t\\text{-design & 3D }\\beta_f\\text{ weights (lab boosts approx.)}`
+            )}</div>`
+          : "");
       eqBox.innerHTML = `
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
         ${state.simMode === "cayley"
@@ -2716,10 +2751,29 @@
     const wpSigInput = document.getElementById("wp-sigma-slider");
     if (wpSigInput) {
       wpSigInput.addEventListener("input", e => {
-        state.wpSigma = Math.max(0.8, Math.min(3.5, parseFloat(e.currentTarget.value) || 1.6));
+        const parsed = parseFloat(e.currentTarget.value);
+        state.wpSigma = Number.isFinite(parsed) ? Math.max(0.0, Math.min(3.5, parsed)) : 1.6;
         updateCayleySimulationAndUI();
         drawArena();
         syncStateToUrl();
+      });
+    }
+
+    const chkWpHiggsEl = document.getElementById("chk-wp-higgs-broken");
+    if (chkWpHiggsEl) {
+      chkWpHiggsEl.addEventListener("change", e => {
+        state.wpHiggsBroken = e.currentTarget.checked;
+        updateCayleySimulationAndUI();
+        drawArena();
+      });
+    }
+
+    const chkWpFluxEl = document.getElementById("chk-wp-color-flux");
+    if (chkWpFluxEl) {
+      chkWpFluxEl.addEventListener("change", e => {
+        state.wpColorFlux = e.currentTarget.checked;
+        updateCayleySimulationAndUI();
+        drawArena();
       });
     }
 
