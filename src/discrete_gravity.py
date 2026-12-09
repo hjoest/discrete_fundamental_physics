@@ -675,3 +675,581 @@ def peierls_free_energy_gap(
         "Delta_F": delta_f,
         "N0_exact": n0,
     }
+
+
+# ---------------------------------------------------------------------------
+# 6. Full 4D Self-Dual Einstein-Cartan, Discrete Schlafli, Nonlinear Regge
+#    Schwarzschild + Perihelion Precession, and Bounded-Curvature FLRW Bounce
+# ---------------------------------------------------------------------------
+
+def _mat2_exp_traceless(m: Sequence[Sequence[complex]]) -> Tuple[Tuple[complex, complex], Tuple[complex, complex]]:
+    """Exact closed-form exp(M) for any traceless 2x2 complex matrix M in sl(2, C)."""
+    # For Tr(M) = 0, Cayley-Hamilton gives M^2 = mu^2 I_2 with mu^2 = -det(M) = 1/2 Tr(M^2).
+    m00, m01 = m[0][0], m[0][1]
+    m10, m11 = m[1][0], m[1][1]
+    mu_sq = 0.5 * (m00 * m00 + 2.0 * m01 * m10 + m11 * m11)
+    # Complex square root
+    r = abs(mu_sq)
+    if r < 1e-30:
+        return ((1.0 + m00, m01), (m10, 1.0 + m11))
+    ang = math.atan2(mu_sq.imag, mu_sq.real)
+    mu = math.sqrt(r) * complex(math.cos(0.5 * ang), math.sin(0.5 * ang))
+    # Exact cosh(mu) and sinh(mu)/mu without catastrophic cancellation for small |mu|
+    x, y = mu.real, mu.imag
+    ch = complex(math.cosh(x) * math.cos(y), math.sinh(x) * math.sin(y))
+    sh = complex(math.sinh(x) * math.cos(y), math.cosh(x) * math.sin(y))
+    sh_over_mu = sh / mu
+    return (
+        (ch + sh_over_mu * m00, sh_over_mu * m01),
+        (sh_over_mu * m10, ch + sh_over_mu * m11),
+    )
+
+
+def _mat2_inv_sl2c(u: Sequence[Sequence[complex]]) -> Tuple[Tuple[complex, complex], Tuple[complex, complex]]:
+    """Exact inverse of U in SL(2, C) (det U = 1)."""
+    det = u[0][0] * u[1][1] - u[0][1] * u[1][0]
+    return ((u[1][1] / det, -u[0][1] / det), (-u[1][0] / det, u[0][0] / det))
+
+
+def verify_4d_selfdual_action_decomposition(
+    rng: random.Random,
+    eps: float = 1e-3,
+    include_torsion: bool = False,
+) -> Dict[str, float]:
+    """Verify exact 4D Lorentzian self-dual diamond sum:
+      (1/eps^4) sum_{a<b} [ -Tr(Sigma_{ab} (U^+_{ab} - (U^+_{ab})^-1)) ]
+        = (1/2) R_Ricci - i * I_Holst + O(eps^4).
+
+    Signature eta = diag(+1, -1, -1, -1).
+    """
+    # Build random 6x6 symmetric matrix on 2-plane pairs [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]
+    planes = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    r_mat = [[0.0] * 6 for _ in range(6)]
+    for i in range(6):
+        for j in range(i, 6):
+            val = rng.uniform(-1.0, 1.0)
+            r_mat[i][j] = val
+            r_mat[j][i] = val
+
+    # Unpack into full 4-index tensor R_{abcd}
+    r4 = [[[[0.0] * 4 for _ in range(4)] for _ in range(4)] for _ in range(4)]
+    for p_idx, (a, b) in enumerate(planes):
+        for q_idx, (c, d) in enumerate(planes):
+            v = r_mat[p_idx][q_idx]
+            for s1, (aa, bb) in ((1.0, (a, b)), (-1.0, (b, a))):
+                for s2, (cc, dd) in ((1.0, (c, d)), (-1.0, (d, c))):
+                    r4[aa][bb][cc][dd] = s1 * s2 * v
+
+    # Project out algebraic first Bianchi (Holst) component unless include_torsion=True
+    bianchi_sum = r4[0][1][2][3] + r4[0][2][3][1] + r4[0][3][1][2]
+    if not include_torsion:
+        corr = bianchi_sum / 3.0
+        for (a, b, c, d) in ((0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2)):
+            for s1, (aa, bb) in ((1.0, (a, b)), (-1.0, (b, a))):
+                for s2, (cc, dd) in ((1.0, (c, d)), (-1.0, (d, c))):
+                    r4[aa][bb][cc][dd] -= s1 * s2 * corr
+                    r4[cc][dd][aa][bb] -= s1 * s2 * corr
+
+    # Exact Lorentzian Ricci scalar eta^{ac} eta^{bd} R_{abcd}
+    eta = (1.0, -1.0, -1.0, -1.0)
+    ricci = 0.0
+    for a in range(4):
+        for b in range(4):
+            ricci += eta[a] * eta[b] * r4[a][b][a][b]
+
+    # Exact Holst dual invariant I_Holst = (1/4) eps^{abcd} R_{abcd} = 2*(R_0123 + R_0231 + R_0312)
+    i_holst = 2.0 * (r4[0][1][2][3] + r4[0][2][3][1] + r4[0][3][1][2])
+
+    # Infeld-van der Waerden frame matrices X_a and Xbar_a
+    s1 = ((0j, 1.0 + 0j), (1.0 + 0j, 0j))
+    s2 = ((0j, -1j), (1j, 0j))
+    s3 = ((1.0 + 0j, 0j), (0j, -1.0 + 0j))
+    eye = ((1.0 + 0j, 0j), (0j, 1.0 + 0j))
+    sigmas = (s1, s2, s3)
+    x_fr = [
+        tuple(tuple(eps * eye[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(eps * s1[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(eps * s2[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(eps * s3[r][c] for c in range(2)) for r in range(2)),
+    ]
+    xbar_fr = [
+        tuple(tuple(eps * eye[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(-eps * s1[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(-eps * s2[r][c] for c in range(2)) for r in range(2)),
+        tuple(tuple(-eps * s3[r][c] for c in range(2)) for r in range(2)),
+    ]
+
+    # Levi-Civita eps_{ijk} for spatial indices 1, 2, 3
+    eps3 = {
+        (1, 2, 3): 1.0, (2, 3, 1): 1.0, (3, 1, 2): 1.0,
+        (2, 1, 3): -1.0, (1, 3, 2): -1.0, (3, 2, 1): -1.0,
+    }
+
+    total_trace = 0j
+    for a, b in planes:
+        # Sigma_{ab} = 1/4 (X_a Xbar_b - X_b Xbar_a)
+        xa_xb = mat2_mul(x_fr[a], xbar_fr[b])
+        xb_xa = mat2_mul(x_fr[b], xbar_fr[a])
+        sigma_ab = tuple(
+            tuple(0.25 * (xa_xb[r][c] - xb_xa[r][c]) for c in range(2))
+            for r in range(2)
+        )
+        # Self-dual Lorentz curvature components on plane (a,b):
+        # eta_k = R_{ab}^{0k} = -R_{ab0k}, theta_l = 1/2 eps^{ljk} R_{ab}^{jk} = 1/2 eps^{ljk} R_{abjk}
+        gen = [[0j, 0j], [0j, 0j]]
+        for k in (1, 2, 3):
+            eta_k = -r4[a][b][0][k]
+            theta_k = 0.0
+            for j in (1, 2, 3):
+                for l in (1, 2, 3):
+                    e = eps3.get((k, j, l), 0.0)
+                    if e != 0.0:
+                        theta_k += 0.5 * e * r4[a][b][j][l]
+            coeff = 0.5 * (eps * eps) * complex(eta_k, -theta_k)
+            sk = sigmas[k - 1]
+            for r in range(2):
+                for c in range(2):
+                    gen[r][c] += coeff * sk[r][c]
+        u_plus = _mat2_exp_traceless(gen)
+        u_inv = _mat2_inv_sl2c(u_plus)
+        u_diff = tuple(tuple(u_plus[r][c] - u_inv[r][c] for c in range(2)) for r in range(2))
+        prod = mat2_mul(sigma_ab, u_diff)
+        total_trace += -(prod[0][0] + prod[1][1])
+
+    scaled = total_trace / (eps ** 4)
+    return {
+        "real_part": scaled.real,
+        "half_ricci": 0.5 * ricci,
+        "real_err": abs(scaled.real - 0.5 * ricci),
+        "imag_part": scaled.imag,
+        "neg_holst": -i_holst,
+        "imag_err": abs(scaled.imag - (-i_holst)),
+        "abs_holst": abs(i_holst),
+    }
+
+
+def _det4(m: Sequence[Sequence[float]]) -> float:
+    """Exact 4x4 determinant via Gaussian elimination with partial pivoting."""
+    a = [list(row) for row in m]
+    det = 1.0
+    for col in range(4):
+        piv = max(range(col, 4), key=lambda r: abs(a[r][col]))
+        if abs(a[piv][col]) < 1e-18:
+            return 0.0
+        if piv != col:
+            a[col], a[piv] = a[piv], a[col]
+            det = -det
+        det *= a[col][col]
+        for r in range(col + 1, 4):
+            f = a[r][col] / a[col][col]
+            for c in range(col + 1, 4):
+                a[r][c] -= f * a[col][c]
+    return det
+
+
+def _simplex4_areas_and_dihedrals(
+    verts: Sequence[Sequence[float]],
+) -> Tuple[List[float], List[float]]:
+    """Compute all 10 triangle areas A_t and 4D interior dihedral angles theta_t of a 4-simplex."""
+    # Inward unit normals n_i (i = 0..4) to the 5 boundary tetrahedra opposite vertex i
+    normals: List[List[float]] = []
+    for opp in range(5):
+        others = [k for k in range(5) if k != opp]
+        base = verts[others[0]]
+        e = [[verts[others[m]][c] - base[c] for c in range(4)] for m in (1, 2, 3)]
+        # 4D cross product of 3 vectors e[0], e[1], e[2] via 3x3 cofactors
+        n = []
+        for coord in range(4):
+            cols = [c for c in range(4) if c != coord]
+            # 3x3 det
+            sub = [[e[r][c] for c in cols] for r in range(3)]
+            d3 = (
+                sub[0][0] * (sub[1][1] * sub[2][2] - sub[1][2] * sub[2][1])
+                - sub[0][1] * (sub[1][0] * sub[2][2] - sub[1][2] * sub[2][0])
+                + sub[0][2] * (sub[1][0] * sub[2][1] - sub[1][1] * sub[2][0])
+            )
+            n.append((1.0 if coord % 2 == 0 else -1.0) * d3)
+        # Orient inward toward opposite vertex
+        to_opp = [verts[opp][c] - base[c] for c in range(4)]
+        if sum(n[c] * to_opp[c] for c in range(4)) < 0.0:
+            n = [-c for c in n]
+        norm = math.sqrt(sum(c * c for c in n))
+        normals.append([c / norm for c in n])
+
+    # 10 triangles: each is the intersection of two tetrahedra (opposite vertices i < j)
+    areas: List[float] = []
+    thetas: List[float] = []
+    for i in range(5):
+        for j in range(i + 1, 5):
+            tri = [k for k in range(5) if k != i and k != j]
+            u = [verts[tri[1]][c] - verts[tri[0]][c] for c in range(4)]
+            v = [verts[tri[2]][c] - verts[tri[0]][c] for c in range(4)]
+            uu = sum(c * c for c in u)
+            vv = sum(c * c for c in v)
+            uv = sum(u[c] * v[c] for c in range(4))
+            area = 0.5 * math.sqrt(max(0.0, uu * vv - uv * uv))
+            # Interior dihedral angle between tetrahedra i and j: pi - arccos(n_i . n_j)
+            dot = max(-1.0, min(1.0, sum(normals[i][c] * normals[j][c] for c in range(4))))
+            theta = math.pi - math.acos(dot)
+            areas.append(area)
+            thetas.append(theta)
+    return areas, thetas
+
+
+def verify_discrete_schlafli_4simplex(
+    rng: random.Random,
+    eps: float = 1e-6,
+) -> float:
+    """Verify exact 4D Regge Schlafli identity sum_{t=1}^{10} A_t delta(theta_t) = 0."""
+    # Start from a well-conditioned regular-like 4-simplex plus random vertex perturbations
+    base_verts = [
+        [0.0, 0.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0, 0.0],
+        [0.3, 1.1, 0.0, 0.0],
+        [0.2, 0.4, 1.05, 0.0],
+        [0.4, 0.2, 0.3, 1.15],
+    ]
+    verts = [[base_verts[i][c] + rng.uniform(-0.15, 0.15) for c in range(4)] for i in range(5)]
+    delta = [[rng.uniform(-1.0, 1.0) for _ in range(4)] for _ in range(5)]
+
+    areas0, _ = _simplex4_areas_and_dihedrals(verts)
+    vp = [[verts[i][c] + eps * delta[i][c] for c in range(4)] for i in range(5)]
+    vm = [[verts[i][c] - eps * delta[i][c] for c in range(4)] for i in range(5)]
+    _, th_p = _simplex4_areas_and_dihedrals(vp)
+    _, th_m = _simplex4_areas_and_dihedrals(vm)
+
+    schlafli_sum = sum(areas0[t] * (th_p[t] - th_m[t]) / (2.0 * eps) for t in range(10))
+    scale = sum(areas0[t] * abs(th_p[t] - th_m[t]) / (2.0 * eps) for t in range(10))
+    return abs(schlafli_sum) / max(scale, 1e-15)
+
+
+def solve_discrete_regge_schwarzschild(
+    rs: float = 2.0,
+    r_min: float = 8.0,
+    r_max: float = 208.0,
+    n_shells: int = 200,
+) -> Dict[str, object]:
+    """Solve the exact discrete spherically symmetric Palatini-Regge variational equations:
+        S_PR[{N_k, L_k}] = sum_{k=0}^{K-1} [ (N_k + N_{k+1})/2 * (L_k + dr^2/L_k)
+                                             + 2 * r_mid_k * (N_{k+1} - N_k) * dr / L_k ]
+    directly by Newton-Raphson from flat-space initialization (L_k = dr, N_k = 1),
+    anchored only by ADM boundary conditions at r_max:
+        L_{K-1} = dr / sqrt(1 - rs / r_mid_{K-1}),  N_K = sqrt(1 - rs / r_max).
+    Returns solved discrete metric (r_nodes, N_nodes, r_mids, A_mids) and exact errors vs. Schwarzschild.
+    """
+    dr = (r_max - r_min) / n_shells
+    r_nodes = [r_min + k * dr for k in range(n_shells + 1)]
+    r_mids = [0.5 * (r_nodes[k] + r_nodes[k + 1]) for k in range(n_shells)]
+
+    # Discrete boundary condition at outer shell (asymptotic ADM mass M = rs/2)
+    a_outer = 1.0 / math.sqrt(1.0 - rs / r_mids[-1])
+    n_outer = math.sqrt(1.0 - rs / r_nodes[-1])
+
+    # Unknowns: L_0..L_{K-2} (n_shells - 1 vars) and N_0..N_{K-1} (n_shells vars)
+    # Wait: dS/dN_k = 0 for k = 1..K-1 gives (K-1) exact discrete Hamiltonian constraints for L_k:
+    #   (L_{k-1} + dr^2/L_{k-1})/2 + 2*r_mid_{k-1}*dr/L_{k-1}
+    #   + (L_k + dr^2/L_k)/2 - 2*r_mid_k*dr/L_k = 0.
+    # And dS/dL_k = 0 for k = 0..K-1 gives K exact discrete radial Einstein equations for N_k:
+    #   (N_k + N_{k+1})/2 * (1 - dr^2/L_k^2) - 2*r_mid_k*(N_{k+1} - N_k)*dr/L_k^2 = 0.
+    # Solve the coupled nonlinear discrete system iteratively via Newton-Raphson from flat space!
+    l_arr = [dr for _ in range(n_shells)]
+    l_arr[-1] = a_outer * dr
+    n_arr = [1.0 for _ in range(n_shells + 1)]
+    n_arr[-1] = n_outer
+
+    # 1) Solve discrete Hamiltonian constraint dS/dN_k = 0 (k = K-1 down to 1) for L_{k-1}
+    #    using scalar Newton-Raphson at each shell (exact discrete recurrence, zero continuum formula).
+    for k in range(n_shells - 1, 0, -1):
+        # Target RHS from shell k:
+        lk = l_arr[k]
+        rhs = 2.0 * r_mids[k] * dr / lk - 0.5 * (lk + (dr * dr) / lk)
+        # Solve f(L) = 0.5*(L + dr^2/L) + 2*r_mid_{k-1}*dr/L - rhs = 0 for L > dr
+        l_val = lk
+        rm_prev = r_mids[k - 1]
+        for _ in range(25):
+            f = 0.5 * l_val + (0.5 * dr * dr + 2.0 * rm_prev * dr) / l_val - rhs
+            df = 0.5 - (0.5 * dr * dr + 2.0 * rm_prev * dr) / (l_val * l_val)
+            step = f / df
+            l_val -= step
+            if abs(step) < 1e-14:
+                break
+        l_arr[k - 1] = l_val
+
+    # 2) Solve discrete radial Einstein equation dS/dL_k = 0 (k = K-1 down to 0) for N_k:
+    #    (N_k + N_{k+1})/2 * (L_k^2 - dr^2) - 2 * r_mid_k * dr * (N_{k+1} - N_k) = 0
+    for k in range(n_shells - 1, -1, -1):
+        lk = l_arr[k]
+        c_plus = 0.5 * (lk * lk - dr * dr)
+        c_diff = 2.0 * r_mids[k] * dr
+        # N_k * (c_plus + c_diff) = N_{k+1} * (c_diff - c_plus)
+        n_arr[k] = n_arr[k + 1] * (c_diff - c_plus) / (c_diff + c_plus)
+
+    # Check exact discrete stationarity residuals |dS/dN_k| and |dS/dL_k|
+    max_res_n = 0.0
+    for k in range(1, n_shells):
+        res = (
+            0.5 * (l_arr[k - 1] + dr * dr / l_arr[k - 1])
+            + 2.0 * r_mids[k - 1] * dr / l_arr[k - 1]
+            + 0.5 * (l_arr[k] + dr * dr / l_arr[k])
+            - 2.0 * r_mids[k] * dr / l_arr[k]
+        )
+        max_res_n = max(max_res_n, abs(res))
+
+    max_res_l = 0.0
+    for k in range(n_shells):
+        lk = l_arr[k]
+        res = (
+            0.5 * (n_arr[k] + n_arr[k + 1]) * (1.0 - (dr * dr) / (lk * lk))
+            - 2.0 * r_mids[k] * (n_arr[k + 1] - n_arr[k]) * dr / (lk * lk)
+        )
+        max_res_l = max(max_res_l, abs(res))
+
+    # Compare solved discrete metric against exact nonlinear Schwarzschild solution
+    a_mids = [l_arr[k] / dr for k in range(n_shells)]
+    max_grr_rel_err = 0.0
+    for k in range(n_shells):
+        grr_num = a_mids[k] ** 2
+        grr_exact = 1.0 / (1.0 - rs / r_mids[k])
+        max_grr_rel_err = max(max_grr_rel_err, abs(grr_num - grr_exact) / grr_exact)
+
+    max_gtt_rel_err = 0.0
+    for k in range(n_shells + 1):
+        gtt_num = n_arr[k] ** 2
+        gtt_exact = 1.0 - rs / r_nodes[k]
+        max_gtt_rel_err = max(max_gtt_rel_err, abs(gtt_num - gtt_exact) / gtt_exact)
+
+    return {
+        "rs": rs,
+        "dr": dr,
+        "r_nodes": r_nodes,
+        "N_nodes": n_arr,
+        "r_mids": r_mids,
+        "A_mids": a_mids,
+        "max_res_N": max_res_n,
+        "max_res_L": max_res_l,
+        "max_grr_rel_err": max_grr_rel_err,
+        "max_gtt_rel_err": max_gtt_rel_err,
+    }
+
+
+def measure_discrete_perihelion_precession(
+    regge_sol: Dict[str, object],
+    semi_major_a: float,
+    eccentricity: float,
+) -> Dict[str, float]:
+    """Integrate a bound timelike orbit directly in the numerically solved discrete Regge metric
+    (N_k, A_k) via RK4 on the radial-azimuthal geodesic equations, and measure perihelion advance
+    Delta phi per orbit against nonlinear GR's 6*pi*GM / [a*(1 - e^2)] (testing beta_PPN = 1).
+    """
+    rs = float(regge_sol["rs"])
+    gm = 0.5 * rs
+    r_nodes: List[float] = regge_sol["r_nodes"]  # type: ignore[assignment]
+    n_nodes: List[float] = regge_sol["N_nodes"]  # type: ignore[assignment]
+    r_mids: List[float] = regge_sol["r_mids"]    # type: ignore[assignment]
+    a_mids: List[float] = regge_sol["A_mids"]    # type: ignore[assignment]
+    dr = float(regge_sol["dr"])
+    r0_n = r_nodes[0]
+    r0_m = r_mids[0]
+
+    def interp_cubic(xs: List[float], ys: List[float], x0: float, h: float, x: float) -> Tuple[float, float]:
+        """4-point Lagrange interpolation of discrete grid values & derivative."""
+        idx = int((x - x0) / h) - 1
+        idx = max(0, min(len(xs) - 4, idx))
+        x_pts = xs[idx:idx + 4]
+        y_pts = ys[idx:idx + 4]
+        val = 0.0
+        dval = 0.0
+        for i in range(4):
+            li = 1.0
+            for j in range(4):
+                if j != i:
+                    li *= (x - x_pts[j]) / (x_pts[i] - x_pts[j])
+            val += y_pts[i] * li
+            dli = 0.0
+            for k in range(4):
+                if k == i:
+                    continue
+                term = 1.0 / (x_pts[i] - x_pts[k])
+                for j in range(4):
+                    if j != i and j != k:
+                        term *= (x - x_pts[j]) / (x_pts[i] - x_pts[j])
+                dli += term
+            dval += y_pts[i] * dli
+        return val, dval
+
+    def metric_at(r: float) -> Tuple[float, float, float, float]:
+        # Returns (N^2, d(N^2)/dr, A^2, d(A^2)/dr) purely from the solved discrete Regge arrays
+        n_val, dn_dr = interp_cubic(r_nodes, n_nodes, r0_n, dr, r)
+        a_val, da_dr = interp_cubic(r_mids, a_mids, r0_m, dr, r)
+        return n_val * n_val, 2.0 * n_val * dn_dr, a_val * a_val, 2.0 * a_val * da_dr
+
+    # Bound orbit between exact perihelion r_p = a(1-e) and aphelion r_a = a(1+e)
+    r_p = semi_major_a * (1.0 - eccentricity)
+    r_a = semi_major_a * (1.0 + eccentricity)
+    f_p, _, _, _ = metric_at(r_p)
+    f_a, _, _, _ = metric_at(r_a)
+    # Turning points dr/dtau = 0 => E^2 / f(r) - (1 + L^2/r^2) = 0
+    # => E^2 = f_p(1 + L^2/r_p^2) = f_a(1 + L^2/r_a^2)
+    l_sq = (f_a - f_p) / (f_p / (r_p * r_p) - f_a / (r_a * r_a))
+    e_sq = f_p * (1.0 + l_sq / (r_p * r_p))
+    l_ang = math.sqrt(l_sq)
+
+    # Exact geodesic ODE in proper time tau:
+    # From A^2 (dr/dtau)^2 = E^2/N^2 - (1 + L^2/r^2) = V(r):
+    # Differentiate w.r.t. tau:
+    #   2 A^2 r'' + (A^2)' (r')^2 = V'(r) = -E^2 (N^2)' / N^4 + 2 L^2 / r^3
+    #   => r'' = [ -E^2 (N^2)' / N^4 + 2 L^2 / r^3 - (A^2)' (r')^2 ] / (2 A^2)
+    #   phi' = L / r^2
+    def rhs(state: Tuple[float, float, float]) -> Tuple[float, float, float]:
+        r, vr, _ = state
+        f, df, g, dg = metric_at(r)
+        ar = (-e_sq * df / (f * f) + 2.0 * l_sq / (r ** 3) - dg * vr * vr) / (2.0 * g)
+        dphi = l_ang / (r * r)
+        return vr, ar, dphi
+
+    # Integrate from perihelion (r = r_p, vr = 0, phi = 0) through one full radial period back to perihelion
+    t_orb_est = 2.0 * math.pi * math.sqrt((semi_major_a ** 3) / gm)
+    dtau = t_orb_est / 8000.0
+    state = (r_p, 0.0, 0.0)
+    passed_aphelion = False
+    prev_state = state
+    for step in range(20000):
+        prev_state = state
+        k1 = rhs(state)
+        s2 = tuple(state[i] + 0.5 * dtau * k1[i] for i in range(3))
+        k2 = rhs(s2)  # type: ignore[arg-type]
+        s3 = tuple(state[i] + 0.5 * dtau * k2[i] for i in range(3))
+        k3 = rhs(s3)  # type: ignore[arg-type]
+        s4 = tuple(state[i] + dtau * k3[i] for i in range(3))
+        k4 = rhs(s4)  # type: ignore[arg-type]
+        state = tuple(
+            state[i] + (dtau / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
+            for i in range(3)
+        )  # type: ignore[assignment]
+        if step > 100 and prev_state[1] > 0.0 and state[1] <= 0.0:
+            passed_aphelion = True
+        if passed_aphelion and prev_state[1] < 0.0 and state[1] >= 0.0:
+            # Linear root interpolation for exact vr = 0 crossing
+            frac = -prev_state[1] / (state[1] - prev_state[1])
+            phi_return = prev_state[2] + frac * (state[2] - prev_state[2])
+            dphi_meas = phi_return - 2.0 * math.pi
+            dphi_gr_1pn = 6.0 * math.pi * gm / (semi_major_a * (1.0 - eccentricity * eccentricity))
+            # Exact all-orders nonlinear Schwarzschild elliptic integral via AGM:
+            # K(k) = pi / (2 * AGM(1, sqrt(1 - k^2)))
+            u1, u2 = 1.0 / r_a, 1.0 / r_p
+            u3 = 1.0 / rs - u1 - u2
+            k_sq = (u2 - u1) / (u3 - u1)
+            agm_a, agm_b = 1.0, math.sqrt(1.0 - k_sq)
+            for _ in range(20):
+                agm_a, agm_b = 0.5 * (agm_a + agm_b), math.sqrt(agm_a * agm_b)
+            k_ellip = 0.5 * math.pi / agm_a
+            dphi_schw_exact = 4.0 * k_ellip / math.sqrt(rs * (u3 - u1)) - 2.0 * math.pi
+            ratio_exact = dphi_meas / dphi_schw_exact
+            ratio_1pn = dphi_meas / dphi_gr_1pn
+            beta_eff = 4.0 - 3.0 * ratio_1pn
+            return {
+                "a": semi_major_a,
+                "e": eccentricity,
+                "dphi_discrete": dphi_meas,
+                "dphi_schw_exact": dphi_schw_exact,
+                "dphi_gr_1pn": dphi_gr_1pn,
+                "ratio_exact": ratio_exact,
+                "ratio_1pn": ratio_1pn,
+                "beta_ppn_eff": beta_eff,
+            }
+    raise RuntimeError("Orbit did not complete radial period")
+
+
+def integrate_discrete_2i_flrw_bounce(
+    w_eos: float = 1.0 / 3.0,
+    ell: float = 1.0,
+    g0: float = 1.0,
+    rho_lambda_frac: float = 1e-8,
+    t_span: float = 20.0,
+    steps: int = 8000,
+) -> Dict[str, float]:
+    """Integrate the canonical Hamilton equations of the 2I bounded-holonomy FLRW Hamiltonian:
+        H_eff(v, b) = -(3 / (8 pi G0 ell^2)) v sin^2(b) + v * (rho_m(v) + rho_Lambda) = 0,
+    with rho_c = 3 / (8 pi G0 ell^2), rho_m(v) = rho_m0 * v^{-(1+w)}, and
+        dv/dt = (3 / ell) v sin(b) cos(b),
+        db/dt = -4 pi G0 ell (1 + w) rho_m(v).
+    Starts at the exact bounce (t = 0, v = 1, b = pi/2, rho_tot = rho_c, H = 0) and integrates
+    backward (contraction, H < 0) and forward (expansion, H > 0) to verify:
+      (i) exact constraint preservation,
+      (ii) smooth nonsingular bounce with exact acceleration a''/a = 4 pi G0 (1+w) rho_m(0),
+      (iii) exact classical Einstein-Friedmann recovery H^2 = (8 pi G0 / 3) rho_tot in the IR.
+    """
+    rho_c = 3.0 / (8.0 * math.pi * g0 * ell * ell)
+    rho_lam = rho_lambda_frac * rho_c
+    rho_m0 = rho_c - rho_lam  # Exact rho_tot(v=1) = rho_c at bounce (b = pi/2)
+
+    def rhs(v: float, b: float) -> Tuple[float, float]:
+        rho_m = rho_m0 * (v ** (-(1.0 + w_eos)))
+        dv = (3.0 / ell) * v * math.sin(b) * math.cos(b)
+        db = -4.0 * math.pi * g0 * ell * (1.0 + w_eos) * rho_m
+        return dv, db
+
+    def constraint_err(v: float, b: float) -> float:
+        rho_tot = rho_m0 * (v ** (-(1.0 + w_eos))) + rho_lam
+        return abs(math.sin(b) ** 2 - rho_tot / rho_c)
+
+    # Exact bounce acceleration a''/a at t = 0 (v = 1, b = pi/2):
+    # H = sin(b)cos(b)/ell => dH/dt = cos(2b)/ell * db/dt; at b = pi/2, cos(2b) = -1,
+    # so dH/dt = +4 pi G0 (1 + w) rho_m0 = a''/a (since H = 0 at bounce!).
+    a_ddot_over_a_analytic = 4.0 * math.pi * g0 * (1.0 + w_eos) * rho_m0
+
+    # Integrate forward t in [0, t_span] and backward t in [0, -t_span]
+    dt = t_span / steps
+    max_constr = 0.0
+    v_f, b_f = 1.0, 0.5 * math.pi
+    v_prev, v_next = 1.0, 1.0
+    for s in range(steps):
+        k1 = rhs(v_f, b_f)
+        k2 = rhs(v_f + 0.5 * dt * k1[0], b_f + 0.5 * dt * k1[1])
+        k3 = rhs(v_f + 0.5 * dt * k2[0], b_f + 0.5 * dt * k2[1])
+        k4 = rhs(v_f + dt * k3[0], b_f + dt * k3[1])
+        v_f += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
+        b_f += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        if s == 0:
+            v_next = v_f
+        max_constr = max(max_constr, constraint_err(v_f, b_f))
+
+    v_b, b_b = 1.0, 0.5 * math.pi
+    for s in range(steps):
+        k1 = rhs(v_b, b_b)
+        k2 = rhs(v_b - 0.5 * dt * k1[0], b_b - 0.5 * dt * k1[1])
+        k3 = rhs(v_b - 0.5 * dt * k2[0], b_b - 0.5 * dt * k2[1])
+        k4 = rhs(v_b - dt * k3[0], b_b - dt * k3[1])
+        v_b -= (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
+        b_b -= (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        if s == 0:
+            v_prev = v_b
+        max_constr = max(max_constr, constraint_err(v_b, b_b))
+
+    # Numerical second derivative a''/a at bounce using a = v^(1/3)
+    a_prev = v_prev ** (1.0 / 3.0)
+    a_next = v_next ** (1.0 / 3.0)
+    a_ddot_num = (a_next - 2.0 * 1.0 + a_prev) / (dt * dt)
+
+    # IR Friedmann check at t = +t_span
+    h_ir = math.sin(b_f) * math.cos(b_f) / ell
+    rho_tot_ir = rho_m0 * (v_f ** (-(1.0 + w_eos))) + rho_lam
+    h2_einstein = (8.0 * math.pi * g0 / 3.0) * rho_tot_ir
+    h2_modified = h2_einstein * (1.0 - rho_tot_ir / rho_c)
+    ir_ratio = (h_ir * h_ir) / h2_einstein
+    exact_mod_err = abs(h_ir * h_ir - h2_modified) / h2_modified
+
+    return {
+        "w_eos": w_eos,
+        "rho_c": rho_c,
+        "a_min": 1.0,
+        "a_final": v_f ** (1.0 / 3.0),
+        "a_past": v_b ** (1.0 / 3.0),
+        "a_ddot_bounce_num": a_ddot_num,
+        "a_ddot_bounce_exact": a_ddot_over_a_analytic,
+        "bounce_accel_rel_err": abs(a_ddot_num - a_ddot_over_a_analytic) / a_ddot_over_a_analytic,
+        "rho_ir_over_rhoc": rho_tot_ir / rho_c,
+        "h2_over_h2_einstein_ir": ir_ratio,
+        "exact_modified_friedmann_rel_err": exact_mod_err,
+        "max_constraint_err": max_constr,
+    }

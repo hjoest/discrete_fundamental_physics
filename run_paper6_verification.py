@@ -3,7 +3,7 @@
 Discrete Einstein-Cartan Gravity, Palatini-Regge Dynamics, and Matter Back-Reaction
 from Causal-Diamond Spin Foams on (P, G_*, Z, <_Z).
 
-Verifies all theorems and numerical experiments (Experiments 1-6) in docs/paper6.tex:
+Verifies all theorems and numerical experiments (Experiments 1-8) in docs/paper6.tex:
   1. Discrete Plebanski simplicity Im Tr(Sigma_sq^2) = 0, exact Minkowski squared area
      identity across all 14,400 pairs in 2I, 9-class Palatini-Regge curvature spectrum,
      and exact non-abelian Bianchi identity on 1,000 random 2I-decorated 3-cubes.
@@ -19,6 +19,11 @@ Verifies all theorems and numerical experiments (Experiments 1-6) in docs/paper6
      for all N >= N_0 under per-excess-link Kirchhoff and 2I trace-gap penalties.
   6. Black-hole curvature ceiling (U_sq = -I_2, Delta E_max = 2), d=4 -> d_eff=3 -> 2
      quasicrystal core freezing thresholds, and gravitational-wave dispersion bounds.
+  7. 4D complex self-dual Plebanski-Palatini-Regge contraction (exact Lorentzian Ricci
+     scalar + Holst vanishing), exact 4D Regge Schlafli identity, and direct nonlinear
+     discrete Palatini-Regge Schwarzschild solution + perihelion precession (beta_PPN = 1).
+  8. Discrete 2I bounded-holonomy FLRW cosmology: exact Einstein-Friedmann recovery in the
+     IR and smooth nonsingular bounce at rho = rho_c.
 """
 
 from __future__ import annotations
@@ -35,20 +40,25 @@ from src.discrete_gravity import (
     evaluate_shell_greens_exact,
     group_2i_four_spin_multiplicity,
     group_2i_three_spin_multiplicity,
+    integrate_discrete_2i_flrw_bounce,
     mat2_mul,
     mat2_tr,
+    measure_discrete_perihelion_precession,
     palatini_regge_diamond_term,
     peierls_free_energy_gap,
     plebanski_bivector,
     q_mul,
     solve_discrete_poisson_potential,
+    solve_discrete_regge_schwarzschild,
     su2_four_spin_multiplicity,
     su2_spin_character,
     su2_three_spin_multiplicity,
     trace_null_ray_lensing,
     trilinear_sample_potential,
     unit_directions_from_class,
+    verify_4d_selfdual_action_decomposition,
     verify_discrete_bianchi_cube,
+    verify_discrete_schlafli_4simplex,
 )
 
 
@@ -437,6 +447,86 @@ def experiment6_black_hole_core_and_gw_bounds() -> None:
     print("  [PASS] Experiment 6 verified.\n")
 
 
+def experiment7_4d_selfdual_schlafli_and_nonlinear_schwarzschild() -> None:
+    print("=" * 78)
+    print("EXPERIMENT 7: 4D SELF-DUAL ACTION, SCHLAFLI IDENTITY & NONLINEAR SCHWARZSCHILD")
+    print("=" * 78)
+    rng = random.Random(202607)
+
+    # 7a: 4D complex self-dual diamond sum across 200 random curvature tensors
+    max_ricci_err_tf = 0.0
+    max_holst_tf = 0.0
+    max_ricci_err_tor = 0.0
+    max_holst_err_tor = 0.0
+    for _ in range(200):
+        res_tf = verify_4d_selfdual_action_decomposition(rng, eps=1e-3, include_torsion=False)
+        max_ricci_err_tf = max(max_ricci_err_tf, res_tf["real_err"])
+        max_holst_tf = max(max_holst_tf, abs(res_tf["imag_part"]))
+        res_tor = verify_4d_selfdual_action_decomposition(rng, eps=1e-3, include_torsion=True)
+        max_ricci_err_tor = max(max_ricci_err_tor, res_tor["real_err"])
+        max_holst_err_tor = max(max_holst_err_tor, res_tor["imag_err"])
+
+    print("7a. 4D Complex Self-Dual Diamond Trace (200 random Lorentz curvature tensors, eps=1e-3):")
+    print(f"  Torsion-free: max |Re - 1/2 R_Ricci| = {max_ricci_err_tf:.3e}, max |Im (Holst)| = {max_holst_tf:.3e}")
+    print(f"  With torsion: max |Re - 1/2 R_Ricci| = {max_ricci_err_tor:.3e}, max |Im + I_Holst| = {max_holst_err_tor:.3e}")
+    assert max_ricci_err_tf < 1e-9 and max_holst_tf < 1e-9
+    assert max_ricci_err_tor < 1e-9 and max_holst_err_tor < 1e-9
+
+    # 7b: Exact 4D Regge Schlafli identity across 100 random perturbed 4-simplices
+    max_schlafli = 0.0
+    for _ in range(100):
+        max_schlafli = max(max_schlafli, verify_discrete_schlafli_4simplex(rng, eps=1e-6))
+    print(f"\n7b. 4D Discrete Regge Schlafli Identity (100 random 4-simplices):")
+    print(f"  max |sum_t A_t delta(theta_t)| / sum |A_t delta(theta_t)| = {max_schlafli:.3e}")
+    assert max_schlafli < 1e-9
+
+    # 7c: Direct nonlinear discrete Palatini-Regge Schwarzschild solution & perihelion precession
+    print("\n7c. Discrete Nonlinear Palatini-Regge Vacuum Solution (Schwarzschild, rs = 2.0):")
+    sol_coarse = solve_discrete_regge_schwarzschild(rs=2.0, r_min=8.0, r_max=308.0, n_shells=300)
+    sol_fine = solve_discrete_regge_schwarzschild(rs=2.0, r_min=8.0, r_max=308.0, n_shells=1200)
+    print(f"  K =  300 (dr = {sol_coarse['dr']:.3f}): max |dS/dN| = {sol_coarse['max_res_N']:.2e}, "
+          f"max |dS/dL| = {sol_coarse['max_res_L']:.2e}, "
+          f"max rel err g_rr = {sol_coarse['max_grr_rel_err']:.3e}, g_tt = {sol_coarse['max_gtt_rel_err']:.3e}")
+    print(f"  K = 1200 (dr = {sol_fine['dr']:.3f}): max |dS/dN| = {sol_fine['max_res_N']:.2e}, "
+          f"max |dS/dL| = {sol_fine['max_res_L']:.2e}, "
+          f"max rel err g_rr = {sol_fine['max_grr_rel_err']:.3e}, g_tt = {sol_fine['max_gtt_rel_err']:.3e}")
+    conv_order = math.log(sol_coarse["max_gtt_rel_err"] / sol_fine["max_gtt_rel_err"]) / math.log(4.0)
+    print(f"  Observed convergence rate vs. dr: O(dr^{conv_order:.2f})")
+    assert sol_fine["max_res_N"] < 1e-12 and sol_fine["max_res_L"] < 1e-12
+    assert sol_fine["max_grr_rel_err"] < 1e-4 and sol_fine["max_gtt_rel_err"] < 1e-4
+
+    print("\n  Nonlinear Perihelion Precession in Solved Discrete Regge Metric (K = 1200, e = 0.2):")
+    print(f"  {'a/rs':>6} {'Dphi_disc (rad)':>16} {'Dphi_Schw_exact':>16} {'Rel Err':>10} {'Dphi_1PN':>14} {'beta_1PN':>10}")
+    for a_over_rs in (20.0, 50.0, 100.0):
+        orb = measure_discrete_perihelion_precession(sol_fine, semi_major_a=a_over_rs * 2.0, eccentricity=0.2)
+        rel_err = abs(orb["ratio_exact"] - 1.0)
+        print(f"  {a_over_rs:>6.1f} {orb['dphi_discrete']:>16.6e} {orb['dphi_schw_exact']:>16.6e} "
+              f"{rel_err:>10.2e} {orb['dphi_gr_1pn']:>14.6e} {orb['beta_ppn_eff']:>10.4f}")
+        assert rel_err < 1e-3
+    print("  [PASS] Experiment 7 verified.\n")
+
+
+def experiment8_flrw_friedmann_and_bounce() -> None:
+    print("=" * 78)
+    print("EXPERIMENT 8: DISCRETE 2I BOUNDED-CURVATURE FLRW FRIEDMANN EQUATION & BOUNCE")
+    print("=" * 78)
+    for label, w_eos in (("Radiation (w = 1/3)", 1.0 / 3.0), ("Dust (w = 0)", 0.0)):
+        res = integrate_discrete_2i_flrw_bounce(w_eos=w_eos, ell=1.0, g0=1.0, rho_lambda_frac=1e-8, t_span=25.0, steps=10000)
+        print(f"\n{label}:")
+        print(f"  a_past(-25) = {res['a_past']:.4f} -> a_bounce(0) = {res['a_min']:.4f} -> a_future(+25) = {res['a_final']:.4f}")
+        print(f"  Bounce accel a''/a: num = {res['a_ddot_bounce_num']:.6f}, exact = {res['a_ddot_bounce_exact']:.6f} "
+              f"(rel err = {res['bounce_accel_rel_err']:.2e})")
+        print(f"  IR density rho/rho_c = {res['rho_ir_over_rhoc']:.3e}, "
+              f"H^2 / H^2_Einstein = {res['h2_over_h2_einstein_ir']:.8f}")
+        print(f"  Exact modified Friedmann rel err = {res['exact_modified_friedmann_rel_err']:.2e}, "
+              f"max |H_eff constraint| = {res['max_constraint_err']:.2e}")
+        assert res["max_constraint_err"] < 1e-10
+        assert res["bounce_accel_rel_err"] < 1e-4
+        assert abs(res["h2_over_h2_einstein_ir"] - 1.0) < 1e-2
+        assert res["exact_modified_friedmann_rel_err"] < 1e-7
+    print("\n  [PASS] Experiment 8 verified.\n")
+
+
 def main() -> int:
     qs = build_2i_quaternions()
     classes = classify_2i_shells(qs)
@@ -445,6 +535,8 @@ def main() -> int:
     experiment3_and_4_weak_field_poisson_and_lensing(classes)
     experiment5_peierls_bound_vs_kr()
     experiment6_black_hole_core_and_gw_bounds()
+    experiment7_4d_selfdual_schlafli_and_nonlinear_schwarzschild()
+    experiment8_flrw_friedmann_and_bounce()
     print("ALL PAPER VI DISCRETE GRAVITY VERIFICATIONS PASSED.")
     return 0
 
