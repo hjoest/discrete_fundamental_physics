@@ -39,9 +39,11 @@ import {
   collectSecondaryResInfo,
   findExactSecondaryDecayChannels,
   findExactShell0DecayChannels,
+  getContinuumRelativisticEngine,
   getPureCayleyBeta,
   getPureCayleyIncomingKinematics,
   getSpeciesById,
+  id_r,
   intertwiner2I,
   matchSecondaryChannelForDaughter,
   normVec3,
@@ -233,6 +235,11 @@ function build2ICoherentKernel(c1, cellH = 0.16, opts = null) {
     dnx,
     dny,
     dnz,
+    dnxR: null,
+    dnyR: null,
+    dnzR: null,
+    irDir: null,
+    irStepLen: 0,
     phCos,
     phSin,
     midOff,
@@ -242,6 +249,124 @@ function build2ICoherentKernel(c1, cellH = 0.16, opts = null) {
     cosMass: Math.cos(thetaMass),
     sinMass: Math.sin(thetaMass),
     k,
+    scale
+  };
+  WP_COIN_CACHE.set(key, kern);
+  return kern;
+}
+
+// Paper V IR 4-momentum unitary 2I light-cone chiral kernel:
+// Rotates the exact 2I light-cone Cartan-diamond kernel (c1 = id_r, speed = 1.0c, M = 16)
+// via exact SO(3) Rodrigues rotation onto the IR momentum direction u, with transverse-aligned
+// chiral shifts S_chiral (S^dagger S = I identically) and boosted Yukawa coin angle
+// sin(theta) = sqrt(1 - beta^2) = m_0 / E (Paper V Prop. 2.20, 0 in symmetric phase v = 0).
+function build2IIRKernel(c1, cellH = 0.18, dirVec = null, beta = 1.0, opts = null) {
+  const species = opts?.species || null;
+  const higgsBroken = opts?.higgsBroken !== false;
+  const colorConfined = opts?.colorConfined ?? false;
+  const clampedBeta = higgsBroken ? Math.max(0.0, Math.min(1.0, Number(beta) || 0)) : 1.0;
+  let thetaMass = Math.acos(clampedBeta);
+  if (colorConfined && species && G2_IS_COLOR_TRIPLET[species.c2]) {
+    thetaMass = Math.max(thetaMass, 0.36);
+  }
+
+  const u = normVec3(dirVec || G1_VEC[c1] || [1, 0, 0], [1, 0, 0]);
+  const key = `IR:${Math.round(cellH * 10000)}:${Math.round(u[0] * 1000)},${Math.round(u[1] * 1000)},${Math.round(u[2] * 1000)}:${thetaMass === 0 ? "0" : thetaMass.toExponential(5)}`;
+  if (WP_COIN_CACHE.has(key)) return WP_COIN_CACHE.get(key);
+
+  const kLight = G1_CAYLEY_KERNEL[id_r];
+  const scale = G1_PURE_STEP_SCALE;
+  const rawDrift = [kLight.meanDrift[0] * scale, kLight.meanDrift[1] * scale, kLight.meanDrift[2] * scale];
+  const stepLen = Math.hypot(rawDrift[0], rawDrift[1], rawDrift[2]) || STEP_DT;
+  const u0 = [rawDrift[0] / stepLen, rawDrift[1] / stepLen, rawDrift[2] / stepLen];
+
+  // Exact Rodrigues SO(3) rotation mapping u0 -> u
+  const cross = [
+    u0[1] * u[2] - u0[2] * u[1],
+    u0[2] * u[0] - u0[0] * u[2],
+    u0[0] * u[1] - u0[1] * u[0]
+  ];
+  const dot = Math.max(-1.0, Math.min(1.0, u0[0] * u[0] + u0[1] * u[1] + u0[2] * u[2]));
+  const cNorm = Math.hypot(cross[0], cross[1], cross[2]);
+  let rot;
+  if (cNorm < 1e-8) {
+    rot = dot >= 0
+      ? (v) => v.slice()
+      : (v) => {
+          // 180-degree rotation around an orthogonal axis
+          const ref = Math.abs(u0[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+          const dr = ref[0] * u0[0] + ref[1] * u0[1] + ref[2] * u0[2];
+          const ax = normVec3([ref[0] - dr * u0[0], ref[1] - dr * u0[1], ref[2] - dr * u0[2]], [0, 1, 0]);
+          const dv = ax[0] * v[0] + ax[1] * v[1] + ax[2] * v[2];
+          return [2 * dv * ax[0] - v[0], 2 * dv * ax[1] - v[1], 2 * dv * ax[2] - v[2]];
+        };
+  } else {
+    const kx = cross[0] / cNorm, ky = cross[1] / cNorm, kz = cross[2] / cNorm;
+    rot = (v) => {
+      const kv = kx * v[0] + ky * v[1] + kz * v[2];
+      const cx = ky * v[2] - kz * v[1];
+      const cy = kz * v[0] - kx * v[2];
+      const cz = kx * v[1] - ky * v[0];
+      return [
+        v[0] * dot + cx * cNorm + kx * kv * (1.0 - dot),
+        v[1] * dot + cy * cNorm + ky * kv * (1.0 - dot),
+        v[2] * dot + cz * cNorm + kz * kv * (1.0 - dot)
+      ];
+    };
+  }
+
+  const trans = kLight.transitions;
+  const M = trans.length;
+  const s = new Float64Array(M);
+  const dnx = new Int32Array(M), dny = new Int32Array(M), dnz = new Int32Array(M);
+  const dnxR = new Int32Array(M), dnyR = new Int32Array(M), dnzR = new Int32Array(M);
+  const phCos = new Float64Array(M);
+  const phSin = new Float64Array(M);
+  const midOff = [];
+
+  let pSum = 0;
+  for (let t = 0; t < M; t++) pSum += trans[t].prob;
+  const invP = pSum > 1e-12 ? (1.0 / pSum) : 1.0;
+
+  for (let t = 0; t < M; t++) {
+    const tr = trans[t];
+    s[t] = Math.sqrt(tr.prob * invP);
+    const rdx = rot([tr.dx[0] * scale, tr.dx[1] * scale, tr.dx[2] * scale]);
+    const proj = rdx[0] * u[0] + rdx[1] * u[1] + rdx[2] * u[2];
+    const rdxR = [rdx[0] - 2.0 * proj * u[0], rdx[1] - 2.0 * proj * u[1], rdx[2] - 2.0 * proj * u[2]];
+    dnx[t] = Math.round(rdx[0] / cellH);
+    dny[t] = Math.round(rdx[1] / cellH);
+    dnz[t] = Math.round(rdx[2] / cellH);
+    dnxR[t] = Math.round(rdxR[0] / cellH);
+    dnyR[t] = Math.round(rdxR[1] / cellH);
+    dnzR[t] = Math.round(rdxR[2] / cellH);
+    phCos[t] = 1.0;
+    phSin[t] = 0.0;
+    const rva = rot([0.5 * tr.va[0] * scale, 0.5 * tr.va[1] * scale, 0.5 * tr.va[2] * scale]);
+    midOff.push(rva);
+  }
+
+  const kern = {
+    c1,
+    M,
+    s,
+    dnx,
+    dny,
+    dnz,
+    dnxR,
+    dnyR,
+    dnzR,
+    irDir: u,
+    irStepLen: stepLen,
+    phCos,
+    phSin,
+    midOff,
+    h: cellH,
+    alpha: Math.PI / (2.0 * stepLen),
+    thetaMass,
+    cosMass: Math.cos(thetaMass),
+    sinMass: Math.sin(thetaMass),
+    k: kLight,
     scale
   };
   WP_COIN_CACHE.set(key, kern);
@@ -264,10 +389,15 @@ function wpInitCoherent2IPacket(kern, x0, sigma0, targetProb = 1.0, chirality = 
   const effSig = Math.max(0, Number(sigma0) || 0);
   const rad = effSig > 0.05 ? Math.max(1, Math.ceil((effSig * 2.1) / h)) : 0;
   const inv2s2 = effSig > 0.05 ? (1.0 / (2.0 * effSig * effSig)) : 0;
-  const dir = normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
-  const kPhase = Math.max(0.35, kern.alpha);
-  const wL = chirality === "R" ? 0.0 : (chirality === "balanced" ? Math.SQRT1_2 : 1.0);
-  const wR = chirality === "R" ? 1.0 : (chirality === "balanced" ? Math.SQRT1_2 : 0.0);
+  const dir = kern.irDir || normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
+  const isDiracPos = chirality === "dirac_pos" || Boolean(kern.irDir);
+  const kPhase = kern.irStepLen > 1e-6 ? (Math.PI / (2.0 * kern.irStepLen)) : Math.max(0.35, kern.alpha);
+  const wL = isDiracPos
+    ? Math.cos(0.5 * kern.thetaMass)
+    : (chirality === "R" ? 0.0 : (chirality === "balanced" ? Math.SQRT1_2 : 1.0));
+  const wR = isDiracPos
+    ? Math.sin(0.5 * kern.thetaMass)
+    : (chirality === "R" ? 1.0 : (chirality === "balanced" ? Math.SQRT1_2 : 0.0));
 
   let norm2 = 0;
   for (let dx = -rad; dx <= rad; dx++) {
@@ -285,10 +415,16 @@ function wpInitCoherent2IPacket(kern, x0, sigma0, targetProb = 1.0, chirality = 
         for (let t = 0; t < M; t++) {
           const re = env * s[t] * cp;
           const im = env * s[t] * sp;
-          amp[2 * t]            = wL * re;
-          amp[2 * t + 1]        = wL * im;
-          amp[offR + 2 * t]     = wR * re;
-          amp[offR + 2 * t + 1] = wR * im;
+          amp[2 * t]     = wL * re;
+          amp[2 * t + 1] = wL * im;
+          if (isDiracPos) {
+            // Positive-energy Dirac eigenstate: R = i * sin(theta/2) * exp(i ph)
+            amp[offR + 2 * t]     = -wR * im;
+            amp[offR + 2 * t + 1] =  wR * re;
+          } else {
+            amp[offR + 2 * t]     = wR * re;
+            amp[offR + 2 * t + 1] = wR * im;
+          }
         }
         norm2 += env * env;
         const ix = cx + dx, iy = cy + dy, iz = cz + dz;
@@ -340,8 +476,12 @@ function wpAddCoherentFromOverlap(kern, dstMap, ovNodes, ovCenter, addProb, phas
   }
   if (binProbSum <= 1e-14) return map;
 
-  const dir = normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
-  const kPhase = Math.max(0.35, kern.alpha);
+  const dir = kern.irDir || normVec3(G1_VEC[c1] || [0, 0, 0], [0, 0, 0]);
+  const isDiracPos = Boolean(kern.irDir);
+  const kPhase = kern.irStepLen > 1e-6 ? (Math.PI / (2.0 * kern.irStepLen)) : Math.max(0.35, kern.alpha);
+  const wL = isDiracPos ? Math.cos(0.5 * kern.thetaMass) : 1.0;
+  const wR = isDiracPos ? Math.sin(0.5 * kern.thetaMass) : 0.0;
+  const offR = 2 * M;
   const probScale = addProb / binProbSum;
 
   // Step 2: Inject into each target voxel with exact quadratic norm preservation
@@ -362,22 +502,39 @@ function wpAddCoherentFromOverlap(kern, dstMap, ovNodes, ovCenter, addProb, phas
       const env = Math.sqrt(dP);
       const a = node.amp;
       for (let t = 0; t < M; t++) {
-        a[2 * t]     = env * s[t] * cp;
-        a[2 * t + 1] = env * s[t] * sp;
+        const re = env * s[t] * cp;
+        const im = env * s[t] * sp;
+        a[2 * t]     = wL * re;
+        a[2 * t + 1] = wL * im;
+        if (isDiracPos && wR > 0) {
+          a[offR + 2 * t]     = -wR * im;
+          a[offR + 2 * t + 1] =  wR * re;
+        }
       }
     } else {
       const a = node.amp;
       let dot = 0;
       for (let t = 0; t < M; t++) {
-        const vr = s[t] * cp;
-        const vi = s[t] * sp;
-        dot += a[2 * t] * vr + a[2 * t + 1] * vi;
+        const vrL = wL * s[t] * cp;
+        const viL = wL * s[t] * sp;
+        dot += a[2 * t] * vrL + a[2 * t + 1] * viL;
+        if (isDiracPos && wR > 0) {
+          const vrR = -wR * s[t] * sp;
+          const viR =  wR * s[t] * cp;
+          dot += a[offR + 2 * t] * vrR + a[offR + 2 * t + 1] * viR;
+        }
       }
       const b2 = 2.0 * dot;
       const alpha = 0.5 * (-b2 + Math.sqrt(Math.max(0, b2 * b2 + 4.0 * dP)));
       for (let t = 0; t < M; t++) {
-        a[2 * t]     += alpha * s[t] * cp;
-        a[2 * t + 1] += alpha * s[t] * sp;
+        const re = alpha * s[t] * cp;
+        const im = alpha * s[t] * sp;
+        a[2 * t]     += wL * re;
+        a[2 * t + 1] += wL * im;
+        if (isDiracPos && wR > 0) {
+          a[offR + 2 * t]     += -wR * im;
+          a[offR + 2 * t + 1] +=  wR * re;
+        }
       }
     }
   }
@@ -487,9 +644,9 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
       }
 
       if (outRR * outRR + outRI * outRI >= 1e-20) {
-        const nx = node.ix - dnx[t];
-        const ny = node.iy - dny[t];
-        const nz = node.iz - dnz[t];
+        const nx = node.ix + (kern.dnxR ? kern.dnxR[t] : -dnx[t]);
+        const ny = node.iy + (kern.dnyR ? kern.dnyR[t] : -dny[t]);
+        const nz = node.iz + (kern.dnzR ? kern.dnzR[t] : -dnz[t]);
         if (!clipWall || (nx >= 0 && nx <= maxI && ny >= 0 && ny <= maxI && nz >= 0 && nz <= maxI)) {
           const key = `${nx},${ny},${nz}`;
           let dst = nextMap.get(key);
@@ -793,6 +950,8 @@ function runWavepacketSimulation() {
   const cellH = 0.18 * (ARENA_L / 10.0);
   const higgsBroken = state.wpHiggsBroken !== false;
   const colorFluxOn = Boolean(state.wpColorFlux);
+  const irEngine = typeof getContinuumRelativisticEngine === "function" ? getContinuumRelativisticEngine() : null;
+  const useIR = Boolean(state.wpUseIRKinematics && irEngine);
   const isotropy2I = compute2I12aDispersionIsotropy(0.20);
 
   const rawSig = Number(state.wpSigma);
@@ -800,7 +959,7 @@ function runWavepacketSimulation() {
     ? 0.0
     : Math.max(0.20, Math.min(1.45, ((Number.isFinite(rawSig) ? rawSig : 1.6) - 0.55) * 0.52)) * (ARENA_L / 10.0);
 
-  // 1. Incoming states use Paper I's 5-shell discrete 2I kinematics
+  // 1. Incoming states: pure discrete 2I shells by default, or optional Paper V IR 4-momentum kinematics
   const incomingStates = [];
   for (let i = 0; i < state.particleCount; i++) {
     let sp = getSpeciesById(state.slots[i].species);
@@ -812,7 +971,9 @@ function runWavepacketSimulation() {
     state.slots[i].orbitIdx = oIdx;
     const c1 = sp.orbitG1[oIdx] ?? sp.c1;
     const tuple = [c1, sp.c2, sp.c3, sp.c4];
-    const kin = getPureCayleyIncomingKinematics(sp, c1);
+    const kin = useIR
+      ? irEngine.computeBeamKinematics(sp, state.slots[i].energySlider)
+      : getPureCayleyIncomingKinematics(sp, c1);
     kin.isWavepacket = true;
     incomingStates.push({ species: sp, c1, tuple, slotIdx: i, kinematics: kin, energySlider: state.slots[i].energySlider });
   }
@@ -828,9 +989,14 @@ function runWavepacketSimulation() {
       return !wpIsForbiddenBySymmetricSchurObstruction(inSpArr, outSpArr, false);
     });
   }
-  solved.sqrtSGeV = incomingStates.reduce((s, st) => s + st.kinematics.energyGeV, 0);
+  if (useIR) {
+    solved.labFourMomentum = irEngine.computeLabFourMomentum(incomingStates);
+    solved.sqrtSGeV = solved.labFourMomentum.sqrtSGeV;
+  } else {
+    solved.sqrtSGeV = incomingStates.reduce((s, st) => s + st.kinematics.energyGeV, 0);
+  }
 
-  const secondaryResInfo = collectSecondaryResInfo(solved, solved.sqrtSGeV, false);
+  const secondaryResInfo = collectSecondaryResInfo(solved, solved.sqrtSGeV, useIR);
   if (secondaryResInfo && !higgsBroken && wpIsNeutralHiggsSpecies(secondaryResInfo.resSpecies)) {
     secondaryResInfo.channels = secondaryResInfo.channels.filter(ch => {
       const r0 = ch.rays?.[0];
@@ -850,17 +1016,29 @@ function runWavepacketSimulation() {
   setCollisionT(targetColSteps * STEP_DT);
 
   const inPackets = incomingStates.map(st => {
-    const kern = build2ICoherentKernel(st.c1, cellH, {
-      species: st.species,
-      higgsBroken,
-      colorConfined: colorFluxOn
-    });
-    const beta = getPureCayleyBeta(st.c1) * kern.cosMass;
-    const driftStep = kern.k.rawSpeed > 1e-4
-      ? [kern.k.meanDrift[0] * kern.scale * kern.cosMass, kern.k.meanDrift[1] * kern.scale * kern.cosMass, kern.k.meanDrift[2] * kern.scale * kern.cosMass]
-      : [0, 0, 0];
-    const dStepMag = Math.hypot(driftStep[0], driftStep[1], driftStep[2]);
-    const dir = dStepMag > 1e-6 ? [driftStep[0] / dStepMag, driftStep[1] / dStepMag, driftStep[2] / dStepMag] : [0, 0, 0];
+    const kern = useIR
+      ? build2IIRKernel(st.c1, cellH, G1_VEC[st.c1], st.kinematics.beta, {
+          species: st.species,
+          higgsBroken,
+          colorConfined: colorFluxOn
+        })
+      : build2ICoherentKernel(st.c1, cellH, {
+          species: st.species,
+          higgsBroken,
+          colorConfined: colorFluxOn
+        });
+    const beta = useIR ? (higgsBroken ? st.kinematics.beta : 1.0) : (getPureCayleyBeta(st.c1) * kern.cosMass);
+    let dir, dStepMag;
+    if (useIR) {
+      dir = beta > 1e-4 ? (kern.irDir || [0, 0, 0]) : [0, 0, 0];
+      dStepMag = beta * (kern.irStepLen || STEP_DT);
+    } else {
+      const driftStep = kern.k.rawSpeed > 1e-4
+        ? [kern.k.meanDrift[0] * kern.scale * kern.cosMass, kern.k.meanDrift[1] * kern.scale * kern.cosMass, kern.k.meanDrift[2] * kern.scale * kern.cosMass]
+        : [0, 0, 0];
+      dStepMag = Math.hypot(driftStep[0], driftStep[1], driftStep[2]);
+      dir = dStepMag > 1e-6 ? [driftStep[0] / dStepMag, driftStep[1] / dStepMag, driftStep[2] / dStepMag] : [0, 0, 0];
+    }
     const maxSpan = halfL - Math.max(0.8, sigma0 * 1.4);
     const span = Math.min(maxSpan, dStepMag * targetColSteps);
     const x0 = [
@@ -868,12 +1046,13 @@ function runWavepacketSimulation() {
       halfL - dir[1] * span,
       halfL - dir[2] * span
     ];
-    const initChir = G1_SHELL[st.c1] === 0 ? "balanced" : "L";
+    const initChir = useIR ? "dirac_pos" : (G1_SHELL[st.c1] === 0 ? "balanced" : "L");
     return {
       state: st,
       species: st.species,
       effC1: st.c1,
       beta,
+      customDir: useIR ? kern.irDir : null,
       kern,
       lastOverlapPos: null,
       map: wpInitCoherent2IPacket(kern, x0, sigma0, 1.0, initChir)
@@ -883,18 +1062,32 @@ function runWavepacketSimulation() {
   // 4. Outgoing channel groups weighted by Paper V t-design + 3D phase-space factors
   const outChannels = [];
   let nextTrackId = 1;
+  let selectedBranchSubThresholdGeV = 0;
+  let selectedBranchBlockInfo = null;
   if (!solved.isFreePropagation && solved.factorizations.length > 0) {
     const chosenFacts = state.selectedBranch && solved.factorizations[state.selectedBranch.factIdx]
       ? [solved.factorizations[state.selectedBranch.factIdx]]
-      : solved.factorizations.slice(0, Math.min(6, solved.factorizations.length));
+      : solved.factorizations.slice(0, Math.min(useIR ? 16 : 6, solved.factorizations.length));
 
     const rawWeights = [];
     for (const fact of chosenFacts) {
       const rIdx = (state.selectedBranch && fact.rays[state.selectedBranch.rayIdx]) ? state.selectedBranch.rayIdx : 0;
       const ray = fact.rays[rIdx];
       if (!ray || ray.length === 0) continue;
-      const w = wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken);
-      rawWeights.push({ fact, ray, w });
+      if (useIR) {
+        const irKin = irEngine.computePrimaryOutKinematics(ray, solved, solved.sqrtSGeV, incomingStates);
+        if (irKin.kinWeight <= 0) {
+          if (state.selectedBranch) {
+            selectedBranchSubThresholdGeV = irKin.threshGeV;
+            selectedBranchBlockInfo = { reason: irKin.blockReason || "sub_threshold", threshGeV: irKin.threshGeV };
+          }
+          continue;
+        }
+        rawWeights.push({ fact, ray, w: irKin.kinWeight, irKin });
+      } else {
+        const w = wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken);
+        rawWeights.push({ fact, ray, w, irKin: null });
+      }
     }
     const wSum = rawWeights.reduce((acc, it) => acc + it.w, 0) || 1.0;
 
@@ -903,18 +1096,27 @@ function runWavepacketSimulation() {
 
     for (const item of rawWeights) {
       const chanWeight = item.w / wSum;
-      const tracks = item.ray.map(outSt => {
-        const kern = build2ICoherentKernel(outSt.c1, cellH, {
-          species: outSt.species,
-          higgsBroken,
-          colorConfined: colorFluxOn
-        });
+      const tracks = item.ray.map((outSt, idx) => {
+        const irBeta = item.irKin ? item.irKin.itemBetas[idx] : null;
+        const irDir = item.irKin ? (item.irKin.itemDirs[idx] || G1_VEC[outSt.c1]) : null;
+        const kern = useIR
+          ? build2IIRKernel(outSt.c1, cellH, irDir, irBeta, {
+              species: outSt.species,
+              higgsBroken,
+              colorConfined: colorFluxOn
+            })
+          : build2ICoherentKernel(outSt.c1, cellH, {
+              species: outSt.species,
+              higgsBroken,
+              colorConfined: colorFluxOn
+            });
         return {
           trackId: nextTrackId++,
           species: outSt.species,
           c1: outSt.c1,
           tuple: outSt.tuple,
-          beta: getPureCayleyBeta(outSt.c1) * kern.cosMass,
+          beta: useIR ? (higgsBroken ? irBeta : 1.0) : (getPureCayleyBeta(outSt.c1) * kern.cosMass),
+          customDir: useIR ? kern.irDir : null,
           kern,
           chanWeight,
           isCollapsedBranch: Boolean(state.selectedBranch),
@@ -935,6 +1137,7 @@ function runWavepacketSimulation() {
     sigma0,
     higgsBroken,
     colorFluxOn,
+    useIR,
     isotropyRatio2I: isotropy2I.improvementRatio,
     totalDiamonds: inPackets.reduce((s, p) => s + p.kern.M, 0),
     avgDiamonds: inPackets.length > 0 ? (inPackets.reduce((s, p) => s + p.kern.M, 0) / inPackets.length) : 0,
@@ -1113,18 +1316,31 @@ function runWavepacketSimulation() {
       oc.map = new Map();
       verts.push({ pos: decPos, reactedProb: exParent.stats.totalProb });
 
-      decayRay.forEach(dSt => {
-        const dKern = build2ICoherentKernel(dSt.c1, cellH, {
-          species: dSt.species,
-          higgsBroken,
-          colorConfined: colorFluxOn
-        });
+      const secKinList = useIR
+        ? irEngine.computeSecondaryDecayKinematics(decayRay, oc, true, oc.species.restMassGeV || 0)
+        : null;
+
+      decayRay.forEach((dSt, dIdx) => {
+        const secBeta = secKinList ? secKinList[dIdx].beta : null;
+        const secDir = secKinList ? (secKinList[dIdx].customDir || G1_VEC[dSt.c1]) : null;
+        const dKern = useIR
+          ? build2IIRKernel(dSt.c1, cellH, secDir, secBeta, {
+              species: dSt.species,
+              higgsBroken,
+              colorConfined: colorFluxOn
+            })
+          : build2ICoherentKernel(dSt.c1, cellH, {
+              species: dSt.species,
+              higgsBroken,
+              colorConfined: colorFluxOn
+            });
         newlyDecayed.push({
           trackId: nextTrackId++,
           species: dSt.species,
           c1: dSt.c1,
           tuple: dSt.tuple,
-          beta: getPureCayleyBeta(dSt.c1) * dKern.cosMass,
+          beta: useIR ? (higgsBroken ? secBeta : 1.0) : (getPureCayleyBeta(dSt.c1) * dKern.cosMass),
+          customDir: useIR ? dKern.irDir : null,
           kern: dKern,
           chanWeight: exParent.stats.totalProb,
           isCollapsedBranch: Boolean(state.selectedBranch),
@@ -1133,7 +1349,7 @@ function runWavepacketSimulation() {
           originPos: decPos.slice(),
           map: parentOv.lum > 1e-12
             ? wpInitCoherentFromOverlap(dKern, parentOv.nodes, decPos, exParent.stats.totalProb)
-            : wpInitCoherent2IPacket(dKern, decPos, Math.max(0.25, sigma0 * 0.75), exParent.stats.totalProb)
+            : wpInitCoherent2IPacket(dKern, decPos, Math.max(0.25, sigma0 * 0.75), exParent.stats.totalProb, useIR ? "dirac_pos" : "L")
         });
       });
     }
@@ -1178,8 +1394,8 @@ function runWavepacketSimulation() {
       step,
       time: step * STEP_DT,
       cumulativeReactedProb: cumulativeTransferredProb,
-      selectedBranchSubThresholdGeV: 0,
-      selectedBranchBlockInfo: null,
+      selectedBranchSubThresholdGeV,
+      selectedBranchBlockInfo,
       overlapVertices: verts,
       incoming: inSnaps,
       outgoing: outSnaps,
@@ -1191,7 +1407,8 @@ function runWavepacketSimulation() {
         avgRms: rmsCount > 0 ? (rmsAccum / rmsCount) : 0,
         avgChiralAsym: chiralCount > 0 ? (chiralAccum / chiralCount) : 0,
         higgsBroken,
-        colorFluxOn
+        colorFluxOn,
+        useIR
       }
     });
 
@@ -1236,6 +1453,7 @@ if (typeof registerWavepacketEngine === "function") {
     computeYukawaCoinAngle,
     compute2I12aDispersionIsotropy,
     build2ICoherentKernel,
+    build2IIRKernel,
     wpInitCoherent2IPacket,
     wpAddCoherentFromOverlap,
     wpStepUnitary2ICartans,
@@ -1252,6 +1470,7 @@ export {
   computeYukawaCoinAngle,
   compute2I12aDispersionIsotropy,
   build2ICoherentKernel,
+  build2IIRKernel,
   wpInitCoherent2IPacket,
   wpInitCoherentFromOverlap,
   wpAddCoherentFromOverlap,

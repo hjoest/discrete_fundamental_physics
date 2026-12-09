@@ -866,8 +866,18 @@ let CONTINUUM_RELATIVISTIC = null;
 function registerContinuumRelativisticEngine(engine) {
   CONTINUUM_RELATIVISTIC = engine;
 }
+function getContinuumRelativisticEngine() {
+  return CONTINUUM_RELATIVISTIC;
+}
 function isContinuumModeActive() {
   return Boolean(CONTINUUM_RELATIVISTIC && typeof state !== "undefined" && state.simMode === "continuum");
+}
+function isIRKinematicsActive() {
+  return Boolean(
+    CONTINUUM_RELATIVISTIC &&
+    typeof state !== "undefined" &&
+    (state.simMode === "continuum" || (state.simMode === "wavepacket" && state.wpUseIRKinematics))
+  );
 }
 
 let WAVEPACKET_ENGINE = null;
@@ -1337,7 +1347,7 @@ function collectSecondaryResInfo(solved, sqrtSGeV, requireOnShell = true) {
 // Channel kinematic gate: pure algebraic G_* closure in Pure Cayley-graph (2I) mode;
 // delegates to continuum_relativistic.js when Continuum relativistic mode is active.
 function checkChannelKinematics(ray, sqrtSGeV, isFreePropagation) {
-  if (isContinuumModeActive()) {
+  if (isIRKinematicsActive()) {
     return CONTINUUM_RELATIVISTIC.checkChannelKinematics(ray, sqrtSGeV, isFreePropagation);
   }
   const threshGeV = ray.reduce((s, r) => s + (r.species.restMassGeV || 0), 0);
@@ -1666,10 +1676,12 @@ const state = {
   simMode: "cayley",
   wpSigma: 1.6,
   // Paper V Mode 3 (coherent Cartan-diamond walk) switches:
-  //   wpHiggsBroken: true = broken chiral Higgs-Yukawa phase (v != 0, mass gap theta_f > 0); false = symmetric phase (v = 0, Theorem 2.18)
-  //   wpColorFlux:   true = Theorem 2.15 Gauss-law electric-flux string phase U_E for colored q-qbar pairs
+  //   wpHiggsBroken:     true = broken chiral Higgs-Yukawa phase (v != 0, mass gap theta_f > 0); false = symmetric phase (v = 0, Theorem 2.18)
+  //   wpColorFlux:       true = Theorem 2.15 Gauss-law electric-flux string phase U_E for colored q-qbar pairs
+  //   wpUseIRKinematics: false (default = pure discrete 2I shells); true = combine with Paper V IR 4-momentum & sqrt(s) thresholds
   wpHiggsBroken: true,
   wpColorFlux: false,
+  wpUseIRKinematics: false,
   // Optional scripted two-vertex t-channel virtual-photon exchange plugin (off by default)
   enableTChannelExchange: false,
   showDiamonds: false,
@@ -3036,7 +3048,9 @@ export {
   deriveSpin2FromGStarTuple,
   makeParticleSpecies,
   registerContinuumRelativisticEngine,
+  getContinuumRelativisticEngine,
   isContinuumModeActive,
+  isIRKinematicsActive,
   registerWavepacketEngine,
   isWavepacketModeActive,
   registerTChannelExchange,

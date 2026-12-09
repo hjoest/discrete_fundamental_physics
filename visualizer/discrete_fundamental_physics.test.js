@@ -87,6 +87,7 @@ import {
   computeYukawaCoinAngle,
   compute2I12aDispersionIsotropy,
   build2ICoherentKernel,
+  build2IIRKernel,
   wpInitCoherent2IPacket,
   wpStepUnitary2ICartans,
   wpApplyColorFluxStringPhase,
@@ -1216,6 +1217,45 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
     // Pure Cayley-graph core solver remains strictly unaffected by Mode 3 toggles
     const pureCoreSol = solveCayleyVertexFactorizations(epIn);
     assert.equal(pureCoreSol.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "higgs_00"), true, "Pure Cayley-graph solver must stay purely algebraic");
+
+    // 6. Optional Mode 2 + 3 bridge (wpUseIRKinematics): strictly unitary rotated 2I chiral walk
+    //    with sqrt(s) threshold blocking and Lorentz-boosted secondary decay separation
+    const kIR = build2IIRKernel(id_r, 0.18, [0.6, 0.8, 0.0], 0.75, { higgsBroken: true });
+    let mapIR = wpInitCoherent2IPacket(kIR, [5, 5, 5], 0.45, 1.0, "dirac_pos");
+    for (let s = 0; s < 8; s++) mapIR = wpStepUnitary2ICartans(kIR, mapIR, false, 0.0, 10.0);
+    assert.ok(Math.abs(rawNorm(mapIR) - 1.0) < 1e-12, "Rotated IR 2I chiral kernel must preserve norm to <1e-12");
+
+    const prevUseIR = state.wpUseIRKinematics;
+    try {
+      applyPresetToState("annihilation", { factIdx: 0, rayIdx: 0 });
+      state.slots[0].energySlider = 34;
+      state.slots[1].energySlider = 34;
+      state.simMode = "wavepacket";
+      state.wpHiggsBroken = true;
+      state.wpUseIRKinematics = true;
+      const simSubH0 = runCayleySimulation();
+      assert.equal(simSubH0.posetHistory[0].selectedBranchBlockInfo?.reason, "sub_threshold", "Mode 3 + IR must block e+e- -> h0 at sqrt(s)=0.23 GeV");
+      assert.equal(simSubH0.posetHistory[20].outgoing.length, 0, "Sub-threshold Mode 3 + IR channel must not emit outgoing h0");
+
+      applyPresetToState("qcd_quark_gluon", { factIdx: 2, rayIdx: 0 });
+      state.slots[0].energySlider = 65;
+      state.slots[1].energySlider = 0;
+      state.posetDecayTime = 5.0;
+      state.secondaryDecayChannel = "all";
+      const simDisIR = runCayleySimulation();
+      const sl28 = simDisIR.posetHistory[28];
+      const pIR = sl28.outgoing.find(o => o.species.id === "proton");
+      const nuBarIR = sl28.outgoing.find(o => o.species.id === "anti_nu_e");
+      assert.ok(pIR && nuBarIR, "Mode 3 + IR DIS branch 2 must produce proton and anti_nu_e from neutron decay");
+      const sepPNu = Math.hypot(
+        pIR.stats.centroid[0] - nuBarIR.stats.centroid[0],
+        pIR.stats.centroid[1] - nuBarIR.stats.centroid[1],
+        pIR.stats.centroid[2] - nuBarIR.stats.centroid[2]
+      );
+      assert.ok(sepPNu > 2.0, `Mode 3 + IR anti_nu_e (v=c) must separate cleanly from proton (>2.0), got ${sepPNu.toFixed(2)}`);
+    } finally {
+      state.wpUseIRKinematics = prevUseIR;
+    }
   } finally {
     state.simMode = prevMode;
     state.wpColorFlux = prevFlux;

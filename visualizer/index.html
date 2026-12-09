@@ -298,6 +298,11 @@
               <span>Color flux string (<span class="math-tex" data-tex="U_E">U_E</span>)</span>
               <span class="smear-sub">Thm. 2.15 <span class="math-tex" data-tex="q\bar{q}">qq̄</span></span>
             </label>
+            <label class="smear-opt" title="Optional Paper V IR semiclassical bridge: combine Mode 2 beam energy sliders, √s thresholds, and balanced 4-momenta with Mode 3 unitary 2I chiral wavepackets (off = pure discrete 2I shells, zero continuum SR)">
+              <input type="checkbox" id="chk-wp-use-ir" />
+              <span>IR 4-p &amp; <span class="math-tex" data-tex="\sqrt{s}">√s</span> thresholds</span>
+              <span class="smear-sub">Mode 2 + 3</span>
+            </label>
           </div>
         </div>
       </div>
@@ -1201,6 +1206,8 @@
         if (chkWpHiggs) chkWpHiggs.checked = state.wpHiggsBroken !== false;
         const chkWpFlux = document.getElementById("chk-wp-color-flux");
         if (chkWpFlux) chkWpFlux.checked = Boolean(state.wpColorFlux);
+        const chkWpIr = document.getElementById("chk-wp-use-ir");
+        if (chkWpIr) chkWpIr.checked = Boolean(state.wpUseIRKinematics);
         document.getElementById("chk-render-glow").checked = state.renderGlow !== false;
         document.getElementById("chk-render-sqrt").checked = state.renderSqrtLift !== false;
         document.getElementById("chk-voxel-binning").checked = state.voxelBinning !== false;
@@ -2008,6 +2015,9 @@
         }
         const chkWpFluxUi = document.getElementById("chk-wp-color-flux");
         if (chkWpFluxUi) chkWpFluxUi.checked = Boolean(state.wpColorFlux);
+        const chkWpIrUi = document.getElementById("chk-wp-use-ir");
+        if (chkWpIrUi) chkWpIrUi.checked = Boolean(state.wpUseIRKinematics);
+        const useIRMode = state.simMode === "continuum" || (isWavepacket && Boolean(state.wpUseIRKinematics));
         const pickBranchBtn = document.getElementById("btn-pick-branch");
         if (pickBranchBtn) pickBranchBtn.style.display = "";
         const diamBtn = document.getElementById("btn-toggle-diamonds");
@@ -2019,13 +2029,13 @@
 
         const c1 = sp.orbitG1[state.slots[i].orbitIdx] ?? sp.c1;
         const tuple = [c1, sp.c2, sp.c3, sp.c4];
-        const kin = (state.simMode === "continuum" && typeof computeBeamKinematics === "function")
+        const kin = (useIRMode && typeof computeBeamKinematics === "function")
           ? computeBeamKinematics(sp, state.slots[i].energySlider)
           : getPureCayleyIncomingKinematics(sp, c1);
         const eSliderEl = document.getElementById(`slot-energy-${i}`);
         if (eSliderEl) {
-          eSliderEl.disabled = isPureCayley || isWavepacket;
-          eSliderEl.style.opacity = (isPureCayley || isWavepacket) ? "0.35" : "";
+          eSliderEl.disabled = !useIRMode;
+          eSliderEl.style.opacity = !useIRMode ? "0.35" : "";
         }
 
         const c1ClassTex = G1_CLASS_NAME[c1].replace("(r²)", "(r^2)");
@@ -2039,7 +2049,7 @@
         const eLabel = document.getElementById(`slot-energy-label-${i}`);
         const kLabel = document.getElementById(`slot-kin-${i}`);
         if (eLabel && kLabel) {
-          if (isPureCayley || isWavepacket) {
+          if (!useIRMode) {
             const pBeta = getPureCayleyBeta(c1);
             eLabel.innerHTML = tex(`\\text{2I Shell } ${G1_SHELL[c1]}\\;(${c1ClassTex})`);
             kLabel.innerHTML = tex(`v_{${i + 1}} = ${pBeta.toFixed(3)}\\,c\\;(${isWavepacket ? "\\text{coherent } 2I" : "\\text{pure } 2I"})`);
@@ -2124,8 +2134,9 @@
               ? `v \\neq 0\\;(\\theta_{\\max}=${(wm.maxThetaMass || 0).toFixed(2)})`
               : `v = 0\\;(\\text{Thm. 2.18 chiral})`;
             const fluxTex = wm.colorFluxOn ? `\\;\\cdot\\; U_E\\text{ string ON}` : "";
+            const irTex = wm.useIR ? `\\;\\cdot\\; \\text{IR 4-p ON}` : "";
             return `<div style="color:#38bdf8;margin-top:3px;font-size:0.67rem">${tex(
-              `\\ell^2(P) \\otimes \\mathbb{C}^2 \\otimes \\mathcal{H}_{2I}: ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; ${phaseTex}${fluxTex}`
+              `\\ell^2(P) \\otimes \\mathbb{C}^2 \\otimes \\mathcal{H}_{2I}: ${wm.avgDiamonds.toFixed(0)} \\text{ diamonds} \\;\\cdot\\; ${phaseTex}${fluxTex}${irTex}`
             )}</div>`;
           })()
         : (state.simMode === "continuum"
@@ -2137,7 +2148,7 @@
         <span class="eq-relation">${tex(`${inWordsTex} = ${wTotTex}`)}</span>
         ${state.simMode === "cayley"
           ? tex(`\\text{Pure } 2I \\text{ Cayley Mode} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)
-          : (state.simMode === "wavepacket"
+          : (state.simMode === "wavepacket" && !state.wpUseIRKinematics
             ? tex(`\\text{Coherent Cartan-Diamond Walk} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`)
             : tex(`\\sqrt{s} = ${formatEnergyTex(sqrtSGeV)} \\;\\cdot\\; G_1 \\text{ Class: } ${clsTex} \\;\\cdot\\; \\mathrm{ord}(h_{\\mathrm{tot}}) = ${orderGStar(hTot)}`))}
         ${wpDiagHtml}
@@ -2296,7 +2307,7 @@
         const row = document.createElement("div");
         row.className = "branch-row" + (isSelected ? " selected-branch" : "");
         if (!isOnShell && !isSelected) row.style.opacity = "0.62";
-        const isWpMode = state.simMode === "wavepacket";
+        const isWpMode = state.simMode === "wavepacket" && !state.wpUseIRKinematics;
         const kinBadgeTex = isWpMode
           ? (isSelected ? `\\text{Projected }\\checkmark` : `\\text{Allowed }\\checkmark`)
           : (kinCheck.reason === "resonance_pole"
@@ -2772,6 +2783,15 @@
     if (chkWpFluxEl) {
       chkWpFluxEl.addEventListener("change", e => {
         state.wpColorFlux = e.currentTarget.checked;
+        updateCayleySimulationAndUI();
+        drawArena();
+      });
+    }
+
+    const chkWpIrEl = document.getElementById("chk-wp-use-ir");
+    if (chkWpIrEl) {
+      chkWpIrEl.addEventListener("change", e => {
+        state.wpUseIRKinematics = e.currentTarget.checked;
         updateCayleySimulationAndUI();
         drawArena();
       });
