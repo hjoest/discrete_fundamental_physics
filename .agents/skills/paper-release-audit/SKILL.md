@@ -41,7 +41,8 @@ Also check manually for:
 1. Verify that Paper I axioms (Axioms 1.1--1.3, 2.1) are never re-declared with new axiom numbers in companion papers (`docs/paper2.tex`--`docs/paper5.tex`); recalled axioms must use `\begin{recalledaxiom}{1.1}...\end{recalledaxiom}`.
 2. Verify that mathematical definitions/operators are in `\begin{definition}`, not `\begin{axiom}`.
 3. Verify that companion summary tables list only *new* predictions without repeating Paper I's master table.
-4. Check `\date{...}` across `docs/paper*.tex`:
+4. Verify that all own-paper bibliography entries (`\bibitem{PaperI}`, `\bibitem{PaperII}`, ...) sit at the **very end** of `\begin{thebibliography}`, after all external peer-reviewed references.
+5. Check `\date{...}` across `docs/paper*.tex`:
    - Set a single release date (e.g., `\date{December 9, 2026}`) on papers that actually changed for a new Zenodo version.
    - Never use `(revised ...)` on the title page, and leave unchanged papers untouched.
 
