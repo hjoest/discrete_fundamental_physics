@@ -44,11 +44,11 @@ import {
 // (|k|a << 1) IR semiclassical limit justified by Paper V:
 //   - Prop. 3.4: 2I 12_a-shell dispersion is rotationally isotropic through O(|k|^4)
 //                (5,141x lower anisotropy than a cubic lattice).
-//   - Prop. 2.20: Chiral Higgs-Yukawa coin opens mass gap m_f = y_f v / sqrt(2)
+//   - Prop. 2.21: Chiral Higgs-Yukawa coin opens mass gap m_f = y_f v / sqrt(2)
 //                 with continuous group velocity beta = |p|/E and discrete Zitterbewegung.
-//   - Thm. 3.1:  Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)
+//   - Thm. 3.2:  Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)
 //                matches tree-level spin/color averages to SU(2) x SU(3) Haar integrals.
-//   - Cor. 2.21: Direct 3D U^t phase-space factors (beta^3 scalar, beta(3-beta^2)/2 vector)
+//   - Cor. 2.22: Direct 3D U^t phase-space factors (beta^3 scalar, beta(3-beta^2)/2 vector)
 //                and 1/t suppression of sub-threshold channels (sqrt(s) < sum m_out).
 //
 // Disclosed IR continuum approximations still used in this layer:
@@ -60,9 +60,9 @@ const PAPER_V_IR_METADATA = Object.freeze({
   modeLabel: "Relativistic Continuum Limit (Paper V)",
   derivedFromDiscrete: [
     "Prop. 3.4: 2I 12_a spherical 5-design dispersion isotropy to O(|k|^6)",
-    "Prop. 2.20: Radial chiral Higgs-Yukawa mass gap and discrete Zitterbewegung",
-    "Thm. 3.1: Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)",
-    "Cor. 2.21: 3D discrete-lattice U^t phase space (beta^3, beta(3-beta^2)/2) & 1/t threshold cutoff"
+    "Prop. 2.21: Radial chiral Higgs-Yukawa mass gap and discrete Zitterbewegung",
+    "Thm. 3.2: Unitary t-design equivalence (2I 5-design, Sigma(216x3) 2-design)",
+    "Cor. 2.22: 3D discrete-lattice U^t phase space (beta^3, beta(3-beta^2)/2) & 1/t threshold cutoff"
   ],
   continuumApproximations: [
     "Continuous Lorentz boosts Lambda(beta_CM) for arbitrary lab frame velocities",
@@ -320,7 +320,7 @@ function computeContinuumIncomingLaunchParams(k, kRest, st, solved, baseRefSteps
 }
 
 // Paper V unitary t-design + 3D discrete-lattice phase-space channel weight
-// (Theorem 2.3 intertwiner, Theorem 3.1 t-design equivalence, Corollary 2.21 & Section 5).
+// (Theorem 2.5 intertwiner, Theorem 3.2 t-design equivalence, Corollary 2.22 & Section 5).
 // Returns a strictly positive relative rate weight for any kinematically on-shell ray.
 function computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas) {
   if (!ray || ray.length === 0) return { weight: 1.0, regime: "identity" };
@@ -369,7 +369,7 @@ function computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas) {
     ? incomingStates[0].species
     : null;
 
-  // 2. Single-particle 2-body decays: Paper V Corollary 2.21 & Section 5 exact tree rates
+  // 2. Single-particle 2-body decays: Paper V Corollary 2.22 & Section 5 exact tree rates
   if (parentSp && ray.length === 2) {
     const pId = parentSp.id || "";
     const r0 = ray[0].species, r1 = ray[1].species;
@@ -394,7 +394,7 @@ function computePaperVChannelWeight(ray, sqrtSGeV, incomingStates, itemBetas) {
       }
     }
 
-    // 2b. Z^0 -> f fbar chiral vector-axial rate (Paper V Cor. 2.21, Table 4)
+    // 2b. Z^0 -> f fbar chiral vector-axial rate (Paper V Cor. 2.22, Table 4)
     if (pId === "z_boson" && bothFerm) {
       const t3 = fermionT3L(r0);
       const qEm = Math.abs(r0.qEm3 || 0) / 3.0 * (t3 >= 0 ? 1 : -1);

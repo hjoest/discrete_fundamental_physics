@@ -1676,8 +1676,8 @@ const state = {
   simMode: "cayley",
   wpSigma: 1.6,
   // Paper V Mode 3 (coherent Cartan-diamond walk) switches:
-  //   wpHiggsBroken:     true = broken chiral Higgs-Yukawa phase (v != 0, mass gap theta_f > 0); false = symmetric phase (v = 0, Theorem 2.18)
-  //   wpColorFlux:       true = Theorem 2.15 Gauss-law electric-flux string phase U_E for colored q-qbar pairs
+  //   wpHiggsBroken:     true = broken chiral Higgs-Yukawa phase (v != 0, mass gap theta_f > 0); false = symmetric phase (v = 0, Theorem 2.19)
+  //   wpColorFlux:       true = Theorem 2.16 Gauss-law electric-flux string phase U_E for colored q-qbar pairs
   //   wpUseIRKinematics: false (default = pure discrete 2I shells); true = combine with Paper V IR 4-momentum & sqrt(s) thresholds
   wpHiggsBroken: true,
   wpColorFlux: false,

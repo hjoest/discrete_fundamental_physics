@@ -74,19 +74,19 @@ import {
 //            and 2I geometric chirality phases phi_t = (theta(c1)/2) * ((v_a x dx) . v_hat(c1))
 //            with zero arbitrary angle floor.
 //        - U_Yuk(theta_f) = [[cos(theta_f), -i sin(theta_f)], [-i sin(theta_f), cos(theta_f)]]:
-//            Paper V Theorem 2.18 & Proposition 2.20 chiral Higgs-Yukawa mass coin.
+//            Paper V Theorem 2.19 & Proposition 2.21 chiral Higgs-Yukawa mass coin.
 //            In the symmetric phase (v = 0, wpHiggsBroken === false) or for massless species,
 //            theta_f = 0 identically (zero L <-> R transfer). In the broken phase (v != 0),
 //            sin(theta_f) = min(sin(pi/3), m_f / v_ew) opens a genuine mass gap & Zitterbewegung.
 //        - S_chiral(c1): |n, t, L> -> |n + dn_t, t, L>, |n, t, R> -> |n - dn_t, t, R>
 //            (bijective unitary shift along 2I Cartan diamonds, S^dagger S = I identically).
-//        - Optional U_E (Paper V Theorem 2.15): strictly unitary Gauss-law electric-flux
+//        - Optional U_E (Paper V Theorem 2.16): strictly unitary Gauss-law electric-flux
 //            string phase exp(-i alpha_E C_2(3) |x_n - x_partner|) for colored q-qbar pairs
 //            (C_2 = 4/3 for color triplets, C_2 = 0 for color singlets).
 //      Hence U^dagger U = I and ||Psi(n)||^2 = 1 to ~1e-14 with ZERO renormalization!
 //   4. Collisions apply continuous local unitary amplitude transfer U_int across
 //      overlapping poset sites weighted by Paper V's t-design & 3D phase-space factors
-//      (Thm. 2.3, Thm. 3.1, Cor. 2.21) with multi-step kinematic phase interference.
+//      (Thm. 2.5, Thm. 3.2, Cor. 2.22) with multi-step kinematic phase interference.
 
 const WP_COIN_CACHE = new Map();
 
@@ -99,7 +99,7 @@ function wpVoxelKey(ix, iy, iz) {
   return (ix + 8192) * 268435456 + (iy + 8192) * 16384 + (iz + 8192);
 }
 
-// Paper V Proposition 2.20 / Theorem 2.18 parameter-free chiral Higgs-Yukawa coin angle:
+// Paper V Proposition 2.21 / Theorem 2.19 parameter-free chiral Higgs-Yukawa coin angle:
 //   sin(theta_f) = min(sin(pi/3), m_f / v_ew) in the broken phase (v != 0);
 //   theta_f = 0 identically in the symmetric phase (v = 0) or for massless species.
 // Note: Paper I yields y_t = 1 => m_t / v_ew = 1/sqrt(2) => theta_t = pi/4 exactly!
@@ -111,7 +111,7 @@ function computeYukawaCoinAngle(species, higgsBroken = true, colorConfined = fal
     theta = Math.asin(Math.max(0.0, ratio));
   }
   if (colorConfined && species && G2_IS_COLOR_TRIPLET[species.c2]) {
-    // Non-abelian flux-string chiral mixing floor at the confinement scale (Paper V Thm. 2.15)
+    // Non-abelian flux-string chiral mixing floor at the confinement scale (Paper V Thm. 2.16)
     theta = Math.max(theta, 0.36);
   }
   return theta;
@@ -268,7 +268,7 @@ function build2ICoherentKernel(c1, cellH = 0.16, opts = null) {
 // Rotates the exact 2I light-cone Cartan-diamond kernel (c1 = id_r, speed = 1.0c, M = 16)
 // via exact SO(3) Rodrigues rotation onto the IR momentum direction u, with transverse-aligned
 // chiral shifts S_chiral (S^dagger S = I identically) and boosted Yukawa coin angle
-// sin(theta) = sqrt(1 - beta^2) = m_0 / E (Paper V Prop. 2.20, 0 in symmetric phase v = 0).
+// sin(theta) = sqrt(1 - beta^2) = m_0 / E (Paper V Prop. 2.21, 0 in symmetric phase v = 0).
 function build2IIRKernel(c1, cellH = 0.18, dirVec = null, beta = 1.0, opts = null) {
   const species = opts?.species || null;
   const higgsBroken = opts?.higgsBroken !== false;
@@ -620,7 +620,7 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
     }
     const activeR = hasMassMix || rEnergy > 1e-24;
 
-    // 2. Apply Paper V Theorem 2.18 / Prop. 2.20 unitary chiral Higgs-Yukawa rotation U_Yuk(theta_f):
+    // 2. Apply Paper V Theorem 2.19 / Prop. 2.21 unitary chiral Higgs-Yukawa rotation U_Yuk(theta_f):
     //      L' = cos(theta) * gL - i * sin(theta) * gR
     //      R' = -i * sin(theta) * gL + cos(theta) * gR
     // 3. Apply bijective unitary chiral shift S_chiral:
@@ -679,7 +679,7 @@ function wpStepUnitary2ICartans(kern, map, clipWall = false, pruneRel = 0.0, are
   return nextMap;
 }
 
-// Paper V Theorem 2.15: Strictly unitary Gauss-law electric-flux string phase U_E
+// Paper V Theorem 2.16: Strictly unitary Gauss-law electric-flux string phase U_E
 //   U_E(n) = exp(-i * alpha_E * C_2(3) * |x_n - x_partner|),  C_2(3) = 4/3.
 // Strictly preserves ||Psi||^2 = 1 to machine precision (~1e-15) at every site while
 // shifting local lattice momentum across the Brillouin zone (Bloch-oscillation confinement).
@@ -840,8 +840,8 @@ function wpExtractCoherentCloud(kern, map, maxSites = 96) {
 }
 
 // Paper V discrete channel amplitude weights strictly from G_* invariants (zero continuum SR imports):
-// Combines 2I intertwiner multiplicity (Thm. 2.3), t-design gauge/Yukawa couplings (Thm. 3.1),
-// and 2I discrete-shell phase space (Cor. 2.21).
+// Combines 2I intertwiner multiplicity (Thm. 2.5), t-design gauge/Yukawa couplings (Thm. 3.2),
+// and 2I discrete-shell phase space (Cor. 2.22).
 function wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken) {
   if (!ray || ray.length === 0) return 1.0;
   const alphaEm = 1.0 / (GSTAR_DERIVED_SCALES.alpha_em_inv_MZ || 127.95);
@@ -884,7 +884,7 @@ function wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken) {
   }
 
   // 2 -> 1 s-channel neutral Higgs fusion (f + fbar -> h^0 / H^0 / A^0):
-  // Exact Yukawa suppression y_f^2 = (m_f / v_ew)^2 (broken phase) or 0 (symmetric phase, Prop. 2.16)
+  // Exact Yukawa suppression y_f^2 = (m_f / v_ew)^2 (broken phase) or 0 (symmetric phase, Prop. 2.17)
   if (Array.isArray(incomingStates) && incomingStates.length === 2 && ray.length === 1) {
     const outSp = ray[0].species;
     const outId = outSp?.id || "";
@@ -906,7 +906,7 @@ function wpComputePaperVChannelWeight(ray, incomingStates, higgsBroken) {
   return Math.max(1e-10, spinMult * coupling * ps);
 }
 
-// Paper V Proposition 2.16 (Schur Obstruction to Bare Chiral Mixing):
+// Paper V Proposition 2.17 (Schur Obstruction to Bare Chiral Mixing):
 // Strictly isolated in Mode 3 (wavepacket_propagation.js), never polluting the pure
 // Cayley-graph algebraic core (discrete_fundamental_physics.js).
 // In the symmetric Higgs phase (v = 0, higgsBroken === false), a neutral singlet Higgs
@@ -936,7 +936,7 @@ function wpIsForbiddenBySymmetricSchurObstruction(inSpeciesList, outSpeciesList,
   return false;
 }
 
-// Find color-charged q-qbar partner pairs among active tracks for Theorem 2.15 flux-string phase.
+// Find color-charged q-qbar partner pairs among active tracks for Theorem 2.16 flux-string phase.
 function wpFindColoredQQbarPairs(tracks) {
   const pairs = [];
   const used = new Set();
@@ -996,7 +996,7 @@ function runWavepacketSimulation() {
     incomingStates.push({ species: sp, c1, tuple, slotIdx: i, kinematics: kin, energySlider: state.slots[i].energySlider });
   }
 
-  // 2. Axiom 1.3 G_* vertex factorizations (plus Paper V Prop. 2.16 Schur filter in symmetric phase v = 0)
+  // 2. Axiom 1.3 G_* vertex factorizations (plus Paper V Prop. 2.17 Schur filter in symmetric phase v = 0)
   const solved = solveCayleyVertexFactorizations(incomingStates);
   if (!higgsBroken && Array.isArray(solved.factorizations)) {
     const inSpArr = incomingStates.map(st => st.species);
@@ -1445,7 +1445,7 @@ function runWavepacketSimulation() {
         }
       }
 
-      // Optional Theorem 2.15 strictly unitary Gauss-law electric-flux string phase U_E for colored q-qbar pairs
+      // Optional Theorem 2.16 strictly unitary Gauss-law electric-flux string phase U_E for colored q-qbar pairs
       if (colorFluxOn) {
         const qqPairs = wpFindColoredQQbarPairs(activeOut.length > 0 ? activeOut : inPackets);
         for (const [qTrack, qbarTrack] of qqPairs) {

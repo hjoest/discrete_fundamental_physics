@@ -1019,7 +1019,7 @@ test("Paper V Mode 2 IR semiclassical weights match 3D scalar Yukawa and Z0 chir
   assert.ok(PAPER_V_IR_METADATA.derivedFromDiscrete.length >= 4);
   assert.ok(PAPER_V_IR_METADATA.continuumApproximations.length >= 2);
 
-  // 1. h^0 -> b bbar, tau+ tau-, c cbar, gamma gamma (Paper V Cor. 2.21, Table 2)
+  // 1. h^0 -> b bbar, tau+ tau-, c cbar, gamma gamma (Paper V Cor. 2.22, Table 2)
   const h0 = PARTICLE_DICTIONARY.higgs_00;
   const hIn = [{ species: h0, c1: h0.c1, tuple: h0.baseTuple }];
   const wB = 3.0 * computePaperVChannelWeight(
@@ -1047,7 +1047,7 @@ test("Paper V Mode 2 IR semiclassical weights match 3D scalar Yukawa and Z0 chir
   assert.ok(brC > 3.0 && brC < 4.5, `Expected h0->cc BR in 3.0-4.5%, got ${brC.toFixed(2)}%`);
   assert.ok(wGam < 0.01 * wB, "Loop-induced h0->gamma gamma must be strongly suppressed relative to b bbar");
 
-  // 2. Z^0 -> nu nubar vs e+ e- vs d dbar (Paper V Cor. 2.21, Table 4)
+  // 2. Z^0 -> nu nubar vs e+ e- vs d dbar (Paper V Cor. 2.22, Table 4)
   const z0 = PARTICLE_DICTIONARY.z_boson;
   const zIn = [{ species: z0, c1: z0.c1, tuple: z0.baseTuple }];
   const wNu = computePaperVChannelWeight(
@@ -1067,7 +1067,7 @@ test("Paper V Mode 2 IR semiclassical weights match 3D scalar Yukawa and Z0 chir
   assert.ok(nuOverE > 1.85 && nuOverE < 2.15, `Expected Z0 nu/e ratio ~1.99, got ${nuOverE.toFixed(3)}`);
 });
 
-test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 mass gap, and unitary Thm. 2.15 flux string", () => {
+test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 mass gap, and unitary Thm. 2.16 flux string", () => {
   // Strict plugin isolation: wavepacket_propagation.js must never import continuum_relativistic.js
   const wpSrc = fs.readFileSync(path.join(VIS_DIR, "wavepacket_propagation.js"), "utf8");
   assert.ok(!/from\s+["'][^"']*continuum_relativistic/.test(wpSrc), "wavepacket_propagation.js must not import continuum_relativistic.js");
@@ -1077,7 +1077,7 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
   assert.equal(iso.shellSize, 12, "2I 12_a conjugacy class must contain 12 icosahedral vectors");
   assert.ok(iso.improvementRatio > 3000, `Expected >3000x isotropy gain on 2I 12_a at |k|=0.20, got ${iso.improvementRatio.toFixed(1)}x`);
 
-  // 2. Paper V Thm. 2.18 & Prop. 2.20: symmetric phase (v=0) vs broken phase (v!=0) on top quark
+  // 2. Paper V Thm. 2.19 & Prop. 2.21: symmetric phase (v=0) vs broken phase (v!=0) on top quark
   const top = PARTICLE_DICTIONARY.quark_tR;
   const c1T = top.orbitG1[0];
   const thetaSym = computeYukawaCoinAngle(top, false);
@@ -1106,11 +1106,11 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
   const stBrk = wpExtractCoherentCloud(kBrk, mBrk, 5000).stats;
   const dSym = Math.hypot(stSym.centroid[0] - c0Sym[0], stSym.centroid[1] - c0Sym[1], stSym.centroid[2] - c0Sym[2]);
   const dBrk = Math.hypot(stBrk.centroid[0] - c0Brk[0], stBrk.centroid[1] - c0Brk[1], stBrk.centroid[2] - c0Brk[2]);
-  assert.ok(Math.abs(stSym.chiralAsym - 1.0) < 1e-12, "v=0 must preserve 100% left chirality (Thm. 2.18)");
+  assert.ok(Math.abs(stSym.chiralAsym - 1.0) < 1e-12, "v=0 must preserve 100% left chirality (Thm. 2.19)");
   assert.ok(stBrk.chiralAsym < 0.85, `v!=0 must induce chiral L<->R Zitterbewegung, got chiralAsym=${stBrk.chiralAsym}`);
   assert.ok(dBrk < 0.5 * dSym, `Broken Higgs mass gap must slow top quark (dBrk=${dBrk.toFixed(3)} vs dSym=${dSym.toFixed(3)})`);
 
-  // 3. Paper V Thm. 2.15: Strictly unitary Gauss-law electric-flux string phase confines colored quark
+  // 3. Paper V Thm. 2.16: Strictly unitary Gauss-law electric-flux string phase confines colored quark
   const q = PARTICLE_DICTIONARY.quark_uR;
   const kQ = build2ICoherentKernel(q.orbitG1[0], 0.18, { species: q, higgsBroken: true, colorConfined: true });
   let mFree = wpInitCoherent2IPacket(kQ, [5, 5, 5], 0.45, 1.0, "L");
@@ -1125,11 +1125,11 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
     maxFree = Math.max(maxFree, Math.hypot(cf[0] - 5, cf[1] - 5, cf[2] - 5));
     maxFlux = Math.max(maxFlux, Math.hypot(cx[0] - 5, cx[1] - 5, cx[2] - 5));
   }
-  assert.ok(Math.abs(rawNorm(mFlux) - 1.0) < 1e-12, "Thm. 2.15 flux-string phase U_E must preserve norm to <1e-12");
+  assert.ok(Math.abs(rawNorm(mFlux) - 1.0) < 1e-12, "Thm. 2.16 flux-string phase U_E must preserve norm to <1e-12");
   assert.ok(maxFlux < 0.6 * maxFree, `Flux string must confine colored quark excursion (maxFlux=${maxFlux.toFixed(3)} vs maxFree=${maxFree.toFixed(3)})`);
 
   // 4. Regression: multi-grid Shell-0 -> Shell-2 Higgs decay (h^0 -> d dbar) never inflates norm (>1.0)
-  //    and Thm. 2.15 flux string confines d-dbar while neutral protons escape freely
+  //    and Thm. 2.16 flux string confines d-dbar while neutral protons escape freely
   const prevMode = state.simMode;
   const prevFlux = state.wpColorFlux;
   const prevHiggs = state.wpHiggsBroken;
@@ -1180,7 +1180,7 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
     assert.ok(sepConf < 2.5, `Flux-string confined d-dbar must stay bound (<2.5), got ${sepConf.toFixed(2)}`);
     assert.ok(protSepConf > 4.5, `Color-neutral protons must escape freely (>4.5), got ${protSepConf.toFixed(2)}`);
 
-    // 5. Paper V Prop. 2.16 (Schur Obstruction, isolated in wavepacket_propagation.js):
+    // 5. Paper V Prop. 2.17 (Schur Obstruction, isolated in wavepacket_propagation.js):
     //    symmetric phase (v=0) forbids e_L^- + e_R^+ <-> h^0 in Mode 3 while keeping pure
     //    Cayley-graph solveCayleyVertexFactorizations untouched; broken phase (v!=0) allows
     //    s-channel e^- + e^+ -> h^0 with exact Yukawa suppression y_e^2 << alpha_em
@@ -1210,7 +1210,7 @@ test("Paper V Mode 3 QCA enforces 2I 12_a 5-design isotropy, Higgs v=0 vs v!=0 m
     const simEpSym = runCayleySimulation();
     const hasH0Sym = simEpSym.solved.factorizations.some(f => f.rays[0].length === 1 && f.rays[0][0].species.id === "higgs_00");
     const hasGGSym = simEpSym.solved.factorizations.some(f => f.rays[0].length === 2 && f.rays[0].every(r => r.species.id === "photon"));
-    assert.equal(hasH0Sym, false, "Symmetric phase (v=0) in Mode 3 must forbid bare e_L^- + e_R^+ -> h^0 (Paper V Prop. 2.16)");
+    assert.equal(hasH0Sym, false, "Symmetric phase (v=0) in Mode 3 must forbid bare e_L^- + e_R^+ -> h^0 (Paper V Prop. 2.17)");
     assert.equal(hasGGSym, true, "Symmetric phase (v=0) in Mode 3 must keep gauge e_L^- + e_R^+ -> gamma + gamma open");
     assert.equal(wpIsForbiddenBySymmetricSchurObstruction([hSp], [eSp, pSp], false), true, "Symmetric phase (v=0) must forbid bare h^0 -> e_L^- + e_R^+");
     assert.equal(wpIsForbiddenBySymmetricSchurObstruction([hSp], [gSp, gSp], false), false, "Symmetric phase (v=0) must keep h^0 -> gamma + gamma open");
