@@ -1,0 +1,413 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=0.95in}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Non-Supersymmetric 2I Supertrace Finiteness, Simplicial Betti Hierarchies, Induced Gravity, and Two-Loop R[Sigma(216)] WIMP-Multiplet Unification on (P, G*, Z, <Z)},
+    pdfauthor={Holger Joest}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem*{recalledaxiominner}{Axiom \recalledaxiomnumber}
+\newcommand{\recalledaxiomnumber}{}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand{\recalledaxiomnumber}{#1}%
+  \begin{recalledaxiominner}%
+}{%
+  \end{recalledaxiominner}%
+}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\STr}{\operatorname{STr}}
+\newcommand{\Gthree}{G_3}
+\newcommand{\Gstar}{G_\star}
+\newcommand{\ab}{\mathrm{ab}}
+
+\title{\textbf{Non-Supersymmetric $2I$ Supertrace Finiteness, Simplicial Betti Hierarchies, Induced Gravity, and Two-Loop $\mathbb{R}[\Sigma(216)]$ WIMP-Multiplet Unification on $(P, G_\star, Z, \prec_Z)$}}
+\author{Holger Joest\thanks{Repository and verification suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
+\date{December 9, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ with minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$, Companion Papers~I--VIII established the algebraic Standard Model spectrum, emergent $4\text{D}$ Cartan geometry, locally gauge-invariant aperiodic brickwork quantum walks, nonlinear Einstein--Cartan gravity, coarse-grained $2I$ spin-foam asymptotics, unitary Page curves, and bare Axiom~2.3 Kleitman--Rothschild suppression. A central open criticism remained: Paper~I's headline scale hierarchies ($M_{\mathrm{Pl}}/\Lambda$, $v_{\mathrm{ew}}/\Lambda$, $E_\Lambda$, $\alpha_U^{-1}(\Lambda) = 116/3$, and $\delta_e = 2/9$) relied on Plancherel scaling hypotheses rather than microscopic operator evaluations, while Paper~VII exposed a two-loop $R_{d/e}(M_Z) = 2.179$ tension and Paper~VIII exposed a $(M_{\mathrm{Pl}}/\Lambda)^2 \sim 10^{10}$ horizon link-density requirement. Working strictly from the existing five axioms without introducing any new postulate, we prove five theorems and perform a complete quantitative audit of the microscopic hierarchy and threshold structure: (i)~on the minimal $12_a$ shell of $2I$, the exact antipodal Cayley-graph distance $\mathrm{dist}_{12_a}(+I_2, -I_2) = 5$ (with $12$ minimal geodesics) forces the first five spin-graded regular-representation supertraces to vanish identically without supersymmetry, $\STr_{z_{\mathrm{spin}}}(\Delta_{12_a}^k) = 0$ for $k = 0, 1, 2, 3, 4$, with first non-zero value $-5/864$ at $k = 5$, eliminating quartic, quadratic Higgs, and logarithmic UV divergences from $\Lambda$ and reducing the $10^{-23}$ hierarchy to a $1\%$ little hierarchy below $M_{A^0} = 2.462\text{ TeV}$ (Theorem~\ref{thm:antipodal_str}); (ii)~under Axiom~2.3, the fundamental $4$-simplex $\Delta_4 = K_5$ has first Betti number $b_1(\Delta_4) = 6$, yielding $\mathbb{P}_{\mathrm{flat}}(\Gthree, \Delta_4) = |\Gthree|^{-6}$ directly from $4\text{D}$ simplex topology (and $b_1 = 2 \implies |\Gstar|^{-2}$ on a $2$-loop vacuum bubble), while distinguishing forced topological exponents from unforced $\mathcal{O}(1)$ prefactors (Theorem~\ref{thm:simplicial_betti}); (iii)~Sakharov one-loop induced gravity rules out single-link $\R[\Gthree]$ and $\R[\Gstar]$ by factors of $530\text{--}920$, whereas the elementary causal-diamond pair space $\R[\Gthree]^{\otimes 2}$ ($|\Gthree|^2 = 4.41 \times 10^{12}$ states) brackets $M_{\mathrm{Pl}}/\Lambda = 2.43 \times 10^5$ between conformal ($1.71 \times 10^5$) and minimal ($3.82 \times 10^5$) couplings (Theorem~\ref{thm:sakharov_pair}); (iv)~by QFT unitarity, Paper~I's $2.462\text{ TeV}$ real $\SU(2)_L$-triplet WIMP $\Phi_{\mathrm{DM}} \in M_3(\R)$ cannot have $\Delta b_2 = 0$; turning on $\Delta b_2 = +1/3$ alone breaks two-loop unification ($\sin^2\theta_W = 0.24033$), whereas completing the $2.462\text{ TeV}$ spin-$0$ bosonic holonomy multiplet inside $\R[\Sigma(216)]$ with the real color-octet scalar $\Omega_8 \in M_8(\R)$ and charged singlet(s) $S^\pm \in \C$ restores two-loop unification at $\Lambda = 5.024 \times 10^{13}\text{ GeV}$ (spread $0.07$ with $2\times S^\pm$ at $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) = 37.0$, consistent in sign with a lattice-to-$\overline{\mathrm{MS}}$ shift $\Delta_{\mathrm{lat}} = 1.67$ below bare $116/3$), while coupled two-loop Higgs-portal evolution rules out simultaneous $\lambda_{H\Phi} = g_2^2$ and $\lambda(M_{\mathrm{fl}}) = 0$ criticality ($m_{h^0}^{\mathrm{crit}} = 113.9\text{ GeV}$) and selects pure-gauge $\lambda_{H\Phi} \approx 0$ ($m_{h^0}^{\mathrm{crit}} = 124.1\text{ GeV}$, strictly stable vacuum, $\sigma_{\mathrm{SI}} = 1.2 \times 10^{-47}\text{ cm}^2$, defining Experimental Falsifier~11) (Theorem~\ref{thm:wimp_unif}); and (v)~every global minimum of the most general renormalizable $\Delta(27)_f$ quartic triplet potential has $Q = 1$ or $Q = 1/3$, establishing a no-go for single-triplet generation of Koide's $Q = 2/3$ and $\delta_e = 2/9$ (Theorem~\ref{thm:delta27_nogo}).
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%=============================================================================
+
+Papers~I--VIII of this series~\cite{PaperI,PaperII,PaperIII,PaperIV,PaperV,PaperVI,PaperVII,PaperVIII} developed a discrete synthesis of Causal Set Theory and Noncommutative Geometry built from four structural axioms (Paper~I Axioms~1.1--1.3 and~2.1) and one local dynamical amplitude postulate (Paper~V Axiom~2.3) on the minimal four-factor finite group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ of order $6{,}298{,}560$. While Papers~V--VIII derived coupled gauge--Higgs--fermion quantum walks, aperiodic $4\text{D}$ $600$-cell brickwork evolution, nonlinear Einstein--Cartan field equations, coarse-grained $2I$ Ponzano--Regge $6j$ asymptotics, unitary Page curves, and bare Axiom~2.3 Kleitman--Rothschild suppression without adding any new axiom, two deep structural questions from Paper~I Open Problems~2--4, Paper~VII Open Problems~1--2, and Paper~VIII Open Problems~1--2 remained unresolved:
+\begin{enumerate}
+    \item \emph{Microscopic origin of the scale hierarchies and UV finiteness:} Why do the $11$-decade electroweak hierarchy $v_{\mathrm{ew}}/\Lambda \sim 5 \times 10^{-12}$ (which required $10^{-23}$ tuning of a bare scalar mass $m_0^2$ in Paper~VII), the $5$-decade Planck-to-cutoff hierarchy $M_{\mathrm{Pl}}/\Lambda = 2.43 \times 10^5$ (requiring $\sigma_{\mathrm{link}}\ell_\Lambda^2 \sim 10^9\text{--}10^{10}$ horizon degrees of freedom per $\ell_\Lambda^2$ in Paper~VIII), and Paper~I's group-order exponents ($\alpha_G(m_p) \propto |\Gthree|^{-6}$, $E_\Lambda/M_Z = |\Gstar|^{-2}$) arise?
+    \item \emph{Two-loop perturbative consistency of the $2.462\text{ TeV}$ WIMP triplet, Higgs criticality, UV threshold matching, and the Koide potential:} Does Paper~I's $2.462\text{ TeV}$ real $\SU(2)_L$-triplet WIMP $\Phi_{\mathrm{DM}} \sim \Sigma[6](\mathbf{3}_{+1})$ remain consistent with two-loop gauge unification and $\lambda(M_{\mathrm{fl}}) = 0$ Higgs criticality once QFT unitarity ($\Delta b_2 = +1/3$, running $\lambda_{H\Phi}(\mu)$) is enforced? Can discrete UV gauge threshold matching close Paper~VII's unquenched two-loop $R_{d/e}(M_Z) = 2.179$ offset, and can a renormalizable $\Delta(27)_f$ flavon potential dynamically select Koide's $Q = 2/3$ and $\delta_e = 2/9$?
+\end{enumerate}
+
+This paper addresses both questions directly without introducing any new axiom, connecting the discrete $(P, \Gstar, Z, \prec_Z)$ framework to five established areas of peer-reviewed theoretical physics:
+\begin{enumerate}
+    \item \emph{Non-supersymmetric supertrace cancellation and naturalness:} Finite-spectrum cancellation of quartic and quadratic divergences ($\STr(M^0) = \STr(M^2) = 0$) was studied in non-supersymmetric string vacua and finite QFTs by Ferrara--Girardello--Palumbo~\cite{Ferrara1979}, Dienes~\cite{Dienes1995}, and Abel--Dienes~\cite{AbelDienes2021}, alongside radiative electroweak symmetry breaking and the Gildener--Weinberg sum rule~\cite{ColemanWeinberg1973,GildenerWeinberg1976,Bardeen1995,MeissnerNicolai2007}.
+    \item \emph{Induced gravity and horizon entanglement density:} Sakharov~\cite{Sakharov1967}, Adler~\cite{Adler1982}, Jacobson~\cite{Jacobson1995}, and Visser~\cite{Visser2002} established one-loop induced Newton constants $1/(16\pi G_N) \propto c_{\mathrm{Sak}}\Lambda^2/(16\pi^2)$ in which minimal bosons and fermions add with the same positive sign even when $\STr(1) = 0$.
+    \item \emph{Discrete lattice-to-$\overline{\mathrm{MS}}$ matching and two-loop gauge unification:} Hasenfratz and Hasenfratz~\cite{Hasenfratz1980} and Dashen and Gross~\cite{DashenGross1981} derived the exact negative shift $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) = \alpha_{\mathrm{bare}}^{-1}(\Lambda) - \Delta_{\mathrm{lat}}$ between bare discrete and continuum $\overline{\mathrm{MS}}$ gauge couplings, while Machacek and Vaughn~\cite{MachacekVaughn1983,MachacekVaughn1984} and Buttazzo \emph{et al.}~\cite{Buttazzo2013} established precision two-loop gauge, Yukawa, and Higgs-quartic evolution.
+    \item \emph{Minimal Dark Matter real $\SU(2)_L$ triplets, Higgs portals, and color-octet scalars:} Cirelli, Fornengo, and Strumia~\cite{Cirelli2006,Cirelli2007}, Hisano \emph{et al.}~\cite{Hisano2011}, Chao \emph{et al.}~\cite{Chao2012}, and Mitridate \emph{et al.}~\cite{Mitridate2017} analyzed thermal freeze-out, coupled-channel Sommerfeld/bound-state enhancement ($M_{\mathrm{DM}} \approx 2.5\text{ TeV}$ at $\lambda_{H\Phi} = 0$), direct detection ($\sigma_{\mathrm{SI}}^{\mathrm{EW}} \approx 1.2 \times 10^{-47}\text{ cm}^2$), and portal vacuum stabilization for real weak triplets, while Plehn and Tait~\cite{PlehnTait2009} and ATLAS/CMS~\cite{ATLAS2020Sgluon,CMS2022Octet,LZ2023} established collider and direct-detection limits on TeV color-octet scalars (sgluons) and WIMPs.
+    \item \emph{Discrete $\Delta(27)$ flavor potentials and Koide alignments:} Ma~\cite{Ma2006}, de~Medeiros Varzielas \emph{et al.}~\cite{Varzielas2007,Varzielas2016}, and Koide~\cite{Koide1983} analyzed the vacuum-alignment orbits of $\Delta(27)$ scalar triplets and charged-lepton mass relations.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:hierarchies} recalls Axioms~1.1--1.3 and Axiom~2.3 and proves the Non-Supersymmetric $2I$ Antipodal Supertrace Finiteness Theorem (Theorem~\ref{thm:antipodal_str}), the Axiom~2.3 Simplicial Betti-Weight Hierarchy Theorem (Theorem~\ref{thm:simplicial_betti}), and the Causal-Diamond Sakharov Induced Gravity Bracket Theorem (Theorem~\ref{thm:sakharov_pair}). Section~\ref{sec:wimp_koide} proves the Two-Loop Unitarity Audit and $\R[\Sigma(216)]$ Holonomy-Multiplet Unification Theorem (Theorem~\ref{thm:wimp_unif}) and the Renormalizable $\Delta(27)_f$ Quartic Triplet Alignment No-Go Theorem (Theorem~\ref{thm:delta27_nogo}). Section~\ref{sec:numerics} reports all five computational verification experiments, and Section~\ref{sec:summary_open} summarizes strictly the new Paper~IX results alongside the four remaining frontiers.
+
+%=============================================================================
+\section{Non-Supersymmetric \texorpdfstring{$2I$}{2I} Supertrace Finiteness, Betti Weights, and Induced Gravity}
+\label{sec:hierarchies}
+%=============================================================================
+
+To maintain strict deductive self-containedness and statement--proof separation, Sections~\ref{sec:hierarchies}--\ref{sec:wimp_koide} derive all theorems directly from finite-group Cayley graphs, simplicial topology, one-loop heat kernels, and two-loop renormalization-group equations without invoking any new postulate.
+
+\subsection{Recalled Axioms}
+
+We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and Paper~V~\cite{PaperV}, retaining their original numbers without adding any new axiom.
+
+\begin{recalledaxiom}{1.1}[Causal Poset Projection~\cite{PaperI}]
+\label{ax:poset}
+Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.2}[Finite Antichain Fibers~\cite{PaperI}]
+\label{ax:fibers}
+For every $p \in P$, the fiber $Z_p = \pi_P^{-1}(p) \subseteq \{p\} \times G$ is finite and forms an antichain in $(Z, <_Z)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation Law~\cite{PaperI}]
+\label{ax:conservation}
+Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering links of $(Z, <_Z)$, with link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$ (or a discrete $G$-connection $h : E(Z) \to G$). At every non-boundary element $z \in Z$ with incoming links $U(z) = \{u_1, \dots, u_m\}$ and outgoing links $V(z) = \{v_1, \dots, v_n\}$, there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+\begin{equation}
+\label{eq:product_conservation}
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
+\end{equation}
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{2.3}[Local Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\label{ax:diamond_amplitude}
+Fix a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$ with boundary holonomies $h(\partial\square) = h(x, y_1)h(y_1, w)h(y_2, w)^{-1}h(x, y_2)^{-1}$, and a Hermitian class weight $w : G \to \C$ ($w(kgk^{-1}) = w(g)$, $w(g^{-1}) = \overline{w(g)}$). Every holonomy assignment $h : E(Z) \to G$ carries amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right).
+\end{equation}
+\end{recalledaxiom}
+
+\subsection{Non-Supersymmetric \texorpdfstring{$2I$}{2I} Antipodal Supertrace Finiteness}
+
+Paper~I established that the central spin-sign involution $z_{\mathrm{spin}} = -I_2 \in Z(2I)$ grades $\R[2I]$ into $60$ bosonic (integer-spin) and $60$ fermionic (half-integer-spin) regular-representation modes with $\STr_{z_{\mathrm{spin}}}(I) = 0$. We now prove that on the minimal $12_a$ Cayley Laplacian, this cancellation extends identically through fourth order without supersymmetry.
+
+\begin{theorem}[Non-Supersymmetric $2I$ Antipodal Supertrace Finiteness and Hierarchy Reduction]
+\label{thm:antipodal_str}
+Let $2I \subset \SU(2)$ carry its minimal conjugacy shell $12_a = \{q \in 2I \mid \operatorname{Re}(q) = \phi/2\}$ ($\phi = (1 + \sqrt{5})/2$, $|12_a| = 12$) and normalized left-regular Cayley Laplacian $\Delta_{12_a} = I - \frac{1}{12}\sum_{s \in 12_a} L_s$ acting on $\R[2I]$, with spin-graded supertrace $\STr_{z_{\mathrm{spin}}}(X) \equiv \Tr_{\mathrm{reg}}(L_{-I_2} X)$.
+\begin{enumerate}
+    \item \emph{Antipodal Cayley distance $5$ and exact supertrace vanishing for $k \le 4$:} In the $12_a$ Cayley graph of $2I$, the exact shortest-path distance from $+I_2$ to $-I_2$ is $\mathrm{dist}_{12_a}(+I_2, -I_2) = 5$, attained by exactly $N_{\mathrm{geo}} = 12$ distinct minimal geodesics. Consequently,
+    \begin{equation}
+    \label{eq:str_zero_k4}
+    \STr_{z_{\mathrm{spin}}}\!\left(\Delta_{12_a}^k\right) \;=\; 0 \qquad \forall\, k \in \{0, 1, 2, 3, 4\},
+    \end{equation}
+    and for any internal operator $\mathcal{O}_{\mathrm{int}}$ on the remaining factors of $\R[\Gstar]$, $\STr_{z_{\mathrm{spin}}}(\Delta_{12_a}^k \otimes \mathcal{O}_{\mathrm{int}}) = 0$ for every $k \le 4$. The first non-zero spectral supertrace occurs at $k = 5$ with exact rational value
+    \begin{equation}
+    \label{eq:str_k5}
+    \STr_{z_{\mathrm{spin}}}\!\left(\Delta_{12_a}^5\right) \;=\; (-1)^5\,\frac{120 \cdot 12}{12^5} \;=\; -\frac{5}{864} \;\approx\; -5.787037 \times 10^{-3}.
+    \end{equation}
+    \item \emph{UV divergence cancellation and Gildener--Weinberg bound:} Equation~\eqref{eq:str_zero_k4} forces the one-loop UV quartic ($k = 0$), quadratic Higgs-mass ($k = 1$), and logarithmic vacuum-energy ($k = 2$) supertraces to vanish identically at $\Lambda$ without supersymmetry, reducing the electroweak hierarchy problem from $(v_{\mathrm{ew}}/\Lambda)^2 \sim 2.4 \times 10^{-23}$ to the little hierarchy $(v_{\mathrm{ew}}/M_{A^0})^2 \approx 0.010$ ($1.0\%$) below $M_{A^0} = 27\,M_Z = 2.462\text{ TeV}$. Conversely, the strictly massless Gildener--Weinberg sum rule $m_h^2 = (8\pi^2 v_{\mathrm{ew}}^2)^{-1}(6 m_W^4 + 3 M_Z^4 - 12 m_t^4 + N_S M_S^4)$ requires $M_S \approx 381.9\text{ GeV}$ ($N_S = 4$) or $332.0\text{ GeV}$ ($N_S = 7$), ruling out pure massless Gildener--Weinberg breaking for $M_{A^0} = 2.462\text{ TeV}$ and showing that $M_{A^0}$ enters as an explicit intermediate scale.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), every $s \in 12_a$ is a unit quaternion with $\cos(\theta_s/2) = \phi/2 = \cos(\pi/5)$, hence geodesic angle $\pi/5$ from $+I_2$ on $S^3$. By the spherical triangle inequality on $S^3$, any product $s_1 s_2 \cdots s_k$ of $k$ elements from $12_a$ lies at geodesic distance at most $k\pi/5$ from $+I_2$. Because $-I_2$ lies at geodesic distance $\pi$ from $+I_2$, no product of $k \le 4$ elements of $12_a$ can equal $-I_2$, proving $\mathrm{dist}_{12_a}(+I_2, -I_2) \ge 5$; equality holds because each of the $12$ elements $s \in 12_a$ has exact order $10$ with $s^5 = -I_2$, yielding $12$ distinct minimal geodesics of length $5$. In the left-regular representation of $2I$, $\Tr_{\mathrm{reg}}(L_g) = 120\,\delta_{g, +I_2}$, so for any $X = \sum_{g \in 2I} c_g L_g \in \R[2I]$, $\STr_{z_{\mathrm{spin}}}(X) = \Tr_{\mathrm{reg}}(L_{-I_2} X) = 120\,c_{-I_2}$. Expanding $\Delta_{12_a}^k = (I - \frac{1}{12}\sum_{s \in 12_a} L_s)^k$, every word has length at most $k$; for $k \le 4$, no word reaches $-I_2$, so $c_{-I_2} = 0$, proving~\eqref{eq:str_zero_k4}. At $k = 5$, only the $12$ minimal length-$5$ geodesics reach $-I_2$, each with coefficient $(-1/12)^5$, giving $120 \cdot 12 \cdot (-1/12)^5 = -5/864$, proving~\eqref{eq:str_k5}. For (2), vanishing of $\STr(\Delta^k)$ for $k = 0, 1, 2$ removes the $\Lambda^4$, $\Lambda^2$, and $\ln\Lambda$ UV heat-kernel divergences in the symmetric UV phase, leaving radiative sensitivity only to the intermediate threshold $M_{A^0} = 2.462\text{ TeV}$; direct evaluation of the Gildener--Weinberg sum rule~\cite{GildenerWeinberg1976} gives $M_S \in [332, 382]\text{ GeV} \ll M_{A^0}$.
+\end{proof}
+
+\subsection{Axiom 2.3 Simplicial Betti-Weight Hierarchy Theorem}
+
+Paper~VIII Theorem~3.1 proved that under the normalized flat-diamond Axiom~2.3 measure, any connected poset $P$ whose cycles are generated by $2$-step diamonds carries exact probability $\mathbb{P}_{\mathrm{flat}}(G, P) = |G|^{-b_1(P)}$, where $b_1(P) = |E| - |V| + 1$ is the first Betti number. Applying this exact identity to the elementary $4\text{D}$ simplicial building blocks separates topological hierarchy exponents from $\mathcal{O}(1)$ prefactors.
+
+\begin{theorem}[Simplicial Betti-Weight Origin of Hierarchy Exponents and Prefactor Audit]
+\label{thm:simplicial_betti}
+Let $\Gamma = (V, E)$ be a finite connected causal/simplicial complex whose $1$-cycles are generated by $2$-step diamonds, carrying the normalized flat-diamond Axiom~\ref{ax:diamond_amplitude} probability $\mathbb{P}_{\mathrm{flat}}(G, \Gamma) = |G|^{-b_1(\Gamma)}$.
+\begin{enumerate}
+    \item \emph{$4$-simplex gravity exponent $b_1(\Delta_4) = 6$:} The fundamental $4\text{D}$ spin-foam building block $\Delta_4 = K_5$ ($|V| = 5$, $|E| = 10$) has exact first Betti number $b_1(\Delta_4) = 10 - 5 + 1 = 6$, yielding
+    \begin{equation}
+    \label{eq:betti_delta4}
+    \mathbb{P}_{\mathrm{flat}}(\Gthree, \Delta_4) \;=\; |\Gthree|^{-6} \;=\; 1.1676 \times 10^{-38}.
+    \end{equation}
+    A single global $\Z_2$ orientation quotient ($+V \leftrightarrow -V$ of $\Delta_4$) gives $\frac{1}{2}|\Gthree|^{-6} = 5.8378 \times 10^{-39}$ ($-1.16\%$ from $\alpha_G(m_p) = 5.9062 \times 10^{-39}$), whereas linkwise quotienting $2I \to A_5 = 2I/Z(2I)$ on all $10$ edges multiplies $\mathbb{P}_{\mathrm{flat}}$ by $2^6 = 64$.
+    \item \emph{Two-loop vacuum bubble $b_1 = 2$ and prefactor boundary:} The minimal nontrivial connected $2$-loop causal double-diamond ($|V| = 5$, $|E| = 6$) has $b_1 = 2$, yielding $\mathbb{P}_{\mathrm{flat}}(\Gstar, \Gamma_{2\text{-loop}}) = |\Gstar|^{-2} = 2.5207 \times 10^{-14}$ ($E_\Lambda = M_Z |\Gstar|^{-2} = 2.299\text{ meV}$). By contrast, Paper~I's factor of $8$ in $M_Z / \Lambda = 8\,|\Gthree|^{-2}$ ($\Lambda = M_Z |\Gthree|^2 / \dim\Sigma[19]$) is not determined by $b_1 = 2$ alone and remains an $\mathcal{O}(1)$ representation-multiplicity input.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Paper~VIII Theorem~3.1(2), every flat $G$-connection on a connected graph $\Gamma$ is a coboundary $h(u,v) = g_u^{-1} g_v$, leaving $|G|^{|V|-1}$ flat assignments out of $|G|^{|E|}$ total assignments, so $\mathbb{P}_{\mathrm{flat}}(G, \Gamma) = |G|^{-( |E| - |V| + 1 )} = |G|^{-b_1(\Gamma)}$. Substituting $|V| = 5, |E| = 10$ for $K_5$ gives $b_1(\Delta_4) = 6$ and~\eqref{eq:betti_delta4}. Because $\Delta_4$ is contractible ($H^2(\Delta_4, \Z_2) = 0$), passing from $2I$ to $A_5 = 2I/Z(2I)$ replaces $|2I|^{-6}$ by $|A_5|^{-6} = 2^6 |2I|^{-6}$, proving that the factor $1/2$ cannot come from linkwise $Z(2I)$ quotienting and requires a single global orientation quotient. For the connected $2$-loop double-diamond ($|V| = 5, |E| = 6$), $b_1 = 6 - 5 + 1 = 2$, giving $|\Gstar|^{-2}$, whereas no additional $b_1 = 2$ topological factor produces the divisor $8$ in $\Lambda = M_Z |\Gthree|^2 / 8$.
+\end{proof}
+
+\subsection{Causal-Diamond Sakharov Induced Gravity on \texorpdfstring{$\R[\Gthree]^{\otimes 2}$}{R[G\_3]\^{}2}}
+
+Paper~VIII Theorem~2.2 showed that reproducing the Bekenstein--Hawking law $S_{\mathrm{BH}} = A/(4\ell_{\mathrm{Pl}}^2)$ at UV cutoff $\ell_\Lambda = \Lambda^{-1}$ requires $(M_{\mathrm{Pl}}/\Lambda)^2 = 5.90 \times 10^{10}$ effective degrees of freedom per $\ell_\Lambda^2$. We test whether Sakharov one-loop induced gravity~\cite{Sakharov1967,Visser2002} explains this ratio on single-link versus causal-diamond Hilbert spaces.
+
+\begin{theorem}[{Causal-Diamond Sakharov Induced Gravity Bracket on $\R[\Gthree]^{\otimes 2}$}]
+\label{thm:sakharov_pair}
+Consider Sakharov one-loop induced gravity at UV cutoff $\Lambda$, where $1/(16\pi G_N) = c_{\mathrm{Sak}}\Lambda^2/(16\pi^2)$ and $(M_{\mathrm{Pl}}/\Lambda)^2 = c_{\mathrm{Sak}}/\pi$, on a finite-group Hilbert space of dimension $N_{\mathrm{tot}}$ with exact $50/50$ Bose--Fermi balance ($N_B = N_F = N_{\mathrm{tot}}/2$, so $\STr(1) = 0$ cancels the quartic $\Lambda^4$ cosmological constant), where real minimal scalars contribute $+\frac{1}{6}$, conformal scalars contribute $0$, and real fermionic spinor components contribute $+\frac{1}{24}$ to $c_{\mathrm{Sak}}$.
+\begin{enumerate}
+    \item \emph{Exact scale identity:} Paper~I's relations $\alpha_G(m_p) = \frac{1}{2}|\Gthree|^{-6}$ and $\Lambda = M_Z |\Gthree|^2 / 8$ satisfy the algebraic identity
+    \begin{equation}
+    \label{eq:mpl_lam_identity}
+    \left(\frac{M_{\mathrm{Pl}}}{\Lambda}\right)^2 \;=\; 128\left(\frac{m_p}{M_Z}\right)^2 |\Gthree|^2 \;\approx\; 5.9736 \times 10^{10}.
+    \end{equation}
+    \item \emph{Single-link exclusion vs.\ causal-diamond pair bracket:} On single-link spaces $\R[\Gthree]$ ($N_{\mathrm{tot}} = 2.10 \times 10^6$) and $\R[\Gstar]$ ($N_{\mathrm{tot}} = 6.30 \times 10^6$), Sakharov induced gravity predicts $M_{\mathrm{Pl}}/\Lambda \le 264$ and $457$, failing Paper~I's $2.43 \times 10^5$ by factors of $920$ and $532$. On the elementary causal-diamond pair space $\R[\Gthree]^{\otimes 2}$ ($N_{\mathrm{tot}} = |\Gthree|^2 = 4.408 \times 10^{12}$, corresponding to the two independent link holonomies of a flat causal diamond), Sakharov induced gravity strictly brackets the physical ratio:
+    \begin{equation}
+    \label{eq:sakharov_bracket}
+    1.710 \times 10^5 \;(\text{conformal } B + F) \;<\; \frac{M_{\mathrm{Pl}}}{\Lambda} = 2.430 \times 10^5 \;<\; 3.823 \times 10^5 \;(\text{minimal } B + F).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), substituting $G_N = \alpha_G(m_p)/m_p^2 = \frac{1}{2}|\Gthree|^{-6}/m_p^2$ and $\Lambda^2 = M_Z^2 |\Gthree|^4 / 64$ into $(M_{\mathrm{Pl}}/\Lambda)^2 = 1/(G_N \Lambda^2)$ cancels $|\Gthree|^4$ against $|\Gthree|^{-6}$ to leave $128(m_p/M_Z)^2 |\Gthree|^2$, proving~\eqref{eq:mpl_lam_identity}. For (2), substituting $c_{\mathrm{Sak}}^{\mathrm{min}} = (\frac{1}{6} + \frac{1}{24})\frac{N_{\mathrm{tot}}}{2} = \frac{5}{48}N_{\mathrm{tot}}$ and $c_{\mathrm{Sak}}^{\mathrm{conf}} = \frac{1}{48}N_{\mathrm{tot}}$ into $\sqrt{c_{\mathrm{Sak}}/\pi}$ gives $263.8$ ($\R[\Gthree]$) and $457.0$ ($\R[\Gstar]$) for single links, versus $\sqrt{\frac{1}{48\pi}}|\Gthree| = 1.710 \times 10^5$ and $\sqrt{\frac{5}{48\pi}}|\Gthree| = 3.823 \times 10^5$ on $\R[\Gthree]^{\otimes 2}$, bracketing $2.430 \times 10^5$ ($0.704\times$ to $1.573\times$).
+\end{proof}
+
+%=============================================================================
+\section{Two-Loop \texorpdfstring{$\R[\Sigma(216)]$}{R[Sigma(216)]} WIMP Unification and the \texorpdfstring{$\Delta(27)_f$}{Delta(27)\_f} Koide No-Go}
+\label{sec:wimp_koide}
+%=============================================================================
+
+\subsection{Two-Loop Unitarity Audit of \texorpdfstring{$\Phi_{\mathrm{DM}}$}{Phi\_DM} and Complete \texorpdfstring{$\R[\Sigma(216)]$}{R[Sigma(216)]} Holonomy Unification}
+
+Paper~I Section~5 identified the dark-matter candidate as the real spin-$0$ $\SU(2)_L$ triplet $\Phi_{\mathrm{DM}} = (\Phi^+, \Phi^0, \Phi^-) \sim (2I[0], \Sigma[6](\mathbf{3}_{+1}), \Delta[0], \mathrm{PQ}[0]) \in M_3(\R)$ inside the $216$-dimensional bosonic subalgebra $\R[\Sigma(216)]$ at $M_{\mathrm{DM}} = 27\,M_Z = 2.4621\text{ TeV}$, with gauge coupling $g_2$ and tree-level Higgs portal $\lambda_{H\Phi} = g_2^2 = 0.425$, while asserting $\Delta b_2 = 0$ in the gauge beta functions and omitting $\lambda_{H\Phi}$ from the $\lambda(M_{\mathrm{fl}}) = 0$ Higgs-mass criticality evolution. We now audit both assumptions under exact QFT unitarity and two-loop renormalization-group running.
+
+\begin{theorem}[{QFT Unitarity Audit of $\Phi_{\mathrm{DM}}$, $\R[\Sigma(216)]$ Holonomy-Multiplet Unification, and Pure-Gauge Portal Selection}]
+\label{thm:wimp_unif}
+Let $\Sigma(216) = \Sigma(216 \times 3) / Z(\Sigma(216 \times 3))$ (order $216$) denote the bosonic gauge-holonomy quotient of Paper~I, with Real Wedderburn decomposition
+\begin{equation}
+\label{eq:sigma216_wedderburn}
+\R[\Sigma(216)] \;\cong\; \R \;\oplus\; \C \;\oplus\; \mathbb{H} \;\oplus\; M_2(\C) \;\oplus\; M_3(\R) \;\oplus\; M_8(\R) \;\oplus\; M_8(\C).
+\end{equation}
+\begin{enumerate}
+    \item \emph{Unitarity violation of $\Delta b_2 = 0$ and isolated-triplet failure:} By the optical theorem applied to the $W_\mu \to \Phi^+\Phi^- \to W_\mu$ vacuum-polarization cut above $\sqrt{q^2} = 2 M_{\mathrm{DM}}$, any propagating real spin-$0$ $\SU(2)_L$ triplet ($S_2(\mathbf{3}) = 2$, $C_2(\mathbf{3}) = 2$) with gauge coupling $g_2$ necessarily contributes $(\Delta b_2, \Delta B_{22}) = (+\frac{1}{3}, +\frac{28}{3})$ to the two-loop gauge beta function for $\mu > M_{\mathrm{DM}}$, and its portal $-\frac{1}{2}\lambda_{H\Phi}(H^\dagger H)\Phi^a\Phi^a$ necessarily contributes $\Delta\beta_\lambda = +\frac{3}{2}\lambda_{H\Phi}^2/(16\pi^2)$ with radiative gauge-box running $16\pi^2 d\lambda_{H\Phi}/dt \supset +6 g_2^4$. Including $\Phi_{\mathrm{DM}}$ alone above $2.462\text{ TeV}$ breaks two-loop unification at $\Lambda = 5.024 \times 10^{13}\text{ GeV}$ (upward spread increases from $0.74$ to $2.08$, downward $\sin^2\theta_W(M_Z) = 0.24033$).
+    \item \emph{$\R[\Sigma(216)]$ bosonic holonomy-multiplet unification:} Completing the $2.462\text{ TeV}$ spin-$0$ holonomy multiplet inside~\eqref{eq:sigma216_wedderburn} by including the real color-octet scalar $\Omega_8 \sim \Sigma[19](\mathbf{8}_{+1}) \in M_8(\R)$ ($(\Delta b_3, \Delta B_{33}) = (+\frac{1}{2}, +21)$) and $n_S \in \{1, 2\}$ copies of the complex singly-charged singlet $S^\pm \sim \Sigma[1] \oplus \Sigma[2] \in \C$ ($(\Delta b_1, \Delta B_{11}) = (+n_S/5, +36 n_S / 25)$) restores two-loop gauge unification at Paper~I's exact $\Lambda = 5.024 \times 10^{13}\text{ GeV}$ (upward spread $0.78$ for $n_S = 1$, and $0.07$ for $n_S = 2$ at $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) \approx 37.0$, consistent in sign with a lattice-to-$\overline{\mathrm{MS}}$ threshold shift $\Delta_{\mathrm{lat}} = 1.67 > 0$ below bare $\alpha_{\mathrm{lat}}^{-1}(\Lambda) = 116/3$).
+    \item \emph{Coupled Higgs-portal criticality bound and Experimental Falsifier~11:} Under coupled two-loop $(g_i, y_t, \lambda, \lambda_{H\Phi}, \lambda_\Phi)$ running from $M_t$ to $M_{\mathrm{fl}}$, Paper~I's tree-level $\lambda_{H\Phi}(M_{\mathrm{DM}}) = g_2^2 = 0.425$ runs to $0.516$ at $M_{\mathrm{fl}}$, driving the $\lambda(M_{\mathrm{fl}}) = 0$ criticality mass down to $m_{h^0}^{\mathrm{crit}} = 113.90\text{ GeV}$. Conversely, the pure-gauge boundary $\lambda_{H\Phi}(M_{\mathrm{DM}}) = 0$ (radiatively generating $\lambda_{H\Phi}(M_{\mathrm{fl}}) = 0.069$) preserves both $m_{h^0}^{\mathrm{crit}} = 124.10\text{ GeV}$ and strict electroweak vacuum stability ($\lambda(M_{\mathrm{fl}}) = +0.00326 > 0$ at $125.1\text{ GeV}$), while lowering direct detection to the one-loop electroweak floor $\sigma_{\mathrm{SI}} \approx 1.2 \times 10^{-47}\text{ cm}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{eq:sigma216_wedderburn} follows directly from the $10$ irreducible characters of $\Sigma(216)$ (dimensions $1, 1, 1, 2, 2, 2, 3, 8, 8, 8$ with Frobenius--Schur indicators $+1, 0, 0, 0, 0, -1, +1, +1, 0, 0$, satisfying $1^2 + 2\cdot 1^2 + 2\cdot 2^2 + 2^2 + 3^2 + 8^2 + 2\cdot 8^2 = 216$). For (1), the standard Machacek--Vaughn one- and two-loop scalar beta formulas~\cite{MachacekVaughn1983} for a real scalar in representation $R$ give $\Delta b_i = \frac{1}{6} S_2(R)$ and $\Delta B_{ii} = \frac{1}{2}(\frac{2}{3}C_2(G_i) + 4 C_2(R)) S_2(R)$; for $R = \mathbf{3}$ of $\SU(2)_L$ ($S_2 = C_2 = C_2(G) = 2$), $\Delta b_2 = +\frac{1}{3}$ and $\Delta B_{22} = +\frac{28}{3}$. Similarly, the $W^\pm$ Coleman--Weinberg cross term in $M_{W^\pm}^2 = \frac{1}{4}g_2^2 h^2 + g_2^2 \phi_0^2$ yields $\frac{3}{32\pi^2} g_2^4 h^2 \phi_0^2 = \frac{1}{4}\frac{6 g_2^4}{16\pi^2} h^2 \phi_0^2$, establishing $\Delta\beta_{\lambda_{H\Phi}} = +6 g_2^4/(16\pi^2)$ and $\Delta\beta_\lambda = +\frac{3}{2}\lambda_{H\Phi}^2/(16\pi^2)$~\cite{Chao2012}. For (2), applying the same formulas to real color-octet $\Omega_8$ ($S_2 = C_2 = C_2(G) = 3$) gives $(\Delta b_3, \Delta B_{33}) = (+\frac{1}{2}, +21)$, and to $n_S$ complex singlets $S^\pm$ ($Y = \pm 1$, GUT normalization $3/5$) gives $(\Delta b_1, \Delta B_{11}) = (+n_S/5, +36 n_S/25)$; the Dashen--Gross discrete-to-$\overline{\mathrm{MS}}$ relation~\cite{Hasenfratz1980,DashenGross1981} satisfies $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) = \alpha_{\mathrm{bare}}^{-1}(\Lambda) - \Delta_{\mathrm{lat}} < \alpha_{\mathrm{bare}}^{-1}(\Lambda)$. Numerical integration of the exact two-loop RGEs establishes the quantitative spreads and $m_{h^0}^{\mathrm{crit}}$ bounds in Section~\ref{sec:numerics}.
+\end{proof}
+
+\subsection{Renormalizable \texorpdfstring{$\Delta(27)_f$}{Delta(27)\_f} Quartic Triplet Alignment No-Go for Koide}
+
+\begin{theorem}[Renormalizable $\Delta(27)_f$ Quartic Triplet Alignment No-Go]
+\label{thm:delta27_nogo}
+Let $\phi = (\phi_1, \phi_2, \phi_3) \in \C^3$ transform in the faithful $3$-dimensional representation $\Delta[9](\mathbf{3}_0)$ of $\Delta(27)_f$ generated by $u_f = \operatorname{diag}(1, \omega, \omega^2)$ ($\omega = e^{2\pi i/3}$) and the cyclic shift $v_f : (\phi_1, \phi_2, \phi_3) \mapsto (\phi_2, \phi_3, \phi_1)$.
+\begin{enumerate}
+    \item The most general renormalizable $\Delta(27)_f$-invariant quartic potential restricted to the unit sphere $S^5 = \{\sum_i |\phi_i|^2 = 1\}$ takes the three-parameter form
+    \begin{equation}
+    \label{eq:delta27_quartic}
+    V_{\mathrm{sph}}(\phi) \;=\; \lambda_2\bigl(|\phi_1|^2|\phi_2|^2 + |\phi_2|^2|\phi_3|^2 + |\phi_3|^2|\phi_1|^2\bigr) \;+\; \lambda_4\,\operatorname{Re}\!\left(e^{i\alpha}\,I_4(\phi)\right),
+    \end{equation}
+    where $I_4(\phi) = \phi_1^2 \phi_2^* \phi_3^* + \phi_2^2 \phi_3^* \phi_1^* + \phi_3^2 \phi_1^* \phi_2^*$ is the unique non-trivial complex quartic $\Delta(27)_f$ invariant.
+    \item For every parameter choice $(\lambda_2, \lambda_4, \alpha) \in \R^2 \times [0, 2\pi)$, every global minimum of~\eqref{eq:delta27_quartic} lies on a high-symmetry orbit with modulus pattern $(0, 0, 1)$ (Koide ratio $Q = 1$) or $\frac{1}{\sqrt{3}}(1, 1, 1)$ ($Q = 1/3$). Consequently, the hierarchical charged-lepton Koide alignment $(|\phi_e|, |\phi_\mu|, |\phi_\tau|) \approx (0.0165, 0.2369, 0.9714)$ ($Q = 2/3$, $\delta_e = 2/9\text{ rad}$) cannot be generated as the global minimum of a single renormalizable $\Delta(27)_f$ triplet potential.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), invariance under $u_f$ requires every monomial $\phi_1^{a_1}\phi_2^{a_2}\phi_3^{a_3}(\phi_1^*)^{b_1}(\phi_2^*)^{b_2}(\phi_3^*)^{b_3}$ of total degree $a + b = 4$ to satisfy $(a_2 - b_2) + 2(a_3 - b_3) \equiv 0 \pmod 3$, while $\U(1)$ phase invariance requires $\sum a_i = \sum b_i = 2$. Apart from $|\phi_i|^4$ and $|\phi_i|^2|\phi_j|^2$ (which reduce on $S^5$ to $\sum_{i<j}|\phi_i|^2|\phi_j|^2$ up to a constant), the unique solution up to conjugation and $v_f$-permutation is $(a_1, a_2, a_3) = (2, 0, 0)$ with $(b_1, b_2, b_3) = (0, 1, 1)$ and its cyclic shifts, yielding $I_4(\phi)$. For (2), setting $r_i = |\phi_i|$ ($\sum r_i^2 = 1$), the bound $|I_4(\phi)| \le r_1^2 r_2 r_3 + r_2^2 r_3 r_1 + r_3^2 r_1 r_2 = r_1 r_2 r_3 (r_1 + r_2 + r_3)$ is saturated by aligning phases so that $\operatorname{Re}(e^{i\alpha} I_4) = -|I_4|$ (or $+|I_4|$), which by the AM--GM inequality attains its extrema strictly at the boundary $r_1 = r_2 = 0, r_3 = 1$ ($Q = 1$, where $S_2 = |I_4| = 0$) or at the symmetric point $r_1 = r_2 = r_3 = 1/\sqrt{3}$ ($Q = 1/3$, where $S_2 = 1/3$ and $|I_4| = 1/3$ simultaneously achieve their global maxima on $S^5$)~\cite{Varzielas2016}.
+\end{proof}
+
+%=============================================================================
+\section{Computational Verification Experiments}
+\label{sec:numerics}
+%=============================================================================
+
+We test Theorems~\ref{thm:antipodal_str}--\ref{thm:delta27_nogo} across five computational experiments executed directly on the exact $120$-element $2I$ regular representation, brute-force $K_4$ holonomy counts on $S_3$, Sakharov induced-gravity budgets, exact two-loop Machacek--Vaughn and Buttazzo--Chao RGE integrations, and global $S^5$ minimization of $V_{\mathrm{sph}}(\phi)$.
+
+\subsection{Experiment 1: Non-SUSY \texorpdfstring{$2I$}{2I} Antipodal Supertrace Finiteness and GW Bound}
+
+Exact breadth-first search on the $120$-vertex $12_a$ Cayley graph of $2I$ confirms $\mathrm{dist}_{12_a}(+I_2, -I_2) = 5$ with exactly $12$ minimal geodesics. Direct iteration of the left-regular operator $\Delta_{12_a} = I - \frac{1}{12}\sum_{s \in 12_a} L_s$ produces the top panel of Table~\ref{tab:str_betti_sakharov}: $\STr_{z_{\mathrm{spin}}}(\Delta_{12_a}^k) = 0.000 \times 10^0$ identically for $k = 0, 1, 2, 3, 4$, while at $k = 5$ it hits $-5.787037037037 \times 10^{-3} = -5/864$ to $< 10^{-14}$. Evaluating the massless Gildener--Weinberg sum rule yields $M_S = 381.9\text{ GeV}$ ($4$ heavy scalar degrees of freedom) or $332.0\text{ GeV}$ ($7$ degrees of freedom), confirming that $M_{A^0} = 2.462\text{ TeV}$ enters as an explicit intermediate scale with residual little hierarchy $(v_{\mathrm{ew}}/M_{A^0})^2 = 0.0100$ ($1.0\%$).
+
+\subsection{Experiments 2 and 3: Simplicial Betti Weights and Sakharov Induced Gravity}
+
+Brute-force enumeration of all $6^6 = 46{,}656$ $S_3$-connections on the $3$-simplex $K_4$ ($V = 4, E = 6, b_1 = 3$) finds exactly $216$ flat assignments ($\mathbb{P}_{\mathrm{flat}} = 216/46{,}656 = 6^{-3}$, error $0.00 \times 10^0$). On the $4$-simplex $\Delta_4 = K_5$ ($b_1 = 6$), $\frac{1}{2}|\Gthree|^{-6} = 5.8378 \times 10^{-39}$ matches $\alpha_G(m_p) = 5.9062 \times 10^{-39}$ to $-1.16\%$, while on a $2$-loop double-diamond ($b_1 = 2$), $M_Z |\Gstar|^{-2} = 2.299\text{ meV}$. In Experiment~3 (Table~\ref{tab:str_betti_sakharov}, bottom), single-link Sakharov induced gravity falls short by $920\times$ ($\R[\Gthree]$) and $532\times$ ($\R[\Gstar]$), whereas the causal-diamond pair space $\R[\Gthree]^{\otimes 2}$ ($|\Gthree|^2 = 4.408 \times 10^{12}$) strictly brackets Paper~I's $M_{\mathrm{Pl}}/\Lambda = 2.430 \times 10^5$ between $1.710 \times 10^5$ ($0.704\times$, conformal) and $3.823 \times 10^5$ ($1.573\times$, minimal).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~1 (top): exact regular-representation traces and spin-graded supertraces $\STr_{z_{\mathrm{spin}}}(\Delta_{12_a}^k)$ on $\R[2I]$ ($\mathrm{dist}_{12_a}(+I_2, -I_2) = 5$). Experiment~3 (bottom): Sakharov one-loop induced gravity ratios $M_{\mathrm{Pl}}/\Lambda$ on single-link vs.\ causal-diamond pair spaces against Paper~I's $2.430 \times 10^5$.}
+\label{tab:str_betti_sakharov}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Power $k$} & \textbf{$\Tr_{\mathrm{reg}}(\Delta_{12_a}^k)$} & \textbf{$\STr_{z_{\mathrm{spin}}}(\Delta_{12_a}^k)$} & \textbf{Exact Value} & \textbf{UV Divergence Sector} & \textbf{Status} \\
+\midrule
+$0$ & $120.000000$ & $0.000000 \times 10^0$ & $0$ & Quartic vacuum $\Lambda^4$ & Exact zero \\
+$1$ & $120.000000$ & $0.000000 \times 10^0$ & $0$ & Quadratic Higgs $\Lambda^2$ & Exact zero \\
+$2$ & $130.000000$ & $0.000000 \times 10^0$ & $0$ & Logarithmic $\ln\Lambda$ & Exact zero \\
+$3$ & $145.833333$ & $0.000000 \times 10^0$ & $0$ & Dimension-$6$ trace & Exact zero \\
+$4$ & $167.013889$ & $0.000000 \times 10^0$ & $0$ & Dimension-$8$ trace & Exact zero \\
+$5$ & $193.958333$ & $-5.787037 \times 10^{-3}$ & $-5/864$ & First non-zero ($12$ geodesics) & Exact rational \\
+\midrule
+\textbf{Hilbert Space} & \textbf{Dimension $N_{\mathrm{tot}}$} & \textbf{Conformal $B + F$} & \textbf{Minimal $B + F$} & \textbf{Ratio vs.\ $2.430 \times 10^5$} & \textbf{Verdict} \\
+\midrule
+$\R[\Gthree]$ (single link) & $2.100 \times 10^6$ & $1.180 \times 10^2$ & $2.638 \times 10^2$ & $0.0005\times\text{--}0.0011\times$ & Ruled out \\
+$\R[\Gstar]$ (single link) & $6.299 \times 10^6$ & $2.044 \times 10^2$ & $4.570 \times 10^2$ & $0.0008\times\text{--}0.0019\times$ & Ruled out \\
+$\R[\Gthree]^{\otimes 2}$ (diamond pair) & $4.408 \times 10^{12}$ & $1.710 \times 10^5$ & $3.823 \times 10^5$ & $0.704\times\text{--}1.573\times$ & Brackets target \\
+$\R[\Gstar]^{\otimes 2}$ (full pair) & $3.967 \times 10^{13}$ & $5.129 \times 10^5$ & $1.147 \times 10^6$ & $2.111\times\text{--}4.720\times$ & $2.1\times$ above \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 4: Two-Loop \texorpdfstring{$\R[\Sigma(216)]$}{R[Sigma(216)]} WIMP Unification and Higgs Portal}
+
+Exact character-table construction confirms~\eqref{eq:sigma216_wedderburn} on $\Sigma(216)$. Integrating the coupled two-loop gauge--Yukawa RGEs upward from PDG~2024 ($M_Z$) and downward from $\Lambda = 5.024 \times 10^{13}\text{ GeV}$ yields the top panel of Table~\ref{tab:wimp_unif_portal}:
+\begin{itemize}
+    \item Including Paper~I's $2.462\text{ TeV}$ WIMP triplet $\Phi_{\mathrm{DM}}$ alone ($\Delta b_2 = +1/3$) triples the upward unification spread at $\Lambda$ from $0.74$ to $2.08$ and pushes downward $\sin^2\theta_W(M_Z)$ to $0.24033$ ($+3.9\%$).
+    \item Completing the $2.462\text{ TeV}$ bosonic holonomy multiplet inside $\R[\Sigma(216)]$ with the real color-octet scalar $\Omega_8 \in M_8(\R)$ (consistent with LHC Run~2 sgluon bounds $\sim 1.2\text{--}1.5\text{ TeV}$~\cite{ATLAS2020Sgluon,CMS2022Octet}) and $1\times S^\pm$ ($n_S = 1$) reduces the upward spread back to $0.78$; with $2\times S^\pm$ ($n_S = 2$), the upward spread drops to $0.07$ right at Paper~I's $\Lambda$, and downward evolution from $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) = 37.00$ reproduces all three PDG~2024 couplings simultaneously ($\sin^2\theta_W = 0.23092$, $\alpha_s = 0.11756$, $\alpha_{\mathrm{em}}^{-1}(0) = 137.031$, $39\text{ ppm}$). Across every case, however, unquenched two-loop $R_{d/e}(M_Z)$ remains $2.158\text{--}2.182$ (vs.\ $1.671$), confirming that gauge unification alone does not resolve the $b\text{--}\tau$ ratio.
+\end{itemize}
+
+Integrating the coupled two-loop $(g_i, y_t, \lambda, \lambda_{H\Phi}, \lambda_\Phi)$ system from $M_t = 172.69\text{ GeV}$ to $M_{\mathrm{fl}} = 5.169 \times 10^9\text{ GeV}$ yields the bottom panel of Table~\ref{tab:wimp_unif_portal}. At Paper~I's $\lambda_{H\Phi} = g_2^2 = 0.425$, $\lambda_{H\Phi}$ runs up to $0.516$ at $M_{\mathrm{fl}}$ and pulls the $\lambda(M_{\mathrm{fl}}) = 0$ criticality mass down to $113.90\text{ GeV}$. At the pure-gauge boundary $\lambda_{H\Phi}(M_{\mathrm{DM}}) = 0$, radiative $W$-box generation yields $\lambda_{H\Phi}(M_{\mathrm{fl}}) = 0.069$, restoring $m_{h^0}^{\mathrm{crit}} = 124.10\text{ GeV}$ (within $0.9\%$ of $125.25\text{ GeV}$), stabilizing the electroweak vacuum ($\lambda(M_{\mathrm{fl}}) = +0.00326 > 0$ at $125.1\text{ GeV}$), and predicting $\sigma_{\mathrm{SI}} = 1.20 \times 10^{-47}\text{ cm}^2$ ($0.02\times$ LZ~\cite{LZ2023}, accessible to XLZD/DARWIN). While our simplified single-channel Hulth\'en estimate gives $\Omega h^2 = 0.153$ at $\lambda_{H\Phi} = 0$, full coupled-channel Sommerfeld plus electroweak bound-state calculations for a pure-gauge real $\SU(2)_L$ triplet give thermal relic density $\Omega h^2 = 0.120$ at $M_{\mathrm{DM}} \approx 2.5\text{ TeV}$~\cite{Cirelli2007,Mitridate2017}, coinciding with Paper~I's $M_{\mathrm{DM}} = 2.462\text{ TeV}$ without a tree-level Higgs portal. Together, the $2.462\text{ TeV}$ color-octet $\Omega_8$, charged singlet(s) $S^\pm$, and pure-gauge $\sigma_{\mathrm{SI}} \approx 1.2 \times 10^{-47}\text{ cm}^2$ WIMP define Experimental Falsifier~11 (updating Paper~IV's $2.462\text{ TeV}$ bosonic spectrum).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~4 (top): two-loop upward unification at $\Lambda = 5.024 \times 10^{13}\text{ GeV}$ and downward predictions at $M_Z$ across $\R[\Sigma(216)]$ WIMP-multiplet scenarios. Experiment~4 (bottom): coupled two-loop Higgs criticality $m_{h^0}^{\mathrm{crit}}$ ($\lambda(M_{\mathrm{fl}}) = 0$), vacuum stability, single-channel Hulth\'en $\Omega h^2$, and $\sigma_{\mathrm{SI}}$ across $\lambda_{H\Phi}(M_{\mathrm{DM}})$ in Case~8.}
+\label{tab:wimp_unif_portal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model ($2.462\text{ TeV}$ multiplet, $\alpha_U^{-1}$)} & \textbf{Upward $(\alpha_1^{-1}, \alpha_2^{-1}, \alpha_3^{-1})_\Lambda$} & \textbf{Spread} & \textbf{$\sin^2\theta_W(M_Z)$} & \textbf{$\alpha_s(M_Z)$} & \textbf{$\alpha_{\mathrm{em}}^{-1}(0)$} & \textbf{$R_{d/e}(M_Z)$} \\
+\midrule
+PDG 2024 Experiment & -- & -- & $0.23122$ & $0.11800$ & $137.036$ & $1.671$ \\
+Case 0: Paper~I ($\Delta b_2 = 0$, $116/3$) & $(38.48, 38.35, 39.09)$ & $0.74$ & $0.23245$ & $0.12499$ & $137.579$ & $2.182$ \\
+Case 1: $+\Phi_{\mathrm{DM}}$ alone ($\Delta b_2 = +1/3$, $116/3$) & $(38.48, 37.00, 39.09)$ & $2.08$ & $0.24033$ & $0.12501$ & $138.909$ & $2.181$ \\
+Case 4: $+\Phi_{\mathrm{DM}} + 1S^\pm + \Omega_8$ ($37.00$) & $(37.71, 37.00, 36.93)$ & $0.78$ & $0.23325$ & $0.11756$ & $135.757$ & $2.158$ \\
+Case 8: $+\Phi_{\mathrm{DM}} + 2S^\pm + \Omega_8$ ($37.00$) & $(36.94, 37.00, 36.93)$ & $0.07$ & $0.23092$ & $0.11756$ & $137.031$ & $2.159$ \\
+\midrule
+\textbf{$\lambda_{H\Phi}(M_{\mathrm{DM}})$} & \textbf{$\lambda_{H\Phi}(M_{\mathrm{fl}})$} & \textbf{$m_{h^0}^{\mathrm{crit}}$ (GeV)} & \textbf{$\lambda(M_{\mathrm{fl}})$ at $125.1$} & \textbf{$\Omega h^2$ (1-ch.)} & \textbf{$\sigma_{\mathrm{SI}}$ ($\text{cm}^2$)} & \textbf{vs.\ LZ} \\
+\midrule
+$0.000$ (pure gauge) & $0.069$ & $124.10$ & $+0.00326$ & $0.1534$ & $1.20 \times 10^{-47}$ & $0.02\times$ \\
+$0.100$ & $0.158$ & $123.36$ & $+0.00566$ & $0.1514$ & $5.31 \times 10^{-47}$ & $0.07\times$ \\
+$0.200$ & $0.256$ & $121.69$ & $+0.01112$ & $0.1458$ & $1.23 \times 10^{-46}$ & $0.17\times$ \\
+$0.300$ & $0.363$ & $118.98$ & $+0.02011$ & $0.1372$ & $2.23 \times 10^{-46}$ & $0.30\times$ \\
+$0.425$ (Paper~I $g_2^2$) & $0.516$ & $113.90$ & $+0.03735$ & $0.1240$ & $3.88 \times 10^{-46}$ & $0.52\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 5: Renormalizable \texorpdfstring{$\Delta(27)_f$}{Delta(27)\_f} Quartic Triplet Alignment No-Go}
+
+Direct evaluation confirms $I_4(\phi)$ invariance under $u_f$ ($1.24 \times 10^{-16}$) and $v_f$ ($2.78 \times 10^{-17}$). Global multi-start minimization of $V_{\mathrm{sph}}(\phi)$ on $S^5$ across six distinct parameter regimes $(\lambda_2, \lambda_4, \alpha)$ yields strictly $(0, 0, 1)$ ($Q = 1.00000$) for $\lambda_2 > 0, \lambda_4 = 0$ and $(0.5774, 0.5774, 0.5774)$ ($Q = 0.33333$) across all negative-$\lambda_2$ or non-zero-$\lambda_4$ regimes, never approaching the physical charged-lepton moduli $(0.0165, 0.2369, 0.9714)$ ($Q = 0.66666$). This numerically verifies Theorem~\ref{thm:delta27_nogo}.
+
+%=============================================================================
+\section{Summary of New Results and Remaining Frontiers}
+\label{sec:summary_open}
+%=============================================================================
+
+Table~\ref{tab:paper9_summary} compiles strictly the new microscopic hierarchy, UV finiteness, and two-loop threshold results established in Paper~IX without duplicating the tables of Papers~I--VIII.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new microscopic hierarchy, supertrace, induced-gravity, and two-loop WIMP-multiplet results in Paper~IX (excluding Papers~I--VIII tables).}
+\label{tab:paper9_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Result / Diagnostic} & \textbf{Paper~IX Basis} & \textbf{Paper~IX Value} & \textbf{Benchmark / Exp.} & \textbf{Status} \\
+\midrule
+Non-SUSY $2I$ supertrace finiteness & Thm.~\ref{thm:antipodal_str}, Exp.~1 & $\STr(\Delta_{12_a}^{0..4}) = 0$; $k=5$: $-5/864$ & $\mathrm{dist}_{12_a}(+I,-I) = 5$ & Exact \\
+Residual Higgs little hierarchy & Thm.~\ref{thm:antipodal_str}, Exp.~1 & $(v_{\mathrm{ew}}/M_{A^0})^2 = 0.010$; GW $M_S \le 382\text{ GeV}$ & $M_{A^0} = 2.462\text{ TeV}$ & $21$-decade reduction \\
+$4$-simplex Betti gravity weight & Thm.~\ref{thm:simplicial_betti}, Exp.~2 & $b_1(\Delta_4) = 6 \implies \frac{1}{2}|\Gthree|^{-6} = 5.84 \times 10^{-39}$ & $\alpha_G = 5.91 \times 10^{-39}$ & $-1.16\%$ ($8$ open) \\
+Sakharov induced gravity bracket & Thm.~\ref{thm:sakharov_pair}, Exp.~3 & $\R[\Gthree]^{\otimes 2}$: $(1.71\text{--}3.82) \times 10^5$ & $M_{\mathrm{Pl}}/\Lambda = 2.43 \times 10^5$ & Brackets target \\
+Isolated $\Phi_{\mathrm{DM}}$ ($\Delta b_2 = +1/3$) & Thm.~\ref{thm:wimp_unif}, Exp.~4 & Spread $2.08$; $\sin^2\theta_W = 0.24033$ & PDG $0.23122$ & Tension identified \\
+$\R[\Sigma(216)]$ multiplet (Falsifier~11) & Thm.~\ref{thm:wimp_unif}, Exp.~4 & Spread $0.07$ ($2S^\pm+\Omega_8$); $\alpha_{\mathrm{em}}^{-1} = 137.031$ & $137.036$, $\alpha_s = 0.1180$ & Restores unification \\
+Pure-gauge WIMP portal $\lambda_{H\Phi} = 0$ & Thm.~\ref{thm:wimp_unif}, Exp.~4 & $m_{h^0}^{\mathrm{crit}} = 124.1\text{ GeV}$; $\sigma_{\mathrm{SI}} = 1.2 \times 10^{-47}$ & $125.25\text{ GeV}$; XLZD & Reconciles criticality \\
+$\Delta(27)_f$ quartic triplet Koide & Thm.~\ref{thm:delta27_nogo}, Exp.~5 & Only $Q \in \{1, 1/3\}$ minima on $S^5$ & $Q = 2/3$, $\delta_e = 2/9$ & No-go (matrix needed) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Four concrete frontiers remain open following this audit:
+\begin{enumerate}
+    \item \emph{Open Problem~1 (First-Principles Derivation of $n_S$, $\Delta_{\mathrm{lat}} = 1.67$, and the $8$ in $\Lambda/M_Z$):} Theorem~\ref{thm:wimp_unif}(2) shows that $n_S = 2$ charged singlets $S^\pm$ plus $\Omega_8$ and $\Phi_{\mathrm{DM}}$ at $2.462\text{ TeV}$ with $\alpha_{\overline{\mathrm{MS}}}^{-1}(\Lambda) = 37.0$ (shift $\Delta_{\mathrm{lat}} = 1.67$ below $116/3$) unify all three couplings to spread $0.07$. Deriving the exact multiplicity $n_S$ from $\R[\Sigma(216) \times \Z_3^{\mathrm{PQ}}]$, computing the exact $2I \times \Sigma(216 \times 3)$ lattice-to-$\overline{\mathrm{MS}}$ shift $\Delta_{\mathrm{lat}}$ directly on the $600$-cell quasicrystal, and explaining the divisor $8$ in $\Lambda = M_Z |\Gthree|^2 / 8$ remain open.
+    \item \emph{Open Problem~2 (Exact Resolution of $R_{d/e}(M_Z) \approx 2.16$ and the $1\%$ Little Hierarchy):} Experiment~4 confirms that gauge unification with $\Omega_8 + S^\pm$ leaves unquenched two-loop $R_{d/e}(M_Z) = 2.159$ (vs.\ $1.671$), requiring either finite Yukawa threshold matching at $M_{\mathrm{fl}}$ or non-perturbative discrete quenching; deriving the $1\%$ little hierarchy $(v_{\mathrm{ew}}/M_{A^0})^2 = 0.010$ without tuning below $2.462\text{ TeV}$ also remains open.
+    \item \emph{Open Problem~3 (Coupled-Channel Sommerfeld Freeze-Out at $\lambda_{H\Phi} = 0$):} Verifying directly inside the discrete $(P, \Gstar, Z, \prec_Z)$ framework that coupled-channel Sommerfeld enhancement and electroweak bound-state formation reproduce $\Omega_{\mathrm{DM}} h^2 = 0.1200$ at $M_{\mathrm{DM}} = 2.462\text{ TeV}$ with $\lambda_{H\Phi}(M_{\mathrm{DM}}) = 0$ remains open.
+    \item \emph{Open Problem~4 (Matrix-Space Potential for Koide $Q = 2/3$ and $\delta_e = 2/9$):} Because Theorem~\ref{thm:delta27_nogo} rules out a single renormalizable $\Delta(27)_f$ triplet potential, deriving Koide's norm equipartition $Q = 2/3$ and phase $\delta_e = 2/9$ dynamically from a gauge-invariant matrix-valued flavon potential coupled to $2I$ remains open.
+\end{enumerate}
+
+\paragraph{Code Availability and Reproducibility.}
+{\sloppy All five numerical experiments, exact $2I$ $12_a$ Cayley-graph supertrace calculations, brute-force $K_4$ holonomy counts on $S_3$, Sakharov induced-gravity brackets, $\R[\Sigma(216)]$ Wedderburn decompositions, coupled two-loop gauge--Yukawa--Higgs--portal RGE integrations, and $S^5$ $\Delta(27)_f$ potential minimizations reported in Section~\ref{sec:numerics} and Tables~\ref{tab:str_betti_sakharov}--\ref{tab:paper9_summary} are reproduced by the Python~3 verification script \texttt{run\_paper9\_verification.py} and helper module \texttt{src/hierarchy\_and\_thresholds.py}, available at \url{https://github.com/hjoest/discrete_fundamental_physics}.\par}
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Sakharov1967} A.~D.~Sakharov, ``Vacuum quantum fluctuations in curved space and the theory of gravitation,'' \emph{Sov.\ Phys.\ Dokl.} \textbf{12}, 1040--1041 (1968) [\emph{Gen.\ Relativ.\ Gravit.} \textbf{32}, 365--367 (2000)].
+\bibitem{ColemanWeinberg1973} S.~Coleman and E.~Weinberg, ``Radiative corrections as the origin of spontaneous symmetry breaking,'' \emph{Phys.\ Rev.\ D} \textbf{7}, 1888--1910 (1973).
+\bibitem{GildenerWeinberg1976} E.~Gildener and S.~Weinberg, ``Symmetry breaking and scalar bosons,'' \emph{Phys.\ Rev.\ D} \textbf{13}, 3333--3341 (1976).
+\bibitem{Ferrara1979} S.~Ferrara, L.~Girardello, and F.~Palumbo, ``General mass formula in broken supersymmetry,'' \emph{Phys.\ Rev.\ D} \textbf{20}, 403--408 (1979).
+\bibitem{Hasenfratz1980} A.~Hasenfratz and P.~Hasenfratz, ``The connection between the $\Lambda$ parameters of continuum and lattice QCD,'' \emph{Phys.\ Lett.\ B} \textbf{93}, 165--169 (1980).
+\bibitem{DashenGross1981} R.~Dashen and D.~J.~Gross, ``The relationship between lattice and continuum definitions of the gauge-theory coupling,'' \emph{Phys.\ Rev.\ D} \textbf{23}, 2340--2348 (1981).
+\bibitem{Adler1982} S.~L.~Adler, ``Einstein gravity as a symmetry-breaking effect in quantum field theory,'' \emph{Rev.\ Mod.\ Phys.} \textbf{54}, 729--766 (1982).
+\bibitem{Koide1983} Y.~Koide, ``A fermion-boson composite model of quarks and leptons,'' \emph{Phys.\ Lett.\ B} \textbf{120}, 161--165 (1983).
+\bibitem{MachacekVaughn1983} M.~E.~Machacek and M.~T.~Vaughn, ``Two-loop renormalization group equations in a general quantum field theory. I. Wave function renormalization,'' \emph{Nucl.\ Phys.\ B} \textbf{222}, 83--103 (1983).
+\bibitem{MachacekVaughn1984} M.~E.~Machacek and M.~T.~Vaughn, ``Two-loop renormalization group equations in a general quantum field theory. II. Yukawa couplings,'' \emph{Nucl.\ Phys.\ B} \textbf{236}, 221--232 (1984).
+\bibitem{Bardeen1995} W.~A.~Bardeen, ``On naturalness in the Standard Model,'' FERMILAB-CONF-95-391-T (1995).
+\bibitem{Dienes1995} K.~R.~Dienes, ``Modular invariance, finiteness, and misaligned supersymmetry: new constraints on the numbers of physical string states,'' \emph{Nucl.\ Phys.\ B} \textbf{429}, 533--588 (1994).
+\bibitem{Jacobson1995} T.~Jacobson, ``Thermodynamics of spacetime: the Einstein equation of state,'' \emph{Phys.\ Rev.\ Lett.} \textbf{75}, 1260--1263 (1995).
+\bibitem{Visser2002} M.~Visser, ``Sakharov's induced gravity: a modern perspective,'' \emph{Mod.\ Phys.\ Lett.\ A} \textbf{17}, 977--991 (2002).
+\bibitem{Cirelli2006} M.~Cirelli, N.~Fornengo, and A.~Strumia, ``Minimal dark matter,'' \emph{Nucl.\ Phys.\ B} \textbf{753}, 178--194 (2006).
+\bibitem{Ma2006} E.~Ma, ``Neutrino mass matrix from $\Delta(27)$ symmetry,'' \emph{Mod.\ Phys.\ Lett.\ A} \textbf{21}, 1917--1921 (2006).
+\bibitem{Cirelli2007} M.~Cirelli, A.~Strumia, and M.~Tamburini, ``Cosmology and astrophysics of minimal dark matter,'' \emph{Nucl.\ Phys.\ B} \textbf{787}, 152--175 (2007).
+\bibitem{MeissnerNicolai2007} K.~A.~Meissner and H.~Nicolai, ``Conformal symmetry and the Standard Model,'' \emph{Phys.\ Lett.\ B} \textbf{648}, 312--317 (2007).
+\bibitem{Varzielas2007} I.~de~Medeiros Varzielas, S.~F.~King, and G.~G.~Ross, ``Neutrino tri-bi-maximal mixing from a non-abelian discrete family symmetry,'' \emph{Phys.\ Lett.\ B} \textbf{648}, 201--206 (2007).
+\bibitem{PlehnTait2009} T.~Plehn and T.~M.~P.~Tait, ``Seeking sgluons,'' \emph{J.\ Phys.\ G} \textbf{36}, 075001 (2009).
+\bibitem{Hisano2011} J.~Hisano, K.~Ishiwata, and N.~Nagata, ``Gluon contribution to the dark matter direct detection,'' \emph{Phys.\ Rev.\ D} \textbf{82}, 115007 (2010).
+\bibitem{Chao2012} W.~Chao, M.~Gonderinger, and M.~J.~Ramsey-Musolf, ``Higgs vacuum stability, neutrino mass, and dark matter,'' \emph{Phys.\ Rev.\ D} \textbf{86}, 113017 (2012).
+\bibitem{Buttazzo2013} D.~Buttazzo, G.~Degrassi, P.~P.~Giardino, G.~F.~Giudice, F.~Sala, A.~Salvio, and A.~Strumia, ``Investigating the near-criticality of the Higgs boson,'' \emph{JHEP} \textbf{12} (2013) 089.
+\bibitem{Varzielas2016} I.~de~Medeiros Varzielas, S.~F.~King, C.~Luhn, and T.~Neder, ``Minima of multi-Higgs potentials with symmetries of $\Delta(27)$,'' \emph{Phys.\ Lett.\ B} \textbf{762}, 332--337 (2016).
+\bibitem{Mitridate2017} A.~Mitridate, M.~Redi, J.~Smirnov, and A.~Strumia, ``Cosmological implications of dark matter bound states,'' \emph{JCAP} \textbf{05} (2017) 006.
+\bibitem{ATLAS2020Sgluon} G.~Aad \emph{et al.} (ATLAS Collaboration), ``Search for new resonances in mass distributions of jet pairs using $139\text{ fb}^{-1}$ of $pp$ collisions at $\sqrt{s} = 13\text{ TeV}$ with the ATLAS detector,'' \emph{JHEP} \textbf{03} (2020) 145.
+\bibitem{AbelDienes2021} S.~Abel and K.~R.~Dienes, ``Calculating the Higgs mass in string theory,'' \emph{Phys.\ Rev.\ D} \textbf{104}, 126032 (2021).
+\bibitem{CMS2022Octet} A.~Tumasyan \emph{et al.} (CMS Collaboration), ``Search for resonant and nonresonant production of pairs of dijet resonances in proton-proton collisions at $\sqrt{s} = 13\text{ TeV}$,'' \emph{JHEP} \textbf{07} (2023) 161.
+\bibitem{LZ2023} J.~Aalbers \emph{et al.} (LZ Collaboration), ``First dark matter search results from the LUX-ZEPLIN (LZ) experiment,'' \emph{Phys.\ Rev.\ Lett.} \textbf{131}, 041002 (2023).
+\bibitem{PDG2024} S.~Navas \emph{et al.} (Particle Data Group), ``Review of Particle Physics,'' \emph{Phys.\ Rev.\ D} \textbf{110}, 030001 (2024).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24639033}{doi:10.5281/zenodo.24639033}.
+\bibitem{PaperII} H.~Joest, ``Numerical Poset Collider Simulations, 4D Aperiodic $600$-Cell Quasicrystals, and Kadanoff Renormalization on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24515067}{doi:10.5281/zenodo.24515067}.
+\bibitem{PaperIII} H.~Joest, ``The Causal Set Inverse Problem on $(P, \Gstar, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24544608}{doi:10.5281/zenodo.24544608}.
+\bibitem{PaperIV} H.~Joest, ``The Seven-Letter Word Calculus of the Standard Model on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperV} H.~Joest, ``Causal-Diamond Spin-Foam Amplitudes, Coupled Gauge--Higgs Quantum Walks, Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperVI} H.~Joest, ``Discrete Einstein--Cartan Gravity, Palatini--Regge Dynamics, and Matter Back-Reaction from Causal-Diamond Spin Foams on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperVII} H.~Joest, ``Non-Perturbative Gauge--Higgs--Fermion Dynamics, Aperiodic Brickwork Quantum Walks, Two-Loop Flavon--Higgs Running, and Bound-State QCD on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperVIII} H.~Joest, ``Non-Perturbative $2I$ Spin-Foam Asymptotics, Horizon Microstates, Unitary Page Curves, and Unweighted Poset Measures on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\end{thebibliography}
+
+\end{document}
