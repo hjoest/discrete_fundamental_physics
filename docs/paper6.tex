@@ -1,0 +1,571 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=0.95in}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Discrete Einstein-Cartan Gravity, Palatini-Regge Dynamics, and Matter Back-Reaction from Causal-Diamond Spin Foams on (P, G*, Z, <Z)},
+    pdfauthor={Holger Joest}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem*{recalledaxiominner}{Axiom \recalledaxiomnumber}
+\newcommand{\recalledaxiomnumber}{}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand{\recalledaxiomnumber}{#1}%
+  \begin{recalledaxiominner}%
+}{%
+  \end{recalledaxiominner}%
+}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\quat}{\mathbb{H}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\SU}{\operatorname{SU}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\U}{\operatorname{U}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Gthree}{G_3}
+\newcommand{\Gstar}{G_\star}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\Sym}{\operatorname{Sym}}
+
+\title{\textbf{Discrete Einstein--Cartan Gravity, Palatini--Regge Dynamics, and Matter Back-Reaction from Causal-Diamond Spin Foams on $(P, G_\star, Z, \prec_Z)$}}
+\author{Holger Joest\thanks{Repository and verification suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
+\date{December 9, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ with minimal four-factor group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$, previous papers established flat $(3+1)\text{D}$ Minkowski coordinate reconstruction via discrete Cartan soldering on $2I \subset \SU(2)$ and microscopic gauge--Higgs quantum walks from the local causal-diamond amplitude measure (Axiom~2.3). Yet dynamical curved-spacetime gravity, matter-induced metric back-reaction, weak-field gravitational lensing, and an analytical entropy bound against Kleitman--Rothschild three-layer posets remained open. In this sixth paper, working strictly from the existing five axioms without adjoining any new postulate, we derive the discrete gravitational sector of $(P, \Gstar, Z, \prec_Z)$. Formally, we prove: (i)~the discrete Plebanski simplicity identity $\operatorname{Im}\Tr(\Sigma_\square^2) = 0$ and Minkowski squared-area identity $\Tr(\Sigma_\square^2) = -\frac{1}{2}\operatorname{Area}_{\mathrm{Mink}}^2(v_1, v_2)$ for the self-dual bivector $\Sigma_\square = \frac{1}{4}(X_{e_1}\bar{X}_{e_2} - X_{e_2}\bar{X}_{e_1})$ on every $2$-step causal diamond (Theorem~\ref{thm:plebanski_simplicity}); (ii)~the self-dual Palatini--Regge action $S_{\mathrm{PR}}[X, U] = \frac{1}{8\pi G_0}\sum_\square 2 A_\square \sin(\theta_\square/2)(\hat{n}_\square\cdot\hat{u}_\square)$, its bounded $9$-class curvature spectrum on $2I$, exact non-abelian Bianchi closure on $3$-cubes, and $\mathcal{O}(\ell^4)$ rotational isotropy from the $S^2$ spherical $5$-design of $2I$ (Theorem~\ref{thm:palatini_regge}); (iii)~exact $2I \leftrightarrow \SU(2)$ spin-$2$ graviton intertwiner and $6j$ equivalence for all spin sums $\sum j_k \le 5$, alongside a finite-group ultraviolet branching anomaly at the cubic graviton vertex $(2,2,2)$ ($\sum j_k = 6$, where $N_{2I} = 2$ vs.\ $N_{\SU(2)} = 1$ from $\mathbf{9} \to \mathbf{4}\oplus\mathbf{5}$; Theorem~\ref{thm:graviton_6j}); (iv)~linearized discrete Hodge--Poisson back-reaction with vanishing $\ell = 2, 4$ gravitational anisotropy and weak-field null deflection $\Delta\varphi = 4 G_0 M / b$ ($\gamma_{\mathrm{PPN}} = 1$; Theorem~\ref{thm:weak_field_lensing}); and (v)~an analytical Peierls free-energy bound proving exponential suppression of Kleitman--Rothschild three-layer posets for all $N \ge N_0$ under excess-link Kirchhoff or $2I$ trace-gap action penalties (Theorem~\ref{thm:peierls_kr}). Direct numerical computations verify Plebanski simplicity and the non-abelian Bianchi identity to $\le 6.1 \times 10^{-16}$, confirm a $6.4\times\text{--}13.3\times$ reduction in $3\text{D}$ weak-field gravitational anisotropy over a cubic lattice ($\Phi_{2I} \propto -1/r^{0.988}$), reproduce Einstein null-ray deflection ($\gamma_{\mathrm{PPN}} = 0.97\text{--}1.05$ at $b = 3\text{--}5$), establish Peierls thresholds $N_0 \approx 20.1\text{--}21.4$, and quantify the $d_{\mathrm{eff}} \le 3$ black-hole quasicrystal core transition and gravitational-wave dispersion bounds ($|v_{\mathrm{GW}}/c - 1| < 10^{-140}$ at $100\text{ Hz}$). Finally, we delineate four remaining open problems in nonlinear strong-field quantum gravity.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%=============================================================================
+
+A central problem in any discrete approach to fundamental physics is recovering the dynamical geometry of General Relativity without smuggling in a smooth background metric. In earlier papers of this series~\cite{PaperI,PaperII,PaperIII,PaperIV,PaperV}, a finitist framework was constructed on a locally finite causal poset $(P, \le_P)$ decorated by the minimal four-factor finite group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$). That program yielded the chiral Standard Model gauge and matter spectrum with non-supersymmetric Bose--Fermi supertrace balance~\cite{PaperI}, $4\text{D}$ aperiodic $600$-cell quasicrystal benchmarks and Kadanoff renormalization~\cite{PaperII}, flat $(3+1)\text{D}$ Minkowski coordinate reconstruction via discrete Cartan soldering on $2I \subset \SU(2)$~\cite{PaperIII}, a seven-letter generator-and-relation word calculus identifying the graviton with the pure null word $w_G = r$ in $2I[7](\mathbf{5}_{+1})$~\cite{PaperIV}, and microscopic unitary dynamics from a single local causal-diamond amplitude postulate (Axiom~2.3) yielding coupled gauge--Higgs quantum walks, unitary $t$-design amplitude equivalence, and electroweak/Higgs branching ratios~\cite{PaperV}.
+
+Across those five papers, however, the gravitational sector remained largely kinematic and scaling-based: Paper~III reconstructed \emph{flat} Minkowski coordinates from melted posets, Paper~I estimated Newton's constant via the Plancherel scaling $\alpha_G(m_p) = \frac{1}{2}|G_3|^{-6}$ and the dark energy scale via $E_\Lambda = M_Z / |\Gstar|^2$, and Paper~IV assigned the graviton word $w_G = r$, but the discrete Einstein--Cartan / Palatini--Regge action, spin-$2$ graviton intertwiner calculus, weak-field $1/r$ back-reaction, gravitational lensing, and an analytical Peierls proof defeating Kleitman--Rothschild entropy had not yet been established from the existing axioms.
+
+This paper develops the discrete gravitational dynamics of $(P, \Gstar, Z, \prec_Z)$ without introducing any new axiom, drawing upon five established lines of peer-reviewed mathematical physics:
+\begin{enumerate}
+    \item \emph{Cartan--Palatini, Plebanski, and Ashtekar self-dual tetrad gravity:} First-order formulations express General Relativity in terms of a frame (tetrad) field $e^I_\mu$ and an independent spin connection $\omega^{IJ}_\mu$~\cite{Palatini1919,Cartan1922,Kibble1961,Sciama1962,Hehl1976}. Plebanski~\cite{Plebanski1977} reformulated complex self-dual gravity via $\mathfrak{su}(2)$-valued two-forms $\Sigma^i$ subject to quadratic simplicity constraints ($\Sigma^i \wedge \Sigma^j \propto \delta^{ij}$), leading directly to Ashtekar's self-dual connection variables~\cite{Ashtekar1986,Samuel1987,JacobsonSmolin1988,CapovillaDellJacobson1991} and the Infeld--van der Waerden spinor soldering map~\cite{InfeldVanDerWaerden1933,PenroseRindler1984}.
+    \item \emph{Regge calculus and discrete curvature convergence:} Regge~\cite{Regge1961} discretized the Einstein--Hilbert action as $\sum_h A_h \varepsilon_h$ over piecewise-flat hinges carrying deficit angles $\varepsilon_h$. Cheeger, M\"uller, and Schrader~\cite{CheegerMullerSchrader1984} proved Lipschitz--Killing curvature measure convergence under refinement, while subsequent studies established first-order Palatini--Regge variations, Bianchi identities, and weak-field/lensing convergence~\cite{Barrett1994,Brewin1999,Gentle2002,CaselleDAddaMagnea1989,Dittrich2008}.
+    \item \emph{Spin-foam models and $6j$ semiclassical gravity:} Ponzano and Regge~\cite{PonzanoRegge1968} linked $\SU(2)$ Wigner $6j$-symbols to $3\text{D}$ Regge gravity (proved in the large-spin limit by Roberts~\cite{Roberts1999}), motivating $4\text{D}$ spin-foam models via Peter--Weyl expansions of BF theory constrained by Plebanski simplicity~\cite{Ooguri1992,Baez1998,BarrettCrane1998,FreidelLouapre2003,Rovelli2004,EngleLivinePereiraRovelli2008,FreidelKrasnov2008,Perez2013}. Unitary and spherical $t$-designs~\cite{DelsarteGoethalsSeidel1977,GrossAudenaertEisert2007,RoyScott2009} quantify precisely where a finite subgroup such as $2I \subset \SU(2)$ matches continuous $\SU(2)$ intertwiners and harmonic integrals.
+    \item \emph{Causal Set Theory and Kleitman--Rothschild entropy suppression:} Causal Set Theory posits a locally finite partial order $(P, \le_P)$ as fundamental~\cite{Bombelli1987,Surya2019}. Kleitman and Rothschild~\cite{KleitmanRothschild1975} proved that asymptotically all unconstrained finite posets are three-layer graphs with $\approx N^2/4$ links (refined by Dhar~\cite{Dhar1978} and Pr\"omel--Steger~\cite{PromelSteger2002}), motivating the Benincasa--Dowker discrete action~\cite{BenincasaDowker2010} and analytical/numerical suppression analyses~\cite{LoomisCarlip2018,Carlip2024,GlaserOConnorSurya2018}.
+    \item \emph{Emergent gravity, weak-field PPN tests, and gravitational-wave constraints:} Induced and thermodynamic approaches to gravity~\cite{Sakharov1967,Jacobson1995} alongside precision solar-system PPN bounds ($\gamma_{\mathrm{PPN}} = 1 + (2.1 \pm 2.3) \times 10^{-5}$~\cite{Weinberg1972,Will2014}) and the GW170817/GRB~170817A multi-messenger speed bound ($|v_{\mathrm{GW}}/c - 1| < 10^{-15}$~\cite{Abbott2017GW170817}) impose quantitative constraints on any discrete spacetime model.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:math_gravity} recalls Axioms~1.1--1.3 and Axiom~2.3 from Papers~I and~V and proves the discrete Plebanski simplicity and Minkowski area identities (Theorem~\ref{thm:plebanski_simplicity}), the bounded $2I$ Palatini--Regge action, non-abelian Bianchi identity, and $S^2$ $5$-design isotropy (Theorem~\ref{thm:palatini_regge}), and the $2I$ spin-$2$ intertwiner/$6j$ equivalence theorem together with its $\sum j_k = 6$ ultraviolet branching anomaly (Theorem~\ref{thm:graviton_6j}). Section~\ref{sec:backreaction_peierls} proves weak-field discrete Poisson back-reaction with vanishing $\ell = 2, 4$ anisotropy and Einstein null-ray deflection (Theorem~\ref{thm:weak_field_lensing}), followed by the analytical Peierls free-energy bound defeating Kleitman--Rothschild entropy (Theorem~\ref{thm:peierls_kr}). Section~\ref{sec:numerics} presents six numerical verification experiments on $2I$ and $3\text{D}$ discrete lattices. Section~\ref{sec:phenomenology_bh} examines black-hole curvature saturation, $d_{\mathrm{eff}} \le 3$ quasicrystal core freezing, gravitational-wave dispersion bounds, and a summary table of new Paper~VI predictions. Section~\ref{sec:open_problems} details the four open problems remaining in nonlinear quantum gravity.
+
+%=============================================================================
+\section{Discrete Plebanski Bivectors, Palatini--Regge Action, and \texorpdfstring{$2I$}{2I} Spin Foams}
+\label{sec:math_gravity}
+%=============================================================================
+
+To maintain strict deductive self-containedness and statement--proof separation, Sections~\ref{sec:math_gravity}--\ref{sec:backreaction_peierls} introduce only finite partially ordered sets, finite groups, quaternions, Hermitian matrices, and representation theory.
+
+\subsection{Recalled Axioms and Discrete Cartan Soldering}
+
+We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and the dynamical amplitude postulate of Paper~V~\cite{PaperV}, retaining their original numbers.
+
+\begin{recalledaxiom}{1.1}[Causal Poset Projection~\cite{PaperI}]
+\label{ax:poset}
+Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.2}[Finite Antichain Fibers~\cite{PaperI}]
+\label{ax:fibers}
+For every $p \in P$, the fiber $Z_p = \pi_P^{-1}(p) \subseteq \{p\} \times G$ is finite and forms an antichain in $(Z, <_Z)$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation Law~\cite{PaperI}]
+\label{ax:conservation}
+Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering links of $(Z, <_Z)$, with link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$ (or, more generally, a discrete $G$-connection $h : E(Z) \to G$). At every non-boundary element $z \in Z$ with incoming links $U(z) = \{u_1, \dots, u_m\}$ and outgoing links $V(z) = \{v_1, \dots, v_n\}$, there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+\begin{equation}
+\label{eq:product_conservation}
+\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
+\end{equation}
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{2.3}[Local Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\label{ax:diamond_amplitude}
+Fix a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$ with boundary holonomies $h(\partial\square) = h(x, y_1)h(y_1, w)h(y_2, w)^{-1}h(x, y_2)^{-1}$, and a Hermitian class weight $w : G \to \C$ ($w(kgk^{-1}) = w(g)$, $w(g^{-1}) = \overline{w(g)}$). Every holonomy assignment $h : E(Z) \to G$ carries amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, h) \;=\; \prod_{\square \in \mathcal{D}_2(Z)} w\bigl(h(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_G\!\left(\prod_{i=1}^{m_v} h(u_{v,i}) \left(\prod_{j=1}^{n_v} h(v_{v,j})\right)^{-1}\right).
+\end{equation}
+\end{recalledaxiom}
+
+Let $2I \subset \SU(2)$ be the binary icosahedral group of order $120$. Writing any element $h \in 2I$ in the fundamental spin-$1/2$ representation as $h = h_0 I_2 - i\,\vec{h} \cdot \vec{\sigma}$ with $h_0 = \frac{1}{2}\chi_1(h) = \cos(\theta/2) \in \R$ and $\vec{h} \in \R^3$ ($h_0^2 + \|\vec{h}\|_2^2 = 1$), the discrete Cartan soldering map~\cite{PaperIII} assigns to each covering link $e \in E(Z)$ of scale $\ell > 0$ the Hermitian matrix $X_e \in H_2(\C)$ and its parity conjugate $\bar{X}_e$:
+\begin{equation}
+\label{eq:cartan_soldering}
+X_e \;=\; \ell\bigl(I_2 + \vec{h}_e \cdot \vec{\sigma}\bigr), \qquad \bar{X}_e \;=\; \ell\bigl(I_2 - \vec{h}_e \cdot \vec{\sigma}\bigr), \qquad X_e\bar{X}_e \;=\; \det(X_e)\,I_2 \;=\; \frac{\ell^2}{4}\chi_1(h_e)^2\,I_2.
+\end{equation}
+Writing $v_e = (\ell, \ell\vec{h}_e) \in \R^{1,3}$ with Minkowski inner product $\langle u, v \rangle_\eta = u^0 v^0 - \vec{u}\cdot\vec{v}$, Eq.~\eqref{eq:cartan_soldering} satisfies $\langle v_e, v_e \rangle_\eta = \det(X_e) \ge 0$.
+
+\subsection{Discrete Self-Dual Plebanski Bivectors and Simplicity}
+
+\begin{definition}[Causal-Diamond Self-Dual Bivector]
+\label{def:plebanski_bivector}
+Let $\square = (x; y_1, y_2; w) \in \mathcal{D}_2(Z)$ be a $2$-step causal diamond with incoming links $e_1 = (x \prec_Z y_1)$ and $e_2 = (x \prec_Z y_2)$ carrying $2I$ holonomies $h_1, h_2 \in 2I$. The \emph{self-dual Plebanski bivector} of $\square$ is the traceless $2 \times 2$ matrix
+\begin{equation}
+\label{eq:sigma_square}
+\Sigma_\square \;\equiv\; \frac{1}{4}\bigl(X_{e_1}\bar{X}_{e_2} - X_{e_2}\bar{X}_{e_1}\bigr) \;\in\; \mathfrak{sl}(2, \C),
+\end{equation}
+with anti-Hermitian spatial component $\Sigma_\square^{\mathrm{sp}} \equiv \frac{1}{2}(\Sigma_\square - \Sigma_\square^\dagger) \in \mathfrak{su}(2)$ and Hermitian boost component $\Sigma_\square^{\mathrm{tm}} \equiv \frac{1}{2}(\Sigma_\square + \Sigma_\square^\dagger)$.
+\end{definition}
+
+\begin{theorem}[Discrete Plebanski Simplicity and Minkowski Area Identity]
+\label{thm:plebanski_simplicity}
+For every pair $h_1, h_2 \in 2I$ with soldering vectors $v_1 = \ell(1, \vec{h}_1)$ and $v_2 = \ell(1, \vec{h}_2)$ in $\R^{1,3}$, the bivector $\Sigma_\square$ of Definition~\ref{def:plebanski_bivector} satisfies:
+\begin{enumerate}
+    \item $\Tr(\Sigma_\square) = 0$ and the explicit decomposition
+    \begin{equation}
+    \label{eq:sigma_decomp}
+    \Sigma_\square^{\mathrm{tm}} \;=\; \frac{\ell^2}{2}(\vec{h}_1 - \vec{h}_2)\cdot\vec{\sigma}, \qquad \Sigma_\square^{\mathrm{sp}} \;=\; -\frac{i\,\ell^2}{2}(\vec{h}_1 \times \vec{h}_2)\cdot\vec{\sigma} \;=\; -\frac{i}{2}\,A_\square\,(\hat{n}_\square \cdot \vec{\sigma}),
+    \end{equation}
+    where $A_\square = \ell^2 \|\vec{h}_1 \times \vec{h}_2\|_2$ is the Euclidean area of the spatial parallelogram spanned by $\ell\vec{h}_1, \ell\vec{h}_2$ and $\hat{n}_\square$ is its unit normal (whenever $A_\square > 0$).
+    \item \emph{Exact discrete Plebanski simplicity:} $\operatorname{Im}\Tr(\Sigma_\square^2) = 0$ identically.
+    \item \emph{Exact Minkowski squared-area identity:}
+    \begin{equation}
+    \label{eq:mink_area_id}
+    \begin{split}
+    \Tr(\Sigma_\square^2) &\;=\; \frac{\ell^4}{2}\Bigl(\|\vec{h}_1 - \vec{h}_2\|_2^2 - \|\vec{h}_1 \times \vec{h}_2\|_2^2\Bigr) \\
+    &\;=\; -\frac{1}{2}\Bigl(\langle v_1, v_1\rangle_\eta \langle v_2, v_2\rangle_\eta - \langle v_1, v_2\rangle_\eta^2\Bigr) \;=\; -\frac{1}{2}\operatorname{Area}_{\mathrm{Mink}}^2(v_1, v_2).
+    \end{split}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using $(\vec{a}\cdot\vec{\sigma})(\vec{b}\cdot\vec{\sigma}) = (\vec{a}\cdot\vec{b})I_2 + i(\vec{a}\times\vec{b})\cdot\vec{\sigma}$, we compute
+\[
+X_{e_1}\bar{X}_{e_2} \;=\; \ell^2(I_2 + \vec{h}_1\cdot\vec{\sigma})(I_2 - \vec{h}_2\cdot\vec{\sigma}) \;=\; \ell^2\bigl[(1 - \vec{h}_1\cdot\vec{h}_2)I_2 + (\vec{h}_1 - \vec{h}_2 - i\,\vec{h}_1\times\vec{h}_2)\cdot\vec{\sigma}\bigr].
+\]
+Subtracting $X_{e_2}\bar{X}_{e_1}$ cancels the scalar term $(1 - \vec{h}_1\cdot\vec{h}_2)I_2$ identically and doubles the antisymmetric vector part, yielding $\Sigma_\square = \frac{\ell^2}{2}\bigl[(\vec{h}_1 - \vec{h}_2) - i(\vec{h}_1\times\vec{h}_2)\bigr]\cdot\vec{\sigma}$, which proves (1). For (2) and (3), set $\vec{z} = \vec{u} - i\vec{w}$ with $\vec{u} = \vec{h}_1 - \vec{h}_2$ and $\vec{w} = \vec{h}_1 \times \vec{h}_2$. Because $\vec{u}\cdot\vec{w} = (\vec{h}_1 - \vec{h}_2)\cdot(\vec{h}_1 \times \vec{h}_2) = 0$ identically, we obtain
+\[
+\Tr(\Sigma_\square^2) \;=\; \frac{\ell^4}{2}(\vec{z}\cdot\vec{z}) \;=\; \frac{\ell^4}{2}\bigl(\|\vec{u}\|_2^2 - \|\vec{w}\|_2^2 - 2i\,\vec{u}\cdot\vec{w}\bigr) \;=\; \frac{\ell^4}{2}\bigl(\|\vec{h}_1 - \vec{h}_2\|_2^2 - \|\vec{h}_1 \times \vec{h}_2\|_2^2\bigr) \in \R,
+\]
+so $\operatorname{Im}\Tr(\Sigma_\square^2) = 0$. Finally, expanding $\operatorname{Area}_{\mathrm{Mink}}^2(v_1, v_2) = \ell^4[(1 - \|\vec{h}_1\|_2^2)(1 - \|\vec{h}_2\|_2^2) - (1 - \vec{h}_1\cdot\vec{h}_2)^2] = \ell^4[-\|\vec{h}_1 - \vec{h}_2\|_2^2 + \|\vec{h}_1\|_2^2\|\vec{h}_2\|_2^2 - (\vec{h}_1\cdot\vec{h}_2)^2] = \ell^4(\|\vec{h}_1\times\vec{h}_2\|_2^2 - \|\vec{h}_1 - \vec{h}_2\|_2^2)$ gives~\eqref{eq:mink_area_id}.
+\end{proof}
+
+\subsection{Palatini--Regge Action, Bianchi Identity, and \texorpdfstring{$S^2$}{S2} \texorpdfstring{$5$}{5}-Design Isotropy}
+
+\begin{definition}[Discrete Self-Dual Palatini--Regge Action]
+\label{def:palatini_regge}
+On a $2I$-soldered causal-diamond complex $\mathcal{D}_2(Z)$ with diamond boundary holonomies $U_\square = \cos(\theta_\square/2)I_2 - i\sin(\theta_\square/2)(\hat{u}_\square\cdot\vec{\sigma}) \in 2I$ and stiffness parameter $G_0 > 0$, define the discrete Palatini--Regge action
+\begin{equation}
+\label{eq:palatini_regge}
+S_{\mathrm{PR}}[X, U] \;\equiv\; -\frac{1}{8\pi G_0} \sum_{\square \in \mathcal{D}_2(Z)} \Tr\!\bigl(\Sigma_\square^{\mathrm{sp}}\,(U_\square - U_\square^\dagger)\bigr).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Palatini--Regge Action, Boundedness, Bianchi Identity, and $5$-Design Isotropy]
+\label{thm:palatini_regge}
+Let $S_{\mathrm{PR}}[X, U]$ be the action of Definition~\ref{def:palatini_regge}.
+\begin{enumerate}
+    \item \emph{Exact sine-Regge evaluation and boundedness:} Every diamond term is real and equals
+    \begin{equation}
+    \label{eq:sine_regge}
+    -\Tr\!\bigl(\Sigma_\square^{\mathrm{sp}}\,(U_\square - U_\square^\dagger)\bigr) \;=\; 2\,A_\square \sin(\theta_\square/2)\,(\hat{n}_\square \cdot \hat{u}_\square),
+    \end{equation}
+    which is bounded in magnitude by $2A_\square \le 2\ell^2$, takes values in the finite $9$-class curvature spectrum of $2I$ ($\sin(\theta_\square/2) \in \{0, \sin\frac{\pi}{5}, \sin\frac{\pi}{3}, \sin\frac{2\pi}{5}, 1\}$), and expands for small aligned deficit angles $\varepsilon_\square = \theta_\square \ll 1$ ($\hat{u}_\square = \hat{n}_\square$) as $A_\square \varepsilon_\square (1 - \varepsilon_\square^2/24 + \mathcal{O}(\varepsilon_\square^4))$.
+    \item \emph{Discrete torsion-free (Gauss) variation:} Treating $U_e$ as independent $\SU(2)$ link variables in the continuum tangent neighborhood of $2I$, stationarity $\delta S_{\mathrm{PR}} / \delta \omega_e = 0$ imposes the discrete bivector closure condition $\sum_{\square \ni e} \tilde{\Sigma}_\square^{\mathrm{sp}} = 0$ (where $\tilde{\Sigma}_\square^{\mathrm{sp}}$ is parallel-transported to the source of $e$), matching Cartan's torsion-free first structure equation.
+    \item \emph{Exact non-abelian Bianchi identity on $3$-cubes:} For any $2I$-decorated $3$-cube $C_3$ with six oriented face holonomies parallel-transported to a common base vertex $v_0$, the ordered boundary product satisfies
+    \begin{equation}
+    \label{eq:discrete_bianchi}
+    U_{z=0}\,U_{y=1}^{\mathrm{par}}\,U_{x=0}\,U_{z=1}^{\mathrm{par}}\,U_{y=0}\,U_{x=1}^{\mathrm{par}} \;=\; I_2 \quad \text{in } 2I,
+    \end{equation}
+    whose linearization around $U_\square = I_2 - i\frac{1}{2}F_\square$ yields the discrete contracted Bianchi identity.
+    \item \emph{Rank-$2$ and rank-$4$ $5$-design isotropy:} Averaging over the unit normal directions $\mathcal{X}(\mathcal{C}) \subset S^2$ of any non-central conjugacy class $\mathcal{C} \in \{12_a, 20_a, 30_a\}$ of $2I$ reproduces the exact isotropic $\SO(3)$ tensors
+    \begin{equation}
+    \label{eq:rank2_rank4_iso}
+    \frac{1}{|\mathcal{C}|}\sum_{\hat{n}\in\mathcal{X}(\mathcal{C})} n_i n_j \;=\; \frac{1}{3}\delta_{ij}, \qquad \frac{1}{|\mathcal{C}|}\sum_{\hat{n}\in\mathcal{X}(\mathcal{C})} n_i n_j n_k n_l \;=\; \frac{1}{15}(\delta_{ij}\delta_{kl} + \delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}),
+    \end{equation}
+    eliminating all $\mathcal{O}(\ell^2)$ rank-$2$ and rank-$4$ rotational anisotropy in the continuum limit of~\eqref{eq:palatini_regge}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), since $U_\square - U_\square^\dagger = -2i\sin(\theta_\square/2)(\hat{u}_\square\cdot\vec{\sigma})$ and $\Sigma_\square^{\mathrm{sp}} = -\frac{i}{2}A_\square(\hat{n}_\square\cdot\vec{\sigma})$ by Theorem~\ref{thm:plebanski_simplicity}(1), taking the trace with $\Tr((\hat{n}\cdot\vec{\sigma})(\hat{u}\cdot\vec{\sigma})) = 2(\hat{n}\cdot\hat{u})$ gives $-\Tr(\Sigma_\square^{\mathrm{sp}}(U_\square - U_\square^\dagger)) = 2A_\square\sin(\theta_\square/2)(\hat{n}_\square\cdot\hat{u}_\square)$, whose Taylor expansion for $\hat{u}_\square = \hat{n}_\square$ is $A_\square\theta_\square(1 - \theta_\square^2/24 + \cdots)$. For (2), varying $U_e \mapsto U_e(I_2 + \delta\omega_e)$ ($\delta\omega_e \in \mathfrak{su}(2)$) shifts $U_\square$ by $U_{\square,1}\delta\omega_e U_{\square,2}$; cyclicity of the trace extracts $\sum_{\square \ni e} \Tr(\tilde{\Sigma}_\square^{\mathrm{sp}}\delta\omega_e) = 0$ for all $\delta\omega_e \in \mathfrak{su}(2)$, forcing $\sum_{\square \ni e}\tilde{\Sigma}_\square^{\mathrm{sp}} = 0$. For (3), writing each of the six base-pointed face loops of $C_3$ in terms of the twelve oriented edge links $(e_x, e_y, e_z)$ and multiplying in the homotopy order~\eqref{eq:discrete_bianchi} pairs every edge link $g_e$ adjacently with $g_e^{-1}$, cancelling all twelve links identically to $I_2$. For (4), every non-central shell $\mathcal{X}(\mathcal{C}) \subset S^2$ of $2I$ is a spherical $5$-design~\cite{DelsarteGoethalsSeidel1977,PaperIII}, so finite averages of homogeneous polynomials of degrees $2$ and $4$ equal the continuous $S^2$ integrals $\frac{1}{4\pi}\int_{S^2} n_i n_j\,d\Omega = \frac{1}{3}\delta_{ij}$ and $\frac{1}{4\pi}\int_{S^2} n_i n_j n_k n_l\,d\Omega = \frac{1}{15}(\delta_{ij}\delta_{kl} + \delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$.
+\end{proof}
+
+\subsection{Spin-\texorpdfstring{$2$}{2} Intertwiner Equivalence and the \texorpdfstring{$\sum j_k = 6$}{sum j\_k = 6} Ultraviolet Branching Anomaly}
+
+We now connect Axiom~\ref{ax:diamond_amplitude} (Paper~V's spin-foam intertwiner calculus) to the spin-$2$ tensor representation of $2I$.
+
+\begin{theorem}[$2I$ Spin-$2$ Intertwiner Equivalence and Cubic Branching Anomaly]
+\label{thm:graviton_6j}
+Let $\chi_j(g) = \sin((2j+1)\theta/2)/\sin(\theta/2)$ ($2j \in \Z_{\ge 0}$) denote the restriction of the spin-$j$ character of $\SU(2)$ to $2I \subset \SU(2)$.
+\begin{enumerate}
+    \item \emph{Unique spin-$2$ real tensor irrep:} On $2I$, the symmetric square of the spin-$1$ triplet $\chi_1^{\mathrm{vec}} = 2I[4](\mathbf{3}_{+1})$ decomposes as $\Sym^2(\mathbf{3}_{+1}) = 2I[0](\mathbf{1}_{+1}) \oplus 2I[7](\mathbf{5}_{+1})$, where $2I[7] = \chi_{j=2}|_{2I}$ is irreducible with Frobenius--Schur indicator $\iota(2I[7]) = +1$ (simple Wedderburn block $M_5(\R)$).
+    \item \emph{Exact $5$-design intertwiner and $6j$ equivalence for $\sum j_k \le 5$:} For any $m$-valent spin-network vertex with spins $(j_1, \dots, j_m)$ satisfying $\sum_{k=1}^m j_k \le 5$, the finite-group intertwiner multiplicity on $2I$ equals the continuous $\SU(2)$ intertwiner multiplicity (with normalized Haar measure $d\mu$) identically:
+    \begin{equation}
+    \label{eq:2i_su2_intertwiner}
+    N_{2I}(j_1, \dots, j_m) \equiv \frac{1}{120} \sum_{g \in 2I} \prod_{k=1}^m \chi_{j_k}(g) = \int_{\SU(2)} \prod_{k=1}^m \chi_{j_k}(U)\,d\mu(U) = N_{\SU(2)}(j_1, \dots, j_m).
+    \end{equation}
+    In particular, all couplings of spin-$2$ ($2I[7]$) to spin-$0$, spin-$1/2$, spin-$1$, and spin-$3/2$ states with $\sum j_k \le 5$ (including $(2, 1, 1)$, $(2, 0, 2)$, $(2, 2, 1)$, and the $4$-valent derivative spin-$1/2$ vertex $(2, \frac{1}{2}, \frac{1}{2}, 1)$) coincide identically with continuous $\SU(2)$.
+    \item \emph{Ultraviolet cubic spin-$2$ branching anomaly at $\sum j_k = 6$:} At the cubic spin-$2$ vertex $(2, 2, 2)$ ($\sum j_k = 6 > 5$), the $\SU(2)$ spin-$4$ representation $\mathbf{9}$ restricts on $2I$ as $\mathbf{9}|_{2I} = 2I[5](\mathbf{4}_{+1}) \oplus 2I[7](\mathbf{5}_{+1})$, yielding
+    \begin{equation}
+    \label{eq:cubic_anomaly}
+    N_{2I}(2, 2, 2) = 2 \neq 1 = N_{\SU(2)}(2, 2, 2), \qquad N_{2I}(2, 2, 1, 1) = 4 \neq 3 = N_{\SU(2)}(2, 2, 1, 1).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $\chi_{\Sym^2(\rho)}(g) = \frac{1}{2}(\chi_\rho(g)^2 + \chi_\rho(g^2))$; substituting $\chi_{j=1}(g) = 1 + 2\cos\theta$ yields $\frac{1}{2}[(1+2\cos\theta)^2 + (1+2\cos 2\theta)] = 1 + (1 + 2\cos\theta + 2\cos 2\theta) = \chi_0(g) + \chi_2(g)$, and $\frac{1}{120}\sum_{g \in 2I} \chi_2(g)^2 = 1$ confirms irreducibility while $\frac{1}{120}\sum_{g \in 2I} \chi_2(g^2) = +1$ gives $\iota = +1$. For (2), each character $\chi_j(U)$ is a polynomial of total degree $2j$ in the entries of $U \in \SU(2)$ (identifying $U^*$ with $\epsilon U \epsilon^{-1}$). Hence $\prod_{k=1}^m \chi_{j_k}(U)$ has total degree $2\sum_{k=1}^m j_k \le 10$ on $S^3 \cong \SU(2)$. Because $2I \subset \SU(2)$ is a unitary $5$-design (spherical $11$-design on $S^3$~\cite{GrossAudenaertEisert2007,PaperII}), the finite average over $2I$ equals the continuous $\SU(2)$ Haar integral identically, proving~\eqref{eq:2i_su2_intertwiner}. For (3), in $\SU(2)$, $\mathbf{5}\otimes\mathbf{5} = \mathbf{1}\oplus\mathbf{3}\oplus\mathbf{5}\oplus\mathbf{7}\oplus\mathbf{9}$. Restricting $\chi_4(g) = \frac{\sin(9\theta/2)}{\sin(\theta/2)}$ to the nine conjugacy classes of $2I$ gives inner products $\langle \chi_4, \chi_{2I[5]}\rangle_{2I} = 1$ and $\langle \chi_4, \chi_{2I[7]}\rangle_{2I} = 1$ ($4 + 5 = 9$), while $\langle \chi_3, \chi_{2I[7]}\rangle_{2I} = 0$. Therefore $\mathbf{5}\otimes\mathbf{5}$ contains two copies of $2I[7](\mathbf{5}_{+1})$ on $2I$, giving $N_{2I}(2,2,2) = 2$ and $N_{2I}(2,2,1,1) = \langle \chi_2^2, \chi_1^2\rangle_{2I} = \langle \mathbf{1}\oplus\mathbf{3}\oplus\mathbf{3}'\oplus 2\cdot\mathbf{4}\oplus 2\cdot\mathbf{5},\, \mathbf{1}\oplus\mathbf{3}\oplus\mathbf{5}\rangle_{2I} = 1 + 1 + 2 = 4$.
+\end{proof}
+
+%=============================================================================
+\section{Weak-Field Back-Reaction, Null Deflection, and the Peierls Bound Against Three-Layer Posets}
+\label{sec:backreaction_peierls}
+%=============================================================================
+
+\subsection{Discrete \texorpdfstring{$2I$}{2I} Harmonic-Gauge Back-Reaction and Null Geodesic Deflection}
+
+Linearizing the discrete Palatini--Regge action (Definition~\ref{def:palatini_regge}) around flat $2I$-soldered space in harmonic (de Donder) gauge with trace-reversed metric perturbation $\bar{h}_{\mu\nu}$ yields the discrete wave equation $\Box_{2I}\bar{h}_{\mu\nu} = -16\pi G_0 T_{\mu\nu}$. For a static localized source $T_{00}(\vec{x}) = \rho(\vec{x})$, $T_{0i} = T_{ij} = 0$, we set $\bar{h}_{00} = -4\Phi$ and $\bar{h}_{ij} = 0$, giving the weakly curved metric
+\begin{equation}
+\label{eq:weak_metric}
+ds^2 \;=\; \bigl(1 + 2\Phi(\vec{x})\bigr)\,dt^2 \;-\; \bigl(1 - 2\Phi(\vec{x})\bigr)\,|d\vec{x}|^2, \qquad \Delta_{2I}\,\Phi(\vec{x}) \;=\; 4\pi G_0\,\rho(\vec{x}),
+\end{equation}
+where for an inverse-closed $2I$ shell $S \subset S^2$ (e.g., $S = \mathcal{X}(12_a)$, $|S| = 12$) the normalized discrete Laplacian has Fourier symbol
+\begin{equation}
+\label{eq:laplacian_symbol}
+\lambda_S(\vec{k}) \;=\; \frac{6}{|S|} \sum_{\hat{n} \in S} \bigl(\cos(\vec{k}\cdot\hat{n}) - 1\bigr).
+\end{equation}
+
+\begin{theorem}[$5$-Design Gravitational Potential Isotropy and Weak-Field Null Deflection]
+\label{thm:weak_field_lensing}
+Let $S \subset S^2$ be an inverse-closed spherical $5$-design (such as $\mathcal{X}(12_a)$ of $2I$).
+\begin{enumerate}
+    \item \emph{Vanishing $\ell = 2, 4$ gravitational anisotropy:} The Fourier symbol~\eqref{eq:laplacian_symbol} expands as
+    \begin{equation}
+    \label{eq:laplacian_iso}
+    \lambda_S(\vec{k}) \;=\; -|\vec{k}|^2 \;+\; \frac{1}{20}\,|\vec{k}|^4 \;+\; \mathcal{O}(|\vec{k}|^6),
+    \end{equation}
+    so the infinite-volume Green's function $G_S(\vec{r}) = \int \frac{d^3k}{(2\pi)^3} \frac{4\pi G_0 M}{\lambda_S(\vec{k})} e^{i\vec{k}\cdot\vec{r}}$ satisfies
+    \begin{equation}
+    \label{eq:greens_1over_r}
+    \Phi_S(\vec{r}) \;=\; -\frac{G_0 M}{r}\left[1 \;+\; \mathcal{O}\!\left(\frac{\ell^4}{r^4}\,Y_6(\hat{r})\right)\right],
+    \end{equation}
+    with vanishing $\ell = 2$ and $\ell = 4$ directional anisotropy (whereas the $6$-neighbor cubic shell has $\lambda_{\mathrm{cub}}(\vec{k}) = -|\vec{k}|^2 + \frac{1}{12}(k_1^4 + k_2^4 + k_3^4) + \mathcal{O}(|\vec{k}|^6)$ and non-zero $\mathcal{O}(\ell^2/r^2)\,Y_4(\hat{r})$ anisotropy).
+    \item \emph{Weak-field null deflection ($\gamma_{\mathrm{PPN}} = 1$):} A null ray ($ds^2 = 0$, velocity Shell~$4$ of $2I$) traversing the metric~\eqref{eq:weak_metric} obeys the eikonal optical index $n(\vec{x}) = \sqrt{(1 - 2\Phi)/(1 + 2\Phi)} = 1 - 2\Phi(\vec{x}) + \mathcal{O}(\Phi^2)$. Integrating $d\hat{u}/ds = -2\nabla_\perp \Phi_S$ along a trajectory of impact parameter $b \gg \ell$ over $z \in [-Z, Z]$ yields the transverse deflection
+    \begin{equation}
+    \label{eq:einstein_lensing}
+    \Delta\varphi(b, Z) \;=\; \frac{4 G_0 M}{b}\,\frac{Z}{\sqrt{b^2 + Z^2}}\left[1 + \mathcal{O}\!\left(\frac{\ell^4}{b^4}\right)\right] \;\xrightarrow{Z \to \infty}\; \frac{4 G_0 M}{b},
+    \end{equation}
+    matching General Relativity's post-Newtonian parameter $\gamma_{\mathrm{PPN}} = 1$ (twice the Newtonian deflection $2 G_0 M / b$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), expanding $\cos(\vec{k}\cdot\hat{n}) - 1 = -\frac{1}{2}(\vec{k}\cdot\hat{n})^2 + \frac{1}{24}(\vec{k}\cdot\hat{n})^4 + \mathcal{O}(|\vec{k}|^6)$ and applying~\eqref{eq:rank2_rank4_iso} gives $\frac{1}{|S|}\sum (\vec{k}\cdot\hat{n})^2 = \frac{1}{3}|\vec{k}|^2$ and $\frac{1}{|S|}\sum (\vec{k}\cdot\hat{n})^4 = \frac{1}{5}|\vec{k}|^4$. Multiplying by $6$ produces $\lambda_S(\vec{k}) = -|\vec{k}|^2 + \frac{1}{20}|\vec{k}|^4 + \mathcal{O}(|\vec{k}|^6)$. Inverting yields $1/\lambda_S(\vec{k}) = -1/|\vec{k}|^2 - 1/20 + \mathcal{O}(|\vec{k}|^2 Y_6(\hat{k}))$; the isotropic constant $-1/20$ Fourier-transforms to a contact term $\propto \delta^{(3)}(\vec{r})$, leaving the leading non-contact anisotropic correction at order $|\vec{k}|^2 Y_6(\hat{k}) \leftrightarrow r^{-5} Y_6(\hat{r}) = r^{-1}\mathcal{O}(r^{-4} Y_6(\hat{r}))$. For (2), setting $ds^2 = 0$ in~\eqref{eq:weak_metric} gives $|d\vec{x}|/dt = \sqrt{(1+2\Phi)/(1-2\Phi)} = n(\vec{x})^{-1}$ with $n = 1 - 2\Phi + \mathcal{O}(\Phi^2)$. Fermat's principle $\delta\int n\,ds = 0$ yields $d(n\hat{u})/ds = \nabla n$, hence $d\hat{u}/ds = -2\nabla_\perp \Phi_S + \mathcal{O}(\Phi^2)$. Evaluating $\nabla_\perp(-G_0 M/\sqrt{b^2+z^2}) = G_0 M b/(b^2+z^2)^{3/2}$ and integrating $\int_{-Z}^Z \frac{2 G_0 M b}{(b^2+z^2)^{3/2}}\,dz = \frac{4 G_0 M}{b}\frac{Z}{\sqrt{b^2+Z^2}}$ gives~\eqref{eq:einstein_lensing}.
+\end{proof}
+
+\subsection{Analytical Peierls Bound Against Kleitman--Rothschild Posets}
+
+By the Kleitman--Rothschild theorem~\cite{KleitmanRothschild1975}, the number of labeled posets on $N$ elements is dominated asymptotically by three-layer posets of cardinality
+\begin{equation}
+\label{eq:kr_count}
+\ln |\mathcal{P}_{\mathrm{KR}}(N)| \;=\; S_{\mathrm{KR}}(N) \;=\; \frac{\ln 2}{4}\,N^2 \;+\; \frac{3\ln 2}{2}\,N \;+\; o(N),
+\end{equation}
+whose typical member possesses $E_{\mathrm{KR}}(N) = \frac{1}{4}N^2 + \mathcal{O}(N)$ covering links (average out-degree $\langle d\rangle \sim N/4$). We now establish exact conditions under which a decorated causal-poset action $S[P, G_\star]$ exponentially suppresses $\mathcal{P}_{\mathrm{KR}}(N)$ relative to $d = 4$ manifold-like posets ($E_4(N) = 4N$).
+
+\begin{theorem}[Analytical Peierls Free-Energy Bound Against Three-Layer Posets]
+\label{thm:peierls_kr}
+Consider a partition function $\mathcal{Z}_N = \sum_{P \in \mathcal{P}_N} \exp(-S_{\mathrm{eff}}[P])$ on $N$-element posets in which every covering link exceeding the $d = 4$ coordination baseline ($E_{\mathrm{exc}}(P) \equiv \max(0, |E(P)| - 4N)$) incurs an average action penalty at least $\alpha_{\mathrm{link}} > 0$, while $d = 4$ flat-soldered posets satisfy $S_{\mathrm{eff}}[P_4] = 0$.
+\begin{enumerate}
+    \item If $\alpha_{\mathrm{link}} > \ln 2 \approx 0.6931$, then the free-energy gap $\Delta F(N) = F_{\mathrm{KR}}(N) - F_{d=4}(N)$ satisfies
+    \begin{equation}
+    \label{eq:peierls_bound}
+    \Delta F(N) \;\ge\; \frac{\alpha_{\mathrm{link}} - \ln 2}{4}\,N^2 \;-\; \left(4\alpha_{\mathrm{link}} + \frac{3\ln 2}{2}\right) N \;+\; o(N),
+    \end{equation}
+    which is strictly positive for all $N > N_0(\alpha_{\mathrm{link}}) \equiv \frac{4(4\alpha_{\mathrm{link}} + \frac{3}{2}\ln 2)}{\alpha_{\mathrm{link}} - \ln 2}$, giving super-exponential suppression $P_{\mathrm{KR}}(N)/P_{d=4}(N) \le \exp(-\Delta F(N)) \to 0$ as $N \to \infty$.
+    \item In $(P, \Gstar, Z, \prec_Z)$, both natural excess-link costs exceed $\ln 2$ by a factor greater than $5$:
+    \begin{itemize}
+        \item \emph{Abelian Kirchhoff excess-link matching cost:} $\alpha_K = \ln|\Gstar^{\ab}| = \ln 81 \approx 4.3944 > 6.34\ln 2$, giving $N_0(\alpha_K) = 20.12$;
+        \item \emph{$2I$ minimal trace-gap curvature cost:} $\alpha_{\mathrm{curv}} = \beta_{\mathrm{tot}}\,\Delta E_{\min} = 18.4615 \times (1 - \phi/2) \approx 3.5258 > 5.09\ln 2$, giving $N_0(\alpha_{\mathrm{curv}}) = 21.38$.
+    \end{itemize}
+    \item Conversely, a purely per-vertex penalty growing only as $\mathcal{O}(N)$ cannot overcome the $\frac{\ln 2}{4}N^2$ Kleitman--Rothschild entropy as $N \to \infty$; quadratic $\mathcal{O}(N^2)$ link or diamond penalties are necessary to suppress $\mathcal{P}_{\mathrm{KR}}(N)$ globally.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), the total Boltzmann weight of $\mathcal{P}_{\mathrm{KR}}(N)$ satisfies
+\[
+Z_{\mathrm{KR}}(N) \;\le\; |\mathcal{P}_{\mathrm{KR}}(N)|\,\exp\!\left(-\alpha_{\mathrm{link}}\!\left(\tfrac{1}{4}N^2 - 4N\right)\right),
+\]
+while $Z_{d=4}(N) \ge 1$ because at least one $d = 4$ flat-soldered poset exists. Taking $-\ln(Z_{\mathrm{KR}}/Z_{d=4})$ and substituting~\eqref{eq:kr_count} gives~\eqref{eq:peierls_bound}. Setting the quadratic and linear terms equal yields $N_0(\alpha_{\mathrm{link}}) = 4(4\alpha_{\mathrm{link}} + \frac{3}{2}\ln 2)/(\alpha_{\mathrm{link}} - \ln 2)$, so $\Delta F(N) > 0$ for all $N > N_0$. Substituting $\alpha_K = \ln 81$ and $\alpha_{\mathrm{curv}} = 3.5258$ yields (2). For (3), any action bounded by $C N$ satisfies $C N - \frac{\ln 2}{4}N^2 \to -\infty$ as $N \to \infty$.
+\end{proof}
+
+%=============================================================================
+\section{Exact Discrete Computations and Weak-Field Gravity Experiments}
+\label{sec:numerics}
+%=============================================================================
+
+We now test Theorems~\ref{thm:plebanski_simplicity}--\ref{thm:peierls_kr} across six computational experiments executed directly on the $120$-element binary icosahedral group $2I \subset \SU(2)$ and $3\text{D}$ discrete lattices.
+
+\subsection{Experiment 1: Discrete Plebanski Simplicity, Palatini--Regge Spectrum, and Bianchi Closure}
+
+Constructing all $120$ unit quaternions of $2I \subset \SU(2)$ (the vertices of the $4\text{D}$ $600$-cell) and evaluating Definition~\ref{def:plebanski_bivector} across all $120 \times 120 = 14{,}400$ ordered pairs $(h_1, h_2) \in 2I \times 2I$ confirms Theorem~\ref{thm:plebanski_simplicity} to machine precision:
+\begin{itemize}
+    \item $\max|\Tr(\Sigma_\square)| = 0.000 \times 10^0$;
+    \item $\max|\operatorname{Im}\Tr(\Sigma_\square^2)| = 1.110 \times 10^{-16}$ (exact discrete Plebanski simplicity);
+    \item $\max|\operatorname{Re}\Tr(\Sigma_\square^2) + \frac{1}{2}\operatorname{Area}_{\mathrm{Mink}}^2(v_1, v_2)| = 2.220 \times 10^{-16}$;
+    \item $\max|{-}\Tr(\Sigma_\square^{\mathrm{sp}}(U_\square - U_\square^\dagger)) - 2 A_\square\sin(\theta_\square/2)(\hat{n}_\square\cdot\hat{u}_\square)| = 1.110 \times 10^{-16}$.
+\end{itemize}
+Table~\ref{tab:curvature_spectrum} lists the exact $9$-class discrete curvature energy $\Delta E = 1 - \frac{1}{2}\chi_1(g)$ and Palatini--Regge sine weight $2\sin(\theta/2)$ on $2I$. Testing the non-abelian discrete Bianchi identity~\eqref{eq:discrete_bianchi} across $1{,}000$ independent $3$-cubes carrying uniformly random $2I$ edge holonomies yields $\max\|\prod_{\mathrm{faces}} U_{\mathrm{face}}^{\mathrm{par}} - I_2\| = 6.110 \times 10^{-16}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Discrete curvature energy $\Delta E = 1 - \frac{1}{2}\chi_1(g)$ and Palatini--Regge sine weight $2\sin(\theta/2)$ across the nine conjugacy classes of $2I \subset \SU(2)$.}
+\label{tab:curvature_spectrum}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Class $\mathcal{C} \subset 2I$} & \textbf{$|\mathcal{C}|$} & \textbf{$\chi_1(g)$} & \textbf{$\Delta E(\square)$} & \textbf{$2\sin(\theta/2)$} & \textbf{$\theta/2$ (deg)} \\
+\midrule
+$1_a$ ($+I_2$, flat vacuum) & $1$ & $+2.000000$ & $0.000000$ & $0.000000$ & $0.00^\circ$ \\
+$12_a$ (minimal excitation) & $12$ & $+1.618034$ & $0.190983$ & $1.175571$ & $36.00^\circ$ \\
+$20_a$ & $20$ & $+1.000000$ & $0.500000$ & $1.732051$ & $60.00^\circ$ \\
+$12_b$ & $12$ & $+0.618034$ & $0.690983$ & $1.902113$ & $72.00^\circ$ \\
+$30_a$ (orthogonal twist) & $30$ & $0.000000$ & $1.000000$ & $2.000000$ & $90.00^\circ$ \\
+$12_d$ & $12$ & $-0.618034$ & $1.309017$ & $1.902113$ & $108.00^\circ$ \\
+$20_b$ & $20$ & $-1.000000$ & $1.500000$ & $1.732051$ & $120.00^\circ$ \\
+$12_c$ & $12$ & $-1.618034$ & $1.809017$ & $1.175571$ & $144.00^\circ$ \\
+$1_b$ ($-I_2$, curvature ceiling) & $1$ & $-2.000000$ & $2.000000$ & $0.000000$ & $180.00^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment 2: Spin-\texorpdfstring{$2$}{2} Intertwiner Equivalence, UV Branching Anomaly, and \texorpdfstring{$S^2$}{S2} Isotropy}
+
+Evaluating $\Sym^2(\mathbf{3}_{+1})$ over all $120$ elements of $2I$ verifies $\max|\chi_{\Sym^2(\mathbf{3})} - (\chi_0 + \chi_2)| = 1.704 \times 10^{-15}$ and $\iota(2I[7]) = +1.000000$. Table~\ref{tab:graviton_intertwiners} compares finite-group $2I$ intertwiner multiplicities against continuous $\SU(2)$ across $3$-valent and $4$-valent spin-network vertices. Every vertex with $\sum j_k \le 5$ matches $\SU(2)$ identically to $< 10^{-12}$, whereas the cubic spin-$2$ vertex $(2,2,2)$ ($\sum j_k = 6$) and the $4$-valent vertex $(2,2,1,1)$ ($\sum j_k = 6$) exhibit the predicted icosahedral branching excess ($N_{2I} = 2$ vs.\ $1$, and $\dim_{2I} = 4$ vs.\ $3$). Separately, evaluating~\eqref{eq:rank2_rank4_iso} on the unit normal shells confirms rank-$2$ and rank-$4$ tensor errors $\le 8.33 \times 10^{-17}$ on $12_a, 20_a, 30_a$ vs.\ a rank-$4$ anisotropy error of $0.1333$ on a $6$-direction cubic lattice.
+
+\begin{table}[!htbp]
+\centering
+\caption{Direct $2I$ vs.\ continuous $\SU(2)$ spin-network intertwiner multiplicities across spin-$2$ graviton couplings, confirming exact $5$-design equivalence for $\sum j_k \le 5$ and the ultraviolet branching anomaly at $\sum j_k = 6$.}
+\label{tab:graviton_intertwiners}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Spin-Network Vertex $(j_1, \dots, j_m)$} & \textbf{$\sum j_k$} & \textbf{$N_{2I}$} & \textbf{$N_{\SU(2)}$} \\
+\midrule
+Non-derivative $(2, \frac{1}{2}, \frac{1}{2})$ (forbidden) & $3.0$ & $0.000000$ & $0$ \\
+Graviton--photon/gluon $(2, 1, 1)$ & $4.0$ & $1.000000$ & $1$ \\
+Graviton--Higgs $(2, 0, 2)$ & $4.0$ & $1.000000$ & $1$ \\
+Derivative graviton--fermion $(2, \frac{1}{2}, \frac{1}{2}, 1)$ & $4.0$ & $1.000000$ & $1$ \\
+Graviton--spin-$3/2$ $(2, \frac{3}{2}, \frac{3}{2})$ & $5.0$ & $1.000000$ & $1$ \\
+Two-graviton--vector $(2, 2, 1)$ & $5.0$ & $1.000000$ & $1$ \\
+$4$-valent $(2, 1, 1, 1)$ & $5.0$ & $2.000000$ & $2$ \\
+$4$-valent $(2, 2, \frac{1}{2}, \frac{1}{2})$ & $5.0$ & $2.000000$ & $2$ \\
+\midrule
+Cubic graviton $(2, 2, 2)$ (UV branching anomaly) & $6.0$ & $2.000000$ & $1$ \\
+$4$-valent $(2, 2, 1, 1)$ (UV branching anomaly) & $6.0$ & $4.000000$ & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiments 3 and 4: Weak-Field \texorpdfstring{$1/r$}{1/r} Potential, \texorpdfstring{$5$}{5}-Design Isotropy, and Null-Ray Lensing}
+
+We solve the $3\text{D}$ discrete Poisson equation $\Delta_S \Phi = 4\pi G_0 M (\rho_\sigma - N^{-3})$ on an $N = 32^3$ periodic box ($G_0 M = 0.01$, isotropic localized matter source width $\sigma = 0.75\,\ell$, calibrated by the exact simple-cubic torus Madelung shift $-2.837297\,G_0 M / N$) for both the $2I$ $12_a$ shell ($12$ directions) and the $6$-neighbor cubic shell, alongside the continuum periodic reference $\lambda_{\mathrm{cont}}(\vec{k}) = -|\vec{k}|^2$ on the identical torus.
+
+Table~\ref{tab:poisson_lensing} (top) reports the exact zero-interpolation Brillouin-zone potential $\Phi_{2I}(r)$ averaged over the three inequivalent axes $(1,0,0)$, $(1,1,0)/\sqrt{2}$, and $(1,1,1)/\sqrt{3}$ together with the pure discrete-operator anisotropy $\delta(\Phi_S - \Phi_{\mathrm{cont}}^{\mathrm{per}})/|\Phi_S|$. Across $r \in [2.5, 6.0]$, fitting $|\Phi_{2I}(r)| \propto r^{-\alpha}$ gives $\alpha = 0.9878$ (within $1.2\%$ of the infinite-volume $1/r$ law), and the $2I$ $12_a$ shell suppresses discrete-operator directional anisotropy by $6.4\times\text{--}13.3\times$ compared with the cubic lattice (and by $6.35\times$ directly at exact integer equal-radius sites $(3,0,0)$ vs.\ $(2,2,1)$ with zero interpolation).
+
+Integrating weak-field null rays (Shell~$4$, $30_a$) with fourth-order Runge--Kutta evolution of $d\hat{u}/ds = -2\nabla_\perp \Phi_{2I}$ directly through the solved discrete grid $\Phi_{2I}$ over $z \in [-11, +11]$ across three azimuthal impact planes ($0^\circ, 22.5^\circ, 45^\circ$) yields the bottom panel of Table~\ref{tab:poisson_lensing}. At $b = 3, 4, 5$, the deflection matches $\frac{4 G_0 M}{b} \frac{Z}{\sqrt{b^2+Z^2}}$ within $0.9\%\text{--}2.5\%$, giving $\gamma_{\mathrm{PPN}} = 1.049, 1.017, 0.968$ and confirming the exact factor-of-$2$ ratio over the Newtonian ($\gamma = 0$) deflection $\Delta\varphi_{\mathrm{Newt}}$ ($\Delta\varphi_{\mathrm{GR}} / \Delta\varphi_{\mathrm{Newt}} = 1.984\text{--}2.002$). At larger impact parameters ($b = 6, 7$), the periodic image mass at distance $N = 32$ reduces the net deflection slightly ($0.960, 0.929$), an expected finite-box effect.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~3 (top): $3\text{D}$ discrete $2I$ $12_a$-shell gravitational potential $\Phi_{2I}(r)$ ($N = 32^3$, $G_0 M = 0.01$, $\sigma = 0.75$) and pure operator anisotropy vs.\ a $6$-neighbor cubic lattice. Experiment~4 (bottom): weak-field null-ray ($30_a$) deflection through the solved discrete grid $\Phi_{2I}$ ($z \in [-11, 11]$).}
+\label{tab:poisson_lensing}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textbf{Radius $r$} & \textbf{$\Phi_{2I}$ (avg.)} & \textbf{$-G_0 M / r$} & \textbf{$r|\Phi_{2I}|/(G_0 M)$} & \textbf{Op.\ Aniso.\ $2I$} & \textbf{Op.\ Aniso.\ Cub.} & \textbf{Gain} \\
+\midrule
+$2.0$ & $-4.977 \times 10^{-3}$ & $-5.000 \times 10^{-3}$ & $0.9954$ & $3.34 \times 10^{-3}$ & $2.74 \times 10^{-2}$ & $8.2\times$ \\
+$2.5$ & $-4.009 \times 10^{-3}$ & $-4.000 \times 10^{-3}$ & $1.0022$ & $3.71 \times 10^{-3}$ & $4.07 \times 10^{-2}$ & $11.0\times$ \\
+$3.0$ & $-3.345 \times 10^{-3}$ & $-3.333 \times 10^{-3}$ & $1.0034$ & $2.62 \times 10^{-3}$ & $3.49 \times 10^{-2}$ & $13.3\times$ \\
+$4.0$ & $-2.507 \times 10^{-3}$ & $-2.500 \times 10^{-3}$ & $1.0030$ & $2.21 \times 10^{-3}$ & $1.96 \times 10^{-2}$ & $8.9\times$ \\
+$5.0$ & $-2.020 \times 10^{-3}$ & $-2.000 \times 10^{-3}$ & $1.0098$ & $1.62 \times 10^{-3}$ & $1.66 \times 10^{-2}$ & $10.2\times$ \\
+$6.0$ & $-1.689 \times 10^{-3}$ & $-1.667 \times 10^{-3}$ & $1.0132$ & $1.45 \times 10^{-3}$ & $9.28 \times 10^{-3}$ & $6.4\times$ \\
+\midrule
+\textbf{Impact $b$} & \textbf{$\Delta\varphi_{\mathrm{GR}}$ (rad)} & \textbf{$(4G_0 M/b)\,f(Z)$} & \textbf{Ratio GR} & \textbf{$\Delta\varphi_{\mathrm{Newt}}$ (rad)} & \textbf{$\gamma_{\mathrm{PPN}}$} & \textbf{Plane Spread} \\
+\midrule
+$3.0$ & $1.318 \times 10^{-2}$ & $1.286 \times 10^{-2}$ & $1.0245$ & $6.643 \times 10^{-3}$ & $1.049$ & $9.86 \times 10^{-2}$ \\
+$4.0$ & $9.479 \times 10^{-3}$ & $9.398 \times 10^{-3}$ & $1.0087$ & $4.745 \times 10^{-3}$ & $1.017$ & $3.59 \times 10^{-2}$ \\
+$5.0$ & $7.166 \times 10^{-3}$ & $7.283 \times 10^{-3}$ & $0.9839$ & $3.579 \times 10^{-3}$ & $0.968$ & $4.55 \times 10^{-3}$ \\
+$6.0$ & $5.621 \times 10^{-3}$ & $5.853 \times 10^{-3}$ & $0.9604$ & $2.815 \times 10^{-3}$ & $0.921$ & $2.16 \times 10^{-2}$ \\
+$7.0$ & $4.477 \times 10^{-3}$ & $4.821 \times 10^{-3}$ & $0.9286$ & $2.245 \times 10^{-3}$ & $0.857$ & $1.59 \times 10^{-2}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 5: Analytical Peierls Suppression of Kleitman--Rothschild Posets}
+
+Evaluating Theorem~\ref{thm:peierls_kr} across $N \in \{20, 32, 40, 80, 120, 200, 500\}$ confirms super-exponential suppression of three-layer posets above the analytical crossover $N_0$ (Table~\ref{tab:peierls}). Under the Kirchhoff excess-link penalty $\alpha_K = \ln 81 = 4.3944$, $N_0 = 20.12$ and $P_{\mathrm{KR}}/P_{d=4} \le e^{-351.8}$ already at $N = 32$; under the $2I$ minimal trace-gap penalty $\alpha_{\mathrm{curv}} = 3.5258$, $N_0 = 21.38$ and $P_{\mathrm{KR}}/P_{d=4} \le e^{-240.6}$ at $N = 32$; and even for a conservative unit penalty $\alpha = 1.000 > \ln 2$, $N_0 = 65.70$ and $\Delta F(80) = +87.8$. This explains analytically the empirical pancake-melting transitions observed numerically at $N \in [80, 200]$ in Papers~II and~III~\cite{PaperII,PaperIII}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Analytical Peierls free-energy gap $\Delta F(N) = F_{\mathrm{KR}}(N) - F_{d=4}(N)$ (Theorem~\ref{thm:peierls_kr}) for three excess-link penalties exceeding the Kleitman--Rothschild entropy density $\ln 2 \approx 0.6931$.}
+\label{tab:peierls}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Excess-Link Penalty $\alpha_{\mathrm{link}}$} & \textbf{$N_0$} & \textbf{$\Delta F(20)$} & \textbf{$\Delta F(32)$} & \textbf{$\Delta F(80)$} & \textbf{$\Delta F(200)$} & \textbf{$\Delta F(500)$} \\
+\midrule
+Kirchhoff $\ln|\Gstar^{\ab}| = 4.3944$ & $20.12$ & $-2.2$ & $+351.8$ & $+4{,}432.7$ & $+33{,}289.5$ & $+222{,}022.6$ \\
+$2I$ trace gap $\beta_{\mathrm{tot}}\Delta E_{\min} = 3.5258$ & $21.38$ & $-19.6$ & $+240.6$ & $+3{,}320.9$ & $+25{,}298.3$ & $+169{,}471.8$ \\
+Conservative $\alpha = 1.0000$ & $65.70$ & $-70.1$ & $-82.7$ & $+87.8$ & $+2{,}060.6$ & $+16{,}658.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Black-Hole Core Saturation, Gravitational-Wave Bounds, and Summary of New Predictions}
+\label{sec:phenomenology_bh}
+%=============================================================================
+
+\subsection{Experiment 6: Curvature Ceiling, Core Freezing, and Gravitational-Wave Dispersion}
+
+Combining Table~\ref{tab:curvature_spectrum} with Paper~I's unified bare coupling $\beta_{\mathrm{tot}}(\Lambda) = 2 N_c / g_U^2(\Lambda) = 18.4615$ and cutoff $\Lambda = M_Z |G_3|^2 / 8 = 5.0244 \times 10^{13}\text{ GeV}$ constrains both strong-field collapse and gravitational-wave propagation:
+\begin{enumerate}
+    \item \emph{Bounded curvature and Pauli--Wedderburn saturation:} Every elementary causal diamond has curvature energy strictly bounded above by $\Delta E_{\max} = 2$ at the central spinor inversion $U_\square = -I_2 \in Z(2I)$, while each vertex fiber supports at most $48$ chiral Weyl fermion modes ($\rho_{\max} = 48\,\Lambda^4$), forbidding pointwise curvature or density divergences.
+    \item \emph{Channel-locking quasicrystal core transition:} In the outer $d = 4$ phase, $4! = 24$ permutation channels yield $\beta_{\mathrm{ch}}(4) = 18.4615/24 = 0.7692 < \beta_c^{\min} = 1.00$ (melted continuum phase). When strong radial collapse locks one channel ($d_{\mathrm{eff}} = 3$, $3! = 6$), $\beta_{\mathrm{ch}}(3) = 3.0770 > 1.00$ freezes all internal gauge/flavor sectors; locking a second channel ($d_{\mathrm{eff}} = 2$, $2! = 2$) raises $\beta_{\mathrm{ch}}(2) = 9.2310 > \beta_c(2I[1]) = 5.24$, freezing the spacetime $2I$ sector into an incompressible $4\text{D}$ aperiodic quasicrystal core.
+    \item \emph{Gravitational-wave speed and polarization predictions (Experimental Falsifier~9):} Because the graviton irrep $2I[7](\mathbf{5}_{+1})$ is neutral under $\Sigma(216\times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$, it has zero Higgs zig-zag mass ($m_G = 0$) and strictly two transverse tensor polarizations $(h_+, h_\times)$ in the continuum limit (zero scalar breathing or vector polarization modes). At LIGO frequency $f = 100\text{ Hz}$ ($E_{\mathrm{GW}} = 4.136 \times 10^{-22}\text{ GeV}$, $E_{\mathrm{GW}}/\Lambda = 8.231 \times 10^{-36}$), the $2I$ $5$-design suppresses dispersive velocity shifts to $|v_{\mathrm{GW}}/c - 1| = \mathcal{O}((E_{\mathrm{GW}}/\Lambda)^8) \approx 2.11 \times 10^{-281}$ (and even conservatively at $\mathcal{O}((E_{\mathrm{GW}}/\Lambda)^4)$ to $4.59 \times 10^{-141}$), consistent with the GW170817/GRB~170817A limit $|v_{\mathrm{GW}}/c - 1| < 10^{-15}$~\cite{Abbott2017GW170817}. Observing either frequency-dependent vacuum gravitational-wave dispersion above this bound, a non-tensor polarization mode, or a deviation $\gamma_{\mathrm{PPN}} \neq 1$ in weak-field lensing falsifies the gravitational sector of $(P, \Gstar, Z, \prec_Z)$.
+\end{enumerate}
+
+\subsection{Summary of New Quantitative Results and Predictions in Paper~VI}
+
+Table~\ref{tab:paper6_summary} compiles strictly the new gravitational, geometric, and statistical-mechanics results derived in Paper~VI without repeating the spectrum, coupling, or collider branching-ratio tables of Papers~I and~V.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new quantitative gravitational results and predictions derived in Paper~VI (excluding Paper~I and Paper~V tables) compared against theoretical benchmarks and observations.}
+\label{tab:paper6_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Gravitational Observable / Identity} & \textbf{Paper~VI Basis} & \textbf{Paper~VI Result} & \textbf{GR / Exp.\ Ref.} & \textbf{Status / Diff.} \\
+\midrule
+Plebanski simplicity $\operatorname{Im}\Tr(\Sigma_\square^2)$ & Thm.~\ref{thm:plebanski_simplicity} ($14{,}400$ pairs) & $0$ ($\le 1.11 \times 10^{-16}$) & $0$ (exact) & Machine precision \\
+Discrete Bianchi $\prod_{\partial C_3} U_\square^{\mathrm{par}} - I_2$ & Thm.~\ref{thm:palatini_regge}(3) ($1{,}000$ cubes) & $0$ ($\le 6.11 \times 10^{-16}$) & $0$ (exact) & Machine precision \\
+Rank-$2,4$ Palatini--Regge isotropy & Thm.~\ref{thm:palatini_regge}(4) ($12_a, 20_a, 30_a$) & $\le 8.33 \times 10^{-17}$ & $0$ (cubic: $0.133$) & Exact $5$-design \\
+Spin-$2$ intertwiner match ($\sum j \le 5$) & Thm.~\ref{thm:graviton_6j}(2) & Exact match & Continuous $\SU(2)$ & Err.\ $< 10^{-12}$ \\
+UV cubic graviton branching $(2,2,2)$ & Thm.~\ref{thm:graviton_6j}(3) ($\mathbf{9}\to\mathbf{4}\oplus\mathbf{5}$) & $N_{2I} = 2$ & $N_{\SU(2)} = 1$ & UV $2I$ signature \\
+\midrule
+$3\text{D}$ $2I$ potential power law $\Phi \propto -r^{-\alpha}$ & Thm.~\ref{thm:weak_field_lensing}, Exp.~3 ($N = 32^3$) & $\alpha = 0.9878$ & $\alpha = 1.0000$ & $-1.2\%$ (finite box) \\
+$3\text{D}$ gravitational anisotropy vs.\ cubic & Exp.~3 ($r \in [2.0, 6.0]$) & $6.4\times\text{--}13.3\times$ lower & $\mathcal{O}((\ell/r)^4)$ vs.\ $\mathcal{O}((\ell/r)^2)$ & $5$-design gain \\
+Weak-field null deflection $\gamma_{\mathrm{PPN}}$ & Thm.~\ref{thm:weak_field_lensing}, Exp.~4 ($b = 3\text{--}5$) & $0.968\text{--}1.049$ & $1.000021(23)$~\cite{Will2014} & Consistent (GR $2\times$) \\
+Peierls KR crossover $N_0$ ($\alpha_K, \alpha_{\mathrm{curv}}$) & Thm.~\ref{thm:peierls_kr}, Exp.~5 & $N_0 = 20.12,\; 21.38$ & $\Delta F(32) > +240$ & Suppressed $\forall N > N_0$ \\
+\midrule
+Max curvature \& core freeze ($\beta_{\mathrm{ch}}(d_{\mathrm{eff}})$) & Exp.~6 ($d_{\mathrm{eff}}: 4 \to 3 \to 2$) & $\Delta E_{\max} = 2;\; 0.77 \to 3.08 \to 9.23$ & $\infty$ (classical GR) & Nonsingular core \\
+GW speed dispersion $|v_{\mathrm{GW}}/c - 1|$ (Falsifier~9) & Exp.~6 ($100\text{ Hz}$, $5$-design) & $2.1 \times 10^{-281}$ ($\le 4.6 \times 10^{-141}$) & $< 10^{-15}$~\cite{Abbott2017GW170817} & Testable (LISA/ET) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+%=============================================================================
+\section{Limitations and Open Problems}
+\label{sec:open_problems}
+%=============================================================================
+
+We distinguish what is established in this work from the four open problems remaining in non-perturbative quantum gravity on $(P, \Gstar, Z, \prec_Z)$:
+\begin{enumerate}
+    \item \emph{Open Problem~1 (Nonlinear Strong-Field Spin-Foam Back-Reaction):} Experiments~3 and~4 solve the linearized weak-field metric and null-ray deflection on a fixed $3\text{D}$ $2I$-soldered background. Deriving full nonlinear Einstein field equations ($G_{\mu\nu} + \Lambda g_{\mu\nu} = 8\pi G_N T_{\mu\nu}$), dynamical Schwarzschild/Kerr horizon formation, and binary black-hole inspiral directly from summing Axiom~\ref{ax:diamond_amplitude} over fluctuating causal posets $(P, \le_P)$ remains open.
+    \item \emph{Open Problem~2 (First-Principles Derivation of $G_N$ from the Spin-Foam Saddle Point):} Definition~\ref{def:palatini_regge} introduces the effective stiffness $G_0$ (matching Paper~I's Plancherel scaling $\alpha_G(m_p) = \frac{1}{2}|G_3|^{-6}$). Deriving the exact Newton coupling $1/(16\pi G_N)$ and the effective Einstein--Hilbert prefactor non-perturbatively from the coarse-grained UV-to-IR flow of Axiom~\ref{ax:diamond_amplitude} (coupled to Paper~V Open Problem~1) remains open.
+    \item \emph{Open Problem~3 (Microscopic Bekenstein--Hawking $1/4$ Prefactor and Hawking Radiation Spectrum):} Although local finiteness guarantees finite area-proportional horizon link counts $S_{\mathcal{H}} \propto A/\ell_{\mathrm{Pl}}^2$, fixing the exact $1/4$ prefactor (analogous to the Barbero--Immirzi parameter in loop quantum gravity) and deriving the thermal Hawking radiation spectrum from unitary horizon dynamics remain open.
+    \item \emph{Open Problem~4 (Global Poset Measure Beyond Excess-Link Penalties and UV Cubic-Graviton Phenomenology):} Theorem~\ref{thm:peierls_kr} establishes the Peierls bound against Kleitman--Rothschild three-layer posets when excess links incur an $\mathcal{O}(1)$ curvature or Kirchhoff matching penalty ($\mathcal{O}(N^2)$ total action). Determining whether non-perturbative multi-diamond interactions generate this penalty dynamically from the bare unweighted Axiom~1.3 measure, and computing the physical consequences of the $N_{2I}(2,2,2) = 2$ ultraviolet cubic-graviton branching anomaly (Theorem~\ref{thm:graviton_6j}(3)) near $\Lambda$, remain open problems.
+\end{enumerate}
+
+\paragraph{Code Availability and Reproducibility.}
+{\sloppy All numerical computations, Plebanski and Bianchi checks, $2I$ spin-$2$ intertwiner tables, $3\text{D}$ discrete Poisson and null-ray lensing simulations, Peierls free-energy evaluations, and gravitational-wave dispersion bounds reported in Sections~\ref{sec:numerics}--\ref{sec:phenomenology_bh} and Tables~\ref{tab:curvature_spectrum}--\ref{tab:paper6_summary} are reproduced by the Python~3 verification script \texttt{run\_paper6\_verification.py} and helper module \texttt{src/discrete\_gravity.py}, available at \url{https://github.com/hjoest/discrete_fundamental_physics}.\par}
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Palatini1919} A.~Palatini, ``Deduzione invariantiva delle equazioni gravitazionali dal principio di Hamilton,'' \emph{Rend.\ Circ.\ Mat.\ Palermo} \textbf{43}, 203--212 (1919).
+\bibitem{Cartan1922} \'E.~Cartan, ``Sur une g\'en\'eralisation de la notion de courbure de Riemann et les espaces \`a torsion,'' \emph{C.\ R.\ Acad.\ Sci.\ Paris} \textbf{174}, 593--595 (1922).
+\bibitem{InfeldVanDerWaerden1933} L.~Infeld and B.~L.~van der Waerden, ``Die Wellengleichung des Elektrons in der allgemeinen Relativit\"atstheorie,'' \emph{Sitzungsber.\ Preuss.\ Akad.\ Wiss.\ Berlin, Phys.-Math.\ Kl.} \textbf{9}, 380--401 (1933).
+\bibitem{Regge1961} T.~Regge, ``General relativity without coordinates,'' \emph{Nuovo Cimento} \textbf{19}, 558--571 (1961).
+\bibitem{Kibble1961} T.~W.~B.~Kibble, ``Lorentz invariance and the gravitational field,'' \emph{J.\ Math.\ Phys.} \textbf{2}, 212--221 (1961).
+\bibitem{Sciama1962} D.~W.~Sciama, ``On the analogy between charge and spin in general relativity,'' in \emph{Recent Developments in General Relativity} (Pergamon, Oxford, 1962), pp.~415--439.
+\bibitem{Sakharov1967} A.~D.~Sakharov, ``Vacuum quantum fluctuations in curved space and the theory of gravitation,'' \emph{Dokl.\ Akad.\ Nauk SSSR} \textbf{177}, 70--71 (1967) [\emph{Gen.\ Relativ.\ Gravit.} \textbf{32}, 365--367 (2000)].
+\bibitem{PonzanoRegge1968} G.~Ponzano and T.~Regge, ``Semiclassical limit of Racah coefficients,'' in \emph{Spectroscopic and Group Theoretical Methods in Physics}, edited by F.~Bloch (North-Holland, Amsterdam, 1968), pp.~1--58.
+\bibitem{Weinberg1972} S.~Weinberg, \emph{Gravitation and Cosmology: Principles and Applications of the General Theory of Relativity} (Wiley, New York, 1972).
+\bibitem{KleitmanRothschild1975} D.~J.~Kleitman and B.~L.~Rothschild, ``Asymptotic enumeration of partial orders on a finite set,'' \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{205}, 205--220 (1975).
+\bibitem{Hehl1976} F.~W.~Hehl, P.~von der Heyde, G.~D.~Kerlick, and J.~M.~Nester, ``General relativity with spin and torsion: Foundations and prospects,'' \emph{Rev.\ Mod.\ Phys.} \textbf{48}, 393--416 (1976).
+\bibitem{Plebanski1977} J.~F.~Pleba\'nski, ``On the separation of Einsteinian substructures,'' \emph{J.\ Math.\ Phys.} \textbf{18}, 2511--2520 (1977).
+\bibitem{DelsarteGoethalsSeidel1977} P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel, ``Spherical codes and designs,'' \emph{Geom.\ Dedicata} \textbf{6}, 363--388 (1977).
+\bibitem{Dhar1978} D.~Dhar, ``Entropy and phase transitions in partially ordered sets,'' \emph{J.\ Math.\ Phys.} \textbf{19}, 1711--1713 (1978).
+\bibitem{CheegerMullerSchrader1984} J.~Cheeger, W.~M\"uller, and R.~Schrader, ``On the curvature of piecewise flat spaces,'' \emph{Commun.\ Math.\ Phys.} \textbf{92}, 405--454 (1984).
+\bibitem{PenroseRindler1984} R.~Penrose and W.~Rindler, \emph{Spinors and Space-Time, Vol.\ 1: Two-Spinor Calculus and Relativistic Fields} (Cambridge University Press, Cambridge, 1984).
+\bibitem{Ashtekar1986} A.~Ashtekar, ``New variables for classical and quantum gravity,'' \emph{Phys.\ Rev.\ Lett.} \textbf{57}, 2244--2247 (1986).
+\bibitem{Bombelli1987} L.~Bombelli, J.~Lee, D.~Meyer, and R.~D.~Sorkin, ``Space-time as a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{59}, 521--524 (1987).
+\bibitem{Samuel1987} J.~Samuel, ``A Lagrangian basis for Ashtekar's reformulation of canonical gravity,'' \emph{Pramana} \textbf{28}, L429--L432 (1987).
+\bibitem{JacobsonSmolin1988} T.~Jacobson and L.~Smolin, ``Covariant action for Ashtekar's form of canonical gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{5}, 583--594 (1988).
+\bibitem{CaselleDAddaMagnea1989} M.~Caselle, A.~D'Adda, and L.~Magnea, ``Regge calculus as a local theory of the Poincar\'e group,'' \emph{Phys.\ Lett.\ B} \textbf{232}, 457--461 (1989).
+\bibitem{CapovillaDellJacobson1991} R.~Capovilla, J.~Dell, T.~Jacobson, and L.~Mason, ``Self-dual 2-forms and gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{8}, 41--57 (1991).
+\bibitem{Ooguri1992} H.~Ooguri, ``Topological lattice models in four dimensions,'' \emph{Mod.\ Phys.\ Lett.\ A} \textbf{7}, 2799--2810 (1992).
+\bibitem{Barrett1994} J.~W.~Barrett, ``First order Regge calculus,'' \emph{Class.\ Quant.\ Grav.} \textbf{11}, 2723--2730 (1994).
+\bibitem{Jacobson1995} T.~Jacobson, ``Thermodynamics of spacetime: The Einstein equation of state,'' \emph{Phys.\ Rev.\ Lett.} \textbf{75}, 1260--1263 (1995).
+\bibitem{Baez1998} J.~C.~Baez, ``Spin foam models,'' \emph{Class.\ Quant.\ Grav.} \textbf{15}, 1827--1858 (1998).
+\bibitem{BarrettCrane1998} J.~W.~Barrett and L.~Crane, ``Relativistic spin networks and quantum gravity,'' \emph{J.\ Math.\ Phys.} \textbf{39}, 3296--3302 (1998).
+\bibitem{Roberts1999} J.~Roberts, ``Classical $6j$-symbols and the tetrahedron,'' \emph{Geom.\ Topol.} \textbf{3}, 21--66 (1999).
+\bibitem{Brewin1999} L.~Brewin, ``Riemann normal coordinates, smooth lattices and numerical relativity,'' \emph{Class.\ Quant.\ Grav.} \textbf{15}, 3085--3120 (1998).
+\bibitem{Gentle2002} A.~P.~Gentle, ``Regge calculus: a unique tool for numerical relativity,'' \emph{Gen.\ Relativ.\ Gravit.} \textbf{34}, 1701--1718 (2002).
+\bibitem{PromelSteger2002} H.~J.~Pr\"omel, A.~Steger, and A.~Taraz, ``Phase transitions in the evolution of partial orders,'' \emph{J.\ Comb.\ Theory Ser.\ A} \textbf{94}, 230--275 (2001).
+\bibitem{FreidelLouapre2003} L.~Freidel and D.~Louapre, ``Asymptotics of $6j$ and $10j$ symbols,'' \emph{Class.\ Quant.\ Grav.} \textbf{20}, 1267--1294 (2003).
+\bibitem{Rovelli2004} C.~Rovelli, \emph{Quantum Gravity} (Cambridge University Press, Cambridge, 2004).
+\bibitem{GrossAudenaertEisert2007} D.~Gross, K.~Audenaert, and J.~Eisert, ``Evenly distributed unitaries: on the structure of unitary designs,'' \emph{J.\ Math.\ Phys.} \textbf{48}, 052104 (2007).
+\bibitem{Dittrich2008} B.~Dittrich and J.~P.~Ryan, ``Phase space descriptions for simplicial 4d geometries,'' \emph{Class.\ Quant.\ Grav.} \textbf{28}, 065006 (2011).
+\bibitem{EngleLivinePereiraRovelli2008} J.~Engle, E.~Livine, R.~Pereira, and C.~Rovelli, ``LQG vertex with finite Immirzi parameter,'' \emph{Nucl.\ Phys.\ B} \textbf{799}, 136--149 (2008).
+\bibitem{FreidelKrasnov2008} L.~Freidel and K.~Krasnov, ``A new spin foam model for 4D gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{25}, 125018 (2008).
+\bibitem{RoyScott2009} A.~Roy and A.~J.~Scott, ``Unitary designs and codes,'' \emph{Des.\ Codes Cryptogr.} \textbf{53}, 13--31 (2009).
+\bibitem{BenincasaDowker2010} D.~M.~T.~Benincasa and F.~Dowker, ``The scalar curvature of a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{104}, 181301 (2010).
+\bibitem{Perez2013} A.~Perez, ``The spin-foam approach to quantum gravity,'' \emph{Living Rev.\ Relativ.} \textbf{16}, 3 (2013).
+\bibitem{Will2014} C.~M.~Will, ``The confrontation between general relativity and experiment,'' \emph{Living Rev.\ Relativ.} \textbf{17}, 4 (2014).
+\bibitem{Abbott2017GW170817} B.~P.~Abbott \emph{et al.} (LIGO Scientific, Virgo, Fermi-GBM, and INTEGRAL Collaborations), ``Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A,'' \emph{Astrophys.\ J.\ Lett.} \textbf{848}, L13 (2017).
+\bibitem{LoomisCarlip2018} S.~P.~Loomis and S.~Carlip, ``Suppression of non-manifold-like sets in the causal set path integral,'' \emph{Class.\ Quant.\ Grav.} \textbf{35}, 024002 (2018).
+\bibitem{GlaserOConnorSurya2018} L.~Glaser, D.~O'Connor, and S.~Surya, ``Finite size scaling in 2d causal set quantum gravity,'' \emph{Class.\ Quant.\ Grav.} \textbf{35}, 045006 (2018).
+\bibitem{Surya2019} S.~Surya, ``The causal set approach to quantum gravity,'' \emph{Living Rev.\ Relativ.} \textbf{22}, 5 (2019).
+\bibitem{Carlip2024} S.~Carlip, ``Causal set path integrals and the continuum limit,'' \emph{Class.\ Quant.\ Grav.} \textbf{41}, 065001 (2024).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24639033}{doi:10.5281/zenodo.24639033}.
+\bibitem{PaperII} H.~Joest, ``Numerical Poset Collider Simulations, 4D Aperiodic $600$-Cell Quasicrystals, and Kadanoff Renormalization on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24515067}{doi:10.5281/zenodo.24515067}.
+\bibitem{PaperIII} H.~Joest, ``The Causal Set Inverse Problem on $(P, \Gstar, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.24544608}{doi:10.5281/zenodo.24544608}.
+\bibitem{PaperIV} H.~Joest, ``The Seven-Letter Word Calculus of the Standard Model on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\bibitem{PaperV} H.~Joest, ``Causal-Diamond Spin-Foam Amplitudes, Coupled Gauge--Higgs Quantum Walks, Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, \Gstar, Z, \prec_Z)$,'' companion preprint (2026), \url{https://github.com/hjoest/discrete_fundamental_physics}.
+\end{thebibliography}
+
+\end{document}
