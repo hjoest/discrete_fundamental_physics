@@ -1279,6 +1279,594 @@ def verify_zm_group_ring_isotropy(sigma_mats: Sequence[Mat3]) -> Dict[str, float
     }
 
 
+def _build_sigma648_connes_projections(
+    sigma_mats: Sequence[Mat3],
+) -> Tuple[List[List[float]], List[Tuple[float, float, float, float]], List[Tuple[float, float]], List[int], List[List[int]]]:
+    """Build exact real tables for the three minimal faithful Connes blocks
+    A_F = C + H + M_3(C) inside R[Sigma(216 x 3)], plus S_min left-multiplication permutations."""
+    from itertools import combinations
+
+    n = len(sigma_mats)
+    def key3(m: Mat3) -> Tuple[Tuple[int, int], ...]:
+        return tuple((round(x.real * 1e5), round(x.imag * 1e5)) for row in m for x in row)
+
+    idx_of = {key3(m): i for i, m in enumerate(sigma_mats)}
+    mult = [[idx_of[key3(mat3_mul(sigma_mats[i], sigma_mats[j]))] for j in range(n)] for i in range(n)]
+    inv = [idx_of[key3(mat3_dag(sigma_mats[i]))] for i in range(n)]
+    ident = idx_of[key3(((1+0j, 0j, 0j), (0j, 1+0j, 0j), (0j, 0j, 1+0j)))]
+
+    # 1. Commutator subgroup [G, G] -> abelianization chi_C in {1, omega, omega^2}
+    comm_gens = {mult[mult[g][h]][mult[inv[g]][inv[h]]] for g in range(n) for h in range(n)}
+    comm = set(comm_gens)
+    fr = list(comm_gens)
+    while fr:
+        x = fr.pop()
+        for y in comm_gens:
+            z = mult[x][y]
+            if z not in comm:
+                comm.add(z)
+                fr.append(z)
+    omega = cmath.exp(2j * math.pi / 3.0)
+    g_ab = next(g for g in range(n) if g not in comm)
+    coset1 = {mult[g_ab][h] for h in comm}
+    chi_c: List[Tuple[float, float]] = [
+        (1.0, 0.0) if g in comm else ((omega.real, omega.imag) if g in coset1 else (omega.real, -omega.imag))
+        for g in range(n)
+    ]
+
+    # 2. Normal Delta(27)_c -> quotient 2T = SL(2,3) -> quaternionic rho_H
+    def order_of(g: int) -> int:
+        x = g
+        for k in range(1, 30):
+            if x == ident:
+                return k
+            x = mult[x][g]
+        return -1
+
+    classes: List[set] = []
+    seen: set = set()
+    for g in range(n):
+        if g not in seen:
+            cls = {mult[mult[h][g]][inv[h]] for h in range(n)}
+            classes.append(cls)
+            seen |= cls
+
+    small_o3 = [c for c in classes if all(order_of(x) in (1, 3) and x in comm for x in c)]
+    delta27 = None
+    for r in range(1, len(small_o3) + 1):
+        for comb in combinations(small_o3, r):
+            cand = set().union(*comb)
+            if len(cand) == 27 and ident in cand and all(mult[x][y] in cand for x in cand for y in cand):
+                delta27 = cand
+                break
+        if delta27 is not None:
+            break
+    assert delta27 is not None
+
+    cosets: List[int] = []
+    coset_of: Dict[int, int] = {}
+    for g in range(n):
+        if g not in coset_of:
+            cid = len(cosets)
+            cosets.append(g)
+            for d in delta27:
+                coset_of[mult[g][d]] = cid
+    q_mult = [[coset_of[mult[cosets[i]][cosets[j]]] for j in range(24)] for i in range(24)]
+    q_id = coset_of[ident]
+
+    q_2t: List[Tuple[float, float, float, float]] = []
+    for s in (1.0, -1.0):
+        q_2t.extend([(s, 0.0, 0.0, 0.0), (0.0, s, 0.0, 0.0), (0.0, 0.0, s, 0.0), (0.0, 0.0, 0.0, s)])
+    for s0 in (0.5, -0.5):
+        for s1 in (0.5, -0.5):
+            for s2 in (0.5, -0.5):
+                for s3 in (0.5, -0.5):
+                    q_2t.append((s0, s1, s2, s3))
+
+    def q_mul(a: Tuple[float, float, float, float], b: Tuple[float, float, float, float]) -> Tuple[float, float, float, float]:
+        return (
+            a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+            a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+            a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+            a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0],
+        )
+
+    def q_key(q: Tuple[float, float, float, float]) -> Tuple[int, int, int, int]:
+        return (round(q[0]*2), round(q[1]*2), round(q[2]*2), round(q[3]*2))
+
+    q2t_idx = {q_key(q): i for i, q in enumerate(q_2t)}
+    q2t_mult = [[q2t_idx[q_key(q_mul(q_2t[i], q_2t[j]))] for j in range(24)] for i in range(24)]
+
+    def q_ord(a: int) -> int:
+        x = a
+        for k in range(1, 25):
+            if x == q_id:
+                return k
+            x = q_mult[x][a]
+        return -1
+
+    o4_q = [a for a in range(24) if q_ord(a) == 4]
+    o3_q = [a for a in range(24) if q_ord(a) == 3]
+    o4_t = [i for i, q in enumerate(q_2t) if abs(q[0]) < 1e-6]
+    o3_t = [i for i, q in enumerate(q_2t) if abs(q[0] + 0.5) < 1e-6]
+
+    iso = None
+    g1 = o4_q[0]
+    for g2 in o3_q:
+        gs, fr2 = {q_id}, [q_id]
+        while fr2:
+            x = fr2.pop()
+            for g in (g1, g2):
+                y = q_mult[x][g]
+                if y not in gs:
+                    gs.add(y)
+                    fr2.append(y)
+        if len(gs) == 24:
+            for t2 in o3_t:
+                mp = {q_id: q2t_idx[(2, 0, 0, 0)], g1: o4_t[0], g2: t2}
+                ok, fr2 = True, [q_id, g1, g2]
+                while fr2 and ok:
+                    x = fr2.pop()
+                    for a in list(mp.keys()):
+                        xa, txa = q_mult[x][a], q2t_mult[mp[x]][mp[a]]
+                        if xa in mp:
+                            if mp[xa] != txa:
+                                ok = False
+                                break
+                        else:
+                            mp[xa] = txa
+                            fr2.append(xa)
+                if ok and len(mp) == 24 and len(set(mp.values())) == 24:
+                    iso = mp
+                    break
+        if iso is not None:
+            break
+    assert iso is not None
+    rho_h = [q_2t[iso[coset_of[g]]] for g in range(n)]
+
+    m3_flat: List[List[float]] = []
+    smin_ids: List[int] = []
+    for g, m in enumerate(sigma_mats):
+        row = []
+        for r in range(3):
+            for c in range(3):
+                row.append(m[r][c].real)
+                row.append(m[r][c].imag)
+        m3_flat.append(row)
+        retr = m[0][0].real + m[1][1].real + m[2][2].real
+        if 1.5 < retr < 2.9:
+            smin_ids.append(g)
+
+    smin_perms = [[mult[h][g] for g in range(n)] for h in smin_ids]
+    return m3_flat, rho_h, chi_c, smin_ids, smin_perms
+
+
+def verify_connes_subalgebra_projection(sigma_mats: Sequence[Mat3]) -> Dict[str, float]:
+    """Verify exact 24x24 Schur orthogonality of the Connes generating subalgebra
+    A_F = C + H + M_3(C) inside R[Sigma(216 x 3)], 48-fermion induced Dynkin unification,
+    and Dirac hopping signs for radial stabilization and Wilson plaquette generation."""
+    m3_flat, rho_h, chi_c, _, _ = _build_sigma648_connes_projections(sigma_mats)
+    n = len(sigma_mats)
+    vecs24 = [list(chi_c[g]) + list(rho_h[g]) + m3_flat[g] for g in range(n)]
+    cov = [[sum(vecs24[g][i] * vecs24[g][j] for g in range(n)) / n for j in range(24)] for i in range(24)]
+    max_off = max(abs(cov[i][j]) for i in range(24) for j in range(24) if i != j)
+    diag_c = [cov[i][i] for i in range(0, 2)]
+    diag_h = [cov[i][i] for i in range(2, 6)]
+    diag_m3 = [cov[i][i] for i in range(6, 24)]
+
+    # 3 generations of SM chiral Weyl fermions on Connes bimodule A_F
+    sm_ferm = [(3, 2, 1/6), (3, 1, -2/3), (3, 1, 1/3), (1, 2, -1/2), (1, 1, 1.0), (1, 1, 0.0)]
+    t3 = 3.0 * sum(nw * (0.5 if nc == 3 else 0.0) for nc, nw, _ in sm_ferm)
+    t2 = 3.0 * sum(nc * (0.5 if nw == 2 else 0.0) for nc, nw, _ in sm_ferm)
+    t1 = 3.0 * sum(nc * nw * 0.6 * (y * y) for nc, nw, y in sm_ferm)
+
+    # Exact 4x4 Euclidean chiral gamma-matrix hopping traces at r_W = 0 (naive/staggered)
+    # P_{+mu} = -gamma_mu, P_{-mu} = +gamma_mu => Tr(P_{+1} P_{-1}) = -4, Tr((P_{+1} P_{-1})^2) = +4,
+    # Tr(P_{+1} P_{+2} P_{-1} P_{-2}) = -4.
+    def m4_mul(a, b):
+        return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+    def blk(b, c):
+        m = [[0j]*4 for _ in range(4)]
+        for i in range(2):
+            for j in range(2):
+                m[i][j+2] = b[i][j]
+                m[i+2][j] = c[i][j]
+        return m
+    s1 = [[0, 1], [1, 0]]
+    s2 = [[0, -1j], [1j, 0]]
+    g1 = blk([[-1j*x for x in r] for r in s1], [[1j*x for x in r] for r in s1])
+    g2 = blk([[-1j*x for x in r] for r in s2], [[1j*x for x in r] for r in s2])
+    p1p = [[-x for x in r] for r in g1]
+    p1m = g1
+    p2p = [[-x for x in r] for r in g2]
+    p2m = g2
+    tr_l2 = sum(m4_mul(p1p, p1m)[i][i].real for i in range(4))
+    p12 = m4_mul(p1p, p1m)
+    tr_l4_rad = sum(m4_mul(p12, p12)[i][i].real for i in range(4))
+    tr_l4_plaq = sum(m4_mul(m4_mul(p1p, p2p), m4_mul(p1m, p2m))[i][i].real for i in range(4))
+
+    return {
+        "cov_c_err": max(abs(x - 0.5) for x in diag_c),
+        "cov_h_err": max(abs(x - 0.25) for x in diag_h),
+        "cov_m3_err": max(abs(x - 1.0 / 6.0) for x in diag_m3),
+        "cov_24x24_max_offdiag": max_off,
+        "dynkin_T3": t3,
+        "dynkin_T2": t2,
+        "dynkin_T1_gut": t1,
+        "dirac_L2_rad": tr_l2,
+        "dirac_L4_rad": tr_l4_rad,
+        "dirac_L4_plaq": tr_l4_plaq,
+    }
+
+
+def run_4d_zm_sigma648_mc(
+    sigma_mats: Sequence[Mat3],
+    l_lat: int = 3,
+    n_therm: int = 80,
+    n_meas: int = 50,
+    seed: int = 20261210,
+) -> Dict[str, float]:
+    """Zero-dependency pure-Python 4D lattice Monte Carlo on L^4 verifying:
+      1. Exact 4D continuous SU(3) control at beta = 6.0 and 18.46,
+      2. Unpinned Z_10[Sigma] runaway (lam = gam = 0) and M_3(C) U(1)_B split (gam = 0),
+      3. Pinned M_3(C) radial/U(1)_B decoupling and SU(3) matching (lam = gam = 40),
+      4. Exact 648-integer discrete ring Z_10[Sigma(216 x 3)] at beta = 6.0 and 18.46
+         (hot vs. cold zero freezing, radial mass gap, and live cross-block orthogonality
+         between M_3(C), H, and C).
+    """
+    m3_flat, rho_h, chi_c, smin_ids, smin_perms = _build_sigma648_connes_projections(sigma_mats)
+    m3_c: List[Tuple[complex, ...]] = [
+        tuple(m[r][c] for r in range(3) for c in range(3)) for m in sigma_mats
+    ]
+    rng = random.Random(seed)
+    vol = l_lat ** 4
+    nlinks = 4 * vol
+
+    fwd = [[0] * 4 for _ in range(vol)]
+    bwd = [[0] * 4 for _ in range(vol)]
+    for s in range(vol):
+        t = s
+        x = [0, 0, 0, 0]
+        x[3] = t % l_lat; t //= l_lat
+        x[2] = t % l_lat; t //= l_lat
+        x[1] = t % l_lat; t //= l_lat
+        x[0] = t
+        for mu in range(4):
+            xp = list(x); xp[mu] = (xp[mu] + 1) % l_lat
+            xm = list(x); xm[mu] = (xm[mu] - 1) % l_lat
+            fwd[s][mu] = ((xp[0]*l_lat + xp[1])*l_lat + xp[2])*l_lat + xp[3]
+            bwd[s][mu] = ((xm[0]*l_lat + xm[1])*l_lat + xm[2])*l_lat + xm[3]
+
+    c_id = (1+0j, 0j, 0j, 0j, 1+0j, 0j, 0j, 0j, 1+0j)
+
+    def c_mul(a: Tuple[complex, ...], b: Tuple[complex, ...]) -> Tuple[complex, ...]:
+        a0, a1, a2, a3, a4, a5, a6, a7, a8 = a
+        b0, b1, b2, b3, b4, b5, b6, b7, b8 = b
+        return (
+            a0*b0 + a1*b3 + a2*b6, a0*b1 + a1*b4 + a2*b7, a0*b2 + a1*b5 + a2*b8,
+            a3*b0 + a4*b3 + a5*b6, a3*b1 + a4*b4 + a5*b7, a3*b2 + a4*b5 + a5*b8,
+            a6*b0 + a7*b3 + a8*b6, a6*b1 + a7*b4 + a8*b7, a6*b2 + a7*b5 + a8*b8,
+        )
+
+    def c_dag(a: Tuple[complex, ...]) -> Tuple[complex, ...]:
+        return (
+            a[0].conjugate(), a[3].conjugate(), a[6].conjugate(),
+            a[1].conjugate(), a[4].conjugate(), a[7].conjugate(),
+            a[2].conjugate(), a[5].conjugate(), a[8].conjugate(),
+        )
+
+    def c_retr_mul(a: Tuple[complex, ...], b: Tuple[complex, ...]) -> float:
+        return (
+            a[0]*b[0] + a[1]*b[3] + a[2]*b[6]
+            + a[3]*b[1] + a[4]*b[4] + a[5]*b[7]
+            + a[6]*b[2] + a[7]*b[5] + a[8]*b[8]
+        ).real
+
+    def c_det(a: Tuple[complex, ...]) -> complex:
+        return (
+            a[0]*(a[4]*a[8] - a[5]*a[7])
+            - a[1]*(a[3]*a[8] - a[5]*a[6])
+            + a[2]*(a[3]*a[7] - a[4]*a[6])
+        )
+
+    def c_vrad(a: Tuple[complex, ...], lam: float, gam: float) -> float:
+        v = 0.0
+        if lam > 0.0:
+            a0, a1, a2, a3, a4, a5, a6, a7, a8 = a
+            # H = A^dag A - I
+            h0 = (a0.conjugate()*a0 + a3.conjugate()*a3 + a6.conjugate()*a6).real - 1.0
+            h4 = (a1.conjugate()*a1 + a4.conjugate()*a4 + a7.conjugate()*a7).real - 1.0
+            h8 = (a2.conjugate()*a2 + a5.conjugate()*a5 + a8.conjugate()*a8).real - 1.0
+            h1 = a0.conjugate()*a1 + a3.conjugate()*a4 + a6.conjugate()*a7
+            h2 = a0.conjugate()*a2 + a3.conjugate()*a5 + a6.conjugate()*a8
+            h5 = a1.conjugate()*a2 + a4.conjugate()*a5 + a7.conjugate()*a8
+            v += lam * (h0*h0 + h4*h4 + h8*h8 + 2.0*(h1.real*h1.real + h1.imag*h1.imag + h2.real*h2.real + h2.imag*h2.imag + h5.real*h5.real + h5.imag*h5.imag))
+        if gam > 0.0:
+            d = c_det(a) - 1.0
+            v += gam * (d.real*d.real + d.imag*d.imag)
+        return v
+
+    def c_rand_su3(eps: float) -> Tuple[complex, ...]:
+        r = c_id
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            a1, a2, a3 = eps*rng.gauss(0, 1), eps*rng.gauss(0, 1), eps*rng.gauss(0, 1)
+            nrm = math.sqrt(a1*a1 + a2*a2 + a3*a3)
+            c = math.cos(nrm)
+            s = math.sin(nrm) / nrm if nrm > 1e-12 else 1.0
+            q0, q1, q2, q3 = c, s*a1, s*a2, s*a3
+            m = list(c_id)
+            m[3*i+i] = complex(q0, q3)
+            m[3*i+j] = complex(q2, q1)
+            m[3*j+i] = complex(-q2, q1)
+            m[3*j+j] = complex(q0, -q3)
+            r = c_mul(tuple(m), r)
+        return r
+
+    def staple(u_arr: List[Tuple[complex, ...]], s: int, mu: int) -> Tuple[complex, ...]:
+        s0=s1=s2=s3=s4=s5=s6=s7=s8 = 0j
+        sp = fwd[s][mu]
+        for nu in range(4):
+            if nu == mu:
+                continue
+            snu = fwd[s][nu]
+            t = c_mul(c_mul(u_arr[4*sp + nu], c_dag(u_arr[4*snu + mu])), c_dag(u_arr[4*s + nu]))
+            s0 += t[0]; s1 += t[1]; s2 += t[2]; s3 += t[3]; s4 += t[4]; s5 += t[5]; s6 += t[6]; s7 += t[7]; s8 += t[8]
+            smnu = bwd[s][nu]
+            spmnu = bwd[sp][nu]
+            t2 = c_mul(c_mul(c_dag(u_arr[4*spmnu + nu]), c_dag(u_arr[4*smnu + mu])), u_arr[4*smnu + nu])
+            s0 += t2[0]; s1 += t2[1]; s2 += t2[2]; s3 += t2[3]; s4 += t2[4]; s5 += t2[5]; s6 += t2[6]; s7 += t2[7]; s8 += t2[8]
+        return (s0, s1, s2, s3, s4, s5, s6, s7, s8)
+
+    def run_single(
+        mode: str,
+        beta: float,
+        lam: float,
+        gam: float,
+        start: str,
+        therm: int,
+        meas: int,
+        sigma: float = 2.0,
+        m_cut: int = 10,
+    ) -> Dict[str, float]:
+        inv_scale = 1.0 / (sigma * math.sqrt(648.0))
+        inv_2sig2 = 1.0 / (2.0 * sigma * sigma)
+        c_int: List[List[int]] = []
+        if mode == "zm":
+            u_arr: List[Tuple[complex, ...]] = []
+            smin_set = set(smin_ids)
+            for _ in range(nlinks):
+                if start == "cold":
+                    c = [10 if g == 0 else (3 if g in smin_set else 0) for g in range(648)]
+                else:
+                    c = [max(-m_cut, min(m_cut, round(sigma * rng.gauss(0, 1)))) for _ in range(648)]
+                x = [0j] * 9
+                for g, cg in enumerate(c):
+                    if cg:
+                        f = cg * inv_scale
+                        mg = m3_c[g]
+                        for k in range(9):
+                            x[k] += f * mg[k]
+                c_int.append(c)
+                u_arr.append(tuple(x))
+        else:
+            u_arr = [c_id if start == "cold" else c_rand_su3(2.2) for _ in range(nlinks)]
+
+        eps_rad = 0.12 / math.sqrt(1.0 + 0.05 * (lam + gam + beta))
+        eps_ang = 0.28 * math.sqrt(6.0 / max(beta, 1.0))
+        n_hits = 24 if mode == "zm" else 4
+        sum_p = 0.0
+        sum_r2 = 0.0
+        sum_u1b = 0.0
+        acc = 0
+        prop = 0
+        o_rad_ts: List[float] = []
+        cb_x: List[float] = []
+        cb_h: List[float] = []
+        cb_c: List[float] = []
+        b3 = beta / 3.0
+
+        for sw in range(therm + meas):
+            for s in range(vol):
+                for mu in range(4):
+                    lidx = 4 * s + mu
+                    st = staple(u_arr, s, mu)
+                    cur = u_arr[lidx]
+                    if mode == "su3":
+                        old_a = -b3 * c_retr_mul(cur, st)
+                        for _ in range(n_hits):
+                            pmat = c_mul(c_rand_su3(eps_ang), cur)
+                            new_a = -b3 * c_retr_mul(pmat, st)
+                            ds = new_a - old_a
+                            prop += 1
+                            if ds <= 0.0 or rng.random() < math.exp(-ds):
+                                cur, old_a = pmat, new_a
+                                acc += 1
+                        u_arr[lidx] = cur
+                    elif mode == "m3c":
+                        cur_v = c_vrad(cur, lam, gam)
+                        old_a = -b3 * c_retr_mul(cur, st) + cur_v
+                        for _ in range(3):
+                            pmat = c_mul(c_rand_su3(eps_ang), cur)
+                            new_a = -b3 * c_retr_mul(pmat, st) + cur_v
+                            ds = new_a - old_a
+                            if ds <= 0.0 or rng.random() < math.exp(-ds):
+                                cur, old_a = pmat, new_a
+                        for _ in range(n_hits):
+                            pmat = tuple(x + complex(eps_rad * rng.gauss(0, 1), eps_rad * rng.gauss(0, 1)) for x in cur)
+                            new_a = -b3 * c_retr_mul(pmat, st) + c_vrad(pmat, lam, gam)
+                            ds = new_a - old_a
+                            prop += 1
+                            if ds <= 0.0 or rng.random() < math.exp(-ds):
+                                cur, old_a = pmat, new_a
+                                acc += 1
+                        u_arr[lidx] = cur
+                    else:  # zm
+                        c = c_int[lidx]
+                        cur_v = c_vrad(cur, lam, gam)
+                        old_a = -b3 * c_retr_mul(cur, st) + cur_v
+                        # Exact Sigma(216x3) S_min slot-permutation move (exact detailed balance at ALL beta!)
+                        for _ in range(6):
+                            hk = rng.randrange(len(smin_ids))
+                            pmat = c_mul(m3_c[smin_ids[hk]], cur)
+                            new_a = -b3 * c_retr_mul(pmat, st) + cur_v
+                            ds = new_a - old_a
+                            if ds <= 0.0 or rng.random() < math.exp(-ds):
+                                perm = smin_perms[hk]
+                                nc = [0] * 648
+                                for g in range(648):
+                                    nc[perm[g]] = c[g]
+                                c_int[lidx] = c = nc
+                                cur, old_a = pmat, new_a
+                        for _ in range(n_hits):
+                            # Symmetric 4-slot simultaneous integer update (exact detailed balance, 4x faster diffusion)
+                            gs = (rng.randrange(648), rng.randrange(648), rng.randrange(648), rng.randrange(648))
+                            ds_v = (1 if rng.random() < 0.5 else -1, 1 if rng.random() < 0.5 else -1,
+                                    1 if rng.random() < 0.5 else -1, 1 if rng.random() < 0.5 else -1)
+                            prop += 1
+                            # Apply deltas to a tiny local dict to handle repeated g indices cleanly
+                            deltas: Dict[int, int] = {}
+                            for g_i, d_i in zip(gs, ds_v):
+                                deltas[g_i] = deltas.get(g_i, 0) + d_i
+                            oob = False
+                            ds_g = 0.0
+                            p0, p1, p2, p3, p4, p5, p6, p7, p8 = cur
+                            for g_i, d_i in deltas.items():
+                                if d_i == 0:
+                                    continue
+                                old_c = c[g_i]
+                                new_c = old_c + d_i
+                                if new_c > m_cut or new_c < -m_cut:
+                                    oob = True
+                                    break
+                                ds_g += (new_c * new_c - old_c * old_c) * inv_2sig2
+                                df = d_i * inv_scale
+                                mg = m3_c[g_i]
+                                p0 += df*mg[0]; p1 += df*mg[1]; p2 += df*mg[2]
+                                p3 += df*mg[3]; p4 += df*mg[4]; p5 += df*mg[5]
+                                p6 += df*mg[6]; p7 += df*mg[7]; p8 += df*mg[8]
+                            if oob:
+                                continue
+                            pmat = (p0, p1, p2, p3, p4, p5, p6, p7, p8)
+                            new_a = -b3 * c_retr_mul(pmat, st) + c_vrad(pmat, lam, gam)
+                            ds = (new_a - old_a) + ds_g
+                            if ds <= 0.0 or rng.random() < math.exp(-ds):
+                                for g_i, d_i in deltas.items():
+                                    if d_i:
+                                        c[g_i] += d_i
+                                cur, old_a = pmat, new_a
+                                acc += 1
+                        u_arr[lidx] = cur
+
+            if sw >= therm:
+                ps = 0.0
+                us = 0.0
+                cnt = 0
+                for s in range(vol):
+                    for mu in range(4):
+                        for nu in range(mu + 1, 4):
+                            u1 = u_arr[4*s + mu]
+                            u2 = u_arr[4*fwd[s][mu] + nu]
+                            u3 = u_arr[4*fwd[s][nu] + mu]
+                            u4 = u_arr[4*s + nu]
+                            pl = c_mul(c_mul(u1, u2), c_mul(c_dag(u3), c_dag(u4)))
+                            ps += (pl[0] + pl[4] + pl[8]).real / 3.0
+                            d1, d2, d3, d4 = c_det(u1), c_det(u2), c_det(u3), c_det(u4)
+                            ang = math.atan2(d1.imag, d1.real) + math.atan2(d2.imag, d2.real) - math.atan2(d3.imag, d3.real) - math.atan2(d4.imag, d4.real)
+                            us += math.cos(ang)
+                            cnt += 1
+                sum_p += ps / cnt
+                sum_u1b += us / cnt
+                r2_s = sum(sum(x.real*x.real + x.imag*x.imag for x in u_arr[l]) / 3.0 for l in range(nlinks)) / nlinks
+                sum_r2 += r2_s
+                for t0 in range(l_lat):
+                    orad = 0.0
+                    for x1 in range(l_lat):
+                        for x2 in range(l_lat):
+                            for x3 in range(l_lat):
+                                st_i = ((t0*l_lat + x1)*l_lat + x2)*l_lat + x3
+                                for mu in (1, 2, 3):
+                                    orad += sum(x.real*x.real + x.imag*x.imag for x in u_arr[4*st_i + mu]) / 3.0
+                    o_rad_ts.append(orad)
+                if mode == "zm" and (sw - therm) % 4 == 0:
+                    denom = sigma * sigma * 648.0
+                    for l in range(0, nlinks, 4):
+                        c = c_int[l]
+                        rx = sum(x.real*x.real + x.imag*x.imag for x in u_arr[l]) / 3.0
+                        q0 = q1 = q2 = q3 = z0 = z1 = 0.0
+                        for g, cg in enumerate(c):
+                            if cg:
+                                rh = rho_h[g]
+                                q0 += cg * rh[0]; q1 += cg * rh[1]; q2 += cg * rh[2]; q3 += cg * rh[3]
+                                rc = chi_c[g]
+                                z0 += cg * rc[0]; z1 += cg * rc[1]
+                        cb_x.append(rx)
+                        cb_h.append((q0*q0 + q1*q1 + q2*q2 + q3*q3) / denom)
+                        cb_c.append((z0*z0 + z1*z1) / denom)
+
+        p_mean = sum_p / meas
+        r2_mean = sum_r2 / meas
+        m_or = sum(o_rad_ts) / len(o_rad_ts)
+        c0 = c1 = 0.0
+        for mi in range(meas):
+            base = mi * l_lat
+            for t0 in range(l_lat):
+                d0 = o_rad_ts[base + t0] - m_or
+                d1 = o_rad_ts[base + (t0 + 1) % l_lat] - m_or
+                c0 += d0 * d0
+                c1 += d0 * d1
+        crad_ratio = c1 / c0 if c0 > 1e-18 else 0.0
+
+        out = {
+            "P_norm": p_mean / (r2_mean * r2_mean),
+            "r2": r2_mean,
+            "u1b_P": sum_u1b / meas,
+            "acc": acc / max(1, prop),
+            "crad_10": crad_ratio,
+        }
+        if mode == "zm" and cb_x:
+            nn = len(cb_x)
+            mx = sum(cb_x) / nn; mh = sum(cb_h) / nn; mc = sum(cb_c) / nn
+            vx = sum((v - mx)**2 for v in cb_x) / nn
+            vh = sum((v - mh)**2 for v in cb_h) / nn
+            vc = sum((v - mc)**2 for v in cb_c) / nn
+            out["corr_M3_H"] = sum((cb_x[i]-mx)*(cb_h[i]-mh) for i in range(nn)) / (nn * math.sqrt(vx*vh + 1e-18))
+            out["corr_M3_C"] = sum((cb_x[i]-mx)*(cb_c[i]-mc) for i in range(nn)) / (nn * math.sqrt(vx*vc + 1e-18))
+            out["r2_H"] = mh
+            out["r2_C"] = mc
+        return out
+
+    su3_6 = run_single("su3", 6.0, 0.0, 0.0, "hot", n_therm, n_meas)
+    su3_18 = run_single("su3", 18.46, 0.0, 0.0, "hot", n_therm, n_meas)
+    m3_g0_hot = run_single("m3c", 6.0, 20.0, 0.0, "hot", n_therm, n_meas)
+    m3_g0_cold = run_single("m3c", 6.0, 20.0, 0.0, "cold", n_therm, n_meas)
+    m3_6_hot = run_single("m3c", 6.0, 40.0, 40.0, "hot", n_therm, n_meas)
+    m3_6_cold = run_single("m3c", 6.0, 40.0, 40.0, "cold", n_therm, n_meas)
+    zm_l0 = run_single("zm", 6.0, 0.0, 0.0, "hot", 90, 15)
+    zm_18_hot = run_single("zm", 18.46, 40.0, 40.0, "hot", n_therm + 240, n_meas)
+    zm_18_cold = run_single("zm", 18.46, 40.0, 40.0, "cold", n_therm + 40, n_meas)
+
+    return {
+        "su3_6_P": su3_6["P_norm"],
+        "su3_18_P": su3_18["P_norm"],
+        "m3_gam0_hot_u1b": m3_g0_hot["u1b_P"],
+        "m3_gam0_cold_u1b": m3_g0_cold["u1b_P"],
+        "m3_6_hot_P": m3_6_hot["P_norm"],
+        "m3_6_cold_P": m3_6_cold["P_norm"],
+        "m3_6_u1b": m3_6_hot["u1b_P"],
+        "m3_6_crad10": m3_6_hot["crad_10"],
+        "zm_lam0_r2": zm_l0["r2"],
+        "zm_18_hot_P": zm_18_hot["P_norm"],
+        "zm_18_cold_P": zm_18_cold["P_norm"],
+        "zm_18_u1b": zm_18_hot["u1b_P"],
+        "zm_18_acc": zm_18_hot["acc"],
+        "zm_18_crad10": zm_18_hot["crad_10"],
+        "zm_18_corr_H": zm_18_hot["corr_M3_H"],
+        "zm_18_corr_C": zm_18_hot["corr_M3_C"],
+        "zm_18_r2_H": zm_18_hot["r2_H"],
+        "zm_18_r2_C": zm_18_hot["r2_C"],
+    }
+
+
 def audit_radiative_strong_cp() -> Dict[str, float]:
     """Explicit 1-loop and 2-loop radiative Strong-CP shift Delta(theta_bar_QCD) audit
     starting from Paper I's tree-level Hermitian Yukawa ansatz in R[Delta(27)_f].

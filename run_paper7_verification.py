@@ -41,9 +41,11 @@ from src.nonperturbative_qft import (
     evaluate_2i_coleman_weinberg_potential,
     greedy_vizing_edge_coloring,
     integrate_two_loop_gstar_rges,
+    run_4d_zm_sigma648_mc,
     solve_sigma648_hadron_spectroscopy,
     verify_2d_z2_local_fermion_brickwork,
     verify_aperiodic_brickwork_qca,
+    verify_connes_subalgebra_projection,
     verify_sigma648_axiom12_yukawa_hs_ratio,
     verify_zm_group_ring_isotropy,
 )
@@ -198,6 +200,29 @@ def experiment5_wilson_area_law_sigma648(sigma_mats) -> None:
     print(f"  Discrete Gaussian (sigma=1.5, M=8) |d2 ln Z|    = {zm['d2_curv_sig15']:.3e}")
     print(f"  Poisson anisotropy (sigma=2.0) exp(-2pi^2 s^2)  = {zm['poisson_aniso_sig2']:.3e}, beta_f^Z ~ {zm['beta_f_zm_sig2']:.0f} >> 18.46")
     assert zm["cov_max_offdiag"] < 1e-14 and zm["d2_curv_sig15"] < 1e-8 and zm["beta_f_zm_sig2"] > 100.0
+
+    cf = verify_connes_subalgebra_projection(sigma_mats)
+    print("\nConnes Subalgebra A_F = C + H + M_3(C) Projection & 48-Fermion Induction:")
+    print(f"  24x24 Schur covariance diag errs (C, H, M3)     = ({cf['cov_c_err']:.2e}, {cf['cov_h_err']:.2e}, {cf['cov_m3_err']:.2e})")
+    print(f"  24x24 Schur max off-diagonal (C-H-M3)           = {cf['cov_24x24_max_offdiag']:.3e}")
+    print(f"  48-fermion induced Dynkin indices (T3, T2, T1)  = ({cf['dynkin_T3']:.1f}, {cf['dynkin_T2']:.1f}, {cf['dynkin_T1_gut']:.1f})")
+    print(f"  Dirac hopping traces (r_W=0): L2_rad={cf['dirac_L2_rad']:+.1f}, L4_rad={cf['dirac_L4_rad']:+.1f}, L4_plaq={cf['dirac_L4_plaq']:+.1f}")
+    assert cf["cov_24x24_max_offdiag"] < 1e-14
+    assert abs(cf["dynkin_T3"] - 6.0) < 1e-12 and abs(cf["dynkin_T2"] - 6.0) < 1e-12 and abs(cf["dynkin_T1_gut"] - 6.0) < 1e-12
+    assert cf["dirac_L2_rad"] == -4.0 and cf["dirac_L4_rad"] == 4.0 and cf["dirac_L4_plaq"] == -4.0
+
+    mc4 = run_4d_zm_sigma648_mc(sigma_mats, l_lat=3, n_therm=60, n_meas=35)
+    print("\nLive 4D Lattice Monte Carlo (3^4: SU(3) vs. M_3(C) vs. Exact 648-Integer Z_10[Sigma]):")
+    print(f"  SU(3) control <P> at beta=6.0 / 18.46           = {mc4['su3_6_P']:.5f} / {mc4['su3_18_P']:.5f}")
+    print(f"  M_3(C) gam=0 (no det pin) U(1)_B hot / cold     = {mc4['m3_gam0_hot_u1b']:.4f} / {mc4['m3_gam0_cold_u1b']:.4f} (U(1)_B split)")
+    print(f"  M_3(C) lam=gam=40 beta=6.0 <P>/r^4 hot / cold   = {mc4['m3_6_hot_P']:.5f} / {mc4['m3_6_cold_P']:.5f} (u1b={mc4['m3_6_u1b']:.4f}, C_rad(1/0)={mc4['m3_6_crad10']:+.3f})")
+    print(f"  Z_10[Sigma] lam=gam=0 (box wall only) <r^2>     = {mc4['zm_lam0_r2']:.2f} (runaway to M=10 wall)")
+    print(f"  Z_10[Sigma] lam=gam=40 beta=18.46 hot / cold    = {mc4['zm_18_hot_P']:.5f} / {mc4['zm_18_cold_P']:.5f} (acc={mc4['zm_18_acc']:.3f}, u1b={mc4['zm_18_u1b']:.4f}, C_rad(1/0)={mc4['zm_18_crad10']:+.3f})")
+    print(f"  Z_10[Sigma] live cross-block corr(M3,H)/(M3,C)  = {mc4['zm_18_corr_H']:+.4f} / {mc4['zm_18_corr_C']:+.4f} (<r2_H>={mc4['zm_18_r2_H']:.3f}, <r2_C>={mc4['zm_18_r2_C']:.3f})")
+    assert mc4["zm_lam0_r2"] > 5.0
+    assert abs(mc4["m3_6_hot_P"] - mc4["su3_6_P"]) < 0.04 and abs(mc4["m3_6_hot_P"] - mc4["m3_6_cold_P"]) < 0.03
+    assert abs(mc4["zm_18_hot_P"] - mc4["su3_18_P"]) < 0.04 and abs(mc4["zm_18_hot_P"] - mc4["zm_18_cold_P"]) < 0.03
+    assert abs(mc4["zm_18_corr_H"]) < 0.15 and abs(mc4["zm_18_corr_C"]) < 0.15
     print("  [PASS] Experiment 5 verified.\n")
 
 
