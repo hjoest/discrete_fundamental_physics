@@ -1060,7 +1060,7 @@ def verify_section4_branching_ratios() -> None:
     m_W = 80.379             # Paper I SM-conversion value (PDG: 80.377 GeV)
     m_h = 125.10             # Paper I 2-loop criticality prediction (PDG: 125.25 GeV)
     m_t = 173.46             # Paper I prediction (PDG pole: 172.69 GeV)
-    m_b_mz = 3.02            # Paper I quenched prediction at M_Z (PDG MSbar(M_Z): 2.85 GeV)
+    m_b_mz = 2.891           # Paper I m_t/|A_5| = 173.46/60 prediction at M_Z (PDG MSbar(M_Z): 2.85 GeV)
     m_c_mz = 0.594           # Paper I prediction at M_Z (PDG MSbar(M_Z): 0.619 GeV)
     m_tau = 1.77686          # Tau anchor (Paper I M_Z-only: 1.699 GeV)
     m_mu = 0.105652          # Paper I Koide prediction
@@ -2190,7 +2190,7 @@ def verify_section5d_3d_physical_branching_ratios() -> None:
     shells_h = build_3d_shells(75.0, dk_h)
     n_vecs_h = sum(g for _, g in shells_h)
     h_species = [
-        ("b bbar", 3, 2.95),
+        ("b bbar", 3, 2.825),
         ("tau tau", 1, 1.77686),
         ("c cbar", 3, 0.581),
         ("mu mu", 1, 0.105652),
@@ -2247,9 +2247,9 @@ def verify_section5d_3d_physical_branching_ratios() -> None:
         ("3 nu", 3, +0.5, 0.0, 0.0),
         ("u ubar", 3, +0.5, +2.0 / 3.0, 0.002),
         ("d dbar", 3, -0.5, -1.0 / 3.0, 0.005),
-        ("s sbar", 3, -0.5, -1.0 / 3.0, 0.059),
+        ("s sbar", 3, -0.5, -1.0 / 3.0, 0.0567),
         ("c cbar", 3, +0.5, +2.0 / 3.0, 0.594),
-        ("b bbar", 3, -0.5, -1.0 / 3.0, 3.02),
+        ("b bbar", 3, -0.5, -1.0 / 3.0, 2.891),
         ("t tbar", 3, +0.5, +2.0 / 3.0, 173.46),
     ]
     eta_z = 0.0003
