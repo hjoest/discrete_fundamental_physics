@@ -14,7 +14,12 @@ When writing or editing LaTeX papers (`docs/*.tex`) in this repository, write in
    - Avoid structuring sections as bulleted or numbered lists where every item starts with a bold Title-Case slogan (`\item \textbf{Long Title-Case Heading:}`).
    - Prefer normal, flowing academic paragraphs, or when an enumerated list is genuinely clearer, use brief sentence-case italic lead-ins (`\item \emph{First property.}`).
 
-4. **Dry, Understated Academic Tone (No Exclamation Marks or LLM Intensifiers):**
+4. **Dry, Understated Academic Tone (No Exclamation Marks, Catchy Ad-Words, or Self-Praising Framing):**
    - Never use exclamation marks (`!`) in scientific prose or proofs.
-   - Avoid typical LLM intensifiers and filler transitions (*"Crucially," "Strikingly," "Remarkably," "It is worth noting that," "delve into"*). Let the equations, theorems, and numerical tables speak for themselves.
+   - Never use catchy, promotional, or self-congratulatory ad-words in titles, section headings, abstracts, captions, or body prose — including *"honest"* (e.g., *"Honest Assessment"*), *"transparent"*, *"candid"*, *"sharp"* (e.g., *"Sharp Experimental Falsifier"*), *"clean"* / *"cleanly"*, *"master"* (e.g., *"Master Overview"*), *"rigorous"* / *"rigorously"* used as self-praise, *"crucially"*, *"strikingly"*, *"remarkably"*, *"compelling"*, *"dramatic"*, *"impressive"*, *"elegant"*, *"seamless"*, *"powerful"*, *"groundbreaking"*, *"breakthrough"*, *"stunning"*, *"extraordinary"*, *"It is worth noting that"*, or *"delve into"*.
+   - Use plain, neutral scientific section titles (such as `Limitations and Open Problems`, `Summary of Quantitative Predictions`, `Experimental Falsifiers`) and let the theorems, equations, and numerical tables speak for themselves.
+
+5. **No Script Filenames or Software Jargon in Abstracts, Prose, or Captions:**
+   - Never cite local repository script or module filenames (`run_paper5_verification.py`, `src/gauge_matter_qca.py`, etc.) or software-marketing phrases (*"zero-dependency"*, *"reusable primitives"*, *"from scratch"*) inside the abstract, mathematical/physical prose, or table/figure captions.
+   - Keep code and reproducibility references strictly inside a single concise `\paragraph{Code Availability and Reproducibility.}` immediately before `\begin{thebibliography}` (matching the repository URL in the title-page `\thanks` footnote if present).
 
