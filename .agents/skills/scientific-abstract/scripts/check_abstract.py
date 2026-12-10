@@ -104,11 +104,14 @@ def audit_file(path: str) -> int:
     if macro_hits:
         warnings.append(f"Custom LaTeX macros in abstract: {', '.join(macro_hits)}")
 
-    # 4. Forbidden structures
+    # 4. Forbidden structures & page break after abstract
     if re.search(r"\\begin\{(?:itemize|enumerate|equation|align|gather)\}|\\\[|\\footnote\{", abs_tex):
         errors.append("Forbidden list, display equation, or footnote inside abstract")
     if "\n\n" in abs_tex:
         warnings.append("Abstract has multiple paragraphs (prefer single cohesive paragraph)")
+    after_abs = tex.split(r"\end{abstract}", 1)[1]
+    if not re.match(r"\s*(?:%[^\n]*\n\s*)*\\(?:newpage|clearpage)\b", after_abs):
+        warnings.append("Missing \\newpage after \\end{abstract} (Section 1 should start on page 2)")
 
     # 5. Catalog mega-sentences & math density
     if re.search(r"\(i\).*\(ii\).*\(iii\)", abs_tex, re.S):

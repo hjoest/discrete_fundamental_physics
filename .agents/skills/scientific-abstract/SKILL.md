@@ -43,19 +43,22 @@ Use this workflow when drafting a new abstract or revising an existing `\begin{a
      4. *Scope, experimental falsifiability, or principal limitation* (1 sentence).
    - Never use `\begin{itemize}`, `\begin{enumerate}`, display equations (`\[...\]`, `\begin{equation}`), or `\footnote` inside the abstract.
 
-6. **Crisp Sentence Rhythm:**
+6. **Dedicated Title-and-Abstract Page (Preprint Layout):**
+   - Place `\newpage` immediately after `\end{abstract}` so Section 1 (*Introduction*) begins cleanly at the top of page 2, leaving the title block and abstract alone on page 1 (standard `JHEP`/`JCAP`/`hep-th` preprint practice; avoids awkward two-line Introduction stubs at the bottom of page 1). Note: if converting to a specific journal class such as APS `revtex4-2`, defer to that journal's class file.
+
+7. **Crisp Sentence Rhythm:**
    - Avoid 100-word catalog sentences chaining `(i) ...; (ii) ...; (iii) ...; (iv) ...; (v) ...`.
    - Keep sentences clear and readable (~20–35 words on average) so a referee grasps the paper's contribution in 30 seconds.
 
-7. **Portable LaTeX and No Throwaway Notation:**
+8. **Portable LaTeX and No Throwaway Notation:**
    - Do not introduce symbols or acronyms that are never used again in the abstract.
    - Avoid custom preamble macros (`\Gstar`, `\Gthree`, `\STr`, `\Irr`, `\R`, `\Z`, `\C`, `\Hbb`, `\SU`, `\SO`, `\Tr`, `\BR`, `\Sym`, `\Inv`, `\ab`) inside `\begin{abstract}` so the text copies cleanly into Zenodo and arXiv metadata fields using standard LaTeX (`G_\star`, `\mathbb{R}`, `\mathrm{SU}(3)`) or plain prose.
 
-8. **Epistemic Precision:**
+9. **Epistemic Precision:**
    - Distinguish plainly between what is *proved*, what is *verified numerically*, and what remains *assumed or open*.
    - Every claim in the abstract must be backed by the paper body, and no material caveat that qualifies a headline result may be omitted.
 
-9. **Understated Academic Prose:**
+10. **Understated Academic Prose:**
    - Enforce `.agents/rules/natural-academic-prose.md`: no em-dashes (`---`/`—`), no exclamation marks, no boldface slogans (`\textbf`), no script filenames, and no promotional ad-words (*"honest"*, *"transparent"*, *"sharp"*, *"cleanly"*, *"rigorously"*, *"crucially"*, *"strikingly"*, *"remarkably"*, *"compelling"*, *"dramatic"*, *"impressive"*, *"elegant"*, *"seamless"*, *"powerful"*, *"groundbreaking"*, *"breakthrough"*, *"stunning"*, *"extraordinary"*).
 
 ## Procedure
@@ -69,7 +72,7 @@ Use this workflow when drafting a new abstract or revising an existing `\begin{a
    - The main experimental signature and/or honest boundary/caveat.
 
 ### Step 2: Draft or Revise the Abstract
-1. Write a single paragraph following the four-beat arc and Rules 1–9.
+1. Write a single paragraph following the four-beat arc and Rules 1–10.
 2. Strip out every internal reference, citation key, custom preamble macro, throwaway symbol, and semicolon catalog list.
 3. Keep only those numbers and compact inline math expressions that actively illuminate the central idea.
 
