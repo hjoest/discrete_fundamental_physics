@@ -4,8 +4,8 @@ Implements top-down numerical simulations on a 4D spacetime cube [0, L]^4 with:
 1. Three selectable arena construction strategies:
    - 'cubic':     4D causal body-centered tetrahedral-cubic lattice (exact degree d=4)
    - 'poisson':   4D Lorentzian Poissonian sprinkling with Alexandrov covering links
-   - 'aperiodic': 4D one-stone aperiodic monotile / E8 -> H4 (600-cell / 2I) golden-ratio
-                  cut-and-project quasicrystal tiling
+   - 'aperiodic': 4D Elser-Sloane E8 -> H4 + H4' (600-cell / 2I) cut-and-project
+                  quasicrystal with regular 120-cell acceptance window
 2. Vacuum initialization: all links carry the identity element 1 in G_* (satisfying
    Axiom 3 identically in the vacuum).
 3. Quantum wavepacket propagation: discrete Weyl/Dirac spinor doublets (2I[1] / 2I[2])
@@ -54,8 +54,7 @@ def build_h4_golden_matrices() -> Tuple[Tuple[Tuple[float, ...], ...], Tuple[Tup
     """Return the exact SO(4) golden-ratio 600-cell generator R_600 and its Galois conjugate R'_600.
 
     R_600 is an exact order-10 element of 2I subset SU(2)_L subset SO(4) with
-    trace Tr(R_600) = 2*phi = 1 + sqrt(5), used in the E8 -> H4 + H4' cut-and-project
-    quasicrystal and 4D one-stone aperiodic tiling.
+    trace Tr(R_600) = 2*phi = 1 + sqrt(5).
     """
     p = PHI
     pi = PHI_INV
@@ -443,57 +442,245 @@ def build_poisson_arena(
     )
 
 
+def _invert_4x4_from_columns(
+    cols: Sequence[Tuple[float, float, float, float]],
+) -> List[List[float]]:
+    """Invert a 4x4 matrix specified by its four column vectors."""
+    aug = [
+        [cols[j][i] for j in range(4)] + [1.0 if i == j else 0.0 for j in range(4)]
+        for i in range(4)
+    ]
+    for i in range(4):
+        piv_row = max(range(i, 4), key=lambda r: abs(aug[r][i]))
+        aug[i], aug[piv_row] = aug[piv_row], aug[i]
+        piv = aug[i][i]
+        for k in range(8):
+            aug[i][k] /= piv
+        for r in range(4):
+            if r != i:
+                fac = aug[r][i]
+                for k in range(8):
+                    aug[r][k] -= fac * aug[i][k]
+    return [row[4:] for row in aug]
+
+
 def build_aperiodic_arena(
     edge_length: int, target_degree: int = 4
 ) -> SpacetimeArena:
-    """Construct a 4D One-Stone Aperiodic Monotile / E8 -> H4 (600-cell) Quasicrystal Arena.
+    """Construct the exact 4D Elser-Sloane E8 -> H4 + H4' cut-and-project quasicrystal arena.
 
-    Directly implements the 4D aperiodic tiling from Exchange 1-4 of the Gemini transcript:
-    - Uses the exact golden-ratio SO(4) 600-cell rotation R_600 (from 2I subset SU(2))
-      and its Galois conjugate R'_600 (phi -> 1 - phi = -1/phi) in the E8 -> H4 + H4'
-      cut-and-project folding.
-    - Each 4D prototile ("one stone" / 4D Einstein monotile) has a chiral golden-ratio
-      internal offset determined by its perpendicular H4' shadow coordinate y_perp = R'_600 * n,
-      coupled with an alternating chiral Spectre-like twist so that no translation vector
-      ever repeats in 4D space or time.
+    Uses the exact unimodular E8 root lattice realized via the icosian ring I = Z[phi]-span(2I):
+      - Simple roots of H4 inside V_600 = 2I:
+          r1 = (1, 0, 0, 0),
+          r2 = (-1/2, -1/2, -1/2, -1/2),
+          r3 = (0, 1, 0, 0),
+          r4 = (0, -phi/2, 1/(2*phi), 1/2),
+        and their Galois conjugates r'_j under sigma(sqrt(5)) = -sqrt(5).
+      - The 8 vectors b_{2j} = (c_par * r_j, c_perp * r'_j) and
+        b_{2j+1} = (c_par * phi^-1 * r_j, -c_perp * phi * r'_j), where
+        c_par = sqrt(2*phi/sqrt(5)) and c_perp = sqrt(2*phi^-1/sqrt(5)),
+        have the exact E8 Cartan Gram matrix (det = 1, 240 minimal roots of norm^2 = 2
+        projecting onto two concentric 600-cells of radii c_par and c_par*phi^-1).
+      - Acceptance window W_120(r_W) = {y in R^4_perp : |y . v| <= r_W for all v in 2I}
+        is the exact H4-invariant regular 120-cell polar dual to V_600 = 2I, with canonical
+        E8 Voronoi inradius r_W = c_perp / sqrt(2) = 1 / sqrt(1 + phi^2). Because its
+        circumdiameter 2*R_circ = 1.1360 < c_perp*phi = 1.2030, short-bond collisions are
+        excluded everywhere and the point set is a strictly uniform Delone quasicrystal
+        with exact 600-cell (2I) local shells.
+      - Physical coordinates are scaled uniformly by alpha = Vol_4(W_120(r_W))^(1/4) so that
+        the asymptotic spacetime event density equals rho = 1 identically on [0, L)^4.
     """
     t0 = time.perf_counter()
     L = edge_length
-    n_events = L * L * L * L
-    r_par, r_perp = build_h4_golden_matrices()
+
+    verts_600 = build_600cell_vertices()
+    half_verts = [
+        v for v in verts_600 if next(c for c in v if abs(c) > 1e-9) > 0.0
+    ]
+
+    r_cols = (
+        (1.0, 0.0, 0.0, 0.0),
+        (-0.5, -0.5, -0.5, -0.5),
+        (0.0, 1.0, 0.0, 0.0),
+        (0.0, -0.5 * PHI, 0.5 * PHI_INV, 0.5),
+    )
+    rp_cols = (
+        (1.0, 0.0, 0.0, 0.0),
+        (-0.5, -0.5, -0.5, -0.5),
+        (0.0, 1.0, 0.0, 0.0),
+        (0.0, 0.5 * PHI_INV, -0.5 * PHI, 0.5),
+    )
+    r_inv = _invert_4x4_from_columns(r_cols)
+    rp_inv = _invert_4x4_from_columns(rp_cols)
+
+    sqrt5 = math.sqrt(5.0)
+    c_par = math.sqrt(2.0 * PHI / sqrt5)
+    c_perp = math.sqrt(2.0 * PHI_INV / sqrt5)
+
+    # Canonical E8 Voronoi inradius r_W = c_perp / sqrt(2) = 1 / sqrt(1 + phi^2)
+    r_w = c_perp / math.sqrt(2.0)
+    # Exact Coxeter 4-volume of the regular 120-cell W_120(r_W)
+    edge_unit = 2.0 / (PHI ** 4)
+    vol_w120_unit = (15.0 / 4.0) * (105.0 + 47.0 * sqrt5) * (edge_unit ** 4)
+    vol_w = vol_w120_unit * (r_w ** 4)
+    # Uniform physical rescaling alpha = Vol_4(W_120)^(1/4) -> exact asymptotic density rho = 1
+    alpha = vol_w ** 0.25
+    l_phys = float(L) / alpha
+
+    # Circumradius of W_120(r_W): R_circ / r_in = sqrt(8) / phi^2
+    r_circ = r_w * math.sqrt(8.0) / (PHI * PHI)
+    r_c = r_circ / c_perp
+    r_c2 = r_c * r_c
+
+    # Center the box [0, L)^4 symmetrically on the H4 origin with a tiny deterministic offset
+    # so no vertex sits directly on the open box boundary x_mu = 0 or x_mu = L
+    eps_shift = 1e-5
+    shift = (
+        -0.5 * l_phys + eps_shift,
+        -0.5 * l_phys + eps_shift,
+        -0.5 * l_phys + eps_shift,
+        -0.5 * l_phys + eps_shift,
+    )
+
+    v_bound = [
+        math.sqrt(sum(c * c for c in rp_inv[j])) * r_c + 1e-6 for j in range(4)
+    ]
+    u_min = [
+        sum(
+            (c * shift[i] if c > 0.0 else c * (shift[i] + l_phys))
+            for i, c in enumerate(r_inv[j])
+        )
+        / c_par
+        for j in range(4)
+    ]
+    u_max = [
+        sum(
+            (c * (shift[i] + l_phys) if c > 0.0 else c * shift[i])
+            for i, c in enumerate(r_inv[j])
+        )
+        / c_par
+        for j in range(4)
+    ]
+    n_lo = [math.floor((u_min[j] - v_bound[j]) / sqrt5) - 2 for j in range(4)]
+    n_hi = [math.ceil((u_max[j] + v_bound[j]) / sqrt5) + 2 for j in range(4)]
+
+    v3_max = 2.0 * math.sqrt(2.0) * r_c / (PHI * PHI) + 1e-6
+    v3_quad_coeff = 0.25 * (PHI * PHI + 1.0) - 0.125 * PHI_INV * PHI_INV
+    r_w2 = r_w * r_w
 
     raw_coords: List[Tuple[float, float, float, float]] = []
-    for n0 in range(L):
-        for n1 in range(L):
-            for n2 in range(L):
-                for n3 in range(L):
-                    n_vec = (float(n0), float(n1), float(n2), float(n3))
-                    # Perpendicular H4' shadow coordinate in [-0.5, 0.5)^4 via golden-ratio mod 1
-                    y_perp_raw = mat4_vec(r_perp, n_vec)
-                    y_window = tuple(
-                        ((c * PHI_INV + 0.5 * PHI) % 1.0) - 0.5 for c in y_perp_raw
-                    )
-                    # Project window displacement into physical 4D space via R_600 (H4)
-                    disp = mat4_vec(r_par, y_window)
-                    # Chiral "one-stone" monotile phase (analogous to the Spectre tile's
-                    # non-reflective chiral orientation in 4D)
-                    chiral_phase = math.sin(
-                        2.0 * math.pi * PHI_INV * (n0 * PHI + n1 - n2 * PHI_INV + n3)
-                    )
-                    amp = 0.36
-                    t_coord = max(
-                        0.001,
-                        min(
-                            float(L) - 0.001,
-                            n0 + 0.5 + amp * (disp[0] + 0.15 * chiral_phase),
-                        ),
-                    )
-                    x_coord = (n1 + 0.5 + amp * (disp[1] + 0.15 * chiral_phase)) % L
-                    y_coord = (n2 + 0.5 + amp * (disp[2] - 0.15 * chiral_phase)) % L
-                    z_coord = (n3 + 0.5 + amp * (disp[3] + 0.15 * chiral_phase)) % L
-                    raw_coords.append((t_coord, x_coord, y_coord, z_coord))
+    for n3 in range(n_lo[3], n_hi[3] + 1):
+        m3_lo = math.ceil(PHI * n3 - v3_max)
+        m3_hi = math.floor(PHI * n3 + v3_max)
+        for m3 in range(m3_lo, m3_hi + 1):
+            v3 = m3 - PHI * n3
+            u3 = m3 + PHI_INV * n3
+            if abs(c_par * 0.5 * (1.0 - PHI_INV) * u3 - (shift[3] - shift[2])) > l_phys + 1e-6:
+                continue
+            rem1 = r_c2 - v3_quad_coeff * v3 * v3
+            if rem1 < -1e-9:
+                continue
+            rad1 = math.sqrt(max(0.0, 2.0 * rem1)) + 1e-6
+            v1_center = -0.5 * PHI_INV * v3
+            for n1 in range(n_lo[1], n_hi[1] + 1):
+                m1_lo = math.ceil(PHI * n1 + v1_center - rad1)
+                m1_hi = math.floor(PHI * n1 + v1_center + rad1)
+                for m1 in range(m1_lo, m1_hi + 1):
+                    v1 = m1 - PHI * n1
+                    u1 = m1 + PHI_INV * n1
+                    xp2 = c_par * (-0.5 * u1 + 0.5 * PHI_INV * u3) - shift[2]
+                    if not (0.0 <= xp2 < l_phys):
+                        continue
+                    xp3 = c_par * (-0.5 * u1 + 0.5 * u3) - shift[3]
+                    if not (0.0 <= xp3 < l_phys):
+                        continue
+                    yp2 = -0.5 * v1 - 0.5 * PHI * v3
+                    yp3 = -0.5 * v1 + 0.5 * v3
+                    rem23 = r_c2 - yp2 * yp2 - yp3 * yp3
+                    if rem23 < -1e-9:
+                        continue
+                    rad23 = math.sqrt(max(0.0, rem23)) + 1e-6
 
-    raw_coords.sort(key=lambda pt: pt[0])
+                    u0_lo = 0.5 * u1 + shift[0] / c_par
+                    u0_hi = 0.5 * u1 + (shift[0] + l_phys) / c_par
+                    v0_lo = 0.5 * v1 - rad23
+                    v0_hi = 0.5 * v1 + rad23
+                    valid_0: List[Tuple[float, float]] = []
+                    for n0 in range(
+                        math.floor((u0_lo - v0_hi) / sqrt5) - 1,
+                        math.ceil((u0_hi - v0_lo) / sqrt5) + 2,
+                    ):
+                        for m0 in range(
+                            math.ceil(PHI * n0 + v0_lo),
+                            math.floor(PHI * n0 + v0_hi) + 1,
+                        ):
+                            v0 = m0 - PHI * n0
+                            yp0 = v0 - 0.5 * v1
+                            if yp0 * yp0 > rem23 + 1e-9:
+                                continue
+                            u0 = m0 + PHI_INV * n0
+                            xp0 = c_par * (u0 - 0.5 * u1) - shift[0]
+                            if 0.0 <= xp0 < l_phys:
+                                valid_0.append((xp0, yp0))
+                    if not valid_0:
+                        continue
+
+                    u2_base = 0.5 * u1 + 0.5 * PHI * u3
+                    v2_base = 0.5 * v1 - 0.5 * PHI_INV * v3
+                    u2_lo = u2_base + shift[1] / c_par
+                    u2_hi = u2_base + (shift[1] + l_phys) / c_par
+                    v2_lo = v2_base - rad23
+                    v2_hi = v2_base + rad23
+                    valid_2: List[Tuple[float, float]] = []
+                    for n2 in range(
+                        math.floor((u2_lo - v2_hi) / sqrt5) - 1,
+                        math.ceil((u2_hi - v2_lo) / sqrt5) + 2,
+                    ):
+                        for m2 in range(
+                            math.ceil(PHI * n2 + v2_lo),
+                            math.floor(PHI * n2 + v2_hi) + 1,
+                        ):
+                            v2 = m2 - PHI * n2
+                            yp1 = v2 - v2_base
+                            if yp1 * yp1 > rem23 + 1e-9:
+                                continue
+                            u2 = m2 + PHI_INV * n2
+                            xp1 = c_par * (u2 - u2_base) - shift[1]
+                            if 0.0 <= xp1 < l_phys:
+                                valid_2.append((xp1, yp1))
+                    if not valid_2:
+                        continue
+
+                    for xp0, yp0 in valid_0:
+                        rem0 = rem23 - yp0 * yp0
+                        for xp1, yp1 in valid_2:
+                            if yp1 * yp1 > rem0 + 1e-9:
+                                continue
+                            y0 = yp0 * c_perp
+                            y1 = yp1 * c_perp
+                            y2 = yp2 * c_perp
+                            y3 = yp3 * c_perp
+                            inside = True
+                            if y0 * y0 + y1 * y1 + y2 * y2 + y3 * y3 > r_w2:
+                                for vx, vy, vz, vw in half_verts:
+                                    if abs(y0 * vx + y1 * vy + y2 * vz + y3 * vw) > r_w + 1e-12:
+                                        inside = False
+                                        break
+                            if inside:
+                                raw_coords.append(
+                                    (xp0 * alpha, xp1 * alpha, xp2 * alpha, xp3 * alpha)
+                                )
+
+    # Sort in temporal order with a deterministic, coordinate-unbiased tie-breaker across
+    # equal-t Ammann hyperplanes so greedy causal linking has no spatial sweep bias.
+    phi2 = PHI * PHI
+    phi3 = phi2 * PHI
+    raw_coords.sort(
+        key=lambda pt: (
+            round(pt[0], 11),
+            (pt[1] * PHI + pt[2] * phi2 + pt[3] * phi3) % 1.0,
+        )
+    )
     succ, pred = _link_causal_points_bucketed(
         raw_coords, edge_length=L, target_degree=target_degree, light_speed=1.65
     )
@@ -502,7 +689,7 @@ def build_aperiodic_arena(
         strategy="aperiodic",
         edge_length=L,
         target_degree=target_degree,
-        num_events=n_events,
+        num_events=len(raw_coords),
         coords=raw_coords,
         succ=succ,
         pred=pred,
