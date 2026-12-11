@@ -156,13 +156,14 @@ On a finite convex subposet $Z$, every conserved bounded history $c : E(Z) \to \
 \label{eq:spinfoam_amplitude}
 \mathcal{A}_w(Z, c) \;=\; \prod_{e \in E(Z)} \mu\bigl(c(e)\bigr) \;\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr),
 \end{equation}
-whose real $G$-bi-invariant link weight $\mu : \Z_M[G] \to \R$, Hermitian class functional $w : \Z[G] \to \C$, and elementary-inverting linear involution $c \mapsto c^\dagger$ preserve the maximal continuous linear-involution symmetry of each faithful matrix block of $\C[G]$. Transition amplitudes between boundary states $\Psi_{\mathrm{in}} \in \C[G]^{\otimes |E_-|}$ and $\Psi_{\mathrm{out}} \in \C[G]^{\otimes |E_+|}$ sum $\mathcal{A}_w(Z, c)$ over all conserved histories,
-\begin{equation}
-\label{eq:transition_amp}
-\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}}) \;=\; \sum_{c} \overline{\Psi_{\mathrm{out}}(c|_{E_+})}\;\mathcal{A}_w(Z, c)\;\Psi_{\mathrm{in}}(c|_{E_-}),
-\end{equation}
-and determine branching ratios into orthogonal final-state subspaces $\{e_{f,r}\}$ by the Born rule $\BR(\Psi_{\mathrm{in}} \to \mathcal{H}_f) = \sum_r |\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f,r})|^2 / \sum_{f',r'} |\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f',r'})|^2$.
+whose real $G$-bi-invariant link weight $\mu : \Z_M[G] \to \R$, Hermitian class functional $w : \Z[G] \to \C$, and elementary-inverting linear involution $c \mapsto c^\dagger$ preserve the maximal continuous linear-involution symmetry of each faithful matrix block of $\C[G]$; transition amplitudes sum $\mathcal{A}_w(Z, c)$ coherently over conserved histories between boundary states in $\C[G]^{\otimes |E_\pm|}$ and determine probabilities by the Born rule.
 \end{axiom}
+
+Explicitly, for boundary states $\Psi_{\mathrm{in}} \in \C[G]^{\otimes |E_-|}$ and $\Psi_{\mathrm{out}} \in \C[G]^{\otimes |E_+|}$, the transition amplitude and branching ratio into an orthogonal final-state subspace $\mathcal{H}_f$ with orthonormal basis $\{e_{f,r}\}$ are
+\begin{align}
+\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}}) &\;=\; \sum_{c} \overline{\Psi_{\mathrm{out}}(c|_{E_+})}\;\mathcal{A}_w(Z, c)\;\Psi_{\mathrm{in}}(c|_{E_-}), \label{eq:transition_amp} \\
+\BR(\Psi_{\mathrm{in}} \to \mathcal{H}_f) &\;=\; \frac{\sum_r |\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f,r})|^2}{\sum_{f',r'} |\mathcal{M}_w(\Psi_{\mathrm{in}} \to e_{f',r'})|^2}. \label{eq:born_br}
+\end{align}
 
 We first show that Axiom~\ref{ax:diamond_amplitude}'s maximal continuous linear-involution symmetry uniquely fixes the involution and link-weight invariant on every faithful factor of $\Z[G]$ without additional postulates.
 
