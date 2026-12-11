@@ -97,39 +97,37 @@ The paper is organized as follows. Section~\ref{sec:math_foundations} states the
 \label{sec:math_foundations}
 %=============================================================================
 
-To maintain deductive self-containedness and structural purity, no physical terminology or continuum assumptions are introduced in Sections~\ref{sec:math_foundations}--\ref{sec:design_equivalence}. Every definition, axiom, theorem, and proof depends exclusively on finite partially ordered sets, finite groups, and finite-dimensional representation theory.
+To maintain deductive self-containedness and structural purity, no Standard Model particle identifications or continuum assumptions are introduced in Sections~\ref{sec:math_foundations}--\ref{sec:design_equivalence}. Every definition, axiom, theorem, and proof depends exclusively on finite partially ordered sets, finite groups, and finite-dimensional representation theory.
 
 \subsection{Kinematic Axioms and the Group-Ring Causal-Diamond Amplitude Axiom}
 
-We first recall the three foundational kinematic axioms of $(P, G, Z, \prec_Z)$ from Paper~I~\cite{PaperI}, retaining their original numbering (Axioms~1.1--1.3).
+We first recall the three foundational kinematic axioms of $(P, G, Z, \prec_Z)$ verbatim from Paper~I~\cite{PaperI}, retaining their original numbering (Axioms~1.1--1.3).
 
-\begin{recalledaxiom}{1.1}[Causal Poset Projection]
+\begin{recalledaxiom}{1.1}[Causal Spacetime Poset]
 \label{ax:poset}
-Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+Spacetime events form a locally finite partially ordered set $(P, \le_P)$ whose covering relations $x \prec_P y$ ($x <_P y$ with no $w \in P$ satisfying $x <_P w <_P y$) represent elementary directed causal links.
 \end{recalledaxiom}
 
-An ordered pair $e = (x, y) \in Z \times Z$ is a \emph{covering link} (or \emph{Hasse link}), written $x \prec_Z y$ and $e \in E(Z)$, if $x <_Z y$ and there exists no $u \in Z$ with $x <_Z u <_Z y$. Each covering link $e = (x \prec_Z y) \in E(Z)$ carries the \emph{link holonomy}
-\begin{equation}
-\label{eq:holonomy}
-h(e) \;=\; \pi_G(x)^{-1}\pi_G(y) \;\in\; G.
-\end{equation}
-For each event $v \in Z$, denote its incoming and outgoing covering links by $U(v) = \{(x \prec_Z v) \in E(Z)\}$ and $V(v) = \{(v \prec_Z y) \in E(Z)\}$. The \emph{past boundary}, \emph{future boundary}, and \emph{interior} of a finite convex subposet $Z$ are $\partial_- Z = \{v \in Z \mid U(v) = \emptyset\}$, $\partial_+ Z = \{v \in Z \mid V(v) = \emptyset\}$, and $Z^\circ = Z \setminus (\partial_- Z \cup \partial_+ Z)$.
-
-\begin{recalledaxiom}{1.2}[Faithful Regular Action on the Real Group Algebra]
-\label{ax:algebra}
-Let $\R[G] = \bigl\{\sum_{g \in G} c_g\,g \;\big|\; c_g \in \R\bigr\}$ be the real group algebra of $G$ equipped with the inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$ and the left regular representation $L : G \to \GL(\R[G])$ defined by $L_g(x) = gx$.
+\begin{recalledaxiom}{1.2}[Finite Group Fiber and Real Group Algebra]
+\label{ax:group}
+Internal degrees of freedom are carried by a finite group $G$, and all physical states and causal transition operators belong to its real group algebra $\R[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \R\bigr\}$.
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation]
+\begin{recalledaxiom}{1.3}[Total Event Poset and Local Ordered Product Conservation Law]
 \label{ax:conservation}
-At every interior event $v \in Z^\circ$ with $U(v) = \{u_1, \dots, u_m\}$ ($m \ge 1$) and $V(v) = \{v_1, \dots, v_n\}$ ($n \ge 1$), there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+The total event space is a subset $Z \subseteq P \times G$ equipped with projections $\pi_P : Z \to P$ and $\pi_G : Z \to G$, strict partial order induced by $P$:
 \begin{equation}
-\label{eq:vertex_conservation}
-\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \qquad \text{in } G.
+\label{eq:induced_order}
+x <_Z y \iff \pi_P(x) <_P \pi_P(y), \qquad x \prec_Z y \iff \pi_P(x) \prec_P \pi_P(y),
+\end{equation}
+and link holonomy $h : E(Z) \to G$, $h(e) = \pi_G(x)^{-1}\pi_G(y)$, on the set $E(Z)$ of covering links $e = (x \prec_Z y)$. At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), causal propagation satisfies the \emph{local ordered product conservation law}:
+\begin{equation}
+\label{eq:product_law}
+\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
 \end{equation}
 \end{recalledaxiom}
 
-To assign dynamical amplitudes to histories obeying Axioms~\ref{ax:poset}--\ref{ax:conservation}, we first define the elementary $2$-step closed loops of a causal poset.
+We equip $\R[G]$ with its canonical inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$ and left regular action $L_g(x) = gx$. For a finite convex subposet $Z$, the \emph{past boundary}, \emph{future boundary}, and \emph{interior} are $\partial_- Z = \{v \in Z \mid U(v) = \emptyset\}$, $\partial_+ Z = \{v \in Z \mid V(v) = \emptyset\}$, and $Z^\circ = Z \setminus (\partial_- Z \cup \partial_+ Z)$. To assign dynamical amplitudes to histories obeying Axioms~\ref{ax:poset}--\ref{ax:conservation}, we first define the elementary $2$-step closed loops of a causal poset.
 
 \begin{definition}[{Bounded Group-Ring Histories, Causal Diamonds, and Linear Involutions}]
 \label{def:causal_diamond}

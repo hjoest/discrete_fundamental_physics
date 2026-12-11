@@ -106,22 +106,27 @@ To maintain strict deductive self-containedness and statement--proof separation,
 
 We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and Paper~V~\cite{PaperV}, retaining their original numbers without introducing any new axiom.
 
-\begin{recalledaxiom}{1.1}[Causal Poset Projection~\cite{PaperI}]
+\begin{recalledaxiom}{1.1}[Causal Spacetime Poset~\cite{PaperI}]
 \label{ax:poset}
-Let $(P, \le_P)$ be a locally finite partially ordered set, let $G$ be a finite group, and let $Z \subseteq P \times G$ be a non-empty subset equipped with the canonical projections $\pi_P : Z \to P$, $\pi_P(p, g) = p$, and $\pi_G : Z \to G$, $\pi_G(p, g) = g$, and the induced strict partial order $z_1 <_Z z_2 \iff \pi_P(z_1) <_P \pi_P(z_2)$.
+Spacetime events form a locally finite partially ordered set $(P, \le_P)$ whose covering relations $x \prec_P y$ ($x <_P y$ with no $w \in P$ satisfying $x <_P w <_P y$) represent elementary directed causal links.
 \end{recalledaxiom}
 
 \begin{recalledaxiom}{1.2}[Finite Group Fiber and Real Group Algebra~\cite{PaperI}]
 \label{ax:fibers}
-Internal degrees of freedom are carried by a finite group $G$, and all physical states and causal transition operators belong to its real group algebra $\R[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \R\bigr\}$ equipped with the canonical inner product $\langle g, h\rangle_{\R[G]} = \delta_{g,h}$.
+Internal degrees of freedom are carried by a finite group $G$, and all physical states and causal transition operators belong to its real group algebra $\R[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \R\bigr\}$.
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{1.3}[Local Ordered Product Conservation Law~\cite{PaperI}]
+\begin{recalledaxiom}{1.3}[Total Event Poset and Local Ordered Product Conservation Law~\cite{PaperI}]
 \label{ax:conservation}
-Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering links of $(Z, <_Z)$, with link holonomies $h(e) = \pi_G(x)^{-1}\pi_G(y) \in G$ (or a discrete $G$-connection $h : E(Z) \to G$). At every non-boundary element $z \in Z$ with incoming links $U(z) = \{u_1, \dots, u_m\}$ and outgoing links $V(z) = \{v_1, \dots, v_n\}$, there exist permutations $\sigma \in S_m$ and $\tau \in S_n$ such that
+The total event space is a subset $Z \subseteq P \times G$ equipped with projections $\pi_P : Z \to P$ and $\pi_G : Z \to G$, strict partial order induced by $P$:
+\begin{equation}
+\label{eq:induced_order}
+x <_Z y \iff \pi_P(x) <_P \pi_P(y), \qquad x \prec_Z y \iff \pi_P(x) \prec_P \pi_P(y),
+\end{equation}
+and link holonomy $h : E(Z) \to G$, $h(e) = \pi_G(x)^{-1}\pi_G(y)$, on the set $E(Z)$ of covering links $e = (x \prec_Z y)$. At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), causal propagation satisfies the \emph{local ordered product conservation law}:
 \begin{equation}
 \label{eq:product_conservation}
-\prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
+\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
 \end{equation}
 \end{recalledaxiom}
 
