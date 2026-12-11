@@ -125,27 +125,30 @@ Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering l
 
 \begin{recalledaxiom}{2.2}[Group-Ring Causal-Diamond Amplitude Measure~\cite{PaperV}]
 \label{ax:diamond_amplitude}
-Fix a finite group $G$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$ ($w(k c k^{-1}) = w(c)$, $w(c^*) = \overline{w(c)}$).
+Fix a finite group $G = H_{\mathrm{spin}} \times H_{\mathrm{int}}$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), together with (when $H_{\mathrm{spin}}$ is non-trivial) a faithful complex representation $\Lambda : \Z[H_{\mathrm{spin}}] \to M_2(\C)$ and an order-$2$ automorphism $\tau \in \operatorname{Aut}(H_{\mathrm{spin}})$ acting trivially on $H_{\mathrm{int}}$, an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a decaying real profile $f : \R_{\ge 0} \to \R$ with $f(1) \neq 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$.
 \begin{enumerate}
-    \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by $W_\sigma(c) = \prod_{e \in E(Z)} \exp\bigl(-\frac{1}{2\sigma^2}\sum_{g \in G} c_g(e)^2\bigr)$.
+    \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by the factorized $G$-bi-invariant weight
+    \[
+    W(c) \;=\; \prod_{e \in E(Z)} f\!\left(\bigl|\det\Lambda\bigl(c_{\mathrm{spin}}(e)\bigr)\bigr|\right)\,\exp\!\left(-\frac{1}{2\sigma^2}\sum_{h \in H_{\mathrm{int}}} c_{\mathrm{int},h}(e)^2\right).
+    \]
     \item Every configuration $c : E(Z) \to \Z_M[G]$ carries amplitude
     \begin{equation}
     \label{eq:spinfoam_amplitude}
-    \mathcal{A}_w(Z, c) \;=\; W_\sigma(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
+    \mathcal{A}_w(Z, c) \;=\; W(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
     \end{equation}
-    with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^*\,c(x, y_2)^* \in \Z[G]$.
+    with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^\dagger\,c(x, y_2)^\dagger \in \Z[G]$, where $c^\dagger = c^*$ on $H_{\mathrm{int}}$ and $c^\dagger = c^\sharp = \tau(c^*)$ on $H_{\mathrm{spin}}$.
     \item Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}})$ sum $\overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ over $c : E(Z) \to \Z_M[G]$ and determine branching ratios by the Born rule.
 \end{enumerate}
 \end{recalledaxiom}
 
-On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $W_\sigma(c)$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued causal-diamond amplitude $\prod_{\square} w(h(\partial\square))$ subject to Axiom~\ref{ax:conservation}, on which the discrete Plebanski, Palatini--Regge, and spin-foam theorems below are formulated.
+On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $W(c)$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued causal-diamond amplitude $\prod_{\square} w(h(\partial\square))$ subject to Axiom~\ref{ax:conservation}, on which the discrete Plebanski, Palatini--Regge, and spin-foam theorems below are formulated.
 
-Let $2I \subset \SU(2)$ be the binary icosahedral group of order $120$. Writing any element $h \in 2I$ in the fundamental spin-$1/2$ representation as $h = h_0 I_2 - i\,\vec{h} \cdot \vec{\sigma}$ with $h_0 = \frac{1}{2}\chi_1(h) = \cos(\theta/2) \in \R$ and $\vec{h} \in \R^3$ ($h_0^2 + \|\vec{h}\|_2^2 = 1$), the discrete Cartan soldering map~\cite{PaperIII} assigns to each covering link $e \in E(Z)$ of scale $\ell > 0$ the Hermitian matrix $X_e \in H_2(\C)$ and its parity conjugate $\bar{X}_e$:
+Let $2I \subset \SU(2)$ be the binary icosahedral group of order $120$. Writing any element $h \in 2I$ in the fundamental spin-$1/2$ representation as $h = h_0 I_2 - i\,\vec{h} \cdot \vec{\sigma}$ with $h_0 = \frac{1}{2}\chi_1(h) = \cos(\theta/2) \in \R$ and $\vec{h} \in \R^3$ ($h_0^2 + \|\vec{h}\|_2^2 = 1$), the elementary single-element rest-frame Cartan soldering map~\cite{PaperIII} assigns to each covering link $e \in E(Z)$ of scale $\ell > 0$ the Hermitian matrix $X_e \in H_2(\C)$ and its parity conjugate $\bar{X}_e$:
 \begin{equation}
 \label{eq:cartan_soldering}
 X_e \;=\; \ell\bigl(I_2 + \vec{h}_e \cdot \vec{\sigma}\bigr), \qquad \bar{X}_e \;=\; \ell\bigl(I_2 - \vec{h}_e \cdot \vec{\sigma}\bigr), \qquad X_e\bar{X}_e \;=\; \det(X_e)\,I_2 \;=\; \frac{\ell^2}{4}\chi_1(h_e)^2\,I_2.
 \end{equation}
-Writing $v_e = (\ell, \ell\vec{h}_e) \in \R^{1,3}$ with Minkowski inner product $\langle u, v \rangle_\eta = u^0 v^0 - \vec{u}\cdot\vec{v}$, Eq.~\eqref{eq:cartan_soldering} satisfies $\langle v_e, v_e \rangle_\eta = \det(X_e) \ge 0$.
+Writing $v_e = (\ell, \ell\vec{h}_e) \in \R^{1,3}$ with Minkowski inner product $\langle u, v \rangle_\eta = u^0 v^0 - \vec{u}\cdot\vec{v}$, Eq.~\eqref{eq:cartan_soldering} satisfies $\langle v_e, v_e \rangle_\eta = \det(X_e) \ge 0$ (while full boost-covariant soldering lifts $h_e \in 2I$ to $\Lambda(c_e) \in M_2(\C)$ on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ with $X_e = \ell \Lambda(c_e)\Lambda(c_e)^\dagger$ and $\bar{X}_e = \widetilde{X_e}$).
 
 \subsection{Discrete Self-Dual Plebanski Bivectors and Simplicity}
 
@@ -270,24 +273,24 @@ We now establish the full nonlinear Einstein--Cartan field equation $G_{\mu\nu} 
 
 \subsection{Route I: Einstein--Cartan Equations from \texorpdfstring{$4\text{D}$}{4D} Self-Dual Palatini--Regge Variation}
 
-To include timelike boost curvature alongside spatial rotations in $(3+1)\text{D}$ Lorentzian signature $\eta = \operatorname{diag}(+1,-1,-1,-1)$, we pair the complete self-dual Plebanski bivector $\Sigma_\square = \Sigma_\square^{\mathrm{tm}} + \Sigma_\square^{\mathrm{sp}} \in \mathfrak{sl}(2, \C)$ of Definition~\ref{def:plebanski_bivector} with self-dual Lorentz holonomies $U_\square^+ \in \mathrm{SL}(2, \C)$ in the continuum tangent neighborhood of $2I \subset \SU(2)$ complexified by Paper~I's Galois chirality pairing $2I[1] \oplus 2I[2]$ ($\sigma : \sqrt{5} \mapsto -\sqrt{5}$, with boost generators $K_k = \frac{1}{2}\sigma_k$ and rotation generators $J_k = -\frac{i}{2}\sigma_k$ satisfying $[K_i, K_j] = -\epsilon_{ijk} J_k$~\cite{PaperI}). Equivalently, in real Ashtekar--Barbero variables~\cite{Barbero1995}, spatial curvature and extrinsic curvature combine into a single compact $\SU(2)$ connection $A^k_a = \Gamma^k_a + \gamma K^k_a$ in which $2I \subset \SU(2)$ sits natively.
+To include timelike boost curvature alongside spatial rotations in $(3+1)\text{D}$ Lorentzian signature $\eta = \operatorname{diag}(+1,-1,-1,-1)$, we pair the complete self-dual Plebanski bivector $\Sigma_\square = \Sigma_\square^{\mathrm{tm}} + \Sigma_\square^{\mathrm{sp}} \in \mathfrak{sl}(2, \C)$ of Definition~\ref{def:plebanski_bivector} with self-dual Lorentz holonomies $U_\square^+ \in \mathrm{SL}(2, \C)$ arising natively inside the complexified spinor algebra $M_2(\C) = (\rho_1 \otimes \chi_\omega)(\C[2I \times \Z_3^{\mathrm{PQ}}])$ ($2\omega + 1 = i\sqrt{3}$, yielding boost generators $K_k = \frac{1}{2}\sigma_k$ and rotation generators $J_k = -\frac{i}{2}\sigma_k$ satisfying $[K_i, K_j] = -\epsilon_{ijk} J_k$). Equivalently, in real Ashtekar--Barbero variables~\cite{Barbero1995}, spatial curvature and extrinsic curvature combine into a single compact $\SU(2)$ connection $A^k_a = \Gamma^k_a + \gamma K^k_a$ in which $2I \subset \SU(2)$ sits natively.
 
 \begin{definition}[$4\text{D}$ Complex Self-Dual Palatini--Regge Action with Matter]
 \label{def:palatini_regge_4d}
-On a $2I$-soldered $4\text{D}$ causal-diamond complex $\mathcal{D}_2(Z)$ with full self-dual bivectors $\Sigma_\square = \Sigma_\square^{\mathrm{tm}} + \Sigma_\square^{\mathrm{sp}} \in \mathfrak{sl}(2, \C)$, self-dual Lorentz holonomies $U_\square^+ = \exp(\frac{1}{2}(\vec{\eta}_\square - i\vec{\theta}_\square)\cdot\vec{\sigma}) \in \mathrm{SL}(2, \C)$, discrete $4$-volumes $V_4(v) = \det(e(v))\,\ell^4$, cosmological parameter $\Lambda \in \R$, and coupled gauge--Higgs--fermion matter action $S_{\mathrm{mat}}[X, U^+, \Psi]$ (Paper~V~\cite{PaperV}), define
+On a $2I$-soldered $4\text{D}$ causal-diamond complex $\mathcal{D}_2(Z)$ with full self-dual bivectors $\Sigma_\square = \Sigma_\square^{\mathrm{tm}} + \Sigma_\square^{\mathrm{sp}} \in \mathfrak{sl}(2, \C)$, self-dual Lorentz holonomies $U_\square^+ = \exp(\frac{1}{2}(\vec{\eta}_\square - i\vec{\theta}_\square)\cdot\vec{\sigma}) \in \mathrm{SL}(2, \C)$, discrete $4$-volumes $V_4(v) = \det(e(v))\,\ell^4$, cosmological parameter $\Lambda \in \R$, and coupled gauge--Higgs--fermion matter action $S_{\mathrm{mat}}[X, U^+, \Psi]$ (Paper~V~\cite{PaperV}), define in a local orthonormal frame $e^I_\mu = \delta^I_\mu$
 \begin{equation}
 \label{eq:action_4d}
 S_{\mathrm{4D}}[X, U^+, \Psi] \equiv -\frac{1}{8\pi G_0}\sum_{\square \in \mathcal{D}_2(Z)} \operatorname{Re}\Tr\!\Bigl(\Sigma_\square\bigl(U_\square^+ - (U_\square^+)^{-1}\bigr)\Bigr) - \frac{\Lambda}{8\pi G_0}\sum_{v \in Z} V_4(v) + S_{\mathrm{mat}}[X, U^+, \Psi].
 \end{equation}
 \end{definition}
 
-When $U_\square^+ = U_\square \in 2I \subset \SU(2)$ ($\vec{\eta}_\square = 0$), Eq.~\eqref{eq:action_4d} reduces identically to Definition~\ref{def:palatini_regge} because $\Sigma_\square^{\mathrm{tm}}(U_\square - U_\square^\dagger)$ is purely imaginary and drops out of the real part.
+When $U_\square^+ = U_\square \in 2I \subset \SU(2)$ ($\vec{\eta}_\square = 0$), Eq.~\eqref{eq:action_4d} reduces identically to Definition~\ref{def:palatini_regge} because $\Sigma_\square^{\mathrm{tm}}(U_\square - U_\square^\dagger)$ is purely imaginary and drops out of the real part. On general boosted or non-orthogonal all-timelike causal $4$-cells (where the four edges span a general frame $e^I_\mu$), the same-face contraction in~\eqref{eq:action_4d} generalizes to the diffeomorphism- and $\mathrm{SL}(2,\C)$-invariant dual-face Plebanski wedge $\frac{1}{4}\sum_{a,b,c,d}\varepsilon^{abcd}\operatorname{Im}\Tr\bigl(\Sigma_{ab}(U_{cd}^+ - (U_{cd}^+)^{-1})\bigr)$, which reproduces the same continuum action~\eqref{eq:sjs_continuum} with exact volume factor $\det(e)$.
 
 \begin{theorem}[Nonlinear Einstein--Cartan Field Equations from $4\text{D}$ Self-Dual Variation]
 \label{thm:nonlinear_einstein_action}
 Let $S_{\mathrm{4D}}[X, U^+, \Psi]$ be the action of Definition~\ref{def:palatini_regge_4d} on a $4\text{D}$ $2I$-soldered complex with smooth local frame $e^I_\mu(x)$ and curvature radius $R_{\mathrm{curv}} \gg \ell$.
 \begin{enumerate}
-    \item \emph{Exact Lorentzian decomposition and Samuel--Jacobson--Smolin continuum limit:} On an infinitesimal $4\text{D}$ cell of scale $\epsilon$ carrying Lorentz Riemann curvature $R_{ab}{}^{cd}$ (with boost angles $\eta_{ab}^k = \epsilon^2 R_{ab}{}^{0k} = -\epsilon^2 R_{ab0k}$ and rotation angles $\theta_{ab}^k = \frac{1}{2}\epsilon^2\varepsilon^{kjl} R_{abjl}$), summing $-\Tr(\Sigma_{ab}(U_{ab}^+ - (U_{ab}^+)^{-1}))$ over the six oriented coordinate $2$-planes $a < b$ satisfies
+    \item \emph{Exact Lorentzian decomposition and Samuel--Jacobson--Smolin continuum limit:} On an infinitesimal orthonormal $4\text{D}$ cell of scale $\epsilon$ carrying Lorentz Riemann curvature $R_{ab}{}^{cd}$ (with boost angles $\eta_{ab}^k = \epsilon^2 R_{ab}{}^{0k} = -\epsilon^2 R_{ab0k}$ and rotation angles $\theta_{ab}^k = \frac{1}{2}\epsilon^2\varepsilon^{kjl} R_{abjl}$), summing $-\Tr(\Sigma_{ab}(U_{ab}^+ - (U_{ab}^+)^{-1}))$ over the six oriented coordinate $2$-planes $a < b$ satisfies
     \begin{equation}
     \label{eq:selfdual_ricci_holst}
     \frac{1}{\epsilon^4}\sum_{a < b} \Bigl[-\Tr\!\bigl(\Sigma_{ab}(U_{ab}^+ - (U_{ab}^+)^{-1})\bigr)\Bigr] \;=\; \frac{1}{2}\,R_{\mathrm{Ricci}} \;-\; i\,I_{\mathrm{Holst}} \;+\; \mathcal{O}(\epsilon^4),
