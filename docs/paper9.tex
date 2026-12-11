@@ -121,25 +121,17 @@ Let $E(Z) = \{(x, y) \in Z \times Z \mid x \prec_Z y\}$ be the set of covering l
 \end{equation}
 \end{recalledaxiom}
 
-\begin{recalledaxiom}{2.2}[Group-Ring Causal-Diamond Amplitude Measure~\cite{PaperV}]
+\begin{recalledaxiom}{2.2}[Local Group-Ring Quantum Measure~\cite{PaperV}]
 \label{ax:diamond_amplitude}
-Fix a finite group $G = H_{\mathrm{spin}} \times H_{\mathrm{int}}$ carrying a central involution $z \in Z(G)$ ($z^2 = e_G$, $z \neq e_G$), together with (when $H_{\mathrm{spin}}$ is non-trivial) a faithful complex representation $\Lambda : \Z[H_{\mathrm{spin}}] \to M_2(\C)$ and an order-$2$ automorphism $\tau \in \operatorname{Aut}(H_{\mathrm{spin}})$ acting trivially on $H_{\mathrm{int}}$, an integer bound $M \in \Z_{\ge 1}$, a Plancherel width $\sigma > 0$, a decaying real profile $f : \R_{\ge 0} \to \R$ with $f(1) \neq 0$, a finite convex poset $Z$ with boundary links $E_-, E_+$, interior vertices $Z^\circ$, $2$-step causal diamonds $\mathcal{D}_2(Z) = \{\square = (x; y_1, y_2; w)\}$, and a Hermitian class functional $w : \Z[G] \to \C$.
-\begin{enumerate}
-    \item Every link $e \in E(Z)$ carries a bounded element $c(e) = \sum_{g \in G} c_g(e)\,g \in \Z_M[G]$ with signed integers $c_g(e) = N_g^+(e) - N_g^-(e) \in \{-M, \dots, M\}$ (elementary sector $\sum_g |c_g(e)| = 1$, $c(e) \in G$), weighted by the factorized $G$-bi-invariant weight
-    \[
-    W(c) \;=\; \prod_{e \in E(Z)} f\!\left(\bigl|\det\Lambda\bigl(c_{\mathrm{spin}}(e)\bigr)\bigr|\right)\,\exp\!\left(-\frac{1}{2\sigma^2}\sum_{h \in H_{\mathrm{int}}} c_{\mathrm{int},h}(e)^2\right).
-    \]
-    \item Every configuration $c : E(Z) \to \Z_M[G]$ carries amplitude
-    \begin{equation}
-    \label{eq:spinfoam_amplitude}
-    \mathcal{A}_w(Z, c) \;=\; W(c)\,\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr) \;\prod_{v \in Z^\circ} \delta_{\Z[G]}\!\left(\prod_{i=1}^{m_v} c(u_{v,i}) - \prod_{j=1}^{n_v} c(v_{v,j})\right),
-    \end{equation}
-    with $c(\partial\square) = c(x, y_1)\,c(y_1, w)\,c(y_2, w)^\dagger\,c(x, y_2)^\dagger \in \Z[G]$, where $c^\dagger = c^*$ on $H_{\mathrm{int}}$ and $c^\dagger = c^\sharp = \tau(c^*)$ on $H_{\mathrm{spin}}$.
-    \item Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}})$ sum $\overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ over $c : E(Z) \to \Z_M[G]$ and determine branching ratios by the Born rule.
-\end{enumerate}
+On a finite convex subposet $Z$, every conserved bounded history $c : E(Z) \to \Z_M[G]$ carries a local factorized amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, c) \;=\; \prod_{e \in E(Z)} \mu\bigl(c(e)\bigr) \;\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr),
+\end{equation}
+whose real $G$-bi-invariant link weight $\mu : \Z_M[G] \to \R$, Hermitian class functional $w : \Z[G] \to \C$, and elementary-inverting linear involution $c \mapsto c^\dagger$ preserve the maximal continuous linear-involution symmetry of each faithful matrix block of $\C[G]$. Transition amplitudes $\mathcal{M}_w(\Psi_{\mathrm{in}} \to \Psi_{\mathrm{out}}) = \sum_c \overline{\Psi_{\mathrm{out}}(c|_{E_+})}\,\mathcal{A}_w(Z, c)\,\Psi_{\mathrm{in}}(c|_{E_-})$ sum over all conserved histories between boundary states in $\C[G]^{\otimes |E_\pm|}$ and determine branching ratios by the Born rule.
 \end{recalledaxiom}
 
-On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $W(c)$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued amplitude on which Theorem~\ref{thm:simplicial_betti} below operates.
+On the elementary single-element sector $\sum_{g \in G} |c_g(e)| = 1$ ($c(e) = h(e) \in G$), $\prod_e \mu(h(e))$ is a uniform constant and~\eqref{eq:spinfoam_amplitude} reduces identically to the group-valued amplitude on which Theorem~\ref{thm:simplicial_betti} below operates.
 
 \subsection{Non-Supersymmetric \texorpdfstring{$2I$}{2I} Antipodal Supertrace Finiteness}
 
