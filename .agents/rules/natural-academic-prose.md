@@ -27,3 +27,8 @@ When writing or editing LaTeX papers (`docs/*.tex`) in this repository, write in
    - Never cite local repository script or module filenames (`run_paper5_verification.py`, `src/gauge_matter_qca.py`, etc.) or software-marketing phrases (*"zero-dependency"*, *"reusable primitives"*, *"from scratch"*) inside the abstract, mathematical/physical prose, or table/figure captions.
    - Keep code and reproducibility references strictly inside a single concise `\paragraph{Code Availability and Reproducibility.}` immediately before `\begin{thebibliography}` (matching the repository URL in the title-page `\thanks` footnote if present).
 
+6. **Verbal Thriftiness and Unambiguous Modifier Stacking:**
+   - Use no more words or stacked adjectives than are needed for clear mathematical understanding.
+   - Never stack qualifiers in a way that narrows or muddies a mathematical claim: for example, never write *"minimal four-factor finite group"* (which can be misread as minimal only among four-factor groups) or *"four-factor finite symmetry group"* immediately before an explicit product formula that already displays the four factors. Write *"the finite group $G_\star = \dots$"* when simply naming the object, and *"the minimal finite group $G_\star = \dots$"* when minimality is the point being stated.
+   - In general, prune redundant filler modifiers (*"strictly finitist"*, *"explicit concrete"*, *"four-factor finite symmetry"*) whenever a shorter phrase states the exact same mathematical fact more clearly.
+
