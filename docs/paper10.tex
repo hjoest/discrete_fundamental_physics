@@ -1,0 +1,645 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=0.95in}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Boost-Covariant SL(2,C) Spinor Soldering, Proper-Time Causal-Diamond Measures, and One-Loop Lorentz Invariance on (P, G*, Z, <Z)},
+    pdfauthor={Holger Joest},
+    pdfcreationdate={D:20261211160000+01'00'},
+    pdfmoddate={D:20261211160000+01'00'}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem*{recalledaxiominner}{Axiom \recalledaxiomnumber}
+\newcommand{\recalledaxiomnumber}{}
+\newenvironment{recalledaxiom}[1]{%
+  \renewcommand{\recalledaxiomnumber}{#1}%
+  \begin{recalledaxiominner}%
+}{%
+  \end{recalledaxiominner}%
+}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Hbb}{\mathbb{H}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Gthree}{G_3}
+\newcommand{\Gstar}{G_\star}
+\newcommand{\ab}{\mathrm{ab}}
+
+\title{\textbf{Boost-Covariant $\mathrm{SL}(2,\mathbb{C})$ Spinor Soldering, Proper-Time Causal-Diamond Measures, and One-Loop Lorentz Invariance on $(P, G_\star, Z, \prec_Z)$}}
+\author{Holger Joest\thanks{Developed in collaboration with Gemini 4 Neon/Argon (Google DeepMind) and audited with Claude Opus 5.5 (Anthropic). Dialogue transcript and verification suite: \url{https://github.com/hjoest/discrete_fundamental_physics}.}}
+\date{December 11, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Discrete approaches to quantum gravity face a one-loop obstruction identified by Collins, Perez, and Sudarsky: preferred-frame ultraviolet regulators induce cutoff-independent species splittings of the limiting speed at the $10^{-3}$ level, violating atomic-clock ($< 10^{-15}$) and cosmic-ray ($< 10^{-21}$) bounds. Working strictly within the existing five postulates of the finite-group causal-poset framework on $G_\star = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \mathbb{Z}_3^{\mathrm{PQ}}$, without adding new axioms or continuous link variables, we audit this anomaly and construct a boost-covariant Lorentzian formulation on $\mathbb{Z}_M[G_\star]$. Fixed-time-slice $2I$ discretizations produce a one-loop QCD-versus-QED speed splitting of $5.43 \times 10^{-3}$. By contrast, the $H_4$-symmetric Euclidean $600$-cell propagator enforces exact cancellation, and a Lorentzian proper-time measure with register boost ceiling $\Gamma \sim M^2$ suppresses the real-axis Minkowski anomaly as $-1/(3\Gamma^2) \sim M^{-4}$. From the native Wedderburn block $\mathbf{2}_L \otimes \chi_\omega \cong M_2(\mathbb{C})$ inside $\mathbb{R}[2I \times \mathbb{Z}_3^{\mathrm{PQ}}]$ and a CP-twisted ring involution, we build a forward-light-cone soldering map with exact local $\mathrm{SL}(2,\mathbb{C}) \times \mathbb{Z}_3^{\mathrm{PQ}}$ covariance. A dual-face Plebanski wedge action then recovers the continuum Einstein--Cartan and Holst invariants on arbitrarily boosted causal four-cells. We classify parabolic single-diamond zero modes as discrete gravitational pp-waves, show that golden-ring Fibonacci increments melt four-dimensional gravity while normalized Kleitman--Rothschild suppression grows with $M$, and cure a K\"all\'en--Lehmann runaway-pole no-go via a real alternating-sign Benincasa--Dowker weight ($M \gtrsim 10^{28}$). Boost-covariant chiral fermions, pure-poset dual-face pairings, and the Lorentzian sign problem remain open.
+\end{abstract}
+
+\newpage
+%=============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+%=============================================================================
+
+A central test of any discrete theory of spacetime is whether radiative quantum corrections preserve macroscopic Lorentz invariance. Even when a discrete lattice or quasicrystal suppresses tree-level spatial anisotropies to high order (such as the spherical $5$-design and $11$-design isotropy of the binary icosahedral group $2I \subset \SU(2)$ established in Papers~II, III, and~V~\cite{PaperII,PaperIII,PaperV}), Collins, Perez, and Sudarsky~\cite{CollinsPerezSudarsky2004,Collins2006} demonstrated that ultraviolet loop integrals regulated in a preferred rest frame transmit microphysical asymmetry between time and space directly into a finite, cutoff-independent renormalization $\delta c$ of the limiting speed. Because $\delta c$ scales with each species' gauge or Yukawa coupling strength, a preferred-frame regulator splits the maximum attainable speed of quarks relative to leptons by $|\delta c_q - \delta c_e| \sim (\alpha_s C_F / 2\pi) |C_{\mathrm{UV}}| \sim 10^{-3}$, violating Hughes--Drever clock-comparison limits ($|\Delta c/c| < 10^{-15}$)~\cite{KosteleckyRussell2011,Mattingly2005} and ultra-high-energy cosmic-ray vacuum Cherenkov bounds ($|\Delta c/c| < 10^{-21}$)~\cite{ColemanGlashow1999,Liberati2013,Albert2020} by $12$ to $18$ orders of magnitude unless the bare speeds are fine-tuned.
+
+In the finite-group causal-poset framework $(P, \Gstar, Z, \prec_Z)$ built from Paper~I's Axioms~1.1--1.3 and~2.1~\cite{PaperI} and Paper~V's Axiom~2.2~\cite{PaperV} on $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ (order $6{,}298{,}560$), none of the five axioms prescribes a preferred rest-frame time slicing. The rest-frame slicing appeared only in Paper~III's elementary single-element soldering map $X_e = \ell_\Lambda(I_2 + \vec{h}_e \cdot \vec{\sigma})$ (which fixes $\Delta X^0(e) = \ell_\Lambda$ for every covering link) and in Paper~V's fixed-step $3+1\text{D}$ discrete-time quantum walk. Two distinct ultraviolet formulations preserve all five axioms while resolving the Collins--Perez--Sudarsky obstruction:
+\begin{enumerate}
+    \item \emph{Euclidean $H_4$ Osterwalder--Schrader formulation:} Formulating the microscopic path integral on the $4\text{D}$ Euclidean $H_4$-symmetric $600$-cell ($2I$ spherical $11$-design) and recovering Lorentzian correlators by Osterwalder--Schrader Wick rotation~\cite{OsterwalderSchrader1973} enforces exact $x_0 \leftrightarrow x_i$ symmetry and $C_{\mathrm{UV}} = 0$ identically, aligning with Connes's Euclidean spectral action~\cite{ChamseddineConnes1997} and Paper~VII's $4\text{D}$ Euclidean $\Z_M[\Sigma(216 \times 3)]$ Monte Carlo~\cite{PaperVII}, at the conceptual cost of treating the causal partial order $(P, \le_P)$ as emergent after Wick rotation.
+    \item \emph{Direct Lorentzian boost-covariant $\SL(2,\C)$ soldering on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$:} Keeping $(P, \le_P)$ as the literal Lorentzian causal order from the outset by lifting covering links to the bounded integer group ring $\Z_M[\Gstar]$ of Axiom~2.2 and soldering each link through the native Wedderburn block $\mathbf{2}_L \otimes \chi_\omega \cong M_2(\C) \subset \R[2I \times \Z_3^{\mathrm{PQ}}]$ via $X_e = \ell_\Lambda \Lambda_L(c_e)\Lambda_L(c_e)^\dagger$, equipped with a proper-time link weight $f(|\det\Lambda_L(c_e)|)$ and the CP-twisted ring involution $c^\sharp = \tau_{\mathrm{PQ}}(c^*)$.
+\end{enumerate}
+
+The present paper develops and audits the direct Lorentzian boost-covariant formulation in full, without adding any new axiom, group factor, or continuous link variable. It connects the discrete $(P, \Gstar, Z, \prec_Z)$ structure to five established lines of peer-reviewed theoretical physics:
+\begin{enumerate}
+    \item \emph{Radiative Lorentz invariance and Standard-Model Extension bounds:} Collins, Perez, and Sudarsky~\cite{CollinsPerezSudarsky2004,Collins2006}, Chadha and Nielsen~\cite{ChadhaNielsen1983}, Coleman and Glashow~\cite{ColemanGlashow1999}, Kosteleck\'y and Russell~\cite{KosteleckyRussell2011}, Anber and Donoghue~\cite{AnberDonoghue2011}, and Liberati~\cite{Liberati2013} established the one-loop naturalness constraints and observational limits on species-dependent limiting speeds.
+    \item \emph{Causal Set Theory, proper-time propagators, and signed layers:} Bombelli, Henson, and Sorkin~\cite{BombelliHensonSorkin2009} analyzed the kinematic tension between finite valence and boost invariance; Johnston~\cite{Johnston2009,Johnston2010} constructed causal-set retarded scalar propagators via chain resummation; and Benincasa and Dowker~\cite{BenincasaDowker2010} introduced alternating-sign causal-past layer weights to cancel non-local ultraviolet artifacts on discrete Lorentzian posets (see also Surya~\cite{Surya2019}).
+    \item \emph{$\SL(2,\C)$ invariants, parabolic subgroups, and pp-waves:} Chevalley's theorem and Weyl's classical invariant theory~\cite{Weyl1946,Procesi1976} characterize polynomial invariants of tuples in $\SL(2,\C)$, while Pravda \emph{et al.}~\cite{Pravda2002} classified four-dimensional vanishing-scalar-invariant (VSI) spacetimes (including gravitational pp-waves) whose polynomial curvature invariants vanish identically.
+    \item \emph{Self-dual Plebanski gravity and Holst--Einstein--Cartan actions:} Plebanski~\cite{Plebanski1977}, Ashtekar~\cite{Ashtekar1986}, Samuel~\cite{Samuel1987}, Jacobson and Smolin~\cite{JacobsonSmolin1988}, Holst~\cite{Holst1996}, and Capovilla, Dell, Jacobson, and Mason~\cite{CDJM1991} formulated four-dimensional Lorentzian gravity via complex self-dual $\SL(2,\C)$ bivectors and wedge actions $\operatorname{Im}\Tr(\Sigma^+ \wedge F^+)$ independent of local frame boosts.
+    \item \emph{Paley--Wiener causality, spectral positivity, and Kleitman--Rothschild posets:} Streater and Wightman~\cite{StreaterWightman1964} and K\"all\'en--Lehmann spectral representation theory~\cite{Kallen1952,Lehmann1954} govern analyticity and pole stability of retarded propagators, while Kleitman and Rothschild~\cite{KleitmanRothschild1975} established the entropic dominance of three-layer posets that any Lorentzian poset measure must overcome.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:soldering_algebra} recalls Axioms~1.1--1.3 and Axiom~2.2 verbatim and establishes the native $M_2(\C)$ soldering map, the CP-twisted involution unification $c^\sharp = \tau_{\mathrm{PQ}}(c^*)$, the Borel / pp-wave classification of single- and multi-diamond $\SL(2,\C)$ holonomies, and the boost-covariant dual-face Plebanski wedge action (Theorems~\ref{thm:native_soldering}--\ref{thm:dual_plebanski}). Section~\ref{sec:propagator_cps} proves the one-loop Collins--Perez--Sudarsky dichotomy and scale-separation suppression, Paley--Wiener causality alongside the K\"all\'en--Lehmann no-go for purely positive proper-time weights and its Benincasa--Dowker alternating-sign cure, and the golden-ring melting, normalized Kleitman--Rothschild suppression, kernel entropic envelope, and $Z_\rho$-renormalized multi-step unitarity theorems (Theorems~\ref{thm:cps_suppression}--\ref{thm:melting_kr_unitarity}). Section~\ref{sec:numerics} reports six verification experiments reproducing every analytical bound and Monte Carlo benchmark. Section~\ref{sec:summary_open} summarizes strictly the new Paper~X results, records Experimental Falsifier~12, and lists the six remaining frontier open problems.
+
+%=============================================================================
+\section{Boost-Covariant \texorpdfstring{$\SL(2,\C)$}{SL(2,C)} Soldering, Involution, and Gravity}
+\label{sec:soldering_algebra}
+%=============================================================================
+
+To maintain deductive self-containedness and statement--proof separation, Sections~\ref{sec:soldering_algebra}--\ref{sec:propagator_cps} work directly from finite posets, finite groups, integer group rings, matrix algebras, and integral transforms without introducing any new axiom.
+
+\subsection{Recalled Axioms}
+
+We recall verbatim the foundational postulates of Paper~I~\cite{PaperI} and Paper~V~\cite{PaperV}, retaining their original numbering.
+
+\begin{recalledaxiom}{1.1}[Causal Spacetime Poset~\cite{PaperI}]
+\label{ax:poset}
+Spacetime events form a locally finite partially ordered set $(P, \le_P)$ whose covering relations $x \prec_P y$ ($x <_P y$ with no $w \in P$ satisfying $x <_P w <_P y$) represent elementary directed causal links.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.2}[Finite Group Fiber and Real Group Algebra~\cite{PaperI}]
+\label{ax:fibers}
+Internal degrees of freedom are carried by a finite group $G$, and all physical states and causal transition operators belong to its real group algebra $\R[G] = \bigl\{\sum_{g \in G} c_g\,g : c_g \in \R\bigr\}$.
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{1.3}[Total Event Poset and Local Ordered Product Conservation Law~\cite{PaperI}]
+\label{ax:conservation}
+The total event space is a subset $Z \subseteq P \times G$ equipped with projections $\pi_P : Z \to P$ and $\pi_G : Z \to G$, strict partial order induced by $P$:
+\begin{equation}
+\label{eq:induced_order}
+x <_Z y \iff \pi_P(x) <_P \pi_P(y), \qquad x \prec_Z y \iff \pi_P(x) \prec_P \pi_P(y),
+\end{equation}
+and link holonomy $h : E(Z) \to G$, $h(e) = \pi_G(x)^{-1}\pi_G(y)$, on the set $E(Z)$ of covering links $e = (x \prec_Z y)$. At every non-boundary event $z \in Z$ with incoming covering links $U(z) = \{(x \prec_Z z) \in E(Z)\} = \{u_1, \dots, u_m\}$ ($m \ge 1$) and outgoing covering links $V(z) = \{(z \prec_Z y) \in E(Z)\} = \{v_1, \dots, v_n\}$ ($n \ge 1$), causal propagation satisfies the \emph{local ordered product conservation law}:
+\begin{equation}
+\label{eq:product_conservation}
+\exists\, \sigma \in S_m,\, \tau \in S_n : \qquad \prod_{i=1}^m h(u_{\sigma(i)}) \;=\; \prod_{j=1}^n h(v_{\tau(j)}) \quad \text{in } G.
+\end{equation}
+\end{recalledaxiom}
+
+\begin{recalledaxiom}{2.2}[Local Group-Ring Quantum Measure~\cite{PaperV}]
+\label{ax:diamond_amplitude}
+On a finite convex subposet $Z$, every conserved bounded history $c : E(Z) \to \Z_M[G]$ carries a local factorized amplitude
+\begin{equation}
+\label{eq:spinfoam_amplitude}
+\mathcal{A}_w(Z, c) \;=\; \prod_{e \in E(Z)} \mu\bigl(c(e)\bigr) \;\prod_{\square \in \mathcal{D}_2(Z)} w\bigl(c(\partial\square)\bigr),
+\end{equation}
+whose real $G$-bi-invariant link weight $\mu : \Z_M[G] \to \R$, Hermitian class functional $w : \Z[G] \to \C$, and elementary-inverting linear involution $c \mapsto c^\dagger$ preserve the maximal continuous linear-involution symmetry of each faithful matrix block of $\C[G]$; transition amplitudes sum $\mathcal{A}_w(Z, c)$ coherently over conserved histories between boundary states in $\C[G]^{\otimes |E_\pm|}$ and determine probabilities by the Born rule.
+\end{recalledaxiom}
+
+By Paper~V Proposition~2.2~\cite{PaperV}, maximal continuous linear-involution symmetry on $G = \Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ separates the two faithful representation dimensions: on $2I \times \Z_3^{\mathrm{PQ}}$ ($d = 2$), it selects non-compact $\SL(2,\C)$ ($\dim_\R = 6$), the twisted adjugate involution $c^\sharp$, and a link weight $\mu(c) = f(|\det\Lambda_L(c)|)$; on $\Sigma(216 \times 3) \times \Delta(27)_f$ ($d = 3$, where $Z(H_0) \le [H_0, H_0]$ prevents projective self-duality), it selects compact $\U(3)$, the canonical star $c^*$, and the Plancherel norm $\sum c_h^2$.
+
+\subsection{Native \texorpdfstring{$M_2(\C)$}{M2(C)} Soldering and CP-Twisted Involution Unification}
+
+Let $\rho_1 : 2I \to \SU(2)$ denote the fundamental spin-$1/2$ representation ($\mathbf{2}_L = 2I[1]$, $\iota = -1$) and $\chi_\omega : \Z_3^{\mathrm{PQ}} \to \U(1)$ the faithful cubic character $\chi_\omega(p^k) = \omega^k$ ($\omega = e^{2\pi i/3}$). Write $H_2^+(\C) = \{X \in M_2(\C) \mid X = X^\dagger,\, \Tr(X) \ge 0,\, \det(X) \ge 0\}$ for the closed forward light cone in Hermitian $2 \times 2$ matrices, with parity conjugate $\widetilde{X} \equiv \adj(X) = \varepsilon X^T \varepsilon^{-1}$ ($\varepsilon = \begin{pmatrix}0 & 1 \\ -1 & 0\end{pmatrix}$).
+
+\begin{definition}[Boost-Covariant Spinor Soldering and CP-Twisted Involution]
+\label{def:boost_soldering}
+Let $G = \Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$ and let $\ell_\Lambda > 0$ be the fundamental length scale.
+\begin{enumerate}
+    \item Define the $\Z$-linear ring homomorphism $\Lambda_L \equiv \rho_1 \otimes \chi_\omega : \Z[\Gstar] \to M_2(\C)$ (acting trivially on $\Sigma(216 \times 3) \times \Delta(27)_f$), so that for $c = \sum_{(g, h, f, p^k) \in \Gstar} c_{g,h,f,k}\,(g, h, f, p^k) \in \Z_M[\Gstar]$,
+    \begin{equation}
+    \label{eq:lambda_proj}
+    \Lambda_L(c) \;=\; \sum_{g \in 2I} \sum_{k=0}^2 \Bigl(\sum_{h,f} c_{g,h,f,k}\Bigr)\,\omega^k\,\rho_1(g) \;\in\; M_2(\C).
+    \end{equation}
+    \item Let $\tau_{\mathrm{PQ}} \in \operatorname{Aut}(\Gstar)$ be the order-$2$ outer automorphism acting as the identity on $2I \times \Sigma(216 \times 3) \times \Delta(27)_f$ and inverting $\Z_3^{\mathrm{PQ}}$ via $\tau_{\mathrm{PQ}}(p^k) = p^{-k}$. Extending $\tau_{\mathrm{PQ}}$ linearly to $\Z[\Gstar]$, define the \emph{CP-twisted involution}
+    \begin{equation}
+    \label{eq:c_sharp}
+    c^\sharp \;\equiv\; \tau_{\mathrm{PQ}}(c^*) \;=\; \sum_{(g, h, f, p^k) \in \Gstar} c_{g, h, f, k}\,\bigl(g^{-1},\, h^{-1},\, f^{-1},\, p^k\bigr) \;\in\; \Z[\Gstar].
+    \end{equation}
+    \item The \emph{boost-covariant spinor soldering map} assigns to each covering link $e \in E(Z)$ carrying $c_e \in \Z_M[\Gstar]$ the forward-light-cone matrix $X_e$ and its parity conjugate $\bar{X}_e$:
+    \begin{equation}
+    \label{eq:opt2_soldering}
+    X_e(c_e) \;\equiv\; \ell_\Lambda\,\Lambda_L(c_e)\,\Lambda_L(c_e)^\dagger \;=\; \ell_\Lambda\,\Lambda_L(c_e c_e^*), \qquad \bar{X}_e(c_e) \;\equiv\; \widetilde{X_e(c_e)} \;=\; \ell_\Lambda\,\Lambda_L\bigl((c_e c_e^*)^\sharp\bigr).
+    \end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Native $M_2(\C)$ Soldering, Involution Unification, and Local $\SL(2,\C) \times \Z_3^{\mathrm{PQ}}$ Covariance]
+\label{thm:native_soldering}
+Under Definition~\ref{def:boost_soldering}:
+\begin{enumerate}
+    \item \emph{Forward light-cone positivity and Paper~III reduction:} The simple Wedderburn block $\mathbf{2}_L \otimes \chi_\omega \cong \Hbb \otimes_\R \C \cong M_2(\C)$ lies natively inside $\R[2I \times \Z_3^{\mathrm{PQ}}] \subset \R[\Gstar]$ with canonical complex unit $2\omega + 1 = i\sqrt{3}$. For every $c_e \in \Z_M[\Gstar]$, $X_e(c_e) \in H_2^+(\C)$ satisfies $\Delta X^0(c_e) = \frac{\ell_\Lambda}{2}\Tr(\Lambda_L(c_e)\Lambda_L(c_e)^\dagger) \ge 0$ and the exact Minkowski interval identity
+    \begin{equation}
+    \label{eq:opt2_interval}
+    \Delta s_e^2(c_e) \;=\; \det\bigl(X_e(c_e)\bigr) \;=\; \ell_\Lambda^2\,|\det\Lambda_L(c_e)|^2 \;\ge\; 0.
+    \end{equation}
+    Writing $\Lambda_L(c_e) = q_1 + i q_2$ ($q_1, q_2 \in \Hbb$), $|\det\Lambda_L|^2 = (|q_1|^2 - |q_2|^2)^2 + 4(q_1 \cdot q_2)^2$, which reduces on the elementary single-element sector ($|q_1| = |q_2| = 1/\sqrt{2}$) to $\Delta X^0 = \ell_\Lambda$ and Paper~III's interval identity $\det(X_e) = \frac{\ell_\Lambda^2}{4}\chi_1(h_1 h_2^{-1})^2$.
+    \item \emph{Exact ring anti-automorphism and adjugate unification:} The map $c \mapsto c^\sharp = \tau_{\mathrm{PQ}}(c^*)$ is an involutive $\Z$-linear ring anti-automorphism of $\Z[\Gstar]$ ($(ab)^\sharp = b^\sharp a^\sharp$, $(a^\sharp)^\sharp = a$) that coincides identically with $c^*$ on $\Sigma(216 \times 3) \times \Delta(27)_f$ and evaluates on $2I \times \Z_3^{\mathrm{PQ}}$ to the exact spinor adjugate:
+    \begin{equation}
+    \label{eq:adjugate_id}
+    \Lambda_L(c^\sharp) \;=\; \adj\bigl(\Lambda_L(c)\bigr) \;=\; \varepsilon\,\Lambda_L(c)^T\,\varepsilon^{-1}, \qquad \Lambda_L(c)\,\Lambda_L(c^\sharp) \;=\; \det\bigl(\Lambda_L(c)\bigr)\,I_2.
+    \end{equation}
+    \item \emph{Exact local $\SL(2,\C) \times \Z_3^{\mathrm{PQ}}$ causal-diamond covariance:} Under any local frame transformation $\Lambda_L(c(u, v)) \mapsto \omega^{k_v - k_u} B_u \Lambda_L(c(u, v)) B_v^{-1}$ with $B_u \in \SL(2,\C)$ and $\omega^{k_u} \in \Z_3^{\mathrm{PQ}}$, the $2$-step diamond holonomy $U_\square^{\mathrm{GL}} \equiv \Lambda_L(c(\partial\square)) = \Lambda_1 \Lambda_2 \adj(\Lambda_3)\adj(\Lambda_4)$ of Axiom~\ref{ax:diamond_amplitude} with $c^\dagger = c^\sharp$ is strictly invariant under all local $\Z_3^{\mathrm{PQ}}$ phases (with zero cubic branch ambiguity) and transforms covariantly at the base vertex $x$:
+    \begin{equation}
+    \label{eq:local_sl2c_cov}
+    U_\square^{\mathrm{GL}} \;\longmapsto\; B_x\,U_\square^{\mathrm{GL}}\,B_x^{-1}, \qquad X_e \;\longmapsto\; B_u\,X_e\,B_u^\dagger, \qquad |\det\Lambda_L(c_e)| \;\longmapsto\; |\det\Lambda_L(c_e)|.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), because $\chi_\omega(p) = \omega = -\frac{1}{2} + \frac{i\sqrt{3}}{2}$ commutes with $\rho_1(2I) \subset \Hbb$, the element $2p + 1 \in \Z[\Z_3^{\mathrm{PQ}}]$ maps under $\Lambda_L$ to $i\sqrt{3}\,I_2$, generating the full complexification $\Hbb \otimes_\R \C \cong M_2(\C)$ inside $\R[2I \times \Z_3^{\mathrm{PQ}}]$. For any $A = \Lambda_L(c_e) \in M_2(\C)$, $X_e = \ell_\Lambda A A^\dagger$ is positive semi-definite Hermitian ($\Tr(A A^\dagger) = \|A\|_F^2 \ge 0$, $\det(X_e) = \ell_\Lambda^2 \det(A)\det(A^\dagger) = \ell_\Lambda^2 |\det A|^2 \ge 0$). Expanding $A = q_1 + i q_2$ with quaternions $q_j = a_j I_2 - i\vec{b}_j \cdot \vec{\sigma}$ gives $\det(q_1 + i q_2) = (|q_1|^2 - |q_2|^2) + 2i(q_1 \cdot q_2)$ directly from $\det(q) = |q|^2$ and bilinearity of $\det(q_1 + t q_2) = |q_1|^2 + 2t(q_1 \cdot q_2) + t^2 |q_2|^2$ at $t = i$; taking the squared modulus yields $(|q_1|^2 - |q_2|^2)^2 + 4(q_1 \cdot q_2)^2$. Setting $|q_1| = |q_2| = 1/\sqrt{2}$ with $q_j = h_j/\sqrt{2}$ ($h_j \in 2I$) yields $\Delta X^0 = \ell_\Lambda$ and $4(q_1 \cdot q_2)^2 = \frac{1}{4}\chi_1(h_1 h_2^{-1})^2$.
+
+For (2), because $\tau_{\mathrm{PQ}} \in \operatorname{Aut}(\Gstar)$ commutes with $c \mapsto c^*$ and has order $2$, $c^\sharp = \tau_{\mathrm{PQ}}(c^*)$ satisfies $(ab)^\sharp = \tau_{\mathrm{PQ}}(b^* a^*) = b^\sharp a^\sharp$ and $(a^\sharp)^\sharp = a$, and acts as $c^*$ whenever the $\Z_3^{\mathrm{PQ}}$ index is trivial. For any $g \in 2I$, $\rho_1(g) \in \SU(2)$ satisfies $\rho_1(g^{-1}) = \rho_1(g)^{-1} = \adj(\rho_1(g))$, while $\tau_{\mathrm{PQ}}(p^{-k}) = p^k$ leaves $\omega^k$ un-conjugated. By $\C$-linearity of $\adj$ on $M_2(\C)$ (degree $d - 1 = 1$), $\Lambda_L(c^\sharp) = \sum c_{g,h,f,k}\,\omega^k \adj(\rho_1(g)) = \adj(\Lambda_L(c))$, giving $\Lambda_L(c)\Lambda_L(c^\sharp) = \det(\Lambda_L(c))I_2$ and $\Lambda_L((c_e c_e^*)^\sharp) = \adj(\Lambda_L(c_e c_e^*)) = \widetilde{X_e}/\ell_\Lambda$.
+
+For (3), under $\Lambda(u, v) \mapsto \omega^{k_v - k_u} B_u \Lambda(u, v) B_v^{-1}$ on $\square = (x; y_1, y_2; w)$, $\C$-linearity of $\adj$ gives $\adj(\omega^\alpha B_a \Lambda B_b^{-1}) = \omega^\alpha B_b \adj(\Lambda) B_a^{-1}$ (using $\det B = 1$). Multiplying around the diamond yields the phase $\omega^{(k_{y_1} - k_x) + (k_w - k_{y_1}) + (k_{y_2} - k_w) + (k_x - k_{y_2})} = 1$ (with all intermediate $B_{y_1}, B_w, B_{y_2}$ canceling), leaving $B_x U_\square^{\mathrm{GL}} B_x^{-1}$. Similarly, $X_e = \ell_\Lambda \Lambda \Lambda^\dagger$ transforms as $|\omega^{k_v - k_u}|^2 B_u \Lambda (B_v^{-1} B_v^{-\dagger}) \Lambda^\dagger B_u^\dagger$, transforming purely at $u$ for local $\SU(2)$ target changes, while any global boost $\Lambda \mapsto B \Lambda$ yields $X_e \mapsto B X_e B^\dagger$ and $|\det(B\Lambda)| = |\det\Lambda|$.
+\end{proof}
+
+\subsection{Parabolic / Borel pp-Wave Classification of \texorpdfstring{$\SL(2,\C)$}{SL(2,C)} Diamond Holonomies}
+
+Unlike compact $\SU(2)$, the non-compact group $\SL(2,\C)$ possesses unipotent parabolic elements whose traces coincide identically with the identity matrix. For any non-null diamond holonomy $U_\square^{\mathrm{GL}}$ ($\det U_\square^{\mathrm{GL}} \neq 0$), define the unimodular holonomy $U_\square \equiv U_\square^{\mathrm{GL}} / \sqrt{\det U_\square^{\mathrm{GL}}} \in \SL(2,\C)$ (up to $\pm 1$ in $\mathrm{PSL}(2,\C)$), the normalized half-trace $T_\square \equiv \frac{1}{2}\Tr(U_\square)$, and the positive-definite relative boost rapidity $\eta_{\mathrm{rel}}(U_\square) \equiv \operatorname{arccosh}\bigl(\frac{1}{2}\Tr(U_\square U_\square^\dagger)\bigr) \ge 0$.
+
+\begin{theorem}[Borel / pp-Wave Classification of $\SL(2,\C)$ Causal-Diamond Holonomies]
+\label{thm:borel_ppwave}
+Let $U_1, \dots, U_K \in \SL(2,\C)$ be the unimodular holonomies of $K \ge 1$ causal diamonds meeting at a shared base vertex $x \in Z$.
+\begin{enumerate}
+    \item \emph{Runaway compact Wilson sign and single-diamond parabolic blindness:} The naive compact Wilson action $1 - \operatorname{Re}(T_\square)$ is unbounded below on $\SL(2,\C)$ (evaluating to $1 - \cosh(\eta/2) \to -\infty$ on pure boosts). Any positive-definite single-diamond $\SL(2,\C)$-invariant class action such as $S_{\mathrm{Lor}}(U_\square) = |T_\square - 1| \ge 0$ vanishes identically on the entire parabolic cone $U_\square = B \left(\begin{smallmatrix}1 & z \\ 0 & 1\end{smallmatrix}\right) B^{-1}$ ($B \in \SL(2,\C)$, $z \in \C$) despite unbounded relative boost rapidity $\cosh(\eta_{\mathrm{rel}}) = 1 + |z|^2/2 \to \infty$.
+    \item \emph{Coupled multi-diamond Borel classification:} For $\beta_\square, \beta_{\mathrm{pair}} > 0$, consider the locally $\SL(2,\C)$-invariant coupled action
+    \begin{equation}
+    \label{eq:coupled_diamond_action}
+    S_{\mathrm{coupled}}(U_1, \dots, U_K) = \beta_\square \sum_{a=1}^K |T_a - 1| + \beta_{\mathrm{pair}} \sum_{1 \le a < b \le K} \Bigl(\bigl|\tfrac{1}{2}\Tr(U_a U_b) - 1\bigr| + \bigl|\tfrac{1}{2}\Tr(U_a U_b^{-1}) - 1\bigr|\Bigr),
+    \end{equation}
+    Every pair of non-aligned parabolics ($U_a$ and $U_b$ fixing distinct null rays on $\C P^1$) gives strictly positive $S_{\mathrm{coupled}} > 0$. The zero locus $S_{\mathrm{coupled}} = 0$ (and in fact the simultaneous zero locus of all polynomial $\SL(2,\C)$ trace invariants of $(U_1, \dots, U_K)$) consists precisely of tuples aligned inside a single common unipotent Borel subgroup $B_+ = \{B \left(\begin{smallmatrix}1 & z_a \\ 0 & 1\end{smallmatrix}\right) B^{-1}\}_{a=1}^K$ sharing one null eigenvector on $\C P^1$, a submanifold of real codimension $4K - 2$ inside $\SL(2,\C)^K$ (codimension $22$ for the $K = \binom{4}{2} = 6$ planes of a $d = 4$ vertex) corresponding to discrete vanishing-scalar-invariant gravitational pp-waves.
+    \item \emph{Exact matrix flatness:} Imposing Axiom~\ref{ax:diamond_amplitude}'s exact full-matrix conservation $\Lambda_1 \Lambda_2 = \Lambda_4 \Lambda_3$ ($U_\square = I_2$) is locally $\SL(2,\C)$-invariant, eliminates all parabolic and Borel modes ($\eta_{\mathrm{rel}} = 0$ identically), and leaves the global boost $\Lambda_e \mapsto B \Lambda_e$ completely unconstrained.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), a pure boost $U = \operatorname{diag}(e^{\eta/2}, e^{-\eta/2})$ has $T_\square = \cosh(\eta/2)$, giving $1 - \operatorname{Re} T_\square = -2\sinh^2(\eta/4) \to -\infty$. By Chevalley's theorem for $\SL(2,\C)$, every conjugation-invariant polynomial of a single matrix $U \in \SL(2,\C)$ is a polynomial in $\Tr(U)$. Any parabolic matrix $U = B\left(\begin{smallmatrix}1 & z \\ 0 & 1\end{smallmatrix}\right)B^{-1}$ obeys $\det U = 1$ and $\Tr U = 2$, so every single-diamond class function agrees with its value at $I_2$, whereas at $B = I_2$, $\frac{1}{2}\Tr(U U^\dagger) = 1 + |z|^2/2 \to \infty$.
+
+For (2), if $U_a$ and $U_b$ are parabolics fixing two distinct null rays in $\C P^1$, conjugating the pair in $\SL(2,\C)$ maps those two rays to $(1, 0)^T$ and $(0, 1)^T$, putting $U_a = \begin{pmatrix}1 & z_1 \\ 0 & 1\end{pmatrix}$ and $U_b = \begin{pmatrix}1 & 0 \\ z_2 & 1\end{pmatrix}$ with $z_1 z_2 \neq 0$. Then $\frac{1}{2}\Tr(U_a U_b) - 1 = \frac{1}{2}z_1 z_2 \neq 0$, giving $S_{\mathrm{coupled}} > 0$. Conversely, by Procesi's theorem~\cite{Procesi1976}, the ring of $\SL(2,\C)$ invariants of $K$ matrices is generated by traces of words $W(U_1, \dots, U_K)$. If $U_1, \dots, U_K$ satisfy $\Tr(U_a) = 2$ and $\Tr(U_a U_b) = 2$ for all $a, b$, then by Burnside's matrix-algebra theorem (or direct $2\times 2$ induction on the Fricke--Vogt identity $\Tr(AB) + \Tr(AB^{-1}) = \Tr(A)\Tr(B)$) the matrices are simultaneously upper-triangularizable with unit diagonal in a single unipotent Borel subgroup $B_+$, fixing one common null ray $[v] \in \C P^1$ ($\dim_\R \C P^1 = 2$) with one complex shear parameter $z_a \in \C$ per diamond ($\dim_\R = 2 + 2K$), hence real codimension $6K - (2 + 2K) = 4K - 2$ inside $\SL(2,\C)^K$ ($22$ at $K = 6$). On $B_+$, every word $W(U_1, \dots, U_K)$ is upper-unitriangular with $\frac{1}{2}\Tr(W) = 1$, matching the continuum vanishing-scalar-invariant characterization of gravitational pp-waves~\cite{Pravda2002}.
+
+For (3), under local $\SL(2,\C)$ gauge transformations $\Lambda(u, v) \mapsto B_u \Lambda(u, v) B_v^{-1}$, $\Lambda_1\Lambda_2 - \Lambda_4\Lambda_3 \mapsto B_x(\Lambda_1\Lambda_2 - \Lambda_4\Lambda_3)B_w^{-1}$, so $\Lambda_1\Lambda_2 = \Lambda_4\Lambda_3$ is strictly gauge-invariant, forces $U_\square = I_2$ ($\eta_{\mathrm{rel}} = 0$), and commutes with global left boosts $\Lambda_e \mapsto B\Lambda_e$.
+\end{proof}
+
+\subsection{Boost-Covariant Dual-Face Plebanski Wedge Action and Einstein--Cartan Recovery}
+
+For any two soldered links $e_a, e_b$ meeting at a vertex $x$ with $X_a, \bar{X}_b$ defined by~\eqref{eq:opt2_soldering}, define the boost-covariant self-dual Plebanski bivector
+\begin{equation}
+\label{eq:boost_plebanski}
+\Sigma_{ab} \;\equiv\; \frac{1}{2}\bigl(X_a \bar{X}_b - X_b \bar{X}_a\bigr) \;\in\; \mathfrak{sl}(2,\C).
+\end{equation}
+In Paper~VI~\cite{PaperVI}, the continuum Samuel--Jacobson--Smolin action was evaluated in a local orthonormal frame via the same-face sum $\sum_{a < b} \Tr(\Sigma_{ab} F^+_{ab})$. Under Lorentz boosts or on all-timelike causal $4$-cells with general tetrad edges $\{e_0, e_1, e_2, e_3\}$ spanning $4$-volume $\det(e) \neq 0$, a same-face contraction is not diffeomorphism-invariant; the boost- and diffeomorphism-invariant $4$-form contraction pairs complementary dual faces $(\square_{ab}, \square_{cd})$ via the Levi-Civita tensor $\varepsilon^{abcd}$:
+\begin{equation}
+\label{eq:dual_plebanski_action}
+S_{\mathrm{4D}}^{\mathrm{dual}}(\text{$4$-cell}) \;\equiv\; \frac{1}{8} \sum_{a,b,c,d = 0}^3 \varepsilon^{abcd}\,\Tr\!\bigl(\Sigma_{ab}\,\hat{U}_{cd}^+\bigr), \qquad \hat{U}_{cd}^+ \;\equiv\; \frac{U_{\square_{cd}} - \frac{1}{2}\Tr(U_{\square_{cd}})I_2}{\epsilon^2}.
+\end{equation}
+
+\begin{theorem}[Boosted Plebanski Simplicity, Dual-Face Einstein--Cartan Limit, and $6$-Generator Torsion Closure]
+\label{thm:dual_plebanski}
+Let $e_0, e_1, e_2, e_3 \in E(Z)$ be four linearly independent soldered covering links meeting at $x \in Z$ with $X_a = \ell_\Lambda \Lambda_L(c_a c_a^*)$ and $\bar{X}_a = \ell_\Lambda \Lambda_L((c_a c_a^*)^\sharp)$, and let $U_{\square_{cd}} = \exp(\epsilon^2 F^+_{cd} + \mathcal{O}(\epsilon^3)) \in \SL(2,\C)$ be the self-dual diamond holonomies of the six faces of a small causal $4$-cell of edge scale $\epsilon \ll R_{\mathrm{curv}}$.
+\begin{enumerate}
+    \item \emph{Boosted Plebanski simplicity and Minkowski area:} For every pair $(e_a, e_b)$ of arbitrarily boosted links, $\Sigma_{ab}$ in~\eqref{eq:boost_plebanski} is traceless, transforms covariantly as $\Sigma_{ab} \mapsto B_x \Sigma_{ab} B_x^{-1}$ under $B_x \in \SL(2,\C)$, and obeys exact simplicity and squared Minkowski area identically:
+    \begin{equation}
+    \label{eq:boosted_simplicity}
+    \operatorname{Im}\Tr(\Sigma_{ab}^2) \;=\; 0, \qquad \frac{1}{2}\Tr(\Sigma_{ab}^2) \;=\; \langle v_a, v_b\rangle_\eta^2 - \langle v_a, v_a\rangle_\eta \langle v_b, v_b\rangle_\eta.
+    \end{equation}
+    \item \emph{Diffeomorphism- and boost-invariant continuum Einstein--Cartan + Holst recovery:} For any tetrad basis $\{e_a\}$ (orthonormal, Lorentz-boosted, or all-timelike causal) with $4$-volume factor $\det(e)$, the dual-face Plebanski wedge~\eqref{eq:dual_plebanski_action} satisfies
+    \begin{equation}
+    \label{eq:dual_ricci_holst}
+    \frac{S_{\mathrm{4D}}^{\mathrm{dual}}}{\det(e)} \;=\; -I_{\mathrm{Holst}} + \frac{i}{2}\,R_{\mathrm{Ricci}} + \mathcal{O}(\epsilon^2),
+    \end{equation}
+    where $R_{\mathrm{Ricci}} = \eta^{ac}\eta^{bd}R_{abcd}$ is the Lorentzian Ricci scalar and $I_{\mathrm{Holst}} = \frac{1}{2}\varepsilon^{abcd}R_{abcd}$ is the Holst pseudo-scalar (which vanishes identically for torsion-free connections by the algebraic Bianchi identity). In particular, $\operatorname{Im}(S_{\mathrm{4D}}^{\mathrm{dual}}) = \frac{1}{2}\det(e)\,R_{\mathrm{Ricci}} + \mathcal{O}(\epsilon^2)$ recovers the Lorentzian Einstein--Hilbert action identically on arbitrarily boosted all-timelike $4$-cells.
+    \item \emph{Exact $\SL(2,\C)$ $3$-cube Bianchi closure and $6$-generator Cartan torsion variation:} On any $3$-cube of $12$ boosted links in $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$, the base-pointed product of the six oriented face holonomies equals $I_2$ identically. Varying $\operatorname{Im}\sum_{\text{$4$-cells}} S_{\mathrm{4D}}^{\mathrm{dual}}$ independently with respect to all six $\mathfrak{sl}(2,\C)$ connection generators ($3$ spatial rotations and $3$ Lorentz boosts) on an interior link yields zero if and only if the complex self-dual bivector closure equation $\sum_{\square \ni e} \tilde{\Sigma}_\square = 0$ holds, enforcing all six spatial and timelike components of Cartan's zero-torsion equation.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), using $X_a = v_a^0 I_2 + \vec{v}_a \cdot \vec{\sigma}$ and $\bar{X}_b = v_b^0 I_2 - \vec{v}_b \cdot \vec{\sigma}$, direct Pauli multiplication yields $\Sigma_{ab} = \bigl[(v_b^0 \vec{v}_a - v_a^0 \vec{v}_b) - i(\vec{v}_a \times \vec{v}_b)\bigr]\cdot\vec{\sigma} \equiv (\vec{E}_{ab} - i\vec{B}_{ab})\cdot\vec{\sigma}$, which is manifestly traceless and transforms as $B_x \Sigma_{ab} B_x^{-1}$ since $X_a \mapsto B_x X_a B_x^\dagger$ and $\bar{X}_b \mapsto (B_x^\dagger)^{-1}\bar{X}_b B_x^{-1}$. Because $\vec{E}_{ab} = v_b^0 \vec{v}_a - v_a^0 \vec{v}_b$ is orthogonal to $\vec{B}_{ab} = \vec{v}_a \times \vec{v}_b$, $\Tr(\Sigma_{ab}^2) = 2(|\vec{E}_{ab}|^2 - |\vec{B}_{ab}|^2 - 2i\vec{E}_{ab}\cdot\vec{B}_{ab}) = 2(|\vec{E}_{ab}|^2 - |\vec{B}_{ab}|^2) \in \R$, and Lagrange's identity gives $|\vec{E}_{ab}|^2 - |\vec{B}_{ab}|^2 = \langle v_a, v_b\rangle_\eta^2 - \langle v_a, v_a\rangle_\eta \langle v_b, v_b\rangle_\eta$.
+
+For (2), because $\Sigma_{ab} = \Sigma^+_{IJ} e^I_a e^J_b$ and $F^+_{cd} = \frac{1}{2} F^+_{KL} e^K_c e^L_d$ are coordinate $2$-forms built from the frame $1$-forms $e^I_a$, the identity $\varepsilon^{abcd} e^I_a e^J_b e^K_c e^L_d = \det(e)\,\varepsilon^{IJKL}$ immediately pulls the tetrad determinant out of~\eqref{eq:dual_plebanski_action}:
+\[
+S_{\mathrm{4D}}^{\mathrm{dual}} \;=\; \frac{\det(e)}{8}\sum_{I,J,K,L=0}^3 \varepsilon^{IJKL}\,\Tr\!\bigl(\Sigma^+_{IJ}\,F^+_{KL}\bigr) + \mathcal{O}(\epsilon^2).
+\]
+In the active $\SL(2,\C)$ representation $B = \exp\bigl(\frac{1}{2}(\vec{\eta} - i\vec{\theta})\cdot\vec{\sigma}\bigr)$, $\Sigma^+_{0k} = -\sigma_k$, $\Sigma^+_{jk} = -i\epsilon_{jkl}\sigma_l$, and $F^+_{KL} = \frac{1}{2}(R_{KL0m} - \frac{i}{2}\epsilon_{mnp}R_{KLnp})\sigma_m$ (with Lorentz metric $\operatorname{diag}(+,-,-,-)$). Evaluating $\frac{1}{8}\varepsilon^{IJKL}\Tr(\Sigma^+_{IJ} F^+_{KL})$ gives $-I_{\mathrm{Holst}} + \frac{i}{2}R_{\mathrm{Ricci}}$ identically (matching Samuel~\cite{Samuel1987} and Jacobson--Smolin~\cite{JacobsonSmolin1988}), independent of frame boosts or whether the edges $e_a$ are all timelike.
+
+For (3), the six oriented face holonomies of a $3$-cube traverse every edge once in each direction, telescoping identically to $I_2$ in $\SL(2,\C)$ just as in compact $\SU(2)$. Varying $\operatorname{Im}\Tr(\tilde{\Sigma}\,U)$ with respect to left-invariant variations $\delta U = (\delta\alpha_k + i\delta\beta_k)\frac{\sigma_k}{2} U$ ($6$ real parameters $\delta\alpha_k, \delta\beta_k \in \R$) produces $\operatorname{Im}\Tr\bigl(\tilde{\Sigma}\frac{\sigma_k}{2}\bigr) = 0$ and $\operatorname{Re}\Tr\bigl(\tilde{\Sigma}\frac{\sigma_k}{2}\bigr) = 0$ for $k = 1, 2, 3$, which together force the full complex traceless matrix $\tilde{\Sigma} = \sum_{\square \ni e}\tilde{\Sigma}_\square = 0$ (all $6$ real components of Cartan's first structure equation).
+\end{proof}
+
+%=============================================================================
+\section{One-Loop CPS Suppression, Causal Proper-Time Propagators, and Melting}
+\label{sec:propagator_cps}
+%=============================================================================
+
+We now establish the analytical theorems governing one-loop Lorentz invariance, causal spectral positivity of proper-time propagators on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$, normalized Kleitman--Rothschild suppression, golden-ring gravitational melting, kernel fiber entropy, and ring-sector unitarity.
+
+\subsection{One-Loop Collins--Perez--Sudarsky Dichotomy and Scale-Separation Suppression}
+
+Consider a Dirac fermion of mass $m \ll \Lambda$ coupled to a scalar with Yukawa coupling $y$ (or a gauge boson in Feynman gauge with $g^2 C_2(R) = 4\pi \alpha C_2(R)$). Expanding the one-loop self-energy $\Sigma(p) = \Sigma_0(0) p_0 \gamma^0 - \Sigma_s(0) \vec{p}\cdot\vec{\gamma} + \mathcal{O}(p^2)$ around $p = 0$ yields the limiting-speed renormalization
+\begin{equation}
+\label{eq:cps_delta_c}
+\delta c \;=\; \Sigma_0(0) - \Sigma_s(0) \;=\; \frac{y^2}{16\pi^2}\,C_{\mathrm{UV}} \qquad \left(\text{Feynman-gauge QCD/QED: }\; \delta c \;=\; \frac{\alpha\,C_2(R)}{2\pi}\,C_{\mathrm{UV}}\right),
+\end{equation}
+where for a Euclideanized or Wick-rotated loop integral with regulated boson denominator $D(k_4, \vec{k})$ and fermion denominator $F(k_4, \vec{k})$, $C_{\mathrm{UV}}$ is a dimensionless ultraviolet integral measuring the asymmetry between the $k_4$-derivative and $\vec{k}$-derivative channels~\cite{CollinsPerezSudarsky2004,Collins2006}.
+
+\begin{theorem}[One-Loop CPS Dichotomy and Direct Minkowski Scale-Separation Suppression]
+\label{thm:cps_suppression}
+Let $\Lambda$ be the ultraviolet cutoff scale and $\Gamma \gg 1$ be the dimensionless ratio of a finite-register boost ceiling to $\Lambda$ ($\Gamma \sim M^2$ on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$).
+\begin{enumerate}
+    \item \emph{Preferred-frame $\mathcal{O}(1)$ anomaly:} Any ultraviolet regulator with a hard spatial cutoff $|\vec{k}| \le \Lambda$ and continuous $k_4$ gives $C_{\mathrm{UV}} = +1/3$ identically as $m/\Lambda \to 0$; any smooth preferred-frame dispersion $\omega^2(\vec{k}) = |\vec{k}|^2 + \xi |\vec{k}|^4 / \Lambda^2$ ($\xi > 0$) yields a universal $\xi$- and $\Lambda$-independent constant $C_{\mathrm{UV}} = -0.473518$ by the rescaling $k \mapsto k/\sqrt{\xi}$; and discrete-time slicing ($\Delta t = 1$) paired with the $2I$ $12_a$ shell yields $C_{\mathrm{UV}} = -0.227438$ ($|\delta c_q - \delta c_e| = 5.43 \times 10^{-3}$ for one-loop QCD vs.\ QED).
+    \item \emph{Exact vanishing under $H_4$-symmetric Euclidean $600$-cell regularization:} On the $4\text{D}$ Euclidean $600$-cell propagator built from the $120$-element binary icosahedral group $2I \subset S^3$ (an exact spherical $11$-design whose symmetry group $H_4$ permutes the four Euclidean axes $k_0, k_1, k_2, k_3$ equivalently), $\Sigma_0(0) = \Sigma_1(0) = \Sigma_2(0) = \Sigma_3(0)$ and hence $C_{\mathrm{UV}} = 0$ identically.
+    \item \emph{Direct real-axis Minkowski suppression under scale separation:} For a Lorentz-invariant causal ultraviolet regulator of scale $\Lambda$ with $1/(k^2)^2$ ultraviolet falloff (Pauli--Villars / proper-time $I(k^2)$) cut off in the register frame at $|k_0| \le 2\Gamma\Lambda$, $|\vec{k}| \le \Gamma\Lambda$, the direct real-axis Minkowski one-loop anomaly obeys the asymptotic scaling
+    \begin{equation}
+    \label{eq:cps_gamma_scaling}
+    \operatorname{Re}\bigl(C_{\mathrm{UV}}(\Gamma)\bigr) \;=\; -\frac{1}{3\Gamma^2} + \mathcal{O}(\Gamma^{-4}) \;=\; \mathcal{O}(M^{-4}) \qquad (\Gamma \gg 1),
+    \end{equation}
+    while for a Gaussian Schwinger proper-time kernel $G_S(k^2) = i\,e^{i(k^2 - m^2 + i\epsilon)/\Lambda^2}/(k^2 - m^2 + i\epsilon)$ the suppression is super-exponential, $C_{\mathrm{UV}}(\Gamma) = \mathcal{O}(e^{-\Gamma^2}) = \mathcal{O}(e^{-M^4})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), integrating $k_4 \in (-\infty, \infty)$ at fixed $|\vec{k}| \le \Lambda$ for $m/\Lambda \to 0$ yields the standard Collins--Perez--Sudarsky integral $C_{\mathrm{UV}} = 4 \int_0^1 r^2 dr\, \bigl(\frac{1}{4r^2} - \frac{1}{6r^2}\bigr) = 1/3$~\cite{CollinsPerezSudarsky2004}. For $\omega^2 = r^2 + \xi r^4/\Lambda^2$, substituting $u = \sqrt{\xi}\,r/\Lambda$ and $v = \sqrt{\xi}\,k_4/\Lambda$ factors $\xi$ and $\Lambda$ identically out of the dimensionless integral at $m = 0$, leaving a universal negative constant independent of $\xi$ and $\Lambda$.
+
+For (2), the $120$-vertex $600$-cell $2I \subset S^3$ is invariant under the $4\text{D}$ Coxeter group $H_4$ (order $14{,}400$), which contains the hyperoctahedral subgroup $B_4$ permuting all four Euclidean coordinates $(k_0, k_1, k_2, k_3)$. Because the discrete $600$-cell dispersion $\Omega_{2I}^2(k) = \frac{1}{60}\sum_{g \in 2I} (1 - \cos(k \cdot g))$ is strictly $B_4$-invariant, $\Sigma_0(0) = \Sigma_1(0) = \Sigma_2(0) = \Sigma_3(0)$ holds algebraically and $C_{\mathrm{UV}} = \Sigma_0(0) - \Sigma_s(0) = 0$.
+
+For (3), in the causal Pauli--Villars propagator $G_{\mathrm{PV}}(k^2) = (k^2 - m^2 + i\epsilon)^{-1} - (k^2 - \Lambda^2 + i\epsilon)^{-1} = \frac{m^2 - \Lambda^2}{(k^2 - m^2 + i\epsilon)(k^2 - \Lambda^2 + i\epsilon)}$, the integrand is $\mathcal{O}(k^{-6})$ in the ultraviolet, so the difference between the Lorentz-invariant integral over $\R^{1,3}$ (where $C_{\mathrm{UV}} = 0$ identically by $\SO^+(1,3)$ covariance) and the truncated box $|k_0| \le 2\Gamma\Lambda$, $|\vec{k}| \le \Gamma\Lambda$ equals minus the exterior tail integral over $|k| \gtrsim \Gamma\Lambda$. Because the tail integrand scales as $\Lambda^2 / |k|^6$ in $d^4k$, dimensional analysis yields an $\mathcal{O}(\Lambda^2 / (\Gamma\Lambda)^2) = \mathcal{O}(\Gamma^{-2})$ residual; evaluating the exact real-axis $k_0$-residue integral against the spherical boundary $|\vec{k}| = \Gamma\Lambda$ gives $-\frac{1}{3\Gamma^2} + \mathcal{O}(\Gamma^{-4})$. Replacing the algebraic $1/k^4$ falloff by the Gaussian factor $e^{-k_E^2/\Lambda^2}$ suppresses the exterior tail beyond $\Gamma\Lambda$ as $\mathcal{O}(e^{-\Gamma^2})$.
+\end{proof}
+
+\subsection{Paley--Wiener Causality, Spectral Positivity, and Benincasa--Dowker Cure}
+
+On the forward light cone $V^+ = \{X = (t, \vec{x}) \in \R^{1,3} \mid t > |\vec{x}|\}$ with proper time $\tau(X) = \sqrt{t^2 - |\vec{x}|^2} = \ell_\Lambda |\det\Lambda_L(c)|$, a real proper-time link weight $f(\tau)$ ($\kappa = 0$, zero complex link phase) defines the continuum and discrete forward-light-cone momentum kernels
+\begin{equation}
+\label{eq:flc_kernel}
+I_f(k_0, \vec{k}) \;=\; \int_{V^+} d^4 X\,f(\tau(X))\,e^{i(k_0 t - \vec{k}\cdot\vec{x})}, \qquad K_M(k_0, \vec{k}) \;=\; \frac{\sum_{c \in \Z_M[H]} f(\tau(c))\,e^{i(k_0 t(c) - \vec{k}\cdot\vec{x}(c))}}{\sum_{c \in \Z_M[H]} f(\tau(c))},
+\end{equation}
+with $H = 2I \times \Z_3^{\mathrm{PQ}}$ and moments $M_n \equiv \int_0^\infty \tau^n f(\tau)\,d\tau$. Under Johnston's causal-set chain resummation~\cite{Johnston2009}, a massive retarded scalar propagator takes the form $G_{\mathrm{ret}}(k) = a I_f(k) / (1 + m^2 a I_f(k))$, where $a > 0$ normalizes the massless residue $a I_f(k) \sim -(k_0^2 - |\vec{k}|^2 + i\epsilon)^{-1}$ as $k \to 0$.
+
+\begin{theorem}[Paley--Wiener Causality, K\"all\'en--Lehmann No-Go for Positive Weights, and Benincasa--Dowker Cure]
+\label{thm:kl_bd}
+Let $f(\tau)$ be a real, exponentially decaying proper-time weight on $[0, \infty)$ with $M_1 = \int_0^\infty \tau f(\tau)\,d\tau > 0$.
+\begin{enumerate}
+    \item \emph{Exact Paley--Wiener causality:} Because every soldered link $X_e(c) = \ell_\Lambda \Lambda_L(c c^*) \in \overline{V}^+$ lies in the closed forward light cone, $K_M(k_0, \vec{k})$ is holomorphic throughout the forward tube $\mathcal{T}_+ = \{k \in \C^4 \mid \operatorname{Im} k_0 > |\operatorname{Im}\vec{k}|\}$ and obeys $|K_M(k)| \le K_M(i\operatorname{Im} k_0, i\operatorname{Im}\vec{k})$ whenever $f \ge 0$. In the continuum limit $\eta_{\max} \to \infty$, $I_f(k)$ is strictly $\SO^+(1,3)$-invariant with massless Minkowski infrared pole $a I_f(k) = -(k^2 + i\epsilon)^{-1} + \mathcal{O}(1)$ (with $a = 1/(4\pi M_1)$) and ultraviolet falloff $I_f(k) = \mathcal{O}((k^2)^{-2})$.
+    \item \emph{Exact K\"all\'en--Lehmann no-go for purely positive weights:} Along the positive timelike axis $k = (\mu + i0^+, \vec{0})$ ($\mu > 0$),
+    \begin{equation}
+    \label{eq:im_if_exact}
+    \operatorname{Im} I_f(\mu) \;=\; -\frac{2\pi^2}{\mu}\int_0^\infty \tau^2 f(\tau)\,J_1(\mu\tau)\,d\tau \;=\; -\pi^2 M_3 + \frac{\pi^2}{8} M_5\,\mu^2 + \mathcal{O}(\mu^4).
+    \end{equation}
+    For every non-negative weight $f(\tau) \ge 0$ (not identically zero), $M_3 > 0$, so $\operatorname{Im}(a I_f(0^+)) = -\pi M_3/(4 M_1) < 0$. The spectral density $\rho(s)$ is therefore negative throughout the infrared (saturating the K\"all\'en--Lehmann superconvergence rule $\int_0^\infty \rho(s)\,ds = 0$ required by $1/k^4$ decay), and in Johnston's chain resummation $1 + m^2 a I_f(k_0) = 0$ every massive pole shifts into the acausal upper half-plane:
+    \begin{equation}
+    \label{eq:uhp_runaway}
+    \operatorname{Im}(k_0^{\mathrm{pole}}) \;=\; +\frac{\pi M_3}{8 M_1}\,m^3 + \mathcal{O}(m^5) \;>\; 0 \qquad \left(\text{for } f_0(\tau) = e^{-\alpha\tau}:\; \operatorname{Im} k_0 \approx +\frac{3\pi m^3}{4\alpha^2}\right).
+    \end{equation}
+    \item \emph{Benincasa--Dowker real alternating-sign cure:} The real alternating-sign proper-time weight
+    \begin{equation}
+    \label{eq:f_bd}
+    f_{\mathrm{BD}}(\tau) \;=\; \left(1 - \frac{2}{3}\alpha\tau + \frac{1}{12}(\alpha\tau)^2\right) e^{-\alpha\tau}
+    \end{equation}
+    satisfies $M_1 = \frac{1}{6\alpha^2} > 0$, $M_3 = 0$ identically, and $M_5 = \frac{60}{\alpha^6} > 0$. Hence $\operatorname{Im}(a I_{f_{\mathrm{BD}}}(\mu)) = +\frac{45\pi}{4\alpha^4}\mu^2 + \mathcal{O}(\mu^4) > 0$ throughout the entire infrared ($0 < \mu \lesssim 0.85\alpha$), pushing the negative-norm superconvergence continuum above the cutoff $\mu \gtrsim 0.85\alpha$ and moving every massive pole strictly into the causal lower half-plane with suppressed width $\Gamma/m \equiv -2\operatorname{Im}(k_0^{\mathrm{pole}})/m = \frac{45\pi}{4}(m/\alpha)^4 + \mathcal{O}((m/\alpha)^6)$.
+    \item \emph{Hubble-horizon finite-register bound:} Requiring the hyperboloid integral $I_f(k)$ truncated at rapidity ceiling $\gamma_{\max} \sim M^2$ to remain in the Minkowski regime $-1/k^2$ down to an infrared momentum scale $k_{\mathrm{IR}} = H_0$ requires $\gamma_{\max} \gg \Lambda / H_0$, yielding the finite register lower bound
+    \begin{equation}
+    \label{eq:hubble_M_bound}
+    M \;\gtrsim\; \sqrt{\frac{\Lambda}{H_0}} \;\approx\; 10^{28} \qquad (\sim 93\text{ bits per group-ring slot}),
+    \end{equation}
+    at which Theorem~\ref{thm:cps_suppression}(3) suppresses the one-loop CPS anomaly to $|C_{\mathrm{UV}}| \sim M^{-4} \sim 10^{-112}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), every $X(c) = (t(c), \vec{x}(c)) \in \overline{V}^+$ satisfies $\operatorname{Im}(k_0 t - \vec{k}\cdot\vec{x}) = (\operatorname{Im} k_0) t - (\operatorname{Im}\vec{k})\cdot\vec{x} \ge (\operatorname{Im} k_0 - |\operatorname{Im}\vec{k}|) t \ge 0$ on $\mathcal{T}_+$, so $|e^{i k \cdot X}| \le 1$ term-by-term, giving holomorphy on $\mathcal{T}_+$ and the stated upper bound for $f \ge 0$. In hyperbolic coordinates $t = \tau\cosh\eta$, $r = \tau\sinh\eta$ ($d^4X = 4\pi \tau^3 \sinh^2\eta\,d\tau\,d\eta$), the exact Hankel integral for $k = (\mu + i0^+, \vec{0})$ is
+\[
+I_f(\mu) \;=\; 4\pi \int_0^\infty \tau^3 f(\tau)\,d\tau \int_0^\infty \sinh^2\eta\,e^{i\mu\tau\cosh\eta}\,d\eta \;=\; -\frac{2\pi^2 i}{\mu}\int_0^\infty \tau^2 f(\tau)\,H_1^{(1)}(\mu\tau)\,d\tau,
+\]
+using $\int_0^\infty \sinh^2\eta\,e^{i z \cosh\eta}\,d\eta = -\frac{\pi i}{2 z} H_1^{(1)}(z)$ for $\operatorname{Im} z > 0$. Expanding $H_1^{(1)}(z) = J_1(z) + i Y_1(z)$ as $z \to 0^+$ with $Y_1(z) = -\frac{2}{\pi z} + \mathcal{O}(z\ln z)$ gives $\operatorname{Re} I_f(\mu) = +\frac{2\pi^2}{\mu}\int_0^\infty \tau^2 f(\tau)\,Y_1(\mu\tau)\,d\tau = -\frac{4\pi M_1}{\mu^2} + \mathcal{O}(\ln\mu)$, so $a = \frac{1}{4\pi M_1}$ yields $a\operatorname{Re} I_f(\mu) = -\mu^{-2} + \mathcal{O}(\ln\mu)$. Integrating by parts twice in $\tau$ yields $I_f(\mu) = \mathcal{O}(\mu^{-4})$ as $\mu \to \infty$.
+
+For (2), taking the imaginary part of $-\frac{2\pi^2 i}{\mu}\int \tau^2 f(\tau) H_1^{(1)}(\mu\tau)\,d\tau$ gives~\eqref{eq:im_if_exact} directly, and substituting $J_1(\mu\tau) = \frac{\mu\tau}{2} - \frac{(\mu\tau)^3}{16} + \mathcal{O}(\mu^5)$ yields $-\pi^2 M_3 + \frac{\pi^2}{8} M_5 \mu^2 + \mathcal{O}(\mu^4)$. With $a = \frac{1}{4\pi M_1}$, $\operatorname{Im}(a I_f(0^+)) = -\frac{\pi M_3}{4 M_1}$. For $f_0(\tau) = e^{-\alpha\tau}$, $M_1 = \alpha^{-2}$ and $M_3 = 6\alpha^{-4}$, giving $\operatorname{Im}(a I_{f_0}(0^+)) = -\frac{3\pi}{2\alpha^2} < 0$. Solving $1 + m^2 a I_f(k_0) = 0$ near $k_0 = m$ via $a I_f(k_0) \approx -k_0^{-2} + i \operatorname{Im}(a I_f(m))$ yields $k_0^2 \approx m^2\bigl(1 - i m^2 \operatorname{Im}(a I_f(m))\bigr)$, hence $\operatorname{Im}(k_0^{\mathrm{pole}}) \approx -\frac{1}{2} m^3 \operatorname{Im}(a I_f(m)) = +\frac{\pi M_3}{8 M_1} m^3 > 0$ (for $f_0$, $+\frac{3\pi m^3}{4\alpha^2} > 0$, strictly in the upper half-plane).
+
+For (3), using $\int_0^\infty u^n e^{-u}\,du = n!$ on $f_{\mathrm{BD}}(u/\alpha) = (1 - \frac{2}{3}u + \frac{1}{12}u^2)e^{-u}$ gives:
+\[
+\alpha^2 M_1 = 1! - \tfrac{2}{3}\cdot 2! + \tfrac{1}{12}\cdot 3! = 1 - \tfrac{4}{3} + \tfrac{1}{2} = \tfrac{1}{6} > 0, \qquad
+\alpha^4 M_3 = 3! - \tfrac{2}{3}\cdot 4! + \tfrac{1}{12}\cdot 5! = 6 - 16 + 10 = 0,
+\]
+and $\alpha^6 M_5 = 5! - \frac{2}{3}\cdot 6! + \frac{1}{12}\cdot 7! = 120 - 480 + 420 = +60 > 0$. Thus the leading infrared imaginary part vanishes identically, leaving $\operatorname{Im}(a I_{f_{\mathrm{BD}}}(\mu)) = +\frac{\pi M_5}{32 M_1}\mu^2 = +\frac{45\pi}{4\alpha^4}\mu^2 > 0$, which shifts the massive pole into the lower half-plane with $\operatorname{Im}(k_0^{\mathrm{pole}}) = -\frac{45\pi}{8\alpha^4} m^5 < 0$, i.e.\ $\Gamma/m = \mathcal{O}((m/\alpha)^4)$.
+
+For (4), the truncated $\eta$-integral $\int_0^{\eta_{\max}} \sinh^2\eta\,e^{i\mu\tau\cosh\eta}\,d\eta$ oscillates and converges to the Hankel function $H_1^{(1)}(\mu\tau)$ only when the upper boundary phase satisfies $\mu\tau \cosh\eta_{\max} \gg 1$. At $\tau \sim \Lambda^{-1}$ and $\mu = H_0$, $\cosh\eta_{\max} = \gamma_{\max} \sim M^2 \gg \Lambda / H_0 \approx 5 \times 10^{55}$ gives $M \gtrsim \sqrt{\Lambda/H_0} \approx 10^{28}$.
+\end{proof}
+
+\subsection{Normalized KR Suppression, Golden-Ring Melting, Kernel Envelope, and Ring Unitarity}
+
+\begin{theorem}[Normalized KR Suppression, Golden-Ring Melting, Kernel Entropic Envelope, and Ring Unitarity]
+\label{thm:melting_kr_unitarity}
+On the spacetime factor $H = 2I \times \Z_3^{\mathrm{PQ}}$ ($|H| = 360$) of $\Z_M[\Gstar]$:
+\begin{enumerate}
+    \item \emph{Exact $8 \times 8$ Schur covariance and orthogonal Plancherel split:} Averaging over all $360$ elements of $H$ in the $8$-real-dimensional representation $\Lambda_L : \R[H] \to M_2(\C) \cong \R^8$ satisfies exact Schur isotropy $\frac{1}{360}\sum_{h \in H} v(h) v(h)^T = \frac{1}{8}I_8$ in quaternion-complex coordinates ($\frac{1}{4}I_8$ in Frobenius coordinates), inducing the exact orthogonal decomposition $\|c\|_{\ell^2}^2 = \frac{1}{90}\|\Lambda_L(c)\|_F^2 + \|c_\perp\|_{\ell^2}^2$ into the $8$-dimensional soldering space and the $352$-dimensional kernel $\ker(\Lambda_L)$.
+    \item \emph{Strengthened normalized Kleitman--Rothschild suppression:} Under Axiom~\ref{ax:diamond_amplitude}'s normalized flat-diamond probability (dividing by the single-link partition sum $Z_1(M) \sim M^4 \ln M$ on $\Z_M[H]$), the per-cycle Peierls penalty grows monotonically with $M$ as $\alpha_{\mathrm{eff}}(M) = -\ln\mathbb{P}_{\mathrm{flat}} \sim 4\ln M + \ln\ln M$ for exact matrix flatness and $\alpha_{\mathrm{eff}}^{\mathrm{Borel}}(M) \sim 2\ln M + \ln\ln M$ even across the entire aligned Borel pp-wave zero-mode submanifold $B_+$, exceeding the dense $3$-layer Kleitman--Rothschild entropy threshold $2\ln 2 = 1.3863$ for all $M \ge 1$.
+    \item \emph{Golden-ring $4\text{D}$ gravitational melting at unit proper time ($\sigma_s = 1$):} Whereas the rational sublattice $\Z_M[Q_8 \times \Z_3^{\mathrm{PQ}}]$ has a fixed minimal action gap $\Delta S_{\min} = 1 - 1/\sqrt{2} = 0.2929$ at unit proper time (permanently frozen at $\beta_{\mathrm{grav}}(\Lambda) = \frac{1}{8\pi}(M_{\mathrm{Pl}}/\Lambda)^2 = 2.349 \times 10^9$), the golden-ratio ring $\Z[\phi] \subset \Lambda_L(\Z[2I])$ generates Fibonacci increments $\epsilon_k = |F_{k-1}\phi - F_k| = \phi^{-k}$ near the identity at $|\det\Lambda_L| = 1$. On a boosted link of Lorentz factor $\gamma$, the worst-case longitudinal action gap is $\Delta S_{\min}(\gamma, M) = \frac{1}{4}\epsilon_{\min}^2(\gamma + 1) \approx \frac{\gamma + 1}{20 M^2}$, melting $\beta_{\mathrm{grav}}(\Lambda)$ at rest by $M = F_{23} = 28{,}657$, across all particle and Planck boosts ($\gamma \le 10^{19}$) at $M = 10^{28}$, and up to the Hubble-horizon boost $\gamma = \Lambda/H_0 \approx 5 \times 10^{55}$ at $M \sim 10^{33}$ ($110$ bits).
+    \item \emph{Kernel Gaussian trap and central-limit entropic boost envelope:} Because discrete Fibonacci melting steps ($100.0\%$ in $c_\perp$ via the Galois partner $2I[2]$) and Pell boosts ($98.3\%$ in $c_\perp$) concentrate their $\ell^2$ norm inside $\ker(\Lambda_L)$, the link weight $\mu(c) = f(|\det\Lambda_L(c)|)$ on $2I \times \Z_3^{\mathrm{PQ}}$ carries zero Gaussian damping on $c_\perp$. Uniform summation over the $352$ kernel modes inside $\{-M, \dots, M\}^{360}$ induces by the central limit theorem and exact $\frac{1}{4}I_8$ Schur isotropy a smooth analytic boost envelope
+    \begin{equation}
+    \label{eq:clt_envelope}
+    \Omega_{\mathrm{fiber}}(\Lambda) \;\propto\; \exp\!\left(-\frac{\|\Lambda\|_F^2}{60 M(M+1)}\right) \;=\; \exp\!\left(-\frac{|\det\Lambda|\,\gamma(\Lambda)}{30 M(M+1)}\right),
+    \end{equation}
+    which remains flat ($1 - \mathcal{O}(\gamma/(30 M^2))$) throughout the physical boost range $\gamma \ll 30 M^2$.
+    \item \emph{$Z_\rho$-renormalized multi-step ring-sector unitarity:} Evaluating boundary states $\psi \in \C[G]$ linearly on $\Z_M[G]$ induces a $G$-bi-invariant boundary metric $C_{g,h} = \langle c_g c_h\rangle_\mu$, which by Schur's Lemma is block-diagonal across $\Irr(G)$ with distinct sector eigenvalues $\mu_\rho$ under proper-time weights. Canonical metric renormalization $U_{\mathrm{phys}} = C^{-1/2} K_{\mathrm{raw}} C^{-1/2}$ restores exact multi-step unitarity $\|U_{\mathrm{phys}}^n \psi\|_2 = \|\psi\|_2$ for all $n \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $\Lambda_L = \rho_1 \otimes \chi_\omega$ is an irreducible real $8$-dimensional representation of $H = 2I \times \Z_3^{\mathrm{PQ}}$ (since $\iota(\mathbf{2}_L \otimes \chi_\omega) = (-1)\cdot 0 = 0$). By Schur's Lemma for finite-group averages of orthogonal/unitary representations, $\frac{1}{|H|}\sum_{h \in H} v(h) v(h)^T = \frac{\|v\|^2}{8} I_8$, giving $\frac{1}{8}I_8$ for unit quaternion-complex vectors ($\|v\|^2 = 1$) and $\frac{1}{4}I_8$ for Frobenius coordinates ($\|\Lambda(h)\|_F^2 = 2$). Because the $8$ coordinate rows of $\Lambda_L$ are mutually orthogonal of squared norm $360/4 = 90$, Parseval's identity splits $\|c\|_{\ell^2}^2 = \frac{1}{90}\|\Lambda_L(c)\|_F^2 + \|c_\perp\|_{\ell^2}^2$.
+
+For (2), counting integer points in $[-M, M]^8$ with $|\det\Lambda| \lesssim \sigma_s$ integrates $\int_1^{M^2} \frac{d\gamma}{\gamma} M^4 \sim M^4 \ln M$ (scaling as $d\gamma/\gamma$ along the $2\text{D}$ hyperboloid at fixed $\det$), whereas fixing the matrix product $\Lambda_1\Lambda_2 = \Lambda_4\Lambda_3$ removes $4$ powers of $M$ per independent cycle, giving $\alpha_{\mathrm{eff}}(M) = -\ln\mathbb{P}_{\mathrm{flat}} \sim 4\ln M + \ln\ln M$. Restricting links to a common Borel subgroup $B_+$ leaves $\mathcal{O}(M^2)$ upper-triangular shear entries per link out of $Z_1(M) \sim M^4\ln M$, yielding $\alpha_{\mathrm{eff}}^{\mathrm{Borel}}(M) \sim 2\ln M + \ln\ln M > 2\ln 2$ for all $M \ge 1$.
+
+For (3), in $2I$ the two elements $g_{z1}, g_{z2}$ along the $z$-axis satisfy $g_{z1} + g_{z2} = \phi\,i\sigma_3$ ($\phi = (1 + \sqrt{5})/2$), so $F_{k-1}(g_{z1} + g_{z2}) - F_k\,i\sigma_3 = (-1)^k \phi^{-k}\,i\sigma_3$ produces an exact rotation step of angle $\epsilon_k = \phi^{-k} \approx 1/(\sqrt{5}\,F_k)$ inside $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ with $M = F_k$, while multiplying by $2p + 1 \mapsto i\sqrt{3}$ yields the corresponding boost increment. Conjugating a rotation perturbation $e^{i\epsilon \sigma_3/2}$ by a longitudinal boost $B = \operatorname{diag}(e^{\eta/2}, e^{-\eta/2})$ (or vice versa) shifts $|T_\square - 1|$ at leading order by $\frac{1}{4}\epsilon^2(\cosh\eta + 1) = \frac{1}{4}\epsilon^2(\gamma + 1) \approx \frac{\gamma + 1}{20 M^2}$. Setting $\beta_{\mathrm{grav}}(\Lambda)\Delta S_{\min} < 1$ yields the stated thresholds ($M \approx 2.9 \times 10^4$ at rest, $10^{28}$ through $\gamma = 10^{19}$, and $10^{33}$ at $\gamma = 5 \times 10^{55}$).
+
+For (4), each of the $360$ independent uniform integers $c_h \in \{-M, \dots, M\}$ has variance $\operatorname{Var}(c_h) = \frac{1}{3}M(M+1)$. By part (1), each of the $8$ orthonormal Frobenius coordinates of $\Lambda_L(c)$ is a linear combination of $c_h$ with squared row norm $90$, giving exact variance $\sigma_\Lambda^2 = 90 \cdot \frac{1}{3}M(M+1) = 30 M(M+1)$. By the $8$-dimensional central limit theorem, the multiplicity of fibers mapping to $\Lambda$ scales as $\exp(-\|\Lambda\|_F^2 / (2\sigma_\Lambda^2)) = \exp(-\|\Lambda\|_F^2 / (60 M(M+1)))$; using the identity $\|\Lambda\|_F^2 = 2|\det\Lambda|\,\gamma(\Lambda)$ gives~\eqref{eq:clt_envelope}.
+
+For (5), because $\mu$ is $G$-bi-invariant, $C_{g,h} = \langle c_g c_h\rangle_\mu = C(g^{-1} h)$ is a symmetric positive-definite convolution operator on $\C[G]$, diagonalized in the Peter--Weyl basis by Schur's Lemma with eigenvalues $\mu_\rho > 0$. If $K_{\mathrm{raw}}$ is unitary with respect to the weighted boundary inner product $\langle \psi, C \phi \rangle$ (equivalently $K_{\mathrm{raw}}^\dagger C^{-1} K_{\mathrm{raw}} = C$), then $U_{\mathrm{phys}} = C^{-1/2} K_{\mathrm{raw}} C^{-1/2}$ satisfies $U_{\mathrm{phys}}^\dagger U_{\mathrm{phys}} = I$ identically, preserving $\|U_{\mathrm{phys}}^n \psi\|_2 = \|\psi\|_2$ for all $n \ge 1$.
+\end{proof}
+
+%=============================================================================
+\section{Computational Verification Experiments}
+\label{sec:numerics}
+%=============================================================================
+
+We now verify Theorems~\ref{thm:native_soldering}--\ref{thm:melting_kr_unitarity} across six computational experiments.
+
+\subsection{Experiment 1: One-Loop CPS Audit and Minkowski Scale Separation}
+
+Evaluating the one-loop self-energy integral~\eqref{eq:cps_delta_c} across seven regulators and comparing one-loop QCD ($\alpha_s(M_Z) = 0.1179$, $C_F = 4/3$) on quarks against QED ($\alpha_{\mathrm{em}} = 1/137.036$) on electrons yields Table~\ref{tab:cps_regulators}. Direct real-axis Minkowski integration of the causal Pauli--Villars and Schwinger proper-time propagators confirms Theorem~\ref{thm:cps_suppression}(3): for Pauli--Villars, $|\operatorname{Re} C_{\mathrm{UV}}(\Gamma)|\Gamma^2$ converges monotonically from $0.2700$ ($\Gamma = 2$) through $0.3302$ ($\Gamma = 10$) and $0.33318$ ($\Gamma = 50$) to $0.33338$ ($\Gamma = 100$), verifying $C_{\mathrm{UV}}(\Gamma) = -\frac{1}{3\Gamma^2}$; for Schwinger proper time, $C_{\mathrm{UV}}(\Gamma)$ drops super-exponentially from $+1.238 \times 10^{-1}$ ($\Gamma = 1$) to $+1.896 \times 10^{-12}$ ($\Gamma = 5$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~1: One-loop Collins--Perez--Sudarsky speed-of-light renormalization $C_{\mathrm{UV}}$ and physical QCD-versus-QED splitting $|\delta c_q - \delta c_e|$ across seven regulators, alongside direct real-axis Minkowski scale separation ($\Gamma \sim M^2$).}
+\label{tab:cps_regulators}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Regulator / Propagator} & \textbf{$C_{\mathrm{UV}}$ (Yukawa)} & \textbf{$|\delta c_q - \delta c_e|$ (1-Loop)} & \textbf{Status vs.\ Exp.\ ($< 10^{-15}$ / $10^{-21}$)} \\
+\midrule
+Benchmark A1: $4\text{D}$ Euclidean sphere $|k_E| \le \Lambda$ & $+1.00 \times 10^{-13}$ (exact $0$) & $0$ & Passes \\
+Benchmark A2: CPS hard $3\text{D}$ cutoff $|\vec{k}| \le \Lambda$, cont.\ $k_4$ & $+0.333331$ (exact $+1/3$) & $7.95 \times 10^{-3}$ & Falsified \\
+Case B1: Smooth CPS $\omega^2 = k^2 + \xi k^4/\Lambda^2$ ($\xi = 1, \tfrac{1}{20}, \tfrac{1}{5}$) & $-0.473518$ (indep.\ of $\xi, \Lambda$) & $1.13 \times 10^{-2}$ & Falsified \\
+Case B2: Paper~V $2I$ ($12_a$) $3\text{D}$ shell, cont.\ $k_4$ & $+0.149321$ & $3.56 \times 10^{-3}$ & Falsified \\
+Case C1: Paper~V discrete time ($\Delta t = 1$) + $2I$ ($12_a$) space & $-0.227438$ & $5.43 \times 10^{-3}$ & Falsified \\
+Case D: $4\text{D}$ Euclidean $600$-cell ($2I$) $11$-design propagator & $-8.22 \times 10^{-16}$ (exact $0$) & $0$ ($1.96 \times 10^{-17}$ floor) & Passes identically \\
+Minkowski proper-time ($\Gamma = 100$ / $M = 10^5$ / $M = 10^{28}$) & $-3.33 \times 10^{-5}$ / $-3 \times 10^{-21}$ / $-10^{-112}$ & $8 \times 10^{-7}$ / $8 \times 10^{-23}$ / $10^{-114}$ & Passes ($M \gtrsim 10^5$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 2: Boost-Covariant Soldering and Coupled-Diamond Borel MC}
+
+Testing Definition~\ref{def:boost_soldering} directly on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ verifies $(2I \times \Z_3^{\mathrm{PQ}})$ bi-invariance of $|\det\Lambda_L(c_e)|^2$ to relative error $1.88 \times 10^{-15}$, $\Z_3^{\mathrm{PQ}}$ invariance of $X_e = \Lambda_L(c_e c_e^*)$ to $8.53 \times 10^{-14}$, and exact local $\SL(2,\C)$ diamond covariance of $c^\sharp$ to $3.31 \times 10^{-15}$ (whereas naive $c^*$ fails with relative error $90.1$). On the exact integer sublattice $\Z_M[Q_8 \times \Z_3^{\mathrm{PQ}}]$ under $W_0 = \exp(-|\det\Lambda|/(2\sigma^2))$ ($\sigma = 1$), the null-cone weight fraction remains bounded ($13.6\%$ at $M = 1$, $9.8\%$ at $M = 2$, $11.9\%$ at $M = 4$, $14.5\%$ at $M = 8$, $24.1\%$ at $M = 16$; $0\%$ identically under $W_1 = |\det\Lambda| W_0$), while the timelike mean boost grows quadratically as $\langle\gamma\rangle \sim M^2$ ($2.47, 4.72, 12.17, 44.63, 158.31$ for $M = 1, 2, 4, 8, 16$).
+
+Table~\ref{tab:coupled_diamonds} summarizes the cold-start and hot-start Metropolis--Hastings verification of Theorem~\ref{thm:borel_ppwave} at $\beta_\square = \beta_{\mathrm{pair}} = 20$. At $K = 2$, cold and hot starts equilibrate to the same finite Borel plateau ($\langle\eta_{\mathrm{rel}}\rangle \approx 1.0\text{--}1.1$); raising the vertex plane count to $K = \binom{4}{2} = 6$ (Borel codimension $22$) cools hot-start relative boosts from $8.90$ down to $0.471$ (cold $0.000$); and enforcing exact full-matrix flatness $\Lambda_1\Lambda_2 = \Lambda_4\Lambda_3$ eliminates $\eta_{\mathrm{rel}} = 0.000000$ identically while preserving free global boosts ($\langle\gamma_{\mathrm{glob}}\rangle = 6.25, 17.98, 63.64, 169.28$ at $M = 2, 4, 8, 16$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~2: Coupled $K$-diamond cold-start versus hot-start Monte Carlo ($\beta_\square = \beta_{\mathrm{pair}} = 20$) and exact full-matrix flatness on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$.}
+\label{tab:coupled_diamonds}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Diamond Cluster / Constraint} & \textbf{Start ($\eta_{\mathrm{init}}$)} & \textbf{$\langle |T - 1| \rangle$} & \textbf{$\langle S_{\mathrm{pair}} \rangle$} & \textbf{Relative / Global Boost} \\
+\midrule
+$K = 2$, $M = 4$ (coupled) & Cold ($0.00$) / Hot ($6.13$) & $0.0328$ / $0.0571$ & $0.0968$ / $0.1519$ & $\langle\eta_{\mathrm{rel}}\rangle = 1.111$ / $0.966$ \\
+$K = 3$, $M = 4$ (coupled) & Cold ($0.00$) / Hot ($8.31$) & $0.0068$ / $0.6798$ & $0.0811$ / $0.8232$ & $\langle\eta_{\mathrm{rel}}\rangle = 0.454$ / $1.303$ \\
+$K = 6$, $M = 4$ ($d = 4$ vertex planes) & Cold ($0.00$) / Hot ($8.90$) & $0.0000$ / $0.8252$ & $0.0000$ / $1.4489$ & $\langle\eta_{\mathrm{rel}}\rangle = 0.000$ / $0.471$ \\
+$K = 2$, $M = 8$ (coupled) & Cold ($0.00$) / Hot ($15.36$) & $0.0551$ / $0.0503$ & $0.1683$ / $0.1665$ & $\langle\eta_{\mathrm{rel}}\rangle = 1.088$ / $1.038$ \\
+$K = 3$, $M = 8$ (coupled) & Cold ($0.00$) / Hot ($12.86$) & $0.0053$ / $0.0378$ & $0.0634$ / $0.3754$ & $\langle\eta_{\mathrm{rel}}\rangle = 0.351$ / $1.661$ \\
+Exact flatness $\Lambda_1\Lambda_2 = \Lambda_4\Lambda_3$ ($M = 2, 4, 8, 16$) & Exact & $0.0000$ & $0.0000$ & $\eta_{\mathrm{rel}} = 0$; $\langle\gamma_{\mathrm{glob}}\rangle = 6.25\text{--}169.3$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 3: Proper-Time Propagator, Golden-Ratio Aliasing Destruction, and Causality}
+
+Evaluating the forward-light-cone proper-time integral $I_{f_0}(k)$ ($\kappa = 0$, $\alpha = 1$) at $k = (1 + 0.05i)(\cosh\beta, \sinh\beta, 0, 0)$ confirms boost convergence as the rapidity ceiling $\eta_{\max}$ increases (Table~\ref{tab:propagator_aliasing}): relative boost errors at $\beta = (0.5, 1.0, 1.5)$ drop from $(12.9\%, 42.8\%, 72.0\%)$ at $\eta_{\max} = 1.5$ to $(0.000\%, 0.000\%, 0.001\%)$ at $\eta_{\max} = 8.0$ ($\gamma_{\max} = 1{,}490.5$). At $\mu = 0.05$, timelike $k^2 = +\mu^2$ gives $\mu^2 I = -1.0181 - 0.0077i$ while spacelike $k^2 = -\mu^2$ gives $+0.9824$ (exact opposite Minkowski sign, ratio $-1.036 \to -1$), decaying as $1/(k^2)^2$ at $\mu = 5.0$ ($\mu^2 I \approx 0.05\text{--}0.07$).
+
+On discrete $\Z_4[2I \times \Z_3^{\mathrm{PQ}}]$, Paley--Wiener upper-half-plane boundedness holds directly at $\operatorname{Im} k_0 = 0.3$ ($\max|K_M(\omega + 0.3i, k_x)| = 0.0158 \le |K_M(0.3i, 0)| = 0.0461$). Comparing the rational sublattice $Q_8 \times \Z_3^{\mathrm{PQ}}$ against full $2I \times \Z_3^{\mathrm{PQ}}$ shows that $2I$'s irrational golden-ratio coordinates destroy periodic Brillouin-zone Bragg aliases by $97\%\text{--}99\%$: the time alias $(2\pi, 0)$ drops from $|K| = 1.0000$ ($Q_8$) to $0.0093$ ($2I$), and the space alias $(0, 2\pi/\sqrt{3})$ drops from $1.0000$ ($Q_8$) to $0.0325$ ($2I$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~3: Boost invariance of the real proper-time kernel ($\kappa = 0$), Minkowski IR/UV scaling, and destruction of periodic $Q_8$ Bragg aliases by full $2I \times \Z_3^{\mathrm{PQ}}$ at $M = 4$.}
+\label{tab:propagator_aliasing}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Rapidity Ceiling $\eta_{\max}$ ($\gamma_{\max}$)} & \textbf{Err ($\beta = 0.5$)} & \textbf{Err ($\beta = 1.0$)} & \textbf{Err ($\beta = 1.5$)} & \textbf{Discrete Aliasing ($M = 4$): $Q_8$ vs.\ Full $2I$} \\
+\midrule
+$\eta_{\max} = 1.5$ ($\gamma_{\max} = 2.4$) & $1.29 \times 10^{-1}$ & $4.28 \times 10^{-1}$ & $7.20 \times 10^{-1}$ & Origin $(0, 0)$: $1.000000$ vs.\ $1.000000$ \\
+$\eta_{\max} = 3.0$ ($\gamma_{\max} = 10.1$) & $1.22 \times 10^{-2}$ & $5.84 \times 10^{-2}$ & $1.66 \times 10^{-1}$ & Time alias $(2\pi, 0)$: $1.000000$ vs.\ $0.009253$ \\
+$\eta_{\max} = 5.0$ ($\gamma_{\max} = 74.2$) & $2.40 \times 10^{-4}$ & $1.22 \times 10^{-3}$ & $3.99 \times 10^{-3}$ & Space alias $(0, 2\pi/\sqrt{3})$: $1.000000$ vs.\ $0.032549$ \\
+$\eta_{\max} = 8.0$ ($\gamma_{\max} = 1{,}490.5$) & $0.00 \times 10^{0}$ & $0.00 \times 10^{0}$ & $1.00 \times 10^{-5}$ & Paley--Wiener ($\operatorname{Im} k_0 = 0.3$): $0.0158 \le 0.0461$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 4: Normalized KR Suppression, Golden-Ring Melting, and Kernel Envelope}
+
+Direct matrix averaging over all $360$ elements of $2I \times \Z_3^{\mathrm{PQ}}$ confirms Theorem~\ref{thm:melting_kr_unitarity}(1) to machine precision ($\frac{1}{8}I_8$ error $1.18 \times 10^{-14}$ in quaternion-complex coordinates; $\frac{1}{4}I_8$ error $2.35 \times 10^{-14}$ in Frobenius coordinates). Exact enumeration on $M_2(\Z)$ ($M = 1, 2, 3$) and finite-$\beta$ Lorentzian evaluation on $8\text{D}$ $M_2(\C)$ confirm that normalized Kleitman--Rothschild suppression strengthens rapidly with $M$ (Table~\ref{tab:kr_melting}): the critical coupling $\beta_{\mathrm{KR}}^{\mathrm{Lor}}(M)$ solving $\alpha_{\mathrm{eff}}(\beta) = 2\ln 2 = 1.3863$ drops from $1.844$ ($M = 1$) to $0.933$ ($M = 2$), $0.193$ ($M = 4$), and $0.0194$ ($M = 8$), so $2I \times \Z_3^{\mathrm{PQ}}$ alone defeats dense KR entropy even at weak coupling $\beta_{\mathrm{ch}}(4) = 0.7692$.
+
+At $\beta_{\mathrm{grav}}(\Lambda) = 2.349 \times 10^9$ and unit proper time ($\sigma_s = 1$), rigid $2I$ and rational $\Z_M[Q_8 \times \Z_3^{\mathrm{PQ}}]$ remain completely frozen ($\Delta S_{\min} = 0.2929$), whereas golden-ring $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ transitions to equipartition $\langle \beta|T - 1|\rangle = 0.500000$ between $F_{18} = 2{,}584$ ($0.000000$) and $F_{22} = 17{,}711$ ($0.499950$). Direct variance sampling of uniform hypercubes $\{-M, \dots, M\}^{360}$ at $M = 10$ gives empirical $\operatorname{Var}(\Lambda_a) = 3{,}286.2$ against the exact Theorem~\ref{thm:melting_kr_unitarity}(4) prediction $30 M(M + 1) = 3{,}300.0$ ($0.418\%$ agreement), while confirming that Fibonacci $F_{23}$ melting steps ($100.0000\%$) and Pell boosts ($\gamma = 18{,}817$, $98.33\%$) reside almost entirely in the $352$-dimensional kernel $c_\perp$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~4: Normalized KR suppression ($\alpha_{\mathrm{eff}}$ and critical coupling $\beta_{\mathrm{KR}}^{\mathrm{Lor}}$) and golden-ring $4\text{D}$ gravitational melting at $\beta_{\mathrm{grav}}(\Lambda) = 2.349 \times 10^9$ ($\sigma_s = 1$).}
+\label{tab:kr_melting}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccc|ccc@{}}
+\toprule
+\textbf{Box $M$} & \textbf{$Z_1(W_0)$ ($M_2(\Z)$)} & \textbf{$\alpha_{\mathrm{eff}}(W_1, b_1\!=\!1)$} & \textbf{$\alpha_{\mathrm{eff}}(8\text{D}, \beta\!=\!0.77)$} & \textbf{$\beta_{\mathrm{KR}}^{\mathrm{Lor}}$ ($8\text{D}$)} & \textbf{Golden $M = F_k$} & \textbf{Step $\epsilon_k = \phi^{-k}$} & \textbf{$\langle\beta_{\mathrm{grav}}|T-1|\rangle$} \\
+\midrule
+$1$ & $48.80$ & $4.7384$ & $0.6757$ & $1.8437$ & $F_{18} = 2{,}584$ & $1.73 \times 10^{-4}$ & $0.000000$ \\
+$2$ & $196.65$ & $7.8138$ & $1.2143$ & $0.9334$ & $F_{22} = 17{,}711$ & $2.53 \times 10^{-5}$ & $0.499950$ \\
+$3$ / $4$ & $440.10$ ($M=3$) & $9.3931$ ($M=3$) & $2.7309$ ($M=4$) & $0.1931$ ($M=4$) & $F_{26} = 121{,}393$ & $3.68 \times 10^{-6}$ & $0.500000$ \\
+$8$ & -- & -- & $5.6186$ & $0.0194$ & $F_{30} = 832{,}040$ & $5.37 \times 10^{-7}$ & $0.500000$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 5: Involution Unification and Dual-Face Einstein--Cartan Recovery}
+
+Evaluating the unified involution $c^\sharp = \tau_{\mathrm{PQ}}(c^*)$ on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ verifies the soldering identities $\|\Lambda_L(c c^*) - X\| = 1.12 \times 10^{-11}$, $\|\Lambda_L((c c^*)^\sharp) - \bar{X}\| = 1.12 \times 10^{-11}$, local $\Z_3^{\mathrm{PQ}}$ invariance of $U_\square^{\mathrm{GL}}$ to $6.49 \times 10^{-15}$ (zero branch sign), and local $\SL(2,\C)$ covariance to $7.35 \times 10^{-13}$. Across $100$ boosted link pairs ($\gamma_{\max} = 124.4$), Plebanski simplicity holds to $|\operatorname{Im}\Tr(\Sigma^2)| = 8.04 \times 10^{-15}$ and Minkowski squared area to $3.57 \times 10^{-15}$.
+
+Table~\ref{tab:ec_recovery} reports the continuum Samuel--Jacobson--Smolin test of Theorem~\ref{thm:dual_plebanski}(2) at $\epsilon = 10^{-4}$ across four distinct $4$-cell geometries (orthonormal, boosted orthonormal, all-timelike causal, and boosted all-timelike causal) for both torsion-free ($R_{\mathrm{Ricci}} = +7.374589$, $I_{\mathrm{Holst}} = 0$) and torsionful ($R_{\mathrm{Ricci}} = -1.885644$, $I_{\mathrm{Holst}} = +7.500000$) curvature tensors. All eight cases match exact $-I_{\mathrm{Holst}} + \frac{i}{2}R_{\mathrm{Ricci}}$ to $6.5 \times 10^{-11}\text{--}4.3 \times 10^{-8}$, alongside $\SL(2,\C)$ $3$-cube Bianchi closure to $3.99 \times 10^{-13}$ and $6$-generator Cartan torsion closure gradient $6.35 \times 10^{-16}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~5: Continuum Einstein--Cartan ($R_{\mathrm{Ricci}}$) and Holst ($I_{\mathrm{Holst}}$) recovery via the dual-face Plebanski wedge~\eqref{eq:dual_plebanski_action} at $\epsilon = 10^{-4}$ across four $4$-cell geometries.}
+\label{tab:ec_recovery}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{$4$-Cell Geometry} & \textbf{$\det(e)$} & \textbf{Torsion-Free $R_{\mathrm{Ricci}}$ Err} & \textbf{Torsion-Free $I_{\mathrm{Holst}}$ Err} & \textbf{Torsionful $R_{\mathrm{Ricci}}$ Err} & \textbf{Torsionful $I_{\mathrm{Holst}}$ Err} \\
+\midrule
+Orthonormal frame & $+1.000$ & $5.7 \times 10^{-10}$ & $1.9 \times 10^{-9}$ & $2.7 \times 10^{-9}$ & $3.7 \times 10^{-10}$ \\
+Boosted orthonormal & $+1.000$ & $5.7 \times 10^{-9}$ & $4.3 \times 10^{-8}$ & $4.1 \times 10^{-8}$ & $4.2 \times 10^{-9}$ \\
+All-timelike causal cell & $-4.927$ & $6.5 \times 10^{-11}$ & $1.9 \times 10^{-9}$ & $1.6 \times 10^{-9}$ & $1.6 \times 10^{-9}$ \\
+Boosted causal cell & $-2.994$ & $1.3 \times 10^{-9}$ & $2.7 \times 10^{-8}$ & $2.3 \times 10^{-8}$ & $2.9 \times 10^{-9}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Experiment 6: K\"all\'en--Lehmann Pole Audit, \texorpdfstring{$Z_\rho$}{Z\_rho}-Renormalized Unitarity, and Oscillatory Phases}
+
+Numerical root-finding of Johnston's chain-resummed massive propagator $1 + m^2 a I_f(k_0) = 0$ confirms Theorem~\ref{thm:kl_bd}(2)--(3) directly (Table~\ref{tab:kl_unitarity}). For purely positive $f_0(\tau) = e^{-\alpha\tau}$, K\"all\'en--Lehmann superconvergence sums $+1.000000$ (massless pole) $+$ $(-0.999991)$ (negative continuum) $= +9 \times 10^{-6}$, and every massive pole sits in the acausal upper half-plane ($\operatorname{Im} k_0 > 0$). Under the real alternating-sign Benincasa--Dowker weight $f_{\mathrm{BD}}(\tau)$, every massive pole moves strictly into the causal lower half-plane with width $\Gamma/m = \mathcal{O}((m/\Lambda)^4)$ (corresponding to $\Gamma_p/m_p \sim 10^{-54}$ for a proton at $\Lambda = 5.02 \times 10^{13}\text{ GeV}$).
+
+Direct Metropolis sampling of the boundary metric $C_{g,h} = \langle c_g c_h \rangle_\mu$ on $\Z_2[Q_8 \times \Z_3^{\mathrm{PQ}}]$ verifies Schur block-diagonality (off-block $0.021$) with scalar metric eigenvalues under Gaussian $W_{\mathrm{Euc}}$ ($\mu_{\mathrm{sol}} = 0.9415$, $\mu_\perp = 0.9298$, ratio $1.013$) and split renormalization eigenvalues under $W_{\mathrm{prop}}$ ($\mu_{\mathrm{sol}} = 1.7949$, $\mu_\perp = 1.9104$, ratio $0.940$). Whereas unrenormalized multi-step evolution of a mixed state drifts from $1.0000$ to $0.7935$ over $20$ steps, $Z_\rho$-renormalized $U_{\mathrm{phys}} = C^{-1/2} K_{\mathrm{raw}} C^{-1/2}$ conserves unitarity to $4.44 \times 10^{-15}$. Finally, on the indefinite Lorentzian prototype action $S(x, y) = xy$ (where real $e^{-\beta S}$ diverges at $\beta \ge 1$), the oscillatory phase $e^{i\beta S}$ avoids the conformal instability and reproduces exact saddle localization $\langle x^2 + y^2 \rangle = 2/(1 + \beta^2)$ and average sign $1/\sqrt{1 + \beta^2}$ to $6$ digits across $\beta \in [0.5, 20]$ ($0.049938$ vs.\ $0.049938$ at $\beta = 20$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~6: Johnston massive-pole locations under positive $f_0(\tau) = e^{-\alpha\tau}$ versus real alternating-sign $f_{\mathrm{BD}}(\tau)$ ($\alpha = \Lambda = 1$), alongside $Z_\rho$-renormalized $20$-step ring-sector unitarity.}
+\label{tab:kl_unitarity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Proper-Time Weight / Metric Test} & \textbf{$m/\Lambda = 0.02$ / $n = 1$} & \textbf{$m/\Lambda = 0.05$ / $n = 10$} & \textbf{$m/\Lambda = 0.10$ / $n = 20$} & \textbf{Causal / Unitarity Status} \\
+\midrule
+Positive $f_0(\tau) = e^{-\alpha\tau}$ & $0.020039 + 1.89 \times 10^{-5}i$ & $0.050440 + 2.99 \times 10^{-4}i$ & $0.102389 + 2.43 \times 10^{-3}i$ & UHP runaway (ruled out) \\
+Signed $f_{\mathrm{BD}}(\tau)$ ($M_3 = 0, M_5 = +60$) & $0.019994 - 5.63 \times 10^{-8}i$ & $0.049900 - 5.39 \times 10^{-6}i$ & $0.099144 - 1.60 \times 10^{-4}i$ & LHP causal ($\Gamma/m \sim (m/\Lambda)^4$) \\
+\midrule
+Unrenormalized ring evolution ($\|K_{\mathrm{raw}}^n \psi\|$) & $0.9761$ & $0.8440$ & $0.7935$ & Non-unitary drift \\
+$Z_\rho$-renormalized ($\|U_{\mathrm{phys}}^n \psi\|$) & $1.000000$ ($2.2 \times 10^{-16}$) & $1.000000$ ($2.2 \times 10^{-15}$) & $1.000000$ ($4.4 \times 10^{-15}$) & Exact multi-step unitarity \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+%=============================================================================
+\section{Summary of New Results, Experimental Falsifier 12, and Frontier Open Problems}
+\label{sec:summary_open}
+%=============================================================================
+
+Table~\ref{tab:paper10_summary} compiles strictly the new Lorentz-invariance, boost-covariant soldering, dual-face gravity, and spectral-positivity results established in Paper~X without duplicating the tables of Papers~I--IX.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new boost-covariant soldering, one-loop Lorentz-invariance, dual-face gravity, and spectral-positivity results in Paper~X (excluding Papers~I--IX tables).}
+\label{tab:paper10_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Result / Diagnostic} & \textbf{Paper~X Basis} & \textbf{Paper~X Value} & \textbf{Benchmark / Exp.} & \textbf{Status} \\
+\midrule
+Rest-frame $2I$ ($12_a$) 1-loop CPS & Thm.~\ref{thm:cps_suppression}, Exp.~1 & $|\delta c_q - \delta c_e| = 5.43 \times 10^{-3}$ & $< 10^{-15}$ / $10^{-21}$ & Falsified (rest slicing) \\
+$H_4$ Euclidean $600$-cell 1-loop CPS & Thm.~\ref{thm:cps_suppression}, Exp.~1 & $C_{\mathrm{UV}} = -8.22 \times 10^{-16}$ & Exact $0$ & Passes identically \\
+Minkowski proper-time 1-loop CPS (Falsifier~12) & Thm.~\ref{thm:cps_suppression}, Exp.~1 & $C_{\mathrm{UV}} = -1/(3\Gamma^2) \sim M^{-4}$ & $< 10^{-21}$ ($M \gtrsim 10^5$) & $10^{-112}$ at $M = 10^{28}$ \\
+CP-twisted involution $c^\sharp = \tau_{\mathrm{PQ}}(c^*)$ & Thm.~\ref{thm:native_soldering}, Exp.~5 & $\Z_3^{\mathrm{PQ}}$ inv.\ $6.5 \times 10^{-15}$; $\SL(2,\C)$ $7.4 \times 10^{-13}$ & Exact unification & Verified \\
+Coupled $K = 6$ Borel / pp-wave suppression & Thm.~\ref{thm:borel_ppwave}, Exp.~2 & Codim $22$; hot $\eta_{\mathrm{rel}}$: $8.90 \to 0.47$ & Flatness: $\eta_{\mathrm{rel}} = 0$ & Classified \\
+Dual-face Plebanski wedge on causal $4$-cells & Thm.~\ref{thm:dual_plebanski}, Exp.~5 & Ricci / Holst err $6.5 \times 10^{-11}\text{--}4.3 \times 10^{-8}$ & Exact $-I_{\mathrm{Holst}} + \frac{i}{2}R$ & Boost-invariant \\
+Golden-ring melting ($\beta_{\mathrm{grav}} = 2.35 \times 10^9$) & Thm.~\ref{thm:melting_kr_unitarity}, Exp.~4 & Melts at $F_{23} = 28{,}657$ (rest); $10^{33}$ (Hubble) & $\langle\beta|T-1|\rangle = 0.5000$ & Unit $\sigma_s = 1$ \\
+Normalized KR suppression ($8\text{D}$ $M_2(\C)$) & Thm.~\ref{thm:melting_kr_unitarity}, Exp.~4 & $\beta_{\mathrm{KR}}^{\mathrm{Lor}}(8) = 0.0194$; $\alpha_{\mathrm{eff}} \sim 4\ln M$ & $2\ln 2 = 1.3863$ & Strengthens with $M$ \\
+$2I$ Bragg alias destruction ($M = 4$) & Thm.~\ref{thm:kl_bd}, Exp.~3 & $|K| = 0.0093$ (time), $0.0325$ (space) & $Q_8$: $1.0000$ & $97\%\text{--}99\%$ destroyed \\
+Benincasa--Dowker massive poles ($f_{\mathrm{BD}}$) & Thm.~\ref{thm:kl_bd}, Exp.~6 & LHP causal; $\Gamma/m \sim (m/\Lambda)^4$ ($\sim 10^{-54}$ for $p$) & $f_0$: UHP runaway & Cure verified \\
+$Z_\rho$-renormalized multi-step ring unitarity & Thm.~\ref{thm:melting_kr_unitarity}, Exp.~6 & $20$-step drift $4.44 \times 10^{-15}$ & Exact $0$ & Restored \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Experimental Falsifier 12 (Species-Dependent Limiting-Speed Splitting and Proper-Time Massive Width).}
+Theorem~\ref{thm:cps_suppression} establishes a quantitative dichotomy between preferred-frame discretizations and boost-covariant proper-time dynamics on $(P, \Gstar, Z, \prec_Z)$. Any fixed-frame Lorentzian UV slicing generates $|\delta c_q - \delta c_e| \approx 5.4 \times 10^{-3}$ and is already excluded. Under boost-covariant $\SL(2,\C)$ soldering on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$ with the Hubble-horizon register bound $M \gtrsim 10^{28}$ ($\Gamma \sim M^2 \sim 10^{56}$), the one-loop species speed splitting is suppressed to $|\delta c_q - \delta c_e| \lesssim 10^{-112}$, while under $f_{\mathrm{BD}}(\tau)$ the proper-time regulator induces an on-shell massive width $\Gamma/m \sim (m/\Lambda)^4$ ($\sim 10^{-54}$ for protons and $\sim 10^{-45}$ for top quarks at $\Lambda = 5.02 \times 10^{13}\text{ GeV}$). Any observation of a species-dependent limiting-speed anomaly $|\delta c_q - \delta c_e| \gg (M_{\mathrm{reg}})^{-4}$ at scales below $\Lambda$, or of quadratic $(E/\Lambda)^2$ Lorentz violation exceeding Paper~I's $2I$ $5$-design bound, would falsify this boost-covariant realization.
+
+Six concrete frontiers remain open following this analysis:
+\begin{enumerate}
+    \item \emph{Open Problem~1 (UV Spectral Positivity Above $0.85\Lambda$ and Multi-Loop $S$-Matrix Unitarity):} Because any $1/k^4$ UV-soft retarded propagator obeys the K\"all\'en--Lehmann superconvergence sum rule $\int_0^\infty \rho(s)\,ds = 0$, $f_{\mathrm{BD}}(\tau)$ moves the negative-norm continuum above $\mu \gtrsim 0.85\Lambda$ and leaves a tiny $\mathcal{O}((m/\Lambda)^4)$ massive width rather than strict zero width. Proving multi-loop $S$-matrix unitarity across the cutoff threshold $\Lambda$ (or constructing a strictly light-cone unitary propagator preserving $C_{\mathrm{UV}} \approx 0$) remains open.
+    \item \emph{Open Problem~2 (Boost-Covariant Chiral Fermions and Gauge--Higgs Scattering):} Theorem~\ref{thm:cps_suppression} and Theorem~\ref{thm:kl_bd} address one-loop self-energies and Johnston's scalar chain resummation on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$, whereas Paper~V's explicit multi-site quantum walk remains formulated on a rest-frame $12_a$ time slice. Constructing an explicitly boost-covariant Weyl/Dirac fermion propagator and coupled $\Sigma(216 \times 3)$ gauge--Higgs scattering amplitude directly on the proper-time measure (verifying preservation of Paper~V's branching ratios and absence of fermion doubling) remains open.
+    \item \emph{Open Problem~3 (Pure-Poset Formulation of the Dual-Face Plebanski Wedge):} Theorem~\ref{thm:dual_plebanski} demonstrates that boost- and diffeomorphism-invariant Lorentzian Einstein--Cartan recovery requires pairing complementary dual faces $(\square_{ab}, \square_{cd})$ via~\eqref{eq:dual_plebanski_action}. Expressing this $4$-cell dual-face pairing purely from the partial order $(P, \le_P)$ without assuming a simplicial triangulation requires extending Axiom~\ref{ax:diamond_amplitude}'s single-diamond functional $\prod_\square w(c(\partial\square))$ to $4$-cell diamond pairs.
+    \item \emph{Open Problem~4 (Dynamical Origin of the Finite Register Bound $M \gtrsim 10^{28}\text{--}10^{33}$):} Hubble-horizon Minkowski propagation requires $M \gtrsim 10^{28}$ ($\sim 93$ bits) and Hubble-boosted $4\text{D}$ gravitational melting requires $M \sim 10^{33}$ ($\sim 110$ bits). While strictly finite, $M$ currently enters as a cosmological lower bound rather than a number derived from $\Gstar$ alone; testing whether $M$ grows dynamically with the causal-past horizon volume $\sim \Lambda/H_0$ (consistent with $c_g(e) = N_g^+(e) - N_g^-(e)$ counting signed causal-past paths) remains open.
+    \item \emph{Open Problem~5 (Lorentzian Gravitational Sign Problem and $4\text{D}$ Manifold Emergence):} Although $f_{\mathrm{BD}}(\tau)$ keeps link weights purely real ($\kappa = 0$), the gravitational curvature weight $e^{i S_{\mathrm{4D}}^{\mathrm{dual}}}$ must be oscillatory to avoid the Euclidean conformal-factor instability, introducing the standard Lorentzian spin-foam sign problem ($|\langle e^{i\beta S}\rangle| \sim e^{-c N_4}$) at large $N_4$. Proving dynamical selection of $4\text{D}$ manifold-like posets over generic $4$-regular random graphs (still relying on Paper~I's bounded valence $d_v \le 4$ to exclude $2$-layer, tree, and sparse $3$-layer phases) remains open.
+    \item \emph{Open Problem~6 (Full $4\text{D}$ Lorentzian $4$-Simplex Asymptotics and Vacuum-Energy Impact of Kernel Modes):} Extending Paper~VIII's $3\text{D}$ spin-foam asymptotics to full $4\text{D}$ Lorentzian $15j$/EPRL-type $4$-simplex amplitudes on $\Z_M[2I \times \Z_3^{\mathrm{PQ}}]$, deriving the $(M_{\mathrm{Pl}}/\Lambda)^2 \sim 10^{10}$ horizon link density microscopically, and verifying that the $352$ un-damped kernel modes on $2I \times \Z_3^{\mathrm{PQ}}$ do not alter vacuum-energy scaling remain open.
+\end{enumerate}
+
+\paragraph{Code Availability and Reproducibility.}
+{\sloppy All six computational verification experiments, one-loop Collins--Perez--Sudarsky regulator integrations, direct real-axis Minkowski scaling tests, single-link and coupled $K$-diamond Metropolis--Hastings simulations, forward-light-cone proper-time propagator and Bragg-aliasing evaluations, normalized Kleitman--Rothschild enumerations, golden-ring gravitational melting checks, dual-face Plebanski Einstein--Cartan curvature tests, K\"all\'en--Lehmann massive-pole root-finding, and $Z_\rho$-renormalized multi-step unitarity checks reported in Section~\ref{sec:numerics} and Tables~\ref{tab:cps_regulators}--\ref{tab:paper10_summary} are reproduced by the Python~3 verification script \texttt{run\_paper10\_verification.py}, available at \url{https://github.com/hjoest/discrete_fundamental_physics}.\par}
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Weyl1946} H.~Weyl, \emph{The Classical Groups: Their Invariants and Representations}, 2nd ed.\ (Princeton University Press, Princeton, NJ, 1946).
+\bibitem{Kallen1952} G.~K\"all\'en, ``On the definition of the renormalization constants in quantum electrodynamics,'' \emph{Helv.\ Phys.\ Acta} \textbf{25}, 417--434 (1952).
+\bibitem{Lehmann1954} H.~Lehmann, ``\"Uber Eigenschaften von Ausbreitungsfunktionen und Renormierungskonstanten quantisierter Felder,'' \emph{Nuovo Cimento} \textbf{11}, 342--357 (1954).
+\bibitem{StreaterWightman1964} R.~F.~Streater and A.~S.~Wightman, \emph{PCT, Spin and Statistics, and All That} (W.~A.~Benjamin, New York, 1964).
+\bibitem{OsterwalderSchrader1973} K.~Osterwalder and R.~Schrader, ``Axioms for Euclidean Green's functions,'' \emph{Commun.\ Math.\ Phys.} \textbf{31}, 83--112 (1973).
+\bibitem{KleitmanRothschild1975} D.~J.~Kleitman and B.~L.~Rothschild, ``Asymptotic enumeration of partial orders on a finite set,'' \emph{Trans.\ Am.\ Math.\ Soc.} \textbf{205}, 205--220 (1975).
+\bibitem{Procesi1976} C.~Procesi, ``The invariant theory of $n \times n$ matrices,'' \emph{Adv.\ Math.} \textbf{19}, 306--381 (1976).
+\bibitem{Plebanski1977} J.~F.~Plebanski, ``On the separation of Einsteinian substructures,'' \emph{J.\ Math.\ Phys.} \textbf{18}, 2511--2520 (1977).
+\bibitem{ChadhaNielsen1983} S.~Chadha and H.~B.~Nielsen, ``Lorentz invariance as a low energy phenomenon,'' \emph{Nucl.\ Phys.\ B} \textbf{217}, 125--144 (1983).
+\bibitem{Ashtekar1986} A.~Ashtekar, ``New variables for classical and quantum gravity,'' \emph{Phys.\ Rev.\ Lett.} \textbf{57}, 2244--2247 (1986).
+\bibitem{Samuel1987} J.~Samuel, ``A Lagrangian basis for Ashtekar's reformulation of canonical gravity,'' \emph{Pramana} \textbf{28}, L429--L432 (1987).
+\bibitem{JacobsonSmolin1988} T.~Jacobson and L.~Smolin, ``Covariant action for Ashtekar's form of canonical gravity,'' \emph{Class.\ Quantum Grav.} \textbf{5}, 583--594 (1988).
+\bibitem{CDJM1991} R.~Capovilla, J.~Dell, T.~Jacobson, and L.~Mason, ``Self-dual 2-forms and gravity,'' \emph{Class.\ Quantum Grav.} \textbf{8}, 41--57 (1991).
+\bibitem{Holst1996} S.~Holst, ``Barbero's Hamiltonian derived from a generalized Hilbert--Palatini action,'' \emph{Phys.\ Rev.\ D} \textbf{53}, 5966--5969 (1996).
+\bibitem{ChamseddineConnes1997} A.~H.~Chamseddine and A.~Connes, ``The spectral action principle,'' \emph{Commun.\ Math.\ Phys.} \textbf{186}, 731--750 (1997).
+\bibitem{ColemanGlashow1999} S.~Coleman and S.~L.~Glashow, ``High-energy tests of Lorentz invariance,'' \emph{Phys.\ Rev.\ D} \textbf{59}, 116008 (1999).
+\bibitem{Pravda2002} V.~Pravda, A.~Pravdov\'a, A.~Coley, and R.~Milson, ``All spacetimes with vanishing curvature invariants,'' \emph{Class.\ Quantum Grav.} \textbf{19}, 6213--6236 (2002).
+\bibitem{CollinsPerezSudarsky2004} J.~Collins, A.~Perez, D.~Sudarsky, L.~Urrutia, and H.~Vucetich, ``Lorentz invariance and quantum gravity: an additional fine-tuning problem?,'' \emph{Phys.\ Rev.\ Lett.} \textbf{93}, 191301 (2004).
+\bibitem{Mattingly2005} D.~Mattingly, ``Modern tests of Lorentz invariance,'' \emph{Living Rev.\ Relativ.} \textbf{8}, 5 (2005).
+\bibitem{Collins2006} J.~Collins, A.~Perez, and D.~Sudarsky, ``Lorentz invariance violation and its role in quantum gravity phenomenology,'' in \emph{Approaches to Quantum Gravity}, edited by D.~Oriti (Cambridge University Press, Cambridge, 2009), pp.~528--547.
+\bibitem{BombelliHensonSorkin2009} L.~Bombelli, J.~Henson, and R.~D.~Sorkin, ``Discreteness without symmetry breaking: a theorem,'' \emph{Mod.\ Phys.\ Lett.\ A} \textbf{24}, 2579--2587 (2009).
+\bibitem{Johnston2009} S.~Johnston, ``Feynman propagator for a free scalar field on a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{103}, 180401 (2009).
+\bibitem{BenincasaDowker2010} D.~M.~T.~Benincasa and F.~Dowker, ``The scalar curvature of a causal set,'' \emph{Phys.\ Rev.\ Lett.} \textbf{104}, 181301 (2010).
+\bibitem{Johnston2010} S.~Johnston, \emph{Quantum Fields on Causal Sets}, Ph.D.\ thesis, Imperial College London (2010), arXiv:1010.5514.
+\bibitem{AnberDonoghue2011} M.~M.~Anber and J.~F.~Donoghue, ``Emergence of a universal limiting speed,'' \emph{Phys.\ Rev.\ D} \textbf{83}, 105027 (2011).
+\bibitem{KosteleckyRussell2011} V.~A.~Kosteleck\'y and N.~Russell, ``Data tables for Lorentz and CPT violation,'' \emph{Rev.\ Mod.\ Phys.} \textbf{83}, 11--31 (2011).
+\bibitem{Liberati2013} S.~Liberati, ``Tests of Lorentz invariance: a 2013 update,'' \emph{Class.\ Quantum Grav.} \textbf{30}, 133001 (2013).
+\bibitem{Surya2019} S.~Surya, ``The causal set approach to quantum gravity,'' \emph{Living Rev.\ Relativ.} \textbf{22}, 5 (2019).
+\bibitem{Albert2020} A.~Albert \emph{et al.} (HAWC Collaboration), ``Constraints on Lorentz invariance violation from HAWC observations of gamma rays above $100\text{ TeV}$,'' \emph{Phys.\ Rev.\ Lett.} \textbf{124}, 131101 (2020).
+\bibitem{PaperI} H.~Joest, ``Discrete Fundamental Physics from a Causal Poset and the Minimal Finite Group $\Gstar = 2I \times \Sigma(216 \times 3) \times \Delta(27)_f \times \Z_3^{\mathrm{PQ}}$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25061201}{doi:10.5281/zenodo.25061201}.
+\bibitem{PaperII} H.~Joest, ``Numerical Poset Collider Simulations, 4D Aperiodic $600$-Cell Quasicrystals, and Kadanoff Renormalization on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25069206}{doi:10.5281/zenodo.25069206}.
+\bibitem{PaperIII} H.~Joest, ``The Causal Set Inverse Problem on $(P, \Gstar, Z, \prec_Z)$: Discrete Cartan Soldering, Galois Phason Confinement, and Emergent 4D Lorentzian Geometry,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25069436}{doi:10.5281/zenodo.25069436}.
+\bibitem{PaperV} H.~Joest, ``Causal-Diamond Spin-Foam Amplitudes, Coupled Gauge--Higgs Quantum Walks, Unitary $t$-Design Equivalence, and Electroweak and Higgs Branching Ratios on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25070300}{doi:10.5281/zenodo.25070300}.
+\bibitem{PaperVI} H.~Joest, ``Discrete Einstein--Cartan Gravity, Palatini--Regge Dynamics, and Matter Back-Reaction from Causal-Diamond Spin Foams on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25070581}{doi:10.5281/zenodo.25070581}.
+\bibitem{PaperVII} H.~Joest, ``Non-Perturbative Gauge--Higgs--Fermion Dynamics, Aperiodic Brickwork Quantum Walks, Two-Loop Flavon--Higgs Running, and Bound-State QCD on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25070802}{doi:10.5281/zenodo.25070802}.
+\bibitem{PaperVIII} H.~Joest, ``Non-Perturbative $2I$ Spin-Foam Asymptotics, Horizon Microstates, Unitary Page Curves, and Unweighted Poset Measures on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25070906}{doi:10.5281/zenodo.25070906}.
+\bibitem{PaperIX} H.~Joest, ``Non-Supersymmetric $2I$ Supertrace Finiteness, Simplicial Betti Hierarchies, Induced Gravity, and Two-Loop $\R[\Sigma(216)]$ WIMP-Multiplet Unification on $(P, \Gstar, Z, \prec_Z)$,'' Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25071158}{doi:10.5281/zenodo.25071158}.
+\end{thebibliography}
+
+\end{document}
