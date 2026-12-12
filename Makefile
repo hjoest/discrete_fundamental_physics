@@ -1,7 +1,10 @@
 LATEX_IMAGE ?= docker.io/pandoc/latex:latest
 PODMAN_RUN  := podman run --rm --userns=keep-id -e HOME=/tmp --entrypoint sh -v "$(CURDIR)/docs:/work" -w /tmp $(LATEX_IMAGE)
 
-.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 paper8 paper9 paper10 anonymous simulation mc4d test test-js serve scrutiny analysis clean
+LEAN_IMAGE  ?= discrete-physics-lean:latest
+LEAN_RUN    := podman run --rm --userns=keep-id -e HOME=/tmp -v "$(CURDIR)/lean:/work" -w /work $(LEAN_IMAGE)
+
+.PHONY: all pdf paper paper2 paper3 paper4 paper5 paper6 paper7 paper8 paper9 paper10 anonymous simulation mc4d test test-js serve scrutiny analysis lean-image lean-cache lean clean
 
 all: pdf
 
@@ -267,6 +270,15 @@ scrutiny:
 
 analysis:
 	python3 run_analysis.py
+
+lean-image:
+	podman build -t $(LEAN_IMAGE) lean
+
+lean-cache:
+	$(LEAN_RUN) sh -c "lake update && lake exe cache get"
+
+lean:
+	$(LEAN_RUN) lake build
 
 clean:
 	rm -f docs/*.aux docs/*.log docs/*.out docs/*.toc docs/*_anonymous.pdf docs/*_anonymous.tex

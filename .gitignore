@@ -9,3 +9,6 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+
+# Lean 4 build & Mathlib cache artifacts
+lean/.lake/

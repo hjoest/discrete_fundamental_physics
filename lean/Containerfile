@@ -1,0 +1,24 @@
+FROM docker.io/library/debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    ELAN_HOME=/opt/elan \
+    PATH=/opt/elan/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        libgmp10 \
+        zstd && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY lean-toolchain /tmp/lean-toolchain
+
+RUN curl -fsSL https://elan.lean-lang.org/elan-init.sh | \
+        sh -s -- -y --no-modify-path --default-toolchain "$(cat /tmp/lean-toolchain)" && \
+    lean --version && \
+    rm -f /tmp/lean-toolchain && \
+    chmod -R a+rwX /opt/elan
+
+WORKDIR /work
