@@ -11,3 +11,4 @@ public import DiscretePhysics.Paper4
 public import DiscretePhysics.Paper5
 public import DiscretePhysics.Paper6
 public import DiscretePhysics.Paper7
+public import DiscretePhysics.Paper8
