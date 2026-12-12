@@ -345,7 +345,21 @@ def verify_particle_words_and_vertices() -> None:
     F3_mat = mat3_mul(mat3_mul(mat3_inv(TW_mat), F_mat), TW_mat)
 
     uf_mat = ((1 + 0j, 0j, 0j), (0j, w, 0j), (0j, 0j, w * w))
-    vf_mat = ((0j, 1 + 0j, 0j), (0j, 0j, 1 + 0j), (1 + 0j, 0j, 0j))
+    vf_mat = ((0j, 0j, 1 + 0j), (1 + 0j, 0j, 0j), (0j, 1 + 0j, 0j))
+    wf_mat = mat3_mul(mat3_mul(uf_mat, vf_mat), mat3_mul(mat3_inv(uf_mat), mat3_inv(vf_mat)))
+    assert mat3_key(wf_mat) == mat3_key(((w, 0j, 0j), (0j, w, 0j), (0j, 0j, w)))
+
+    # Verify b_c = P^3 (P F)^-1 triangle law and P = exp(4 pi i / (3 sqrt 3) lambda_8)
+    bc_mat = mat3_mul(mat3_pow(P_mat, 3), mat3_inv(mat3_mul(P_mat, F_mat)))
+    assert mat3_key(mat3_pow(bc_mat, 3)) == mat3_key(I3)
+    assert mat3_key(mat3_mul(mat3_mul(F_mat, bc_mat), P_mat)) == mat3_key(mat3_pow(P_mat, 3))
+    theta8 = 4.0 * math.pi / (3.0 * math.sqrt(3.0))
+    P_exp_diag = (
+        cmath.exp(1j * theta8 / math.sqrt(3.0)),
+        cmath.exp(1j * theta8 / math.sqrt(3.0)),
+        cmath.exp(-2j * theta8 / math.sqrt(3.0)),
+    )
+    assert mat3_key(((P_exp_diag[0], 0j, 0j), (0j, P_exp_diag[1], 0j), (0j, 0j, P_exp_diag[2]))) == mat3_key(P_mat)
 
     def word_order(g1, g2, g3, g4_exp: int) -> int:
         c1, c2, c3, c4 = q_id, I3, I3, 0
@@ -402,21 +416,29 @@ def verify_particle_words_and_vertices() -> None:
     print("  Verified Vertex 2 (CM e^- e^+ -> 2 gamma)     : h_e- * h_e+ == (1_2I, 1, 1, 1) == (r, F^2, 1, 1)*(r^-1, F^2, 1, 1) [h(r)+h(r^-1)=0]")
 
     # Verify Vertex Identity 3: QCD Quark-Gluon Color Shift
+    # (t^-1, P v_c^{c+1}, u_f, q) = (r, u_c^-1 v_c, 1, 1) * (z_1 s, P v_c^c, u_f, q)
     rhs_qcd_1 = q_mul(q_r, q_mul(q_z1, q_s))
     assert q_key(rhs_qcd_1) == q_key(q_inv(q_t))
-    print("  Verified Vertex 3 (QCD Quark-Gluon Emission)  : t^-1 == r * (z_1 s) with color shift v_c = F u_c F^-1")
+    gluon_vc = mat3_mul(mat3_inv(uc_mat), vc_mat)
+    for c_col in range(3):
+        lhs_qcd_2 = mat3_mul(P_mat, mat3_pow(vc_mat, c_col + 1))
+        rhs_qcd_2 = mat3_mul(gluon_vc, mat3_mul(P_mat, mat3_pow(vc_mat, c_col)))
+        assert mat3_key(lhs_qcd_2) == mat3_key(rhs_qcd_2)
+    print("  Verified Vertex 3 (QCD Quark-Gluon Emission)  : (t^-1, P v_c^{c+1}) == (r, u_c^-1 v_c)*(z_1 s, P v_c^c)")
 
     # Verify Vertex Identity 4: Non-Abelian Q_8 Triple-Weak Boson Vertex (Y = 0)
     assert q_key(q_mul(q_r, q_r)) == q_key(q_z1)
     assert mat3_key(mat3_mul(F1_mat, F2_mat)) == mat3_key(mat3_inv(F3_mat))
     print("  Verified Vertex 4 (SU(2)_W Triple-Weak Q_8)   : (r, F_1, 1, 1)*(r, F_2, 1, 1) == (z_1, F_3^-1, 1, 1) [J^ab = (0,0,0,0)]")
 
-    # Verify Vertex Identity 5: Chiral Yukawa (q_Y, q_PQ) grade conservation (mod 3) from Paper I Table 1
+    # Verify Vertex Identity 5: Chiral Yukawa word identity (t, 1, u_f v_f, q) = (z_1, P_bar^-1, w_f v_f, 1)*(z_1 t, P_bar, u_f, q)
+    assert q_key(q_mul(q_z1, q_mul(q_z1, q_t))) == q_key(q_t)
+    assert mat3_key(mat3_mul(mat3_mul(wf_mat, vf_mat), uf_mat)) == mat3_key(mat3_mul(uf_mat, vf_mat))
     # Up-type: Q_L(0,0) -> H_u(+1,0) + u_R(-1,0) [or u_R(+1,0) + H_u^dagger(-1,0)]; Down/Lepton: L_L(0,0) -> H_e(-1,-1) + e_R(+1,+1)
     assert ((0 + 1 + (-1)) % 3, (0 + 0 + 0) % 3) == (0, 0)  # Up Yukawa
     assert ((0 + (-1) + 1) % 3, (0 + (-1) + 1) % 3) == (0, 0)  # Down / Charged-lepton Yukawa
     assert ((0 + 0 + 0) % 3, (0 + 0 + 0) % 3) == (0, 0)  # Neutrino Yukawa
-    print("  Verified Vertex 5 (Chiral Yukawa Grades)      : H_u(+1,0), H_d=H_e(-1,-1), H_nu(0,0) satisfy exact (q_Y, q_PQ) conservation")
+    print("  Verified Vertex 5 (Chiral Yukawa & Grades)    : (t, 1, u_f v_f, q) == (z_1, P_bar^-1, w_f v_f, 1)*(z_1 t, P_bar, u_f, q)")
 
 
 if __name__ == "__main__":
