@@ -152,13 +152,13 @@ A finite point set $V \subset S^{d-1} \subset \R^d$ ($d \ge 2$) is called a \emp
 Let $V_{600} \subset S^3 \subset \R^4$ denote the $120$ unit-quaternion vertices of the regular 4D $600$-cell ($2I \subset \SU(2) \cong S^3$). For every unit direction vector $\hat{n} \in S^3$ and every even polynomial degree $2m \in \{2, 4, 6, 8, 10\}$ ($m \in \{1, 2, 3, 4, 5\}$), the discrete directional moment over $V_{600}$ equals the continuum $\SO(4)$-invariant integral over $S^3$:
 \begin{equation}
 \label{eq:spherical_design_moments}
-\frac{1}{120} \sum_{x \in V_{600}} (\hat{n} \cdot x)^{2m} \;=\; \int_{S^3} (\hat{n} \cdot x)^{2m}\,d\mu_{S^3}(x) \;=\; \frac{(2m - 1)!!}{(2m + 2)!!} \;=\; \left(\frac{1}{4},\; \frac{1}{8},\; \frac{5}{64},\; \frac{7}{128},\; \frac{21}{512}\right),
+\frac{1}{120} \sum_{x \in V_{600}} (\hat{n} \cdot x)^{2m} \;=\; \int_{S^3} (\hat{n} \cdot x)^{2m}\,d\mu_{S^3}(x) \;=\; \frac{2\,(2m - 1)!!}{(2m + 2)!!} \;=\; \left(\frac{1}{4},\; \frac{1}{8},\; \frac{5}{64},\; \frac{7}{128},\; \frac{21}{512}\right),
 \end{equation}
 and all odd moments of degree $2m - 1 \in \{1, 3, 5, 7, 9, 11\}$ ($m \in \{1, \dots, 6\}$) vanish identically, making $V_{600}$ a \emph{spherical $11$-design} on $S^3$.
 \end{theorem}
 
 \begin{proof}
-Under the isomorphism $\SU(2) \cong S^3$, the quadratic form $(\hat{n}\cdot x)^{2m}$ is a polynomial of degree $m$ in $U \in \SU(2)$ and degree $m$ in $U^\dagger$. By Paper~I (Proposition~2.6 and Theorem~2.7), $2I \subset \SU(2)$ is a unitary $5$-design, so the finite average of $(\hat{n}\cdot x)^{2m}$ over $V_{600} = 2I$ equals the continuous $\SU(2) \cong S^3$ Haar integral $\int_{S^3} (\hat{n}\cdot x)^{2m}\,d\mu_{S^3}(x) = (2m-1)!!/(2m+2)!!$ for all $1 \le m \le 5$ ($2m \le 10$). Because $-I_2 \in Z(2I)$ maps $x \mapsto -x$ on $V_{600}$, all odd moments $(\hat{n}\cdot x)^{2m-1}$ ($m \in \{1, \dots, 6\}$) vanish identically, establishing Eq.~\eqref{eq:spherical_tdesign_def} up to degree $t = 11$.
+Under the isomorphism $\SU(2) \cong S^3$, the quadratic form $(\hat{n}\cdot x)^{2m}$ is a polynomial of degree $m$ in $U \in \SU(2)$ and degree $m$ in $U^\dagger$. By Paper~I (Proposition~2.6 and Theorem~2.7), $2I \subset \SU(2)$ is a unitary $5$-design, so the finite average of $(\hat{n}\cdot x)^{2m}$ over $V_{600} = 2I$ equals the continuous $\SU(2) \cong S^3$ Haar integral $\int_{S^3} (\hat{n}\cdot x)^{2m}\,d\mu_{S^3}(x) = 2(2m-1)!!/(2m+2)!!$ for all $1 \le m \le 5$ ($2m \le 10$). Because $-I_2 \in Z(2I)$ maps $x \mapsto -x$ on $V_{600}$, all odd moments $(\hat{n}\cdot x)^{2m-1}$ ($m \in \{1, \dots, 6\}$) vanish identically, establishing Eq.~\eqref{eq:spherical_tdesign_def} up to degree $t = 11$.
 \end{proof}
 
 By contrast, on the $8$ unit axis vectors $V_{\mathrm{cube}} = \{\pm \hat{e}_\mu\}$ of the 4D hypercubic lattice, choosing $\hat{n} = \hat{e}_0$ gives $\frac{1}{8}\sum_{x \in V_{\mathrm{cube}}} x_0^{2m} = \frac{1}{4}$ for all $m \ge 1$, departing from the isotropic $S^3$ moment $\frac{1}{8}$ by $100\%$ already at degree $2m = 4$ (Table~\ref{tab:spherical_design}).
@@ -323,7 +323,7 @@ Under Kadanoff block-poset renormalization at linear blocking scale $b$, a coars
 P_b(g) \;=\; (\underbrace{P_1 * \cdots * P_1}_{b^2\text{ times}})(g) \;=\; \frac{1}{|2I|} \sum_{\chi \in \Irr(2I)} d_\chi\,\chi(g^{-1}) \bigl(\lambda_\chi\bigr)^{b^2}, \qquad
 \lambda_\chi \;=\; (1 - \epsilon) + \epsilon\,\frac{\operatorname{Re}\chi(12_a)}{d_\chi}.
 \end{equation}
-Because the faithful chiral spinor $\mathbf{2}_L = 2I[1]$ achieves the maximal normalized character $\operatorname{Re}\chi_{\mathbf{2}_L}(12_a)/2 = \phi/2 = 0.8090$ among all non-trivial irreps of $2I$, its Plancherel eigenvalue $\lambda_{\mathbf{2}_L} = 1 - 0.1910\,\epsilon = 0.9465$ strictly dominates the next-largest non-trivial Plancherel eigenvalue $\lambda_{\mathrm{next}} = 1 - \frac{3-\phi}{3}\epsilon = 0.8708$ (belonging to the 3D icosahedral vector representation $\mathbf{3}_{+1} = 2I[3]$, with $\lambda_{\mathrm{next}} / \lambda_{\mathbf{2}_L} = 0.920$), and we measure the fit accuracy across the conjugacy shells at generator word distance $w(g) \le 3$ from $1 \in 2I$ on the Cayley graph of $(2I, 12_a)$.
+Because the faithful chiral spinor $\mathbf{2}_L = 2I[1]$ achieves the maximal normalized character $\operatorname{Re}\chi_{\mathbf{2}_L}(12_a)/2 = \phi/2 = 0.8090$ among all non-trivial irreps of $2I$, its Plancherel eigenvalue $\lambda_{\mathbf{2}_L} = 1 - 0.1910\,\epsilon = 0.9465$ strictly dominates the next-largest non-trivial Plancherel eigenvalue $\lambda_{\mathrm{next}} = 1 - \frac{3-\phi}{3}\epsilon = 0.8710$ (belonging to the 3D icosahedral vector representation $\mathbf{3}_{+1} = 2I[3]$, with $\lambda_{\mathrm{next}} / \lambda_{\mathbf{2}_L} = 0.920$), and we measure the fit accuracy across the conjugacy shells at generator word distance $w(g) \le 3$ from $1 \in 2I$ on the Cayley graph of $(2I, 12_a)$.
 
 \begin{table}[!htbp]
 \centering
