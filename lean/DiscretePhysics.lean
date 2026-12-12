@@ -1,4 +1,6 @@
 module
 
 public import DiscretePhysics.FrobeniusTheorem
+public import DiscretePhysics.FiniteDesignGroups
 public import DiscretePhysics.Paper1Section1
+public import DiscretePhysics.Paper1Section2

@@ -43,7 +43,7 @@ This module formalizes Axioms 1.1–1.3 and Propositions 1.4–1.9 of Paper I
   `p_joint(d) ≤ 1 / |Gᵃᵇ|` for all `d ≥ 1`.
 -/
 
-public section
+@[expose] public section
 
 namespace DiscretePhysics.Paper1Section1
 
