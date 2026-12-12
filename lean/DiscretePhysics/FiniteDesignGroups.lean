@@ -824,6 +824,90 @@ instance isSolvable_BinaryTetrahedral : Group.IsSolvable BinaryTetrahedral := by
   have hquot_solv : Group.IsSolvable (BinaryTetrahedral ⧸ q8Subgroup) := inferInstance
   exact Group.isSolvable_of_subgroup_quotient q8Subgroup
 
+/-- The derived subgroup `[SL(2, 𝔽₃), SL(2, 𝔽₃)]` equals `Q₈` (order `8`, index `3`). -/
+private lemma commutator_BinaryTetrahedral_eq_q8 :
+    commutator BinaryTetrahedral = q8Subgroup := by
+  have hquot_card : Nat.card (BinaryTetrahedral ⧸ q8Subgroup) = 3 := by
+    have hlag := Subgroup.card_eq_card_quotient_mul_card_subgroup q8Subgroup
+    rw [Nat.card_eq_fintype_card, card_BinaryTetrahedral, card_q8Subgroup] at hlag
+    omega
+  have hquot_cyc : IsCyclic (BinaryTetrahedral ⧸ q8Subgroup) :=
+    isCyclic_of_prime_card hquot_card
+  let : CommGroup (BinaryTetrahedral ⧸ q8Subgroup) := IsCyclic.commGroup
+  apply le_antisymm
+  · have hle := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' q8Subgroup)
+    rwa [QuotientGroup.ker_mk'] at hle
+  · -- Show two generators `i = !![0, 1; 2, 0]` and `j = !![1, 1; 1, 2]` of `Q₈` lie in `[2T, 2T]`,
+    -- and every element of `Q₈` is a product of `i, j`.
+    set K := commutator BinaryTetrahedral
+    let mT : BinaryTetrahedral := ⟨!![1, 1; 0, 1], by rw [Matrix.det_fin_two_of]; decide⟩
+    let mI : BinaryTetrahedral := ⟨!![0, 1; 2, 0], by rw [Matrix.det_fin_two_of]; decide⟩
+    let mJ : BinaryTetrahedral := ⟨!![1, 1; 1, 2], by rw [Matrix.det_fin_two_of]; decide⟩
+    let mK : BinaryTetrahedral := ⟨!![2, 1; 1, 1], by rw [Matrix.det_fin_two_of]; decide⟩
+    let mS : BinaryTetrahedral := ⟨!![1, 0; 1, 1], by rw [Matrix.det_fin_two_of]; decide⟩
+    have hmT_inv : mT⁻¹ = ⟨!![1, 2; 0, 1], by rw [Matrix.det_fin_two_of]; decide⟩ := by
+      apply mul_left_cancel (a := mT); rw [mul_inv_cancel]
+      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+    have hmS_inv : mS⁻¹ = ⟨!![1, 0; 2, 1], by rw [Matrix.det_fin_two_of]; decide⟩ := by
+      apply mul_left_cancel (a := mS); rw [mul_inv_cancel]
+      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+    have hmI_inv : mI⁻¹ = ⟨!![0, 2; 1, 0], by rw [Matrix.det_fin_two_of]; decide⟩ := by
+      apply mul_left_cancel (a := mI); rw [mul_inv_cancel]
+      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+    have hK_mem : mK ∈ K := by
+      have hcomm : ⁅mT, mI⁆ = mK := by
+        rw [commutatorElement_def, hmT_inv, hmI_inv]
+        apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+      rw [← hcomm]
+      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+    have hJ_mem : mJ ∈ K := by
+      have hcomm : ⁅mS, mI⁆ = mJ := by
+        rw [commutatorElement_def, hmS_inv, hmI_inv]
+        apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+      rw [← hcomm]
+      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+    have hneg1_mem : (-1 : BinaryTetrahedral) ∈ K := by
+      have hsq : mJ * mJ = -1 := by
+        apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+      rw [← hsq]
+      exact K.mul_mem hJ_mem hJ_mem
+    have hnegI_mem : (-1 : BinaryTetrahedral) * mI ∈ K := by
+      have hprod : mJ * mK = (-1 : BinaryTetrahedral) * mI := by
+        apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> decide
+      rw [← hprod]
+      exact K.mul_mem hJ_mem hK_mem
+    have hI_mem : mI ∈ K := by
+      have hprod : (-1 : BinaryTetrahedral) * ((-1 : BinaryTetrahedral) * mI) = mI := by
+        simp
+      rw [← hprod]
+      exact K.mul_mem hneg1_mem hnegI_mem
+    intro A hA
+    rcases hA with rfl | rfl | htr
+    · exact K.one_mem
+    · exact hneg1_mem
+    · rcases sl2F3_traceless_cases A htr with h | h | h | h | h | h
+      · have : A = mI := Subtype.ext h; rwa [this]
+      · have : A = (-1 : BinaryTetrahedral) * mI :=
+          Subtype.ext (by rw [h]; ext i j; fin_cases i <;> fin_cases j <;> decide)
+        rw [this]; exact hnegI_mem
+      · have : A = mJ := Subtype.ext h; rwa [this]
+      · have : A = (-1 : BinaryTetrahedral) * mK :=
+          Subtype.ext (by rw [h]; ext i j; fin_cases i <;> fin_cases j <;> decide)
+        rw [this]; exact K.mul_mem hneg1_mem hK_mem
+      · have : A = mK := Subtype.ext h; rwa [this]
+      · have : A = (-1 : BinaryTetrahedral) * mJ :=
+          Subtype.ext (by rw [h]; ext i j; fin_cases i <;> fin_cases j <;> decide)
+        rw [this]; exact K.mul_mem hneg1_mem hJ_mem
+
+theorem card_abelianization_BinaryTetrahedral :
+    Nat.card (Group.Abelianization BinaryTetrahedral) = 3 := by
+  have e : Group.Abelianization BinaryTetrahedral ≃* (BinaryTetrahedral ⧸ q8Subgroup) :=
+    QuotientGroup.quotientMulEquivOfEq commutator_BinaryTetrahedral_eq_q8
+  rw [Nat.card_congr e.toEquiv]
+  have hlag := Subgroup.card_eq_card_quotient_mul_card_subgroup q8Subgroup
+  rw [Nat.card_eq_fintype_card, card_BinaryTetrahedral, card_q8Subgroup] at hlag
+  omega
+
 /-- The Clifford `2`-design normalizer `Σ(216×3) = Δ(27) ⋊ SL(2, 𝔽₃)` of order `648`. -/
 abbrev Sigma648 := Delta27 ⋊[sl2F3ActionOnDelta27] BinaryTetrahedral
 
@@ -851,6 +935,110 @@ instance isSolvable_Sigma648 : Group.IsSolvable Sigma648 :=
       intro x hx
       refine ⟨x.left, ?_⟩
       exact SemidirectProduct.ext rfl hx.symm)
+
+/-- The abelianization of `Σ(216×3)` has order `3` (isomorphic to `2Tᵃᵇ ≅ ℤ₃`). -/
+theorem card_abelianization_Sigma648 : Nat.card (Group.Abelianization Sigma648) = 3 := by
+  let qHom : Sigma648 →* Group.Abelianization BinaryTetrahedral :=
+    Group.Abelianization.of.comp
+      (SemidirectProduct.rightHom (N := Delta27) (G := BinaryTetrahedral)
+        (φ := sl2F3ActionOnDelta27))
+  have hsurj : Function.Surjective qHom :=
+    (Group.Abelianization.surjective_of BinaryTetrahedral).comp
+      (fun A => ⟨SemidirectProduct.inr A, rfl⟩)
+  have hker : commutator Sigma648 = qHom.ker := by
+    apply le_antisymm
+    · exact Group.Abelianization.commutator_le_ker qHom
+    · intro s hs
+      set K := commutator Sigma648
+      -- Step 1: every `inl g` (`g ∈ Δ(27)`) lies in `commutator Sigma648`.
+      have hinl_mem : ∀ g : Delta27,
+          (SemidirectProduct.inl (N := Delta27) (G := BinaryTetrahedral)
+            (φ := sl2F3ActionOnDelta27) g) ∈ K := by
+        intro g
+        -- First `⟨g.x, g.y, 0⟩` is `[inr (-1), inl ⟨g.x, g.y, 0⟩]`:
+        have hxy_mem : SemidirectProduct.inl (⟨g.x, g.y, 0⟩ : Delta27) ∈ K := by
+          have hcomm :
+              ⁅(SemidirectProduct.inr (N := Delta27) (G := BinaryTetrahedral)
+                  (φ := sl2F3ActionOnDelta27) (-1 : BinaryTetrahedral)),
+               (SemidirectProduct.inl (N := Delta27) (G := BinaryTetrahedral)
+                  (φ := sl2F3ActionOnDelta27) (⟨g.x, g.y, 0⟩ : Delta27))⁆ =
+              SemidirectProduct.inl (⟨g.x, g.y, 0⟩ : Delta27) := by
+            rw [commutatorElement_def]
+            have hneg_inv : (-1 : BinaryTetrahedral)⁻¹ = -1 := by
+              apply mul_left_cancel (a := (-1 : BinaryTetrahedral)); simp
+            apply SemidirectProduct.ext
+            · simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
+                SemidirectProduct.inv_left, SemidirectProduct.inv_right,
+                SemidirectProduct.left_inl, SemidirectProduct.right_inl,
+                SemidirectProduct.left_inr, SemidirectProduct.right_inr,
+                one_mul, mul_one, hneg_inv]
+              have hact : sl2F3ActionOnDelta27 (-1 : BinaryTetrahedral) ⟨g.x, g.y, 0⟩ =
+                  ⟨-g.x, -g.y, 0⟩ := by
+                ext
+                · change (-1 : ZMod 3) * g.x + 0 * g.y = -g.x; ring
+                · change 0 * g.x + (-1 : ZMod 3) * g.y = -g.y; ring
+                · rfl
+              have hinv_g : (⟨g.x, g.y, 0⟩ : Delta27)⁻¹ = ⟨-g.x, -g.y, 0⟩ := by
+                ext <;> simp [Inv.inv]
+              have hmul_neg : (-1 : BinaryTetrahedral) * (-1 : BinaryTetrahedral) = 1 := by simp
+              simp only [hact, hinv_g, hmul_neg, inv_one, map_one, MulAut.one_apply, mul_one]
+              ext
+              · change -g.x + -g.x = g.x
+                have h2 : (-1 : ZMod 3) + -1 = 1 := by decide
+                calc
+                  -g.x + -g.x = ((-1 : ZMod 3) + -1) * g.x := by ring
+                  _ = g.x := by rw [h2, one_mul]
+              · change -g.y + -g.y = g.y
+                have h2 : (-1 : ZMod 3) + -1 = 1 := by decide
+                calc
+                  -g.y + -g.y = ((-1 : ZMod 3) + -1) * g.y := by ring
+                  _ = g.y := by rw [h2, one_mul]
+              · change 0 + 0 + (-g.x * -g.y - -g.y * -g.x) = 0; ring
+            · simp
+          rw [← hcomm]
+          exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+        -- Second `⟨0, 0, g.z⟩ ∈ [Δ(27), Δ(27)]`, so `inl ⟨0, 0, g.z⟩ ∈ K`:
+        have hz_mem : SemidirectProduct.inl (⟨0, 0, g.z⟩ : Delta27) ∈ K := by
+          have hmem : (⟨0, 0, g.z⟩ : Delta27) ∈ commutator Delta27 := by
+            rw [commutator_Delta27_eq_center, center_Delta27_eq_ker]
+            rfl
+          have hle : (commutator Delta27).map
+              (SemidirectProduct.inl (N := Delta27) (G := BinaryTetrahedral)
+                (φ := sl2F3ActionOnDelta27)) ≤ K := by
+            change Subgroup.map _ ⁅(⊤ : Subgroup Delta27), ⊤⁆ ≤ ⁅(⊤ : Subgroup Sigma648), ⊤⁆
+            rw [Subgroup.map_commutator]
+            exact Subgroup.commutator_mono le_top le_top
+          exact hle ⟨⟨0, 0, g.z⟩, hmem, rfl⟩
+        have hdecomp : g = (⟨g.x, g.y, 0⟩ : Delta27) * ⟨0, 0, g.z⟩ := by
+          ext
+          · change g.x = g.x + 0; ring
+          · change g.y = g.y + 0; ring
+          · change g.z = 0 + g.z + (g.x * 0 - g.y * 0); ring
+        rw [hdecomp, map_mul]
+        exact K.mul_mem hxy_mem hz_mem
+      -- Step 2: `s.right ∈ commutator BinaryTetrahedral`, so `inr s.right ∈ K`.
+      have hright_comm : s.right ∈ commutator BinaryTetrahedral := by
+        rw [MonoidHom.mem_ker] at hs
+        have hker_of : s.right ∈ Group.Abelianization.of.ker := hs
+        rwa [Group.Abelianization.ker_of] at hker_of
+      have hinr_mem : SemidirectProduct.inr (N := Delta27) (G := BinaryTetrahedral)
+          (φ := sl2F3ActionOnDelta27) s.right ∈ K := by
+        have hle : (commutator BinaryTetrahedral).map
+            (SemidirectProduct.inr (N := Delta27) (G := BinaryTetrahedral)
+              (φ := sl2F3ActionOnDelta27)) ≤ K := by
+          change Subgroup.map _ ⁅(⊤ : Subgroup BinaryTetrahedral), ⊤⁆ ≤
+            ⁅(⊤ : Subgroup Sigma648), ⊤⁆
+          rw [Subgroup.map_commutator]
+          exact Subgroup.commutator_mono le_top le_top
+        exact hle ⟨s.right, hright_comm, rfl⟩
+      have hs_eq : s = SemidirectProduct.inl s.left * SemidirectProduct.inr s.right := by
+        apply SemidirectProduct.ext <;> simp
+      rw [hs_eq]
+      exact K.mul_mem (hinl_mem s.left) hinr_mem
+  have e : Group.Abelianization Sigma648 ≃* Group.Abelianization BinaryTetrahedral :=
+    (QuotientGroup.quotientMulEquivOfEq hker).trans
+      (QuotientGroup.quotientKerEquivOfSurjective qHom hsurj)
+  rw [Nat.card_congr e.toEquiv, card_abelianization_BinaryTetrahedral]
 
 /-! ### 7. Binary Icosahedral Group `2I ≅ SL(2, 𝔽₅)` (Order 120, Perfect, Non-Solvable) -/
 
@@ -1028,6 +1216,68 @@ theorem card_G3 : Fintype.card G3 = 2099520 := by
 theorem card_Gstar : Fintype.card Gstar = 6298560 := by
   rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_prod,
     card_BinaryIcosahedral, card_Sigma648, card_Delta27, card_Z3]
+
+/-- Abelianization of a direct product distributes: `(G₁ × G₂)ᵃᵇ ≃* G₁ᵃᵇ × G₂ᵃᵇ`. -/
+private def abelianizationProdEquiv (G₁ G₂ : Type*) [Group G₁] [Group G₂] :
+    Group.Abelianization (G₁ × G₂) ≃*
+      Group.Abelianization G₁ × Group.Abelianization G₂ :=
+  let f : Group.Abelianization (G₁ × G₂) →*
+      Group.Abelianization G₁ × Group.Abelianization G₂ :=
+    Group.Abelianization.lift
+      (MonoidHom.prod
+        (Group.Abelianization.of.comp (MonoidHom.fst G₁ G₂))
+        (Group.Abelianization.of.comp (MonoidHom.snd G₁ G₂)))
+  let g : Group.Abelianization G₁ × Group.Abelianization G₂ →*
+      Group.Abelianization (G₁ × G₂) :=
+    (Group.Abelianization.map (MonoidHom.inl G₁ G₂)).comp (MonoidHom.fst _ _) *
+    (Group.Abelianization.map (MonoidHom.inr G₁ G₂)).comp (MonoidHom.snd _ _)
+  { toFun := f
+    invFun := g
+    map_mul' := f.map_mul
+    left_inv := fun x => by
+      induction x using QuotientGroup.induction_on with | H p =>
+      rcases p with ⟨a, b⟩
+      change g (f (Group.Abelianization.of (a, b))) = Group.Abelianization.of (a, b)
+      simp only [f, g, MonoidHom.mul_apply, MonoidHom.comp_apply,
+        Group.Abelianization.lift_apply_of, MonoidHom.prod_apply, MonoidHom.coe_fst,
+        MonoidHom.coe_snd, Group.Abelianization.map_of]
+      rw [← map_mul]
+      simp
+    right_inv := fun ⟨x, y⟩ => by
+      induction x using QuotientGroup.induction_on with | H a =>
+      induction y using QuotientGroup.induction_on with | H b =>
+      change f (Group.Abelianization.of (a, 1) * Group.Abelianization.of (1, b)) =
+        (Group.Abelianization.of a, Group.Abelianization.of b)
+      rw [map_mul]
+      simp only [f, Group.Abelianization.lift_apply_of, MonoidHom.prod_apply,
+        MonoidHom.comp_apply, MonoidHom.coe_fst, MonoidHom.coe_snd, map_one]
+      ext <;> simp }
+
+/-- Exact abelianization order of `G₃`: `|G₃ᵃᵇ| = |2Iᵃᵇ| · |Σ(216×3)ᵃᵇ| · |Δ(27)ᵃᵇ| = 1 · 3 · 9 = 27`. -/
+theorem card_abelianization_G3 : Nat.card (Group.Abelianization G3) = 27 := by
+  have e1 := abelianizationProdEquiv BinaryIcosahedral (Sigma648 × Delta27)
+  have e2 := abelianizationProdEquiv Sigma648 Delta27
+  rw [Nat.card_congr e1.toEquiv, Nat.card_prod, Nat.card_congr e2.toEquiv, Nat.card_prod,
+    card_abelianization_BinaryIcosahedral, card_abelianization_Sigma648,
+    card_abelianization_Delta27]
+
+/-- Exact abelianization order of `G⋆`: `|G⋆ᵃᵇ| = |G₃ᵃᵇ| · |ℤ₃| = 27 · 3 = 81`. -/
+theorem card_abelianization_Gstar : Nat.card (Group.Abelianization Gstar) = 81 := by
+  have e1 := abelianizationProdEquiv BinaryIcosahedral (Sigma648 × Delta27 × Z3)
+  have e2 := abelianizationProdEquiv Sigma648 (Delta27 × Z3)
+  have e3 := abelianizationProdEquiv Delta27 Z3
+  have hZ3 : Nat.card (Group.Abelianization Z3) = 3 := by
+    have hcomm : commutator Z3 = ⊥ := eq_bot_iff.mpr (by
+      rw [commutator_eq_closure, Subgroup.closure_le]
+      rintro x ⟨a, b, rfl⟩
+      simp [commutatorElement_def])
+    have eZ : Group.Abelianization Z3 ≃* Z3 :=
+      (QuotientGroup.quotientMulEquivOfEq hcomm).trans (QuotientGroup.quotientBot)
+    rw [Nat.card_congr eZ.toEquiv, Nat.card_eq_fintype_card, card_Z3]
+  rw [Nat.card_congr e1.toEquiv, Nat.card_prod, Nat.card_congr e2.toEquiv, Nat.card_prod,
+    Nat.card_congr e3.toEquiv, Nat.card_prod,
+    card_abelianization_BinaryIcosahedral, card_abelianization_Sigma648,
+    card_abelianization_Delta27, hZ3]
 
 end DiscretePhysics.FiniteDesignGroups
 
