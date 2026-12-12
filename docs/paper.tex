@@ -99,7 +99,7 @@ Internal degrees of freedom are carried by a finite group $G$, and all physical 
 
 \begin{axiom}[Total Event Poset and Local Ordered Product Conservation Law]
 \label{ax:conservation}
-The total event space is a subset $Z \subseteq P \times G$ equipped with projections $\pi_P : Z \to P$ and $\pi_G : Z \to G$, strict partial order induced by $P$:
+The total event space is a subset $Z \subseteq P \times G$ equipped with surjective projection $\pi_P : Z \to P$ and projection $\pi_G : Z \to G$, strict partial order induced by $P$:
 \begin{equation}
 \label{eq:induced_order}
 x <_Z y \iff \pi_P(x) <_P \pi_P(y), \qquad x \prec_Z y \iff \pi_P(x) \prec_P \pi_P(y),
@@ -178,11 +178,11 @@ By Weyl's unitarity theorem, averaging any positive-definite Hermitian inner pro
 
 \begin{proposition}[Resolution of the Covering-Relation Triviality Trap]
 \label{prop:triviality_trap}
-Under the induced strict order~\eqref{eq:induced_order} on $Z \subseteq P \times G$, every fiber $Z_x = \pi_P^{-1}(x)$ is an antichain, and $(x, g_1) \prec_Z (y, g_2)$ is a covering relation in $Z$ if and only if $x \prec_P y$ is a covering relation in $P$ and $(x, g_1), (y, g_2) \in Z$.
+Under the induced strict order~\eqref{eq:induced_order} on $Z \subseteq P \times G$ with surjective projection $\pi_P : Z \to P$, every fiber $Z_x = \pi_P^{-1}(x)$ is an antichain, and $(x, g_1) \prec_Z (y, g_2)$ is a covering relation in $Z$ if and only if $x \prec_P y$ is a covering relation in $P$ and $(x, g_1), (y, g_2) \in Z$.
 \end{proposition}
 
 \begin{proof}
-By Eq.~\eqref{eq:induced_order}, $(x, g_1) <_Z (x, g_2)$ never holds (so $Z_x$ is an antichain), and an intermediate element $(x, g_1) <_Z w <_Z (y, g_2)$ exists in $Z$ if and only if $x <_P \pi_P(w) <_P y$ in $P$ (whereas allowing intrafiber relations $(x, g_1) <_Z (x, g_3)$ would insert $(x, g_3)$ between $(x, g_1)$ and $(y, g_2)$ and destroy covering links across $x \prec_P y$).
+By Eq.~\eqref{eq:induced_order}, $(x, g_1) <_Z (x, g_2)$ never holds (so $Z_x$ is an antichain). Because $\pi_P : Z \to P$ is surjective, every event $p \in P$ has a non-empty fiber $Z_p$, so an intermediate element $(x, g_1) <_Z w <_Z (y, g_2)$ exists in $Z$ if and only if an intermediate event $x <_P p <_P y$ exists in $P$ (whereas allowing intrafiber relations $(x, g_1) <_Z (x, g_3)$ would insert $(x, g_3)$ between $(x, g_1)$ and $(y, g_2)$ and destroy covering links across $x \prec_P y$).
 \end{proof}
 
 \begin{proposition}[Abelianization Kirchhoff Conservation Law]
